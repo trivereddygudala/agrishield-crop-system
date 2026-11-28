@@ -2430,10 +2430,10 @@ export default function ProviderDashboardPage() {
                   {t('provider_hub.net_pocket_profit', 'Net Pocket Profit')}
                 </span>
                 <span className="text-2xl font-black text-emerald-600 dark:text-emerald-400 font-mono">
-                  ₹{netPocketProfit.toLocaleString('en-IN')}
+                  ₹{totalNetPocketProfit.toLocaleString('en-IN')}
                 </span>
                 <p className="text-xs text-slate-500 dark:text-slate-400 font-bold mt-1">
-                  {grossRevenue > 0 ? Math.round((netPocketProfit / grossRevenue) * 100) : 100}% {t('provider_hub.profit_margin', 'Margin')}
+                  {totalEarnings > 0 ? Math.round((totalNetPocketProfit / totalEarnings) * 100) : 100}% {t('provider_hub.profit_margin', 'Margin')}
                 </p>
               </div>
               <button

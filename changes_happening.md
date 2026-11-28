@@ -12571,3 +12571,9 @@ Successfully implemented the approved 9 real-world upgrades across the Equipment
   - Added 100% key parity across all 8 supported Indian languages (en, te, hi, ta, kn, ml, mr, or).
 - **Production Build Verification:**
   - Built frontend with Vite (3,211 modules transformed in 19.74s, 0 errors).
+
+## [2026-11-28 20:26:00] - Fix ReferenceError netPocketProfit in Provider Operations Hub
+- **Provider Dashboard Telemetry Card (ProviderDashboardPage.jsx):**
+  - Resolved `ReferenceError: netPocketProfit is not defined` on the Provider Hub Overview screen.
+  - Replaced undefined `netPocketProfit` and `grossRevenue` references with the properly computed component state variables `totalNetPocketProfit` and `totalEarnings`.
+  - Verified with Vite production build (3,211 modules built with 0 errors).
