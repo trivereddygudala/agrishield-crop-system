@@ -52,7 +52,8 @@ import {
   Copy,
   Edit3,
   CloudRain,
-  Shield
+  Shield,
+  Volume2
 } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
@@ -204,18 +205,57 @@ export default function ProviderDashboardPage() {
   // Active Provider View Tab & URL synchronization
   const [searchParams, setSearchParams] = useSearchParams();
   const requestedTab = searchParams.get('tab');
-  const [activeTab, setActiveTab] = useState(requestedTab || 'fleet'); // 'fleet' | 'orders' | 'calendar' | 'earnings' | 'copilot'
+  const [activeTab, setActiveTab] = useState(requestedTab || 'overview'); // 'overview' | 'fleet' | 'orders' | 'calendar' | 'earnings' | 'copilot'
 
   useEffect(() => {
-    if (requestedTab && ['fleet', 'orders', 'calendar', 'earnings', 'copilot'].includes(requestedTab)) {
+    if (requestedTab && ['overview', 'fleet', 'orders', 'calendar', 'earnings', 'copilot'].includes(requestedTab)) {
       setActiveTab(requestedTab);
+    } else if (!requestedTab) {
+      setActiveTab('overview');
     }
   }, [requestedTab]);
 
   const switchTab = (tab) => {
     setActiveTab(tab);
-    setSearchParams({ tab });
+    if (tab === 'overview') {
+      const nextParams = new URLSearchParams(searchParams);
+      nextParams.delete('tab');
+      setSearchParams(nextParams);
+    } else {
+      setSearchParams({ tab });
+    }
   };
+
+  // ── 0. Job Completion & Payment Settlement Modal State ──
+  const [settlementModalBooking, setSettlementModalBooking] = useState(null);
+  const [settlementMode, setSettlementMode] = useState('cash'); // 'cash' | 'upi' | 'partial'
+  const [settlementAmount, setSettlementAmount] = useState(0);
+  const [settlementAdvance, setSettlementAdvance] = useState(0);
+  const [settlementUpiVerified, setSettlementUpiVerified] = useState(false);
+
+  // Web Audio Smart Soundbox Chime (Zero External Dependencies)
+  const playSmartSoundboxChime = useCallback((amount) => {
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      const ctx = new AudioCtx();
+      // 4-tone ascending smart speaker chime sequence (C5, E5, G5, C6)
+      const frequencies = [523.25, 659.25, 783.99, 1046.50];
+      frequencies.forEach((freq, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, ctx.currentTime + idx * 0.11);
+        gain.gain.setValueAtTime(0.001, ctx.currentTime + idx * 0.11);
+        gain.gain.exponentialRampToValueAtTime(0.35, ctx.currentTime + idx * 0.11 + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.11 + 0.25);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + idx * 0.11);
+        osc.stop(ctx.currentTime + idx * 0.11 + 0.26);
+      });
+    } catch (_) {}
+  }, []);
 
   // ── 1. Rental Schedule Calendar State (7-Day & 30-Day Matrix) ──
   const [calendarOffsetDays, setCalendarOffsetDays] = useState(0);
@@ -408,6 +448,81 @@ export default function ProviderDashboardPage() {
   // ── 3. Digital Bill & WhatsApp Receipt State ──
   const [receiptModalBooking, setReceiptModalBooking] = useState(null);
 
+  const handleOpenSettlementModal = (booking) => {
+    if (!booking) return;
+    setSettlementModalBooking(booking);
+    const cost = getBookingCost(booking);
+    // Honor farmer's payment preference if set
+    const pref = String(booking.paymentPreference || booking.paymentMode || '').toLowerCase();
+    if (pref.includes('upi')) {
+      setSettlementMode('upi');
+    } else {
+      setSettlementMode('cash');
+    }
+    setSettlementAmount(cost);
+    setSettlementAdvance(cost);
+    setSettlementUpiVerified(false);
+  };
+
+  const handleConfirmJobSettlement = async (booking, mode, receivedAmount, advanceAmt) => {
+    if (!booking) return;
+    const bId = String(booking.id || booking.bookingId || booking._id || 'BK-1');
+    const totalCost = getBookingCost(booking);
+    const recAmt = Number(receivedAmount) || totalCost;
+    const advAmt = Number(advanceAmt) || 0;
+    const balDue = mode === 'partial' ? Math.max(0, totalCost - advAmt) : 0;
+
+    if (mode === 'upi') {
+      playSmartSoundboxChime(recAmt);
+    }
+
+    const modeLabel = mode === 'cash'
+      ? t('provider_hub.paid_cash_field', 'Paid by Cash on Field')
+      : mode === 'upi'
+      ? t('provider_hub.paid_upi_online', 'Paid via Online UPI')
+      : t('provider_hub.paid_partial_advance', 'Partial Advance Paid');
+
+    // 1. Update dues map
+    const duesRecord = {
+      bookingId: bId,
+      totalAgreed: totalCost,
+      total: totalCost,
+      advancePaid: mode === 'partial' ? advAmt : totalCost,
+      balanceDue: balDue,
+      isSettled: balDue === 0,
+      paymentMode: modeLabel,
+      settlementType: mode,
+      lastUpdated: new Date().toISOString()
+    };
+
+    setDuesMap(prev => {
+      const next = { ...prev, [bId]: duesRecord };
+      try { localStorage.setItem('agrishield_provider_booking_dues', JSON.stringify(next)); } catch (_) {}
+      try { localStorage.setItem('agrishield_provider_dues', JSON.stringify(next)); } catch (_) {}
+      return next;
+    });
+
+    // 2. Call handleUpdateBookingStatus with settlement metadata
+    await handleUpdateBookingStatus(booking.id || booking.bookingId, 'completed', '', {
+      paymentMode: modeLabel,
+      settlementType: mode,
+      settledAmount: recAmt,
+      advancePaid: mode === 'partial' ? advAmt : totalCost,
+      balanceDue: balDue
+    });
+
+    // 3. Close settlement modal & auto-open official voucher
+    setSettlementModalBooking(null);
+    setReceiptModalBooking({
+      ...booking,
+      status: 'completed',
+      paymentMode: modeLabel,
+      settlementType: mode,
+      totalCost,
+      settledAmount: recAmt
+    });
+  };
+
   const handleShareReceiptWhatsApp = (booking) => {
     if (!booking) return;
     const bId = booking.id || booking.bookingId || 'BK-1';
@@ -418,6 +533,7 @@ export default function ProviderDashboardPage() {
     const dues = duesMap[String(bId)] || {};
     const advance = dues.advancePaid !== undefined ? dues.advancePaid : total;
     const balance = dues.balanceDue !== undefined ? dues.balanceDue : 0;
+    const payMode = booking.paymentMode || dues.paymentMode || 'Cash on Field';
     const phone = booking.farmerPhone || booking.contactPhone || booking.phone || '';
     const cleanPhone = String(phone).replace(/\D/g, '');
 
@@ -429,8 +545,9 @@ export default function ProviderDashboardPage() {
       `👨‍🌾 *Farmer:* ${farmerName}\n` +
       `📍 *Field Area:* ${acres} Acres\n` +
       `💰 *Total Rental Fee:* ₹${total.toLocaleString('en-IN')}\n` +
+      `💳 *Payment Method:* ${payMode}\n` +
       `✅ *Advance Paid:* ₹${advance.toLocaleString('en-IN')}\n` +
-      (balance > 0 ? `⚠️ *Pending Balance Due:* ₹${balance.toLocaleString('en-IN')}\n` : `✨ *Payment Status:* 100% Fully Settled\n`) +
+      (balance > 0 ? `⚠️ *Pending Balance Due:* ₹${balance.toLocaleString('en-IN')}\n` : `✨ *Payment Status:* 100% Fully Settled (${payMode})\n`) +
       `━━━━━━━━━━━━━━━━━━━━\n` +
       `🏢 *Provider:* ${user?.name || 'AgriShield Verified Provider'}\n` +
       `📞 *Contact:* ${user?.phone || 'Field Dispatch'}\n` +
@@ -1388,7 +1505,7 @@ export default function ProviderDashboardPage() {
     }
   };
 
-  const handleUpdateBookingStatus = async (bookingId, nextStatus, cancelReason = '') => {
+  const handleUpdateBookingStatus = async (bookingId, nextStatus, cancelReason = '', settlementMeta = null) => {
     // FIX 8 Action Mutex: Guard against rapid double-clicks on the same booking
     if (updatingBookingId === bookingId) return;
 
@@ -1419,6 +1536,13 @@ export default function ProviderDashboardPage() {
       payload.reason = cancelReason.trim();
       payload.cancelReason = cancelReason.trim();
     }
+    if (settlementMeta) {
+      payload.paymentMode = settlementMeta.paymentMode;
+      payload.settlementType = settlementMeta.settlementType;
+      payload.settledAmount = settlementMeta.settledAmount;
+      payload.advancePaid = settlementMeta.advancePaid;
+      payload.balanceDue = settlementMeta.balanceDue;
+    }
     const idempotencyKey = `idemp_status_${bookingId}_${nextStatus}_${Date.now()}`;
 
     try {
@@ -1431,7 +1555,9 @@ export default function ProviderDashboardPage() {
       const updatedBookings = bookingsList.map(b => {
         const bKey = b && (b.id || b.bookingId);
         if (bKey === bookingId) {
-          return serverUpdated ? { ...b, ...serverUpdated, status: nextStatus } : { ...b, status: nextStatus, cancelReason: cancelReason || b.cancelReason, updatedAt: new Date().toISOString() };
+          return serverUpdated
+            ? { ...b, ...serverUpdated, status: nextStatus, paymentMode: settlementMeta?.paymentMode || serverUpdated.paymentMode || b.paymentMode }
+            : { ...b, status: nextStatus, paymentMode: settlementMeta?.paymentMode || b.paymentMode, cancelReason: cancelReason || b.cancelReason, updatedAt: new Date().toISOString() };
         }
         return b;
       });
@@ -1484,14 +1610,18 @@ export default function ProviderDashboardPage() {
         });
 
         if (nextStatus === 'completed') {
-          // Upgrade A: Auto-Settle 100% Payment on Completion (Zero Extra Clicks)
+          // Upgrade A: Auto-Settle Payment on Completion with Selected Settlement Mode
           const cost = getBookingCost(targetBooking);
           const bIdStr = String(bookingId);
           setDuesMap(prev => {
             const current = prev[bIdStr];
             const hadExplicitDue = current && current.balanceDue > 0;
-            const advance = hadExplicitDue ? current.advancePaid : cost;
-            const balance = hadExplicitDue ? current.balanceDue : 0;
+            const advance = settlementMeta?.advancePaid !== undefined
+              ? settlementMeta.advancePaid
+              : (hadExplicitDue ? current.advancePaid : cost);
+            const balance = settlementMeta?.balanceDue !== undefined
+              ? settlementMeta.balanceDue
+              : (hadExplicitDue ? current.balanceDue : 0);
             const updated = {
               ...prev,
               [bIdStr]: {
@@ -1500,7 +1630,8 @@ export default function ProviderDashboardPage() {
                 advancePaid: advance,
                 balanceDue: balance,
                 isSettled: balance === 0,
-                autoSettledOnCompletion: !hadExplicitDue,
+                paymentMode: settlementMeta?.paymentMode || current?.paymentMode || 'Paid on Field',
+                autoSettledOnCompletion: balance === 0,
                 updatedAt: new Date().toISOString()
               }
             };
@@ -1520,10 +1651,11 @@ export default function ProviderDashboardPage() {
             category: 'machinery',
             amount: cost,
             title: `${targetBooking?.equipmentTitle || targetBooking?.title || 'Machinery Rental'} (#${bookingId})`,
-            description: `Automated rental payment for ${targetBooking?.acres || 2} acres (${targetBooking?.category || 'Tractor'}) - Provider: ${user?.name || 'Verified Machinery Hub'}`,
+            description: `Automated rental payment (${settlementMeta?.paymentMode || 'Paid on Field'}) for ${targetBooking?.acres || 2} acres (${targetBooking?.category || 'Tractor'}) - Provider: ${user?.name || 'Verified Machinery Hub'}`,
             date: targetBooking?.bookingDate || new Date().toISOString().split('T')[0],
             source: 'equipment_provider_hub',
             status: 'settled',
+            paymentMode: settlementMeta?.paymentMode || 'Paid on Field',
             createdAt: new Date().toISOString()
           };
           try {
@@ -2004,8 +2136,38 @@ export default function ProviderDashboardPage() {
 
       </div>
 
-      {/* ── 4 BEAUTIFUL WORKSTATION CARDS (Boxes with Dedicated Page Switching) ── */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      {/* ── 1. OVERVIEW HUB VIEW (Shown when activeTab === 'overview') ── */}
+      {activeTab === 'overview' && (
+        <div className="space-y-6">
+          {/* Urgent Orders Banner if any pending orders */}
+          {pendingOrdersCount > 0 && (
+            <div className="p-4 sm:p-5 rounded-3xl bg-gradient-to-r from-amber-500/15 via-amber-500/10 to-amber-500/5 dark:from-amber-950/60 dark:via-amber-900/30 dark:to-transparent border-2 border-amber-500/50 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-lg shadow-amber-500/5">
+              <div className="flex items-center gap-3.5">
+                <div className="w-11 h-11 rounded-2xl bg-amber-500 text-slate-950 flex items-center justify-center font-black shrink-0 shadow-md shadow-amber-500/30">
+                  <Calendar className="w-5 h-5 animate-bounce" />
+                </div>
+                <div>
+                  <h4 className="text-sm font-black text-slate-900 dark:text-white flex items-center gap-2">
+                    <span>⚡</span>
+                    <span>{t('provider_hub.urgent_orders_banner', 'You have {{count}} pending farmer booking(s) waiting for response!', { count: pendingOrdersCount })}</span>
+                  </h4>
+                  <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5">
+                    {t('provider_hub.urgent_orders_sub', 'Farmers are waiting for confirmation. Accept promptly to secure schedule slots.')}
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => switchTab('orders')}
+                className="px-4 py-2.5 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs flex items-center justify-center gap-2 transition-all shadow-md shadow-amber-500/20 cursor-pointer shrink-0 active:scale-95 btn-spring"
+              >
+                <span>{t('provider_hub.review_orders_btn', 'Review & Accept Orders →')}</span>
+              </button>
+            </div>
+          )}
+
+          {/* 4 BEAUTIFUL WORKSTATION CARDS (Boxes with Dedicated Page Switching) */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* CARD 1: Machinery Fleet Box */}
         <div
           role="button"
@@ -2212,6 +2374,152 @@ export default function ProviderDashboardPage() {
           </div>
         </div>
       </div>
+
+          {/* Overview Hub Quick Telemetry & Status Grid */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {/* Box 1: Fleet Readiness */}
+            <div className="p-5 rounded-3xl bg-white dark:bg-[#070e17] border border-slate-200/90 dark:border-slate-800 shadow-sm flex items-center justify-between">
+              <div>
+                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-1">
+                  {t('provider_hub.fleet_readiness', 'Fleet Readiness')}
+                </span>
+                <span className="text-2xl font-black text-slate-900 dark:text-white">
+                  {availableFleetCount} / {cleanFleetList.length}
+                </span>
+                <p className="text-xs text-emerald-600 dark:text-emerald-400 font-bold mt-1">
+                  {cleanFleetList.length > 0 ? Math.round((availableFleetCount / cleanFleetList.length) * 100) : 0}% {t('provider_hub.operational_rate', 'Available Now')}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => switchTab('fleet')}
+                className="w-10 h-10 rounded-2xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center font-bold hover:scale-105 transition-transform cursor-pointer"
+                title="Open Fleet"
+              >
+                <ArrowRight className="w-5 h-5" />
+              </button>
+            </div>
+
+            {/* Box 2: Completed Jobs Delivered */}
+            <div className="p-5 rounded-3xl bg-white dark:bg-[#070e17] border border-slate-200/90 dark:border-slate-800 shadow-sm flex items-center justify-between">
+              <div>
+                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-1">
+                  {t('provider_hub.completed_jobs_title', 'Jobs Completed')}
+                </span>
+                <span className="text-2xl font-black text-slate-900 dark:text-white">
+                  {completedOrdersCount}
+                </span>
+                <p className="text-xs text-sky-600 dark:text-sky-400 font-bold mt-1">
+                  {t('provider_hub.verified_field_hours', 'Direct Farmer Deliveries')}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => switchTab('orders')}
+                className="w-10 h-10 rounded-2xl bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center font-bold hover:scale-105 transition-transform cursor-pointer"
+                title="Open Orders"
+              >
+                <ArrowRight className="w-5 h-5" />
+              </button>
+            </div>
+
+            {/* Box 3: Total Pocket Profit */}
+            <div className="p-5 rounded-3xl bg-white dark:bg-[#070e17] border border-slate-200/90 dark:border-slate-800 shadow-sm flex items-center justify-between">
+              <div>
+                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-1">
+                  {t('provider_hub.net_pocket_profit', 'Net Pocket Profit')}
+                </span>
+                <span className="text-2xl font-black text-emerald-600 dark:text-emerald-400 font-mono">
+                  ₹{netPocketProfit.toLocaleString('en-IN')}
+                </span>
+                <p className="text-xs text-slate-500 dark:text-slate-400 font-bold mt-1">
+                  {grossRevenue > 0 ? Math.round((netPocketProfit / grossRevenue) * 100) : 100}% {t('provider_hub.profit_margin', 'Margin')}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => switchTab('earnings')}
+                className="w-10 h-10 rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-bold hover:scale-105 transition-transform cursor-pointer"
+                title="Open Earnings"
+              >
+                <ArrowRight className="w-5 h-5" />
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ── 2. DEDICATED WORKSTATION TOP BAR (Shown when activeTab !== 'overview') ── */}
+      {activeTab !== 'overview' && (
+        <div className="space-y-4">
+          {/* Top Return Navigation Bar */}
+          <div className="flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-[#070e17] p-3 sm:p-4 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs">
+            <button
+              type="button"
+              onClick={() => switchTab('overview')}
+              className="inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl bg-slate-100 hover:bg-indigo-50 dark:bg-slate-800 dark:hover:bg-indigo-950/60 text-slate-800 hover:text-indigo-700 dark:text-slate-100 dark:hover:text-indigo-300 font-extrabold text-xs border border-slate-200 dark:border-slate-700 hover:border-indigo-300 dark:hover:border-indigo-700 transition-all cursor-pointer btn-spring shadow-xs"
+            >
+              <ArrowLeft className="w-4 h-4" />
+              <span>{t('provider_hub.back_to_overview', '← Back to Hub Overview')}</span>
+            </button>
+
+            {/* Direct Horizontal Tab Switcher Pills */}
+            <div className="flex items-center gap-1.5 p-1 bg-slate-100 dark:bg-slate-800/80 rounded-2xl border border-slate-200/80 dark:border-slate-700/80 overflow-x-auto max-w-full">
+              <button
+                type="button"
+                onClick={() => switchTab('fleet')}
+                className={`px-3 py-1.5 rounded-xl text-xs font-black flex items-center gap-1.5 transition-all cursor-pointer ${
+                  activeTab === 'fleet'
+                    ? 'bg-indigo-600 text-white shadow-xs'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-indigo-600 hover:bg-white/60 dark:hover:bg-slate-700/60'
+                }`}
+              >
+                <Truck className="w-3.5 h-3.5" />
+                <span>{t('provider_hub.workstation_tab_fleet', 'Fleet')}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => switchTab('orders')}
+                className={`px-3 py-1.5 rounded-xl text-xs font-black flex items-center gap-1.5 transition-all cursor-pointer ${
+                  activeTab === 'orders'
+                    ? 'bg-amber-500 text-white shadow-xs'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-amber-600 hover:bg-white/60 dark:hover:bg-slate-700/60'
+                }`}
+              >
+                <Calendar className="w-3.5 h-3.5" />
+                <span>{t('provider_hub.workstation_tab_orders', 'Orders')}</span>
+                {pendingOrdersCount > 0 && (
+                  <span className="w-2 h-2 rounded-full bg-rose-500 animate-pulse" />
+                )}
+              </button>
+              <button
+                type="button"
+                onClick={() => switchTab('calendar')}
+                className={`px-3 py-1.5 rounded-xl text-xs font-black flex items-center gap-1.5 transition-all cursor-pointer ${
+                  activeTab === 'calendar'
+                    ? 'bg-sky-500 text-white shadow-xs'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-sky-600 hover:bg-white/60 dark:hover:bg-slate-700/60'
+                }`}
+              >
+                <Calendar className="w-3.5 h-3.5" />
+                <span>{t('provider_hub.workstation_tab_calendar', 'Calendar')}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => switchTab('earnings')}
+                className={`px-3 py-1.5 rounded-xl text-xs font-black flex items-center gap-1.5 transition-all cursor-pointer ${
+                  activeTab === 'earnings'
+                    ? 'bg-emerald-600 text-white shadow-xs'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-emerald-600 hover:bg-white/60 dark:hover:bg-slate-700/60'
+                }`}
+              >
+                <DollarSign className="w-3.5 h-3.5" />
+                <span>{t('provider_hub.workstation_tab_earnings', 'Earnings')}</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* ── DEDICATED PAGE 1: MACHINERY FLEET INVENTORY ── */}
       {activeTab === 'fleet' && (
@@ -2502,6 +2810,18 @@ export default function ProviderDashboardPage() {
               ))}
             </div>
           )}
+
+          {/* Workstation Footer Return Button */}
+          <div className="pt-4 flex justify-start">
+            <button
+              type="button"
+              onClick={() => switchTab('overview')}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold text-xs border border-slate-200 dark:border-slate-800 transition-all cursor-pointer shadow-xs"
+            >
+              <ArrowLeft className="w-4 h-4" />
+              <span>{t('provider_hub.back_to_overview', '← Back to Hub Overview')}</span>
+            </button>
+          </div>
         </motion.div>
       )}
 
@@ -2871,17 +3191,17 @@ export default function ProviderDashboardPage() {
                           <button
                             type="button"
                             disabled={updatingBookingId === (booking.id || booking.bookingId)}
-                            onClick={() => handleUpdateBookingStatus(booking.id || booking.bookingId, 'completed')}
+                            onClick={() => handleOpenSettlementModal(booking)}
                             className={`w-full py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs flex items-center justify-center gap-1.5 shadow-md shadow-emerald-600/20 active:scale-95 transition-all cursor-pointer ${updatingBookingId === (booking.id || booking.bookingId) ? 'opacity-50 cursor-not-allowed' : ''
                               }`}
-                            title="Complete work & auto-settle full payment directly"
+                            title="Complete work & settle payment directly with farmer"
                           >
                             {updatingBookingId === (booking.id || booking.bookingId) ? (
                               <RefreshCw className="w-4 h-4 animate-spin" />
                             ) : (
                               <CheckCircle2 className="w-4 h-4" />
                             )}
-                            <span>{t('provider_hub.complete_and_paid', 'Complete & Paid (₹{{cost}})', { cost: totalCost })}</span>
+                            <span>{t('provider_hub.complete_and_settle', 'Complete & Settle (₹{{cost}})', { cost: totalCost })}</span>
                           </button>
                           <button
                             type="button"
@@ -3065,6 +3385,18 @@ export default function ProviderDashboardPage() {
             </div>
             </>
           )}
+
+          {/* Workstation Footer Return Button */}
+          <div className="pt-4 flex justify-start">
+            <button
+              type="button"
+              onClick={() => switchTab('overview')}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold text-xs border border-slate-200 dark:border-slate-800 transition-all cursor-pointer shadow-xs"
+            >
+              <ArrowLeft className="w-4 h-4" />
+              <span>{t('provider_hub.back_to_overview', '← Back to Hub Overview')}</span>
+            </button>
+          </div>
         </motion.div>
       )}
 
@@ -3282,6 +3614,18 @@ export default function ProviderDashboardPage() {
                 </table>
               </div>
             )}
+          </div>
+
+          {/* Workstation Footer Return Button */}
+          <div className="pt-4 flex justify-start">
+            <button
+              type="button"
+              onClick={() => switchTab('overview')}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold text-xs border border-slate-200 dark:border-slate-800 transition-all cursor-pointer shadow-xs"
+            >
+              <ArrowLeft className="w-4 h-4" />
+              <span>{t('provider_hub.back_to_overview', '← Back to Hub Overview')}</span>
+            </button>
           </div>
         </motion.div>
       )}
@@ -3533,10 +3877,327 @@ export default function ProviderDashboardPage() {
               </div>
             )}
           </div>
+
+          {/* Workstation Footer Return Button */}
+          <div className="pt-4 flex justify-start">
+            <button
+              type="button"
+              onClick={() => switchTab('overview')}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold text-xs border border-slate-200 dark:border-slate-800 transition-all cursor-pointer shadow-xs"
+            >
+              <ArrowLeft className="w-4 h-4" />
+              <span>{t('provider_hub.back_to_overview', '← Back to Hub Overview')}</span>
+            </button>
+          </div>
         </motion.div>
       )}
 
 
+
+      {/* ── JOB COMPLETION & PAYMENT SETTLEMENT MODAL ── */}
+      {settlementModalBooking && (() => {
+        const bId = String(settlementModalBooking.id || settlementModalBooking.bookingId || 'BK-1');
+        const totalCost = getBookingCost(settlementModalBooking);
+        const farmerPref = String(settlementModalBooking.paymentPreference || settlementModalBooking.paymentMode || 'flexible').toLowerCase();
+        const providerName = encodeURIComponent(user?.name || user?.username || 'AgriShield Machinery Hub');
+        const upiString = `upi://pay?pa=${encodeURIComponent(providerUpiId)}&pn=${providerName}&am=${settlementAmount}&tn=${encodeURIComponent(`AgriShield Rental #${bId}`)}&cu=INR`;
+        const calculatedBalanceDue = settlementMode === 'partial' ? Math.max(0, totalCost - Number(settlementAdvance || 0)) : 0;
+
+        return (
+          <div className="fixed inset-0 z-[110] bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+            <div className="w-full max-w-lg rounded-3xl bg-white dark:bg-[#070e17] border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
+              {/* Header */}
+              <div className="flex items-center justify-between p-4 sm:p-5 border-b border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 shrink-0">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-2xl bg-emerald-100 dark:bg-emerald-950/80 text-emerald-700 dark:text-emerald-300 flex items-center justify-center font-bold">
+                    <CheckCircle2 className="w-6 h-6" />
+                  </div>
+                  <div>
+                    <h3 className="text-base font-black text-slate-900 dark:text-white">
+                      {t('provider_hub.settlement_modal_title', 'Complete Job & Settle Payment')}
+                    </h3>
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                      {t('provider_hub.official_voucher', 'Booking #')}{bId} • {settlementModalBooking.farmerName || 'Farmer'}
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setSettlementModalBooking(null)}
+                  className="p-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 hover:text-slate-600 transition-colors cursor-pointer"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+
+              {/* Scrollable Body */}
+              <div className="flex-1 overflow-y-auto p-5 space-y-4 text-xs">
+                {/* Farmer Job Summary & Preference Banner */}
+                <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 space-y-2">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="font-black text-slate-900 dark:text-white text-sm">
+                        {settlementModalBooking.equipmentTitle || settlementModalBooking.title || 'Agricultural Tractor'}
+                      </p>
+                      <p className="text-[11px] text-slate-500">
+                        {settlementModalBooking.acres || 2} {t('provider_hub.acres_unit', 'Acres')} • {settlementModalBooking.village || 'Field Sector'}
+                      </p>
+                    </div>
+                    <div className="text-right">
+                      <span className="text-[10px] uppercase font-bold text-slate-400 block">{t('provider_hub.total_agreed', 'Agreed Cost')}</span>
+                      <span className="text-base font-black text-emerald-600 dark:text-emerald-400 font-mono">₹{totalCost.toLocaleString('en-IN')}</span>
+                    </div>
+                  </div>
+
+                  {/* Upfront Farmer Preference Pill */}
+                  <div className="pt-2 border-t border-slate-200/80 dark:border-slate-800 flex items-center justify-between text-[11px]">
+                    <span className="text-slate-500 dark:text-slate-400 font-medium flex items-center gap-1">
+                      <span>💡</span>
+                      <span>{t('provider_hub.farmer_payment_preference', 'Farmer Requested Mode:')}</span>
+                    </span>
+                    <span className="px-2.5 py-0.5 rounded-full font-black text-[10px] bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">
+                      {farmerPref.includes('cash') ? '💵 Cash on Field' : farmerPref.includes('upi') ? '📱 UPI / QR Code' : '🔄 Flexible (Cash or UPI)'}
+                    </span>
+                  </div>
+                </div>
+
+                {/* Select Settlement Payment Mode (3 Options) */}
+                <div className="space-y-2">
+                  <label className="text-xs font-black text-slate-800 dark:text-slate-200 block">
+                    {t('provider_hub.choose_settlement_method', 'Select Field Settlement Method:')}
+                  </label>
+                  <div className="grid grid-cols-3 gap-2">
+                    {/* Mode 1: Cash */}
+                    <button
+                      type="button"
+                      onClick={() => { setSettlementMode('cash'); setSettlementAmount(totalCost); }}
+                      className={`p-3 rounded-2xl border text-center transition-all cursor-pointer relative ${
+                        settlementMode === 'cash'
+                          ? 'bg-emerald-50 dark:bg-emerald-950/70 border-emerald-500 text-emerald-900 dark:text-emerald-100 ring-2 ring-emerald-500/20 font-black shadow-xs'
+                          : 'bg-white dark:bg-slate-800/80 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 font-bold hover:bg-slate-100/80'
+                      }`}
+                    >
+                      <span className="text-xl block mb-1">💵</span>
+                      <span className="text-xs block leading-tight">{t('provider_hub.settle_mode_cash', 'Cash on Field')}</span>
+                      <span className="text-[9px] block text-slate-400 font-medium mt-0.5">{t('provider_hub.settle_cash_sub', 'Paper Notes')}</span>
+                    </button>
+
+                    {/* Mode 2: UPI QR Code */}
+                    <button
+                      type="button"
+                      onClick={() => { setSettlementMode('upi'); setSettlementAmount(totalCost); }}
+                      className={`p-3 rounded-2xl border text-center transition-all cursor-pointer relative ${
+                        settlementMode === 'upi'
+                          ? 'bg-indigo-50 dark:bg-indigo-950/70 border-indigo-500 text-indigo-900 dark:text-indigo-100 ring-2 ring-indigo-500/20 font-black shadow-xs'
+                          : 'bg-white dark:bg-slate-800/80 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 font-bold hover:bg-slate-100/80'
+                      }`}
+                    >
+                      <span className="text-xl block mb-1">📱</span>
+                      <span className="text-xs block leading-tight">{t('provider_hub.settle_mode_upi', 'UPI QR Code')}</span>
+                      <span className="text-[9px] block text-slate-400 font-medium mt-0.5">{t('provider_hub.settle_upi_sub', 'PhonePe / GPay')}</span>
+                    </button>
+
+                    {/* Mode 3: Partial Advance + Dues */}
+                    <button
+                      type="button"
+                      onClick={() => { setSettlementMode('partial'); setSettlementAdvance(Math.round(totalCost * 0.5)); }}
+                      className={`p-3 rounded-2xl border text-center transition-all cursor-pointer relative ${
+                        settlementMode === 'partial'
+                          ? 'bg-amber-50 dark:bg-amber-950/70 border-amber-500 text-amber-900 dark:text-amber-100 ring-2 ring-amber-500/20 font-black shadow-xs'
+                          : 'bg-white dark:bg-slate-800/80 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 font-bold hover:bg-slate-100/80'
+                      }`}
+                    >
+                      <span className="text-xl block mb-1">⚖️</span>
+                      <span className="text-xs block leading-tight">{t('provider_hub.settle_mode_partial', 'Partial + Due')}</span>
+                      <span className="text-[9px] block text-slate-400 font-medium mt-0.5">{t('provider_hub.settle_partial_sub', 'Khata Record')}</span>
+                    </button>
+                  </div>
+                </div>
+
+                {/* Option 1 Detail: Cash on Field */}
+                {settlementMode === 'cash' && (
+                  <div className="p-4 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 space-y-3">
+                    <div className="flex items-center gap-2">
+                      <span className="text-lg">💵</span>
+                      <div>
+                        <h4 className="font-black text-slate-900 dark:text-white text-xs">
+                          {t('provider_hub.cash_settlement_title', 'Confirm Cash Collected in Hand')}
+                        </h4>
+                        <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                          {t('provider_hub.cash_settlement_desc', 'Verify physical paper currency received from farmer before completing service.')}
+                        </p>
+                      </div>
+                    </div>
+                    <div>
+                      <label className="text-[11px] font-bold text-slate-700 dark:text-slate-300 block mb-1">
+                        {t('provider_hub.cash_amount_received', 'Amount Received (₹)')}
+                      </label>
+                      <input
+                        type="number"
+                        min="1"
+                        max={totalCost * 2}
+                        value={settlementAmount}
+                        onChange={(e) => setSettlementAmount(Number(e.target.value) || 0)}
+                        className="w-full px-3.5 py-2 rounded-xl border border-emerald-300 dark:border-emerald-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white font-black text-sm"
+                      />
+                    </div>
+                  </div>
+                )}
+
+                {/* Option 2 Detail: Dynamic UPI QR Code */}
+                {settlementMode === 'upi' && (
+                  <div className="p-4 rounded-2xl bg-indigo-50/70 dark:bg-slate-900/80 border border-indigo-200 dark:border-indigo-800 space-y-3">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <QrCode className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
+                        <h4 className="font-black text-slate-900 dark:text-white text-xs">
+                          {t('provider_hub.upi_qr_live', 'Live UPI Settlement QR')}
+                        </h4>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => playSmartSoundboxChime(settlementAmount)}
+                        className="px-2.5 py-1 rounded-lg bg-indigo-100 hover:bg-indigo-200 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-extrabold text-[10px] flex items-center gap-1 cursor-pointer transition-colors"
+                        title="Simulate 4-tone Smart Speaker soundbox chime"
+                      >
+                        <Volume2 className="w-3 h-3" />
+                        <span>{t('provider_hub.test_soundbox_btn', 'Soundbox Chime 🔔')}</span>
+                      </button>
+                    </div>
+
+                    <div className="flex flex-col sm:flex-row items-center gap-4 bg-white dark:bg-slate-950 p-4 rounded-2xl border border-slate-200 dark:border-slate-800">
+                      <div className="p-2.5 bg-white rounded-xl shadow-xs border border-slate-100 shrink-0">
+                        <QRCodeSVG
+                          value={upiString}
+                          size={130}
+                          level="M"
+                          includeMargin={false}
+                        />
+                      </div>
+                      <div className="space-y-2 w-full text-center sm:text-left">
+                        <div>
+                          <span className="text-[10px] uppercase font-bold text-slate-400 block">{t('provider_hub.upi_vpa_label', 'Provider UPI ID / VPA')}</span>
+                          <span className="font-mono font-black text-xs text-indigo-600 dark:text-indigo-400 break-all">{providerUpiId}</span>
+                        </div>
+                        <div>
+                          <span className="text-[10px] uppercase font-bold text-slate-400 block">{t('provider_hub.amount_to_receive', 'Amount to Scan')}</span>
+                          <span className="text-lg font-black text-emerald-600 dark:text-emerald-400 font-mono">₹{settlementAmount.toLocaleString('en-IN')}</span>
+                        </div>
+                        <div className="flex flex-wrap gap-1.5 pt-1 justify-center sm:justify-start">
+                          <a
+                            href={upiString}
+                            className="px-2 py-1 rounded-md bg-purple-600 hover:bg-purple-700 text-white font-black text-[10px] inline-flex items-center gap-1 shadow-xs"
+                          >
+                            <span>PhonePe</span>
+                          </a>
+                          <a
+                            href={upiString}
+                            className="px-2 py-1 rounded-md bg-sky-600 hover:bg-sky-700 text-white font-black text-[10px] inline-flex items-center gap-1 shadow-xs"
+                          >
+                            <span>GPay</span>
+                          </a>
+                          <a
+                            href={upiString}
+                            className="px-2 py-1 rounded-md bg-blue-600 hover:bg-blue-700 text-white font-black text-[10px] inline-flex items-center gap-1 shadow-xs"
+                          >
+                            <span>Paytm</span>
+                          </a>
+                          <a
+                            href={upiString}
+                            className="px-2 py-1 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white font-black text-[10px] inline-flex items-center gap-1 shadow-xs"
+                          >
+                            <span>BHIM</span>
+                          </a>
+                        </div>
+                      </div>
+                    </div>
+
+                    <label className="flex items-center gap-2 p-2.5 rounded-xl bg-indigo-50/50 dark:bg-indigo-950/40 border border-indigo-200/60 dark:border-indigo-900/60 cursor-pointer select-none">
+                      <input
+                        type="checkbox"
+                        checked={settlementUpiVerified}
+                        onChange={(e) => setSettlementUpiVerified(e.target.checked)}
+                        className="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 w-4 h-4 cursor-pointer"
+                      />
+                      <span className="text-[11px] font-bold text-slate-700 dark:text-slate-200">
+                        {t('provider_hub.confirm_upi_received', 'I confirmed payment credited to my bank / UPI app')}
+                      </span>
+                    </label>
+                  </div>
+                )}
+
+                {/* Option 3 Detail: Partial Advance + Balance Due */}
+                {settlementMode === 'partial' && (
+                  <div className="p-4 rounded-2xl bg-amber-50/70 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 space-y-3">
+                    <div className="flex items-center gap-2">
+                      <span className="text-lg">⚖️</span>
+                      <div>
+                        <h4 className="font-black text-slate-900 dark:text-white text-xs">
+                          {t('provider_hub.partial_settlement_title', 'Record Advance & Carry Forward Balance')}
+                        </h4>
+                        <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                          {t('provider_hub.partial_settlement_desc', 'Remaining balance will be tracked in Farm Khata and the provider ledger.')}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-3">
+                      <div>
+                        <label className="text-[11px] font-bold text-slate-700 dark:text-slate-300 block mb-1">
+                          {t('provider_hub.advance_received_label', 'Advance Paid (₹)')}
+                        </label>
+                        <input
+                          type="number"
+                          min="0"
+                          max={totalCost}
+                          value={settlementAdvance}
+                          onChange={(e) => setSettlementAdvance(Math.max(0, Math.min(totalCost, Number(e.target.value) || 0)))}
+                          className="w-full px-3 py-2 rounded-xl border border-amber-300 dark:border-amber-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white font-black text-sm"
+                        />
+                      </div>
+                      <div>
+                        <label className="text-[11px] font-bold text-slate-700 dark:text-slate-300 block mb-1">
+                          {t('provider_hub.balance_due_label', 'Balance Due (₹)')}
+                        </label>
+                        <div className="px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-rose-300 dark:border-rose-800 text-rose-600 dark:text-rose-400 font-black text-sm">
+                          ₹{calculatedBalanceDue.toLocaleString('en-IN')}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* Footer Actions */}
+              <div className="p-4 sm:p-5 border-t border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 flex items-center justify-between gap-3 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setSettlementModalBooking(null)}
+                  className="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold text-xs cursor-pointer transition-colors"
+                >
+                  {t('common.cancel', 'Cancel')}
+                </button>
+
+                <button
+                  type="button"
+                  disabled={updatingBookingId === bId || (settlementMode === 'upi' && !settlementUpiVerified)}
+                  onClick={() => handleConfirmJobSettlement(settlementModalBooking, settlementMode, settlementAmount, settlementAdvance)}
+                  className={`px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs flex items-center gap-2 shadow-md shadow-emerald-600/20 active:scale-95 transition-all cursor-pointer ${
+                    (updatingBookingId === bId || (settlementMode === 'upi' && !settlementUpiVerified)) ? 'opacity-50 cursor-not-allowed' : ''
+                  }`}
+                >
+                  {updatingBookingId === bId ? (
+                    <RefreshCw className="w-4 h-4 animate-spin" />
+                  ) : (
+                    <CheckCircle2 className="w-4 h-4" />
+                  )}
+                  <span>{t('provider_hub.confirm_settlement_btn', 'Confirm Settlement & Complete Service')}</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
 
       {/* ── DIGITAL RENTAL BILL & RECEIPT MODAL ── */}
       {receiptModalBooking && (
@@ -3652,6 +4313,17 @@ export default function ProviderDashboardPage() {
                   </div>
                   <span className="text-xl font-black text-emerald-700 dark:text-emerald-300 font-mono">
                     ₹{getBookingCost(receiptModalBooking).toLocaleString('en-IN')}
+                  </span>
+                </div>
+
+                {/* Payment Mode Stamp Badge */}
+                <div className="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700">
+                  <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">
+                    {t('provider_hub.settlement_mode_label', 'Settlement Mode')}
+                  </span>
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-black bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-200 border border-emerald-300 dark:border-emerald-700">
+                    <span>{String(receiptModalBooking.paymentMode || duesMap[String(receiptModalBooking.id || receiptModalBooking.bookingId)]?.paymentMode || '').includes('UPI') ? '📱' : '💵'}</span>
+                    <span>{receiptModalBooking.paymentMode || duesMap[String(receiptModalBooking.id || receiptModalBooking.bookingId)]?.paymentMode || t('provider_hub.paid_cash_field', 'Paid by Cash on Field')}</span>
                   </span>
                 </div>
 

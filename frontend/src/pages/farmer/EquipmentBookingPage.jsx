@@ -2439,7 +2439,7 @@ function BookEquipmentModal({ equipment, activeFarm, user, serviceLocation, isPr
 
   const [includeOperator, setIncludeOperator] = useState(true);
   const [includeDiesel, setIncludeDiesel] = useState(equipment.fuelIncluded);
-  const [paymentPreference, setPaymentPreference] = useState('Pay on Completion (UPI / Cash)');
+  const [paymentPreference, setPaymentPreference] = useState('flexible'); // 'cash' | 'upi' | 'flexible'
   const [specialInstructions, setSpecialInstructions] = useState('');
 
   // Live Pricing Calculation
@@ -2510,7 +2510,12 @@ function BookEquipmentModal({ equipment, activeFarm, user, serviceLocation, isPr
       includeOperator,
       includeDiesel,
       totalCost,
-      paymentMode: paymentPreference,
+      paymentPreference,
+      paymentMode: paymentPreference === 'cash'
+        ? t('equipment_hub.cash_on_field_val', 'Cash on Field')
+        : paymentPreference === 'upi'
+        ? t('equipment_hub.upi_val', 'UPI / Online Payment')
+        : t('equipment_hub.flexible_val', 'Flexible (Cash / UPI)'),
       specialInstructions,
       status: 'pending',
       createdAt: new Date().toISOString(),
@@ -2838,6 +2843,68 @@ function BookEquipmentModal({ equipment, activeFarm, user, serviceLocation, isPr
                 />
                 <span className="text-xs leading-snug">{t('equipment_hub.owner_provides_fuel', 'Machine Owner provides Fuel')}</span>
               </label>
+            </div>
+          </div>
+
+          {/* Section 3.5: Preferred Payment Method Selector */}
+          <div className="space-y-2 p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-800">
+            <div className="flex items-center justify-between">
+              <label className="text-xs font-black text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
+                <span>💳</span>
+                <span>{t('equipment_hub.payment_pref_title', 'Payment Method on Field')}</span>
+              </label>
+              <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-extrabold uppercase tracking-wider">
+                {t('equipment_hub.zero_commission', '0% Commission')}
+              </span>
+            </div>
+            <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
+              {t('equipment_hub.payment_pref_desc', 'Select how you would like to settle with the machinery operator upon completion:')}
+            </p>
+            <div className="grid grid-cols-3 gap-2 pt-1">
+              {/* Option 1: Cash on Field */}
+              <button
+                type="button"
+                onClick={() => setPaymentPreference('cash')}
+                className={`p-2.5 rounded-xl border text-center transition-all cursor-pointer relative ${
+                  paymentPreference === 'cash'
+                    ? 'bg-emerald-50 dark:bg-emerald-950/70 border-emerald-500 text-emerald-900 dark:text-emerald-100 ring-2 ring-emerald-500/20 font-black shadow-xs'
+                    : 'bg-white dark:bg-slate-800/80 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 font-bold hover:bg-slate-100/80 dark:hover:bg-slate-800'
+                }`}
+              >
+                <span className="text-lg block mb-0.5">💵</span>
+                <span className="text-xs block leading-tight">{t('equipment_hub.pay_cash', 'Cash on Field')}</span>
+                <span className="text-[9px] block text-slate-400 font-medium mt-0.5">{t('equipment_hub.pay_cash_sub', 'Paper Notes')}</span>
+              </button>
+
+              {/* Option 2: UPI / Online Payment */}
+              <button
+                type="button"
+                onClick={() => setPaymentPreference('upi')}
+                className={`p-2.5 rounded-xl border text-center transition-all cursor-pointer relative ${
+                  paymentPreference === 'upi'
+                    ? 'bg-emerald-50 dark:bg-emerald-950/70 border-emerald-500 text-emerald-900 dark:text-emerald-100 ring-2 ring-emerald-500/20 font-black shadow-xs'
+                    : 'bg-white dark:bg-slate-800/80 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 font-bold hover:bg-slate-100/80 dark:hover:bg-slate-800'
+                }`}
+              >
+                <span className="text-lg block mb-0.5">📱</span>
+                <span className="text-xs block leading-tight">{t('equipment_hub.pay_upi', 'UPI / QR Code')}</span>
+                <span className="text-[9px] block text-slate-400 font-medium mt-0.5">{t('equipment_hub.pay_upi_sub', 'GPay / PhonePe')}</span>
+              </button>
+
+              {/* Option 3: Flexible (Cash or UPI) */}
+              <button
+                type="button"
+                onClick={() => setPaymentPreference('flexible')}
+                className={`p-2.5 rounded-xl border text-center transition-all cursor-pointer relative ${
+                  paymentPreference === 'flexible'
+                    ? 'bg-emerald-50 dark:bg-emerald-950/70 border-emerald-500 text-emerald-900 dark:text-emerald-100 ring-2 ring-emerald-500/20 font-black shadow-xs'
+                    : 'bg-white dark:bg-slate-800/80 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 font-bold hover:bg-slate-100/80 dark:hover:bg-slate-800'
+                }`}
+              >
+                <span className="text-lg block mb-0.5">🔄</span>
+                <span className="text-xs block leading-tight">{t('equipment_hub.pay_flexible', 'Flexible')}</span>
+                <span className="text-[9px] block text-slate-400 font-medium mt-0.5">{t('equipment_hub.pay_flexible_sub', 'Cash or UPI')}</span>
+              </button>
             </div>
           </div>
 

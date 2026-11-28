@@ -12549,3 +12549,25 @@ Successfully implemented the approved 9 real-world upgrades across the Equipment
   - Added optimized multi-stage production Dockerfile at root utilizing `python:3.10-slim` with OpenCV C++ runtime dependencies (`libgl1`, `libglib2.0-0`), non-root system user (`appuser`), and fast `--prefer-binary` pip installation.
 - **Root Launcher Fallback (package.json):**
   - Added `"start": "python backend/run.py"` to root `package.json` to prevent crashes if any runner attempts Node start invocation.
+
+## [2026-11-28 20:00:00] - Equipment Provider Completion Settlement & Dedicated Screen Navigation Redesign
+- **Farmer Rental Booking Payment Preference Selector (EquipmentBookingPage.jsx):**
+  - Added interactive 3-card Payment Preference selector (Cash on Field, UPI / QR Code, Flexible) with 0% commission badge in BookEquipmentModal.
+  - Automatically transmits selected payment preference to backend and provider portal.
+- **Job Completion & Payment Settlement Modal (ProviderDashboardPage.jsx):**
+  - Upgraded the confirmed booking completion button into an interactive 'Complete & Settle' workflow.
+  - Added Job Completion & Payment Settlement Modal featuring:
+    1. Cash on Field (amount received input and physical paper note verification).
+    2. Dynamic UPI QR Code (QRCodeSVG rendering live upi:// URI, PhonePe/GPay/Paytm/BHIM direct app triggers, VPA display, and simulated 4-tone Web Audio Smart Soundbox chime C5-E5-G5-C6).
+    3. Partial Payment / Advance + Due (advance collected input, auto balance due calculation, and bi-directional Farm Khata ledger sync).
+    4. Upfront display of farmer's chosen payment preference.
+  - Added Payment Method Stamp Badge to official printable bill voucher ([MODE: CASH ON FIELD] / [MODE: INSTANT UPI ONLINE]).
+  - Enriched WhatsApp bill share template with payment method and settlement status.
+- **Dedicated Full-Screen Workstation Architecture (ProviderDashboardPage.jsx):**
+  - Structured provider portal after AdminPage.jsx architecture:
+    - Overview Hub (activeTab === 'overview'): Displays urgent pending orders action banner, 4 workstation gateway cards, and operational telemetry summary (Fleet Readiness, Jobs Completed, Net Pocket Profit).
+    - Dedicated Sub-Screens (activeTab !== 'overview'): Tapping any tab opens a dedicated full workstation view, hiding the cards grid and rendering top breadcrumb [← Back to Hub Overview], direct horizontal tab pill switcher, and bottom return buttons.
+- **8-Language Localization Suite (providerHubTranslations.js & equipmentHubTranslations.js):**
+  - Added 100% key parity across all 8 supported Indian languages (en, te, hi, ta, kn, ml, mr, or).
+- **Production Build Verification:**
+  - Built frontend with Vite (3,211 modules transformed in 19.74s, 0 errors).
