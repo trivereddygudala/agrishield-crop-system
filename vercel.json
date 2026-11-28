@@ -103,6 +103,22 @@
       "destination": "https://agrishield-worker-2.hostless.app/api/translate/:path*"
     },
     {
+      "source": "/api/v1/equipment/:path*",
+      "destination": "https://agrishield-crop-system.onrender.com/api/v1/equipment/:path*"
+    },
+    {
+      "source": "/api/equipment/:path*",
+      "destination": "https://agrishield-crop-system.onrender.com/api/equipment/:path*"
+    },
+    {
+      "source": "/api/v1/notifications/:path*",
+      "destination": "https://agrishield-crop-system.onrender.com/api/v1/notifications/:path*"
+    },
+    {
+      "source": "/api/notifications/:path*",
+      "destination": "https://agrishield-crop-system.onrender.com/api/notifications/:path*"
+    },
+    {
       "source": "/api/:path*",
       "destination": "https://agrishield-backend.hostless.app/api/:path*"
     },

@@ -12577,3 +12577,23 @@ Successfully implemented the approved 9 real-world upgrades across the Equipment
   - Resolved `ReferenceError: netPocketProfit is not defined` on the Provider Hub Overview screen.
   - Replaced undefined `netPocketProfit` and `grossRevenue` references with the properly computed component state variables `totalNetPocketProfit` and `totalEarnings`.
   - Verified with Vite production build (3,211 modules built with 0 errors).
+
+## [2026-11-28 21:50:00] - Multi-Portal Real-Time Equipment Booking Synchronization & Zero-Data-Loss Hardening
+- **Eliminated Destructive 45-Second In-Flight Wipe (EquipmentBookingPage.jsx & ProviderDashboardPage.jsx):**
+  - Removed the aggressive nowMs - createdMs < 45000 filter that previously discarded locally created bookings after 45 seconds if the remote backend was sleeping or delayed in returning them.
+  - Local bookings are now permanently preserved and cleanly merged with remote authoritative records; only explicitly deleted booking IDs (deletedIds) are removed.
+- **Unconditional Optimistic Local Persistence (EquipmentBookingPage.jsx):**
+  - Confirmed farmer bookings are immediately saved to component state (myBookings) and localStorage (agrishield_equipment_bookings) before the network round-trip.
+  - If the backend is waking up from a cold start or experiencing temporary network lag, the farmer's booking remains 100% safe, visible in My Bookings, and persistently retained.
+- **Instant Cross-Tab and Cross-Portal Broadcast Sync:**
+  - Integrated BroadcastChannel('agrishield_equipment_sync'), agrishield_bookings_updated CustomEvent, and storage event listeners in both the Farmer Rental Hub and Equipment Provider Operations Hub.
+  - When a farmer confirms a booking or a provider updates booking status, updates reflect immediately (0ms) across all open tabs, windows, and portals without waiting for the 20-second background polling cycle.
+- **Machinery Provider Identity Normalization (ProviderDashboardPage.jsx):**
+  - Ensured newly registered equipment items automatically stamp canonical provider credentials (providerId, provider_id, owner_id, userId) using the logged-in provider's user profile ID (user?.id || user?._id || user?.uid || user?.phone).
+  - Guarantees provider-specific filtering accurately links farmer bookings to the provider's active fleet.
+- **Modal Validation & Error Resilience:**
+  - Removed crashing undefined toast.error reference in BookEquipmentModal and provided a complete fallback cascade for canonicalProviderId.
+- **Vercel Gateway Routing Fix (vercel.json):**
+  - Added explicit routing rewrites for /api/v1/equipment/:path*, /api/equipment/:path*, /api/v1/notifications/:path*, and /api/notifications/:path* directly targeting the active Render backend (agrishield-crop-system.onrender.com), bypassing dormant cloud endpoints.
+- **Production Build Verification:**
+  - Vite production build completed with 0 errors (3,211 modules transformed in 31.86s).

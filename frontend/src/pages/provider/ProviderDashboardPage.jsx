@@ -1194,17 +1194,14 @@ export default function ProviderDashboardPage() {
             return !key.startsWith('BK-TEST-') && !deletedIds.has(key);
           });
 
-          // The remote server is authoritative for historical bookings across all mobile devices
-          // Preserve only recent in-flight bookings created locally in the last 45 seconds
-          const nowMs = Date.now();
-          const inFlight = local.filter(l => {
-            const key = String(l?.id || l?.bookingId || '');
-            if (deletedIds.has(key)) return false;
-            const createdMs = l?.createdAt ? new Date(l.createdAt).getTime() : 0;
-            return (nowMs - createdMs < 45000);
+          // Merge remote bookings with local bookings.
+          // NEVER purge local bookings after 45 seconds unless explicitly blacklisted in deletedIds!
+          const localPreserved = local.filter(l => {
+            const k = String(l?.id || l?.bookingId || l?._id || '');
+            return k && !deletedIds.has(k) && !k.startsWith('BK-TEST-');
           });
 
-          const merged = deduplicateBookings([...inFlight, ...remote], deletedIds);
+          const merged = deduplicateBookings([...remote, ...localPreserved], deletedIds);
           setBookingsList(merged);
           setBookingsError(null);
           try {
@@ -1229,29 +1226,54 @@ export default function ProviderDashboardPage() {
     }
   }, [getDeletedBookingIds, t]);
 
-  // Poll backend & listen to window/storage/visibility updates
+  // Multi-portal real-time synchronization (Storage, CustomEvent, BroadcastChannel & Polling)
   useEffect(() => {
     fetchProviderBookings();
+
+    const handleImmediateSync = () => {
+      try {
+        const deletedIds = getDeletedBookingIds();
+        const saved = localStorage.getItem('agrishield_equipment_bookings');
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed)) {
+            const clean = deduplicateBookings(parsed, deletedIds);
+            setBookingsList(clean);
+          }
+        }
+      } catch (_) {}
+      fetchProviderBookings(false);
+    };
+
     const interval = setInterval(() => {
       if (document.visibilityState !== 'visible') return;
       fetchProviderBookings(false);
-    }, 20000); // 20s multi-device sync with instant focus/storage/visibility revalidation
+    }, 20000); // 20s multi-device sync
+
     const handleRevalidateBookings = () => {
-      if (document.visibilityState === 'visible') fetchProviderBookings(false);
+      if (document.visibilityState === 'visible') handleImmediateSync();
     };
-    window.addEventListener('agrishield_bookings_updated', fetchProviderBookings);
-    window.addEventListener('storage', fetchProviderBookings);
-    window.addEventListener('focus', fetchProviderBookings);
+
+    let bc;
+    try {
+      bc = new BroadcastChannel('agrishield_equipment_sync');
+      bc.onmessage = () => handleImmediateSync();
+    } catch (_) {}
+
+    window.addEventListener('agrishield_bookings_updated', handleImmediateSync);
+    window.addEventListener('storage', handleImmediateSync);
+    window.addEventListener('focus', handleImmediateSync);
     document.addEventListener('visibilitychange', handleRevalidateBookings);
 
     return () => {
       clearInterval(interval);
-      window.removeEventListener('agrishield_bookings_updated', fetchProviderBookings);
-      window.removeEventListener('storage', fetchProviderBookings);
-      window.removeEventListener('focus', fetchProviderBookings);
+      try { if (bc) bc.close(); } catch (_) {}
+      window.removeEventListener('agrishield_bookings_updated', handleImmediateSync);
+      window.removeEventListener('storage', handleImmediateSync);
+      window.removeEventListener('focus', handleImmediateSync);
       document.removeEventListener('visibilitychange', handleRevalidateBookings);
     };
-  }, [fetchProviderBookings]);
+  }, [fetchProviderBookings, getDeletedBookingIds]);
 
   // Add Equipment Modal State
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
@@ -1325,8 +1347,13 @@ export default function ProviderDashboardPage() {
     }
 
     const machineId = `FL-${Date.now().toString().slice(-4)}`;
+    const effectiveProviderId = String(user?.id || user?._id || user?.uid || user?.phone || 'provider-default');
     const newMachine = {
       id: machineId,
+      providerId: effectiveProviderId,
+      provider_id: effectiveProviderId,
+      owner_id: effectiveProviderId,
+      userId: effectiveProviderId,
       title: newTitle.trim(),
       teluguTitle: newTitle.trim(),
       category: newCategory,
