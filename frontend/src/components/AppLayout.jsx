@@ -59,7 +59,8 @@ import {
   Truck,
   Calendar,
   Headphones,
-  ShieldAlert
+  ShieldAlert,
+  Fingerprint
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useFarm } from '../context/FarmContext';
@@ -70,6 +71,9 @@ import Breadcrumbs from './Breadcrumbs';
 import LogoutOverlay from './animations/LogoutOverlay';
 import { SUPPORTED_LANGUAGES } from '../data/languages';
 import { popDeviceNotification } from '../utils/deviceNotification';
+import CloudTelemetryPill from './common/CloudTelemetryPill';
+import { useCommandPalette } from '../hooks/useCommandPalette';
+import CommandPaletteModal from './common/CommandPaletteModal';
 
 // Import primitive UI helpers for backwards compatibility
 import {
@@ -230,6 +234,7 @@ export const Navbar = ({ sidebarOpen, setSidebarOpen }) => {
   const { user, logout, updateProfile } = useAuth();
   const { theme } = useNavbarTheme();
   const { hardwareMode } = useHardwareMode();
+  const { isOpen: isCmdOpen, open: openCmd, close: closeCmd } = useCommandPalette();
   const navigate = useNavigate();
   const location = useLocation();
   const { t, i18n } = useTranslation();
@@ -930,6 +935,9 @@ export const Navbar = ({ sidebarOpen, setSidebarOpen }) => {
                   )}
                 </div>
 
+                {/* Cloud Telemetry & Cold-Start Liveness Pill */}
+                <CloudTelemetryPill />
+
                 {/* Admin Panel Direct Access Badge Button - STRICTLY FOR ADMIN ONLY */}
                 {user?.role?.toLowerCase() === 'admin' && (
                   <Link
@@ -969,6 +977,31 @@ export const Navbar = ({ sidebarOpen, setSidebarOpen }) => {
                 </button>
 
                 {/* Language selector removed from navbar — users change language via Profile → Settings → Languages page */}
+
+                {/* Universal Omnibox / Command Palette Trigger (Desktop) */}
+                <button
+                  type="button"
+                  onClick={openCmd}
+                  className="hidden md:flex items-center gap-2 px-2.5 py-1.5 rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-800/40 text-slate-500 dark:text-slate-400 hover:border-emerald-400/80 dark:hover:border-emerald-700 hover:text-slate-900 dark:hover:text-slate-100 transition-all text-xs shadow-2xs cursor-pointer"
+                  title="Search or Jump to Screen (Ctrl + K)"
+                >
+                  <Search className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                  <span className="text-[11px] font-semibold text-slate-600 dark:text-slate-300">Quick Jump...</span>
+                  <kbd className="px-1.5 py-0.5 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-mono text-[9px] font-extrabold text-slate-400 dark:text-slate-500">
+                    Ctrl K
+                  </kbd>
+                </button>
+
+                {/* Universal Omnibox Trigger (Mobile) */}
+                <button
+                  type="button"
+                  onClick={openCmd}
+                  className="md:hidden p-2 min-w-[38px] min-h-[38px] flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition-colors cursor-pointer"
+                  title="Search / Omnibox (Ctrl+K)"
+                  aria-label="Open Omnibox"
+                >
+                  <Search className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                </button>
 
                 {/* Theme Dark / Light Toggle */}
                 <button
@@ -1128,16 +1161,23 @@ export const Navbar = ({ sidebarOpen, setSidebarOpen }) => {
                         </Link>
                       )}
 
-                      {user?.role?.toLowerCase() !== 'equipment_provider' && (
-                        <Link
-                          to="/settings"
-                          onClick={() => setUserMenuOpen(false)}
-                          className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
-                        >
-                          <SettingsIcon className="w-3.5 h-3.5 text-slate-400" />
-                          <span>{t('nav.settings', 'Settings')}</span>
-                        </Link>
-                      )}
+                      <Link
+                        to="/settings"
+                        onClick={() => setUserMenuOpen(false)}
+                        className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
+                      >
+                        <SettingsIcon className="w-3.5 h-3.5 text-slate-400" />
+                        <span>{t('nav.settings', 'Settings')}</span>
+                      </Link>
+
+                      <Link
+                        to="/settings"
+                        onClick={() => setUserMenuOpen(false)}
+                        className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 transition-colors"
+                      >
+                        <Fingerprint className="w-3.5 h-3.5 text-emerald-500" />
+                        <span>{t('nav.passkey_biometrics', '1-Tap Passkeys & Biometrics')}</span>
+                      </Link>
 
                       {(user?.role?.toLowerCase() === 'admin') && (
                         <Link
@@ -1212,6 +1252,9 @@ export const Navbar = ({ sidebarOpen, setSidebarOpen }) => {
             </motion.div>
           )}
         </AnimatePresence>
+
+        {/* Universal Omnibox & Command Palette Modal (Ctrl + K) */}
+        <CommandPaletteModal isOpen={isCmdOpen} onClose={closeCmd} />
       </header>
     </>
   );

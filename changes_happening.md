@@ -12649,3 +12649,16 @@ eg.update().
 - **ReferenceError netPocketProfit Resolution Verification:**
   - Verified ProviderDashboardPage.jsx has 0 references to undeclared 
 etPocketProfit (fully resolved to 	otalNetPocketProfit).
+
+## [2026-11-29 21:50:40] - Implement Phase 1 Upgrades (Omnibox, Cloud Telemetry, Passkeys)
+- **Universal Command Palette & Omnibox (Upgrade 1):**
+  - Created rontend/src/hooks/useCommandPalette.js with global keyboard shortcut (Ctrl + K / Cmd + K), event bus, and touch modal handlers.
+  - Built rontend/src/components/common/CommandPaletteModal.jsx indexing 40+ screens, agricultural actions (leaf scan, equipment hire, fleet fuel log, mandi rates), and multilingual keyword search.
+  - Added desktop quick-jump search pill and mobile search trigger icon to AppLayout.jsx.
+- **Real-Time Cloud Telemetry & Cold-Start Liveness Pill (Upgrade 9):**
+  - Enhanced rontend/src/services/keepAlive.js with precise round-trip latency (performance.now()), status tracking (connected, warming, offline), and event dispatch.
+  - Built rontend/src/hooks/useCloudTelemetry.js and rontend/src/components/common/CloudTelemetryPill.jsx displaying live ping (🟢 42ms | Cloud), cold-start countdown (🟡 Waking Cloud (~15s)), and offline indicator.
+  - Mounted telemetry pill in AppLayout.jsx top navbar.
+- **Passkeys & Biometric Integration & Audit (Upgrade 10):**
+  - Audited existing iometricAuth.js and FarmerBiometricModal.jsx functionality.
+  - Added direct 1-tap **Passkeys & Biometrics** shortcut to profile dropdown across all roles (farmer, equipment provider, admin).
