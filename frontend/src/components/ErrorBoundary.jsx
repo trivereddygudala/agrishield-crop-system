@@ -43,9 +43,25 @@ class ErrorBoundary extends React.Component {
     );
   };
 
+  handleHardRefresh = async () => {
+    try {
+      if ('caches' in window) {
+        const keys = await caches.keys();
+        await Promise.all(keys.map((k) => caches.delete(k)));
+      }
+      if ('serviceWorker' in navigator) {
+        const regs = await navigator.serviceWorker.getRegistrations();
+        for (const reg of regs) {
+          await reg.update();
+        }
+      }
+    } catch (_) {}
+    window.location.reload();
+  };
+
   handleRetry = () => {
     if (this.isChunkMismatch()) {
-      window.location.reload();
+      this.handleHardRefresh();
       return;
     }
     this.setState({ hasError: false, error: null, errorInfo: null });
@@ -88,7 +104,7 @@ class ErrorBoundary extends React.Component {
             <div className="flex items-center justify-center gap-3 pt-2">
               <Button 
                 variant="primary" 
-                onClick={() => window.location.reload()} 
+                onClick={this.handleHardRefresh} 
                 leftIcon={<RefreshCw className="w-4 h-4" />}
               >
                 {isChunkError ? 'Refresh & Update App' : 'Try Again'}

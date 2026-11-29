@@ -12637,3 +12637,15 @@ Successfully implemented the approved 9 real-world upgrades across the Equipment
   - Upgraded `useSpeechReader.js` with automated fallback: if primary streaming voice encounters network timeout or interruption, it automatically fails over to `/api/v1/speech/tts` before falling back to local browser speech.
 - **Production Build Verification:**
   - Built production bundle with Vite: 3,211 modules transformed with 0 errors in 46.80s.
+
+## [2026-11-29 21:00:52] - Fix Stale PWA Cache & Hard-Reload ErrorBoundary Protocol
+- **Service Worker Cache Invalidation (firebase-messaging-sw.js & sw.js):**
+  - Bumped CACHE_NAME to grishield-static-v3 and grishield-v304-live.
+  - Automatically evicts legacy caches (such as obsolete chunks from earlier builds) upon SW activation.
+- **ErrorBoundary Hard-Refresh Recovery (ErrorBoundary.jsx):**
+  - Replaced soft window.location.reload() with asynchronous caches.delete() of all registered CacheStorage entries and 
+eg.update().
+  - Tapping 'Try Again' or 'Refresh & Update App' now forcefully wipes stale chunks on mobile browsers and fetches the newest server assets directly.
+- **ReferenceError netPocketProfit Resolution Verification:**
+  - Verified ProviderDashboardPage.jsx has 0 references to undeclared 
+etPocketProfit (fully resolved to 	otalNetPocketProfit).
