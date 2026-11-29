@@ -103,6 +103,78 @@
       "destination": "https://agrishield-worker-2.hostless.app/api/translate/:path*"
     },
     {
+      "source": "/weather/:path*",
+      "destination": "https://agrishield-crop-system.onrender.com/weather/:path*"
+    },
+    {
+      "source": "/api/weather/:path*",
+      "destination": "https://agrishield-crop-system.onrender.com/api/weather/:path*"
+    },
+    {
+      "source": "/api/v1/weather/:path*",
+      "destination": "https://agrishield-crop-system.onrender.com/api/v1/weather/:path*"
+    },
+    {
+      "source": "/api/predict-batch",
+      "destination": "https://agrishield-backend.hostless.app/api/predict-batch"
+    },
+    {
+      "source": "/api/v1/predict-batch",
+      "destination": "https://agrishield-backend.hostless.app/api/v1/predict-batch"
+    },
+    {
+      "source": "/api/v1/speech/:path*",
+      "destination": "https://agrishield-worker-1.hostless.app/api/speech/:path*"
+    },
+    {
+      "source": "/api/v1/market/:path*",
+      "destination": "https://agrishield-worker-1.hostless.app/api/market/:path*"
+    },
+    {
+      "source": "/api/v1/crop-advisor/:path*",
+      "destination": "https://agrishield-worker-1.hostless.app/api/crop-advisor/:path*"
+    },
+    {
+      "source": "/api/v1/action-center/:path*",
+      "destination": "https://agrishield-worker-1.hostless.app/api/action-center/:path*"
+    },
+    {
+      "source": "/api/v1/farmer/actions/:path*",
+      "destination": "https://agrishield-worker-1.hostless.app/api/farmer/actions/:path*"
+    },
+    {
+      "source": "/api/v1/iot/:path*",
+      "destination": "https://agrishield-worker-1.hostless.app/api/iot/:path*"
+    },
+    {
+      "source": "/api/v1/devices/:path*",
+      "destination": "https://agrishield-worker-1.hostless.app/api/devices/:path*"
+    },
+    {
+      "source": "/api/v1/firmware/:path*",
+      "destination": "https://agrishield-crop-system.onrender.com/api/v1/firmware/:path*"
+    },
+    {
+      "source": "/api/firmware/:path*",
+      "destination": "https://agrishield-crop-system.onrender.com/api/firmware/:path*"
+    },
+    {
+      "source": "/api/v1/farms/:path*",
+      "destination": "https://agrishield-crop-system.onrender.com/api/v1/farms/:path*"
+    },
+    {
+      "source": "/api/farms/:path*",
+      "destination": "https://agrishield-crop-system.onrender.com/api/farms/:path*"
+    },
+    {
+      "source": "/api/v1/sync/:path*",
+      "destination": "https://agrishield-crop-system.onrender.com/api/v1/sync/:path*"
+    },
+    {
+      "source": "/api/sync/:path*",
+      "destination": "https://agrishield-crop-system.onrender.com/api/sync/:path*"
+    },
+    {
       "source": "/api/v1/equipment/:path*",
       "destination": "https://agrishield-crop-system.onrender.com/api/v1/equipment/:path*"
     },

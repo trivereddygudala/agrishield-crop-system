@@ -33,10 +33,17 @@ export default function NearbyFieldsRadar({
   const fetchRadar = useCallback(async (isManual = false) => {
     if (isManual) setRefreshing(true);
     try {
-      const res = await API.get(`/farms/${farmId}/nearby-radar`, {
-        params: { radius_km: radiusKm, lat: centerLat, lng: centerLng }
-      });
-      if (res.data) {
+      let res;
+      try {
+        res = await API.get(`/api/farms/${farmId}/nearby-radar`, {
+          params: { radius_km: radiusKm, lat: centerLat, lng: centerLng }
+        });
+      } catch (apiErr) {
+        res = await API.get(`/farms/${farmId}/nearby-radar`, {
+          params: { radius_km: radiusKm, lat: centerLat, lng: centerLng }
+        });
+      }
+      if (res?.data) {
         setRadarData(res.data);
       }
     } catch (err) {

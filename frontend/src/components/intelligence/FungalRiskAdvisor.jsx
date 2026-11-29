@@ -19,8 +19,13 @@ export default function FungalRiskAdvisor({ compact = false }) {
   useEffect(() => {
     const fetchWeather = async () => {
       try {
-        const res = await API.get('/weather/current');
-        if (res.data && res.data.main) {
+        let res;
+        try {
+          res = await API.get('/api/weather/current');
+        } catch (_) {
+          res = await API.get('/weather/current');
+        }
+        if (res?.data && res.data.main) {
           setWeatherData({
             temp: Math.round(res.data.main.temp),
             humidity: res.data.main.humidity,

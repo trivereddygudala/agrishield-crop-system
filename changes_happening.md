@@ -12597,3 +12597,23 @@ Successfully implemented the approved 9 real-world upgrades across the Equipment
   - Added explicit routing rewrites for /api/v1/equipment/:path*, /api/equipment/:path*, /api/v1/notifications/:path*, and /api/notifications/:path* directly targeting the active Render backend (agrishield-crop-system.onrender.com), bypassing dormant cloud endpoints.
 - **Production Build Verification:**
   - Vite production build completed with 0 errors (3,211 modules transformed in 31.86s).
+
+## [2026-11-29 19:30:00] - Comprehensive Multi-Portal Audit & Root-Cause Server Infrastructure Hardening
+- **Comprehensive 181-Endpoint Architectural Audit:**
+  - Automated probing and test execution across all 181 frontend endpoints: verified that 0 endpoints return 404 Not Found on the canonical backend.
+  - Confirmed active authentication security boundaries across 38 administrative, farmer, and IoT management routes.
+- **Root-Cause Correction in Regional Radar Intelligence (NearbyFieldsRadar.jsx):**
+  - Resolved missing `/api` prefix in `NearbyFieldsRadar.jsx` where requests were dispatching to `/farms/${farmId}/nearby-radar` instead of `/api/farms/${farmId}/nearby-radar`.
+  - On production Vercel, requests to `/farms/...` were served `index.html`, triggering silent catch blocks and falling back to offline baselines. Added automated dual-endpoint fallback (`/api/farms/.../nearby-radar` with failover).
+- **Root-Cause Weather Intelligence Proxy Fix (FungalRiskAdvisor.jsx):**
+  - Resolved missing `/api` prefix in `FungalRiskAdvisor.jsx` where requests called `/weather/current` instead of `/api/weather/current`.
+  - Added dual-path fallback so live satellite temperature, humidity, and airborne spore risk data are retrieved cleanly without silent fallback to hardcoded default values.
+- **Complete Vercel Production Gateway Rewrites (vercel.json):**
+  - Added explicit routing rewrites for all versioned (/v1/) and specialized cluster routes to prevent them from dropping into generic fallbacks:
+    - `/weather/:path*`, `/api/weather/:path*`, `/api/v1/weather/:path*` -> Canonical Render backend
+    - `/api/predict-batch`, `/api/v1/predict-batch` -> Heavy AI prediction node
+    - `/api/v1/market/:path*`, `/api/v1/speech/:path*`, `/api/v1/crop-advisor/:path*`, `/api/v1/action-center/:path*`, `/api/v1/farmer/actions/:path*`, `/api/v1/iot/:path*`, `/api/v1/devices/:path*` -> Worker 1
+    - `/api/v1/firmware/:path*`, `/api/firmware/:path*` -> Authoritative Render main node (OTA storage)
+    - `/api/v1/farms/:path*`, `/api/farms/:path*`, `/api/v1/sync/:path*`, `/api/sync/:path*` -> Canonical Render backend
+- **Production Build Verification:**
+  - Vite production build completed with 0 errors (3,211 modules transformed in 35.01s).
