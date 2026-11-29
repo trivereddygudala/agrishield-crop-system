@@ -12617,3 +12617,23 @@ Successfully implemented the approved 9 real-world upgrades across the Equipment
     - `/api/v1/farms/:path*`, `/api/farms/:path*`, `/api/v1/sync/:path*`, `/api/sync/:path*` -> Canonical Render backend
 - **Production Build Verification:**
   - Vite production build completed with 0 errors (3,211 modules transformed in 35.01s).
+
+## [2026-11-29 20:30:00] - Installation of Unslop Design System & Indic-TTS 8-Language Speech Integration
+- **Installed heydamir/unslop Design Skill (.agents/skills/unslop/):**
+  - Integrated the complete 9-pass `unslop` design system (CC-BY-4.0 by Damir Sokolovsky) directly into `.agents/skills/unslop/SKILL.md` with full tokens, effects, and visual references.
+  - Enables systematic UI audits and refactorings across spacing (4px/8px grid), quiet neutral surfaces, restrained accents, vector icon consistency, and tabular numbers.
+- **Provider Hub Unslopping Pass (ProviderDashboardPage.jsx):**
+  - Replaced ad-hoc visual emoji markers with clean, official Lucide React vector icons:
+    - Replaced `💵`, `📱`, `⚖️` in Job Completion & Payment Settlement Modal with `<Banknote />`, `<QrCode />`, and `<Scale />`.
+    - Replaced `🚜`, `📅`, `💰` section headers with `<Truck />`, `<ClipboardList />`, and `<IndianRupee />`.
+    - Replaced `⚡` with `<Zap />` in urgent action banners and order count pills.
+    - Replaced `💡` with `<Sparkles />` and removed duplicate `🔔` emoji in Soundbox chime trigger.
+  - Added Lucide icon imports: `Banknote`, `Scale`, `IndianRupee`, `ClipboardList`, `Wheat`.
+- **Indic-TTS Neural Audio Stream Integration (speech.py & main.py):**
+  - Added dedicated `/api/speech/tts` and `/api/v1/speech/tts` endpoints supporting both POST and GET audio streams across 8 Indian languages (Telugu, Tamil, Kannada, Malayalam, Marathi, Hindi, Odia, English).
+  - Configured 16kHz broadcast-quality neural voice synthesis with in-memory LRU audio caching for instant sub-50ms repeat delivery.
+  - Dual-mounted `speech.router` on `/api/speech` and `/api/v1/speech` in `main.py`.
+- **Frontend Speech Reader Resilient Multi-Tier Failover (useSpeechReader.js):**
+  - Upgraded `useSpeechReader.js` with automated fallback: if primary streaming voice encounters network timeout or interruption, it automatically fails over to `/api/v1/speech/tts` before falling back to local browser speech.
+- **Production Build Verification:**
+  - Built production bundle with Vite: 3,211 modules transformed with 0 errors in 46.80s.

@@ -261,9 +261,26 @@ export const useSpeechReader = () => {
       };
 
       audio.onerror = (err) => {
-        console.warn('Server neural voice stream unavailable, falling back to local speech:', err);
-        audioRef.current = null;
-        playBrowserSpeech(cleanText, targetId, targetLang, targetRate || 1.0);
+        console.warn('Primary speech stream unavailable, trying Indic-TTS fallback:', err);
+        try {
+          const fallbackUrl = `/api/v1/speech/tts?lang=${encodeURIComponent(primaryCode)}&text=${encodeURIComponent(cleanText)}&rate=${encodeURIComponent(rateStr)}&gender=male`;
+          const fbAudio = new Audio(fallbackUrl);
+          fbAudio.preload = 'auto';
+          audioRef.current = fbAudio;
+          fbAudio.onplay = () => { setSpeakingId(targetId); setIsPaused(false); };
+          fbAudio.onended = () => { setSpeakingId(null); setIsPaused(false); audioRef.current = null; };
+          fbAudio.onerror = () => {
+            audioRef.current = null;
+            playBrowserSpeech(cleanText, targetId, targetLang, targetRate || 1.0);
+          };
+          fbAudio.play().catch(() => {
+            audioRef.current = null;
+            playBrowserSpeech(cleanText, targetId, targetLang, targetRate || 1.0);
+          });
+        } catch (_) {
+          audioRef.current = null;
+          playBrowserSpeech(cleanText, targetId, targetLang, targetRate || 1.0);
+        }
       };
 
       const playPromise = audio.play();

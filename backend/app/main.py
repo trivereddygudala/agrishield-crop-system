@@ -335,6 +335,7 @@ app.include_router(support.router)
 if hasattr(support, "support_v1_router"):
     app.include_router(support.support_v1_router)
 app.include_router(speech.router)
+app.include_router(speech.router, prefix="/api/v1")
 
 # 3. Dual-Mount Dedicated Domain Routers (/api/v1/* AND /api/*) for Zero-Error Compatibility
 # Master Cross-Device Data Sync & Deletions Router

@@ -241,6 +241,20 @@ async def synthesize_speech_get(
         }
     )
 
+@router.post("/tts", summary="Indic Speech Synthesis Post (Verba-TTS / Indic Neural)")
+async def tts_endpoint_post(payload: SpeechSynthesizeRequest):
+    return await synthesize_speech_post(payload)
+
+@router.get("/tts", summary="Indic Speech Synthesis Stream (Verba-TTS / Indic Neural)")
+async def tts_endpoint_get(
+    text: str = Query(..., description="Text to speak aloud"),
+    lang: str = Query("te", description="Language code (te, ta, kn, ml, mr, hi, or, en)"),
+    gender: Optional[str] = Query("male", description="Voice gender (female/male)"),
+    rate: Optional[str] = Query("+0%", description="Speaking rate delta"),
+    pitch: Optional[str] = Query("+0Hz", description="Pitch delta")
+):
+    return await synthesize_speech_get(text=text, lang=lang, gender=gender, rate=rate, pitch=pitch)
+
 @router.get("/voices", summary="List Available Neural Voices")
 async def list_voices():
     """Returns all available regional language neural voices configured for AgriShield."""

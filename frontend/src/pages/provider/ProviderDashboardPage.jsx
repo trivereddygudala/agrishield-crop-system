@@ -53,7 +53,12 @@ import {
   Edit3,
   CloudRain,
   Shield,
-  Volume2
+  Volume2,
+  Banknote,
+  Scale,
+  IndianRupee,
+  ClipboardList,
+  Wheat
 } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
@@ -2175,7 +2180,7 @@ export default function ProviderDashboardPage() {
                 </div>
                 <div>
                   <h4 className="text-sm font-black text-slate-900 dark:text-white flex items-center gap-2">
-                    <span>⚡</span>
+                    <Zap className="w-4 h-4 text-amber-500 fill-amber-500 shrink-0" />
                     <span>{t('provider_hub.urgent_orders_banner', 'You have {{count}} pending farmer booking(s) waiting for response!', { count: pendingOrdersCount })}</span>
                   </h4>
                   <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5">
@@ -2287,8 +2292,9 @@ export default function ProviderDashboardPage() {
 
           <div className="flex items-center gap-2 pt-3 border-t border-slate-100 dark:border-slate-800/80">
             {pendingOrdersCount > 0 ? (
-              <span className="px-2.5 py-1 rounded-xl text-xs font-black bg-amber-400 text-amber-950 border border-amber-300 animate-pulse">
-                ⚡ {pendingOrdersCount} {t('provider_hub.action_required', 'Action Required')}
+              <span className="px-2.5 py-1 rounded-xl text-xs font-black bg-amber-400 text-amber-950 border border-amber-300 inline-flex items-center gap-1 shadow-xs">
+                <Zap className="w-3.5 h-3.5 fill-amber-950 text-amber-950 shrink-0" />
+                <span>{pendingOrdersCount} {t('provider_hub.action_required', 'Action Required')}</span>
               </span>
             ) : (
               <span className="px-2.5 py-1 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
@@ -2566,7 +2572,7 @@ export default function ProviderDashboardPage() {
                 <span>{t('provider_hub.machinery_fleet_tab', 'Machinery Fleet')}</span>
               </div>
               <h2 className="text-lg font-black text-slate-900 dark:text-white flex items-center gap-2">
-                <span>🚜</span>
+                <Truck className="w-5 h-5 text-indigo-600 dark:text-indigo-400 shrink-0" />
                 <span>{t('provider_hub.active_inventory_title', 'Active Machinery Inventory')}</span>
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
@@ -2870,7 +2876,7 @@ export default function ProviderDashboardPage() {
                 <span>{t('provider_hub.booking_orders_tab', 'Booking Orders')}</span>
               </div>
               <h2 className="text-lg font-black text-slate-900 dark:text-white flex items-center gap-2">
-                <span>📅</span>
+                <ClipboardList className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0" />
                 <span>{t('provider_hub.farmer_requests_title', 'Farmer Rental Booking Orders')}</span>
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
@@ -2879,8 +2885,9 @@ export default function ProviderDashboardPage() {
             </div>
             <div className="flex items-center gap-2">
               {pendingOrdersCount > 0 && (
-                <span className="px-3 py-1.5 rounded-2xl text-xs font-black bg-amber-400 text-amber-950 border border-amber-300 animate-pulse">
-                  ⚡ {pendingOrdersCount} {t('provider_hub.action_required', 'Action Required')}
+                <span className="px-3 py-1.5 rounded-2xl text-xs font-black bg-amber-400 text-amber-950 border border-amber-300 inline-flex items-center gap-1 shadow-xs">
+                  <Zap className="w-3.5 h-3.5 fill-amber-950 text-amber-950 shrink-0" />
+                  <span>{pendingOrdersCount} {t('provider_hub.action_required', 'Action Required')}</span>
                 </span>
               )}
               <span className="px-3 py-1.5 rounded-2xl text-xs font-bold bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
@@ -3675,7 +3682,7 @@ export default function ProviderDashboardPage() {
                   <span>{t('provider_hub.earnings_ledger_tab', 'Earnings & Ledger')}</span>
                 </div>
                 <h2 className="text-lg font-black text-slate-900 dark:text-white flex items-center gap-2">
-                  <span>💰</span>
+                  <IndianRupee className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" />
                   <span>{t('provider_hub.earnings_title', 'Direct Payout & Settled Ledger')}</span>
                 </h2>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
@@ -3978,8 +3985,8 @@ export default function ProviderDashboardPage() {
 
                   {/* Upfront Farmer Preference Pill */}
                   <div className="pt-2 border-t border-slate-200/80 dark:border-slate-800 flex items-center justify-between text-[11px]">
-                    <span className="text-slate-500 dark:text-slate-400 font-medium flex items-center gap-1">
-                      <span>💡</span>
+                    <span className="text-slate-500 dark:text-slate-400 font-medium flex items-center gap-1.5">
+                      <Sparkles className="w-3.5 h-3.5 text-amber-500 fill-amber-500 shrink-0" />
                       <span>{t('provider_hub.farmer_payment_preference', 'Farmer Requested Mode:')}</span>
                     </span>
                     <span className="px-2.5 py-0.5 rounded-full font-black text-[10px] bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">
@@ -4004,8 +4011,8 @@ export default function ProviderDashboardPage() {
                           : 'bg-white dark:bg-slate-800/80 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 font-bold hover:bg-slate-100/80'
                       }`}
                     >
-                      <span className="text-xl block mb-1">💵</span>
-                      <span className="text-xs block leading-tight">{t('provider_hub.settle_mode_cash', 'Cash on Field')}</span>
+                      <Banknote className="w-6 h-6 mx-auto mb-1.5 text-emerald-600 dark:text-emerald-400" />
+                      <span className="text-xs block font-bold leading-tight">{t('provider_hub.settle_mode_cash', 'Cash on Field')}</span>
                       <span className="text-[9px] block text-slate-400 font-medium mt-0.5">{t('provider_hub.settle_cash_sub', 'Paper Notes')}</span>
                     </button>
 
@@ -4019,8 +4026,8 @@ export default function ProviderDashboardPage() {
                           : 'bg-white dark:bg-slate-800/80 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 font-bold hover:bg-slate-100/80'
                       }`}
                     >
-                      <span className="text-xl block mb-1">📱</span>
-                      <span className="text-xs block leading-tight">{t('provider_hub.settle_mode_upi', 'UPI QR Code')}</span>
+                      <QrCode className="w-6 h-6 mx-auto mb-1.5 text-indigo-600 dark:text-indigo-400" />
+                      <span className="text-xs block font-bold leading-tight">{t('provider_hub.settle_mode_upi', 'UPI QR Code')}</span>
                       <span className="text-[9px] block text-slate-400 font-medium mt-0.5">{t('provider_hub.settle_upi_sub', 'PhonePe / GPay')}</span>
                     </button>
 
@@ -4034,8 +4041,8 @@ export default function ProviderDashboardPage() {
                           : 'bg-white dark:bg-slate-800/80 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 font-bold hover:bg-slate-100/80'
                       }`}
                     >
-                      <span className="text-xl block mb-1">⚖️</span>
-                      <span className="text-xs block leading-tight">{t('provider_hub.settle_mode_partial', 'Partial + Due')}</span>
+                      <Scale className="w-6 h-6 mx-auto mb-1.5 text-amber-600 dark:text-amber-400" />
+                      <span className="text-xs block font-bold leading-tight">{t('provider_hub.settle_mode_partial', 'Partial + Due')}</span>
                       <span className="text-[9px] block text-slate-400 font-medium mt-0.5">{t('provider_hub.settle_partial_sub', 'Khata Record')}</span>
                     </button>
                   </div>
@@ -4045,7 +4052,7 @@ export default function ProviderDashboardPage() {
                 {settlementMode === 'cash' && (
                   <div className="p-4 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 space-y-3">
                     <div className="flex items-center gap-2">
-                      <span className="text-lg">💵</span>
+                      <Banknote className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" />
                       <div>
                         <h4 className="font-black text-slate-900 dark:text-white text-xs">
                           {t('provider_hub.cash_settlement_title', 'Confirm Cash Collected in Hand')}
@@ -4088,7 +4095,7 @@ export default function ProviderDashboardPage() {
                         title="Simulate 4-tone Smart Speaker soundbox chime"
                       >
                         <Volume2 className="w-3 h-3" />
-                        <span>{t('provider_hub.test_soundbox_btn', 'Soundbox Chime 🔔')}</span>
+                        <span>{t('provider_hub.test_soundbox_btn', 'Soundbox Chime')}</span>
                       </button>
                     </div>
 
@@ -4157,7 +4164,7 @@ export default function ProviderDashboardPage() {
                 {settlementMode === 'partial' && (
                   <div className="p-4 rounded-2xl bg-amber-50/70 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 space-y-3">
                     <div className="flex items-center gap-2">
-                      <span className="text-lg">⚖️</span>
+                      <Scale className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0" />
                       <div>
                         <h4 className="font-black text-slate-900 dark:text-white text-xs">
                           {t('provider_hub.partial_settlement_title', 'Record Advance & Carry Forward Balance')}
@@ -4261,7 +4268,7 @@ export default function ProviderDashboardPage() {
                 {/* Voucher Branding Header */}
                 <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800">
                   <div className="flex items-center gap-2">
-                    <span className="text-xl">🚜</span>
+                    <Truck className="w-5 h-5 text-indigo-600 dark:text-indigo-400 shrink-0" />
                     <div>
                       <span className="font-black text-slate-900 dark:text-white text-sm tracking-tight block">
                         {t('provider_hub.farm_mechanization_network', 'AGRISHIELD FARM MECHANIZATION')}
@@ -4455,7 +4462,8 @@ export default function ProviderDashboardPage() {
                             href={upiString}
                             className="inline-flex items-center justify-center gap-1.5 w-full px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-bold shadow-sm transition-all active:scale-95 cursor-pointer text-center"
                           >
-                            <span>📱 {t('provider_hub.open_upi_app', 'Open UPI App (Mobile Pay)')} (₹{payableAmount.toLocaleString('en-IN')})</span>
+                            <QrCode className="w-3.5 h-3.5 shrink-0" />
+                            <span>{t('provider_hub.open_upi_app', 'Open UPI App (Mobile Pay)')} (₹{payableAmount.toLocaleString('en-IN')})</span>
                           </a>
 
                           <div className="flex items-center justify-center sm:justify-start gap-1.5 text-[9px] text-slate-400 font-bold">
