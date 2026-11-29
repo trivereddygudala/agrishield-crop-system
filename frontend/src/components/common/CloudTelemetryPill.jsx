@@ -2,10 +2,12 @@ import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Activity, RefreshCw, Zap, WifiOff, Cloud } from 'lucide-react';
 import { useCloudTelemetry } from '../../hooks/useCloudTelemetry';
+import { useOfflineOutbox } from '../../hooks/useOfflineOutbox';
 
 export default function CloudTelemetryPill({ className = '' }) {
   const { t } = useTranslation();
   const { status, latencyMs, isWarming, warmingStartedAt, isRefreshing, refreshLiveness } = useCloudTelemetry();
+  const { pendingCount, flushNow, isSyncing } = useOfflineOutbox();
   const [countdown, setCountdown] = useState(20);
 
   // Warmup countdown timer (typically Render free tier takes ~15-25 seconds to spin up)
@@ -77,6 +79,20 @@ export default function CloudTelemetryPill({ className = '' }) {
       <span className="text-slate-400 dark:text-slate-500 font-normal hidden md:inline">
         | Cloud
       </span>
+
+      {pendingCount > 0 && (
+        <span
+          onClick={(e) => {
+            e.stopPropagation();
+            flushNow();
+          }}
+          className="ml-0.5 inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-amber-500 text-white text-[10px] font-black uppercase tracking-wider animate-pulse hover:bg-amber-600 cursor-pointer"
+          title={`${pendingCount} offline actions queued for sync. Click to flush now.`}
+        >
+          <Zap className={`w-2.5 h-2.5 ${isSyncing ? 'animate-spin' : ''}`} />
+          {pendingCount}
+        </span>
+      )}
 
       <RefreshCw className={`w-3 h-3 text-slate-400 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-transform ${isRefreshing ? 'animate-spin text-emerald-600' : 'group-hover:rotate-180'}`} />
     </button>

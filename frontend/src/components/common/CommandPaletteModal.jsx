@@ -29,10 +29,12 @@ import {
   FileText,
   Fuel,
   Droplets,
-  CloudRain
+  CloudRain,
+  Receipt
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import VoiceInputButton from './VoiceInputButton';
+import UniversalExportModal from './UniversalExportModal';
 
 export default function CommandPaletteModal({ isOpen, onClose }) {
   const { t } = useTranslation();
@@ -40,6 +42,7 @@ export default function CommandPaletteModal({ isOpen, onClose }) {
   const { user } = useAuth();
   const [query, setQuery] = useState('');
   const [selectedIndex, setSelectedIndex] = useState(0);
+  const [showExportModal, setShowExportModal] = useState(false);
   const inputRef = useRef(null);
   const listRef = useRef(null);
 
@@ -109,6 +112,17 @@ export default function CommandPaletteModal({ isOpen, onClose }) {
       color: 'text-teal-500 bg-teal-50 dark:bg-teal-950/40',
       keywords: ['copilot', 'assistant', 'chat', 'bot', 'doctor', 'help', 'dosage', 'సలహా'],
       perform: () => navigate('/assistant'),
+    },
+    {
+      id: 'action-export-hub',
+      title: t('cmd.export_hub', 'Reporting & Export Hub (PDF / Excel)'),
+      subtitle: t('cmd.export_hub_sub', 'Download official rental vouchers with QR codes, fleet ledgers & Khata CSVs'),
+      category: t('cmd.cat_actions', 'Quick Actions'),
+      icon: Receipt,
+      badge: 'Export',
+      color: 'text-emerald-600 bg-emerald-50 dark:bg-emerald-950/40',
+      keywords: ['export', 'pdf', 'excel', 'csv', 'voucher', 'receipt', 'ledger', 'khata', 'రసీదు', 'ఖాతా'],
+      perform: () => setShowExportModal(true),
     },
 
     // --- NAVIGATION ---
@@ -408,6 +422,12 @@ export default function CommandPaletteModal({ isOpen, onClose }) {
           </div>
         </motion.div>
       </div>
+
+      {/* Universal Export Modal (PDF / CSV / WhatsApp) */}
+      <UniversalExportModal
+        isOpen={showExportModal}
+        onClose={() => setShowExportModal(false)}
+      />
     </AnimatePresence>
   );
 }

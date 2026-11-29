@@ -12674,3 +12674,17 @@ etPocketProfit (fully resolved to 	otalNetPocketProfit).
 - **Multi-Channel Unified Notification Center (Upgrade 3):**
   - Built rontend/src/utils/audioChime.js zero-dependency acoustic synthesizer using browser AudioContext (confirmation chords, alert pulses, and booking chimes without external audio files).
   - Integrated acoustic chimes directly into rontend/src/utils/deviceNotification.js alongside OS tray notifications and vibration.
+
+## [2026-11-29 22:09:47] - Implement Phase 3 Upgrades (Offline Outbox & Standardized Export Hub)
+- **True Offline-First Outbox & Background Sync (Upgrade 2):**
+  - Created rontend/src/utils/offlineOutbox.js using browser IndexedDB (grishield_outbox_db) to store mutation queues (equipment bookings, machine statuses, fuel/driver expenses, and khata entries) during low or zero cellular signal.
+  - Built rontend/src/hooks/useOfflineOutbox.js for reactive queue status monitoring and automatic background sync upon network reconnection.
+  - Added background sync event listeners (grishield-outbox-sync) to both sw.js and irebase-messaging-sw.js.
+  - Added live offline outbox queue counter badge (⚡ N Queued) to CloudTelemetryPill.jsx with 1-tap manual flush.
+- **Standardized Export & Formal Reporting Hub (Upgrade 5):**
+  - Built rontend/src/utils/exportReportingHub.js with client-side PDF and Excel/CSV document generators:
+    1. Official Equipment Rental Voucher PDF with QR code verification, advance payment deductions, terms, and dual signature blocks.
+    2. Provider Fleet Operations Ledger CSV with hourly earnings, diesel liters, wages, and net profit.
+    3. Farmer Seasonal Khata Cost Sheet CSV for bank Kisan Credit Card (KCC) loan compliance.
+  - Built rontend/src/components/common/UniversalExportModal.jsx with 1-click downloads and WhatsApp deep-link sharing.
+  - Integrated export hub into the Universal Command Palette (CommandPaletteModal.jsx).

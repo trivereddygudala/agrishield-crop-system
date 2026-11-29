@@ -75,3 +75,14 @@ self.addEventListener('fetch', (event) => {
       })
   );
 });
+
+// Background Sync: Auto-flush offline mutations when connectivity returns
+self.addEventListener('sync', (event) => {
+  if (event.tag === 'agrishield-outbox-sync') {
+    event.waitUntil(
+      self.clients.matchAll({ type: 'window' }).then((clients) => {
+        clients.forEach((client) => client.postMessage({ type: 'AGRISHIELD_FLUSH_OUTBOX' }));
+      })
+    );
+  }
+});

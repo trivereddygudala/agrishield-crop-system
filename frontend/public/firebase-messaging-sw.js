@@ -144,9 +144,15 @@ self.addEventListener('notificationclick', (event) => {
   );
 });
 
-// Background Sync: Retry pending crop scans or diagnostics when network restores
+// Background Sync: Retry pending crop scans, diagnostics, and outbox mutations when network restores
 self.addEventListener('sync', (event) => {
-  if (event.tag === 'sync-crop-diagnostics') {
+  if (event.tag === 'agrishield-outbox-sync') {
+    event.waitUntil(
+      clients.matchAll({ type: 'window' }).then((windowClients) => {
+        windowClients.forEach((client) => client.postMessage({ type: 'AGRISHIELD_FLUSH_OUTBOX' }));
+      })
+    );
+  } else if (event.tag === 'sync-crop-diagnostics') {
     event.waitUntil(
       caches.open(CACHE_NAME).then((cache) => {
         console.log('[SW] Background sync triggered: Syncing offline crop reports');
