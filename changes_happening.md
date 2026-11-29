@@ -12662,3 +12662,15 @@ etPocketProfit (fully resolved to 	otalNetPocketProfit).
 - **Passkeys & Biometric Integration & Audit (Upgrade 10):**
   - Audited existing iometricAuth.js and FarmerBiometricModal.jsx functionality.
   - Added direct 1-tap **Passkeys & Biometrics** shortcut to profile dropdown across all roles (farmer, equipment provider, admin).
+
+## [2026-11-29 22:01:55] - Implement Phase 2 Upgrades (Vernacular Voice, 5s Undo, Multi-Channel Audio)
+- **Vernacular Voice-First Input (Upgrade 6):**
+  - Created rontend/src/hooks/useVoiceInput.js supporting continuous and single-shot speech recognition across 8 Indian languages (te, hi, ta, kn, ml, mr, or, en).
+  - Built rontend/src/components/common/VoiceInputButton.jsx with active audio pulse animation, haptic vibration, and drop-in integration.
+  - Added voice speech-to-text directly into the Universal Command Palette (CommandPaletteModal.jsx).
+- **5-Second 'Undo' Action Snackbars (Upgrade 7):**
+  - Upgraded rontend/src/components/ui/toast.jsx with 	oast.undoable() coordinator, animated 5-second countdown progress bar, and interactive Undo button.
+  - Built rontend/src/hooks/useUndoableAction.js enabling optimistic state execution with automatic timer-based rollback protection.
+- **Multi-Channel Unified Notification Center (Upgrade 3):**
+  - Built rontend/src/utils/audioChime.js zero-dependency acoustic synthesizer using browser AudioContext (confirmation chords, alert pulses, and booking chimes without external audio files).
+  - Integrated acoustic chimes directly into rontend/src/utils/deviceNotification.js alongside OS tray notifications and vibration.

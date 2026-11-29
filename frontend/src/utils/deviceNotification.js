@@ -3,11 +3,22 @@
  * Dispatches real operating system notifications to the Mobile Notification Tray / Desktop Notification Center.
  */
 
+import { playAlertChime, playBookingChime } from './audioChime';
+
 let lastDispatchedTag = '';
 let lastDispatchedTime = 0;
 
 export const popDeviceNotification = async (title, body, tag = 'agrishield-alert', url = '/notifications') => {
   if (typeof window === 'undefined') return false;
+
+  // Sound multi-channel acoustic chime
+  try {
+    if (tag && (tag.includes('booking') || tag.includes('order'))) {
+      playBookingChime();
+    } else {
+      playAlertChime();
+    }
+  } catch (_) {}
 
   // Verify permission
   if (!('Notification' in window) || Notification.permission !== 'granted') {

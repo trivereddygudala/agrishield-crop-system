@@ -32,6 +32,7 @@ import {
   CloudRain
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import VoiceInputButton from './VoiceInputButton';
 
 export default function CommandPaletteModal({ isOpen, onClose }) {
   const { t } = useTranslation();
@@ -307,6 +308,11 @@ export default function CommandPaletteModal({ isOpen, onClose }) {
               onKeyDown={handleKeyDown}
               placeholder={t('cmd.placeholder', 'Type a page, crop, tractor, mandi, or feature (e.g. "Tractor", "Tomato")...')}
               className="flex-1 bg-transparent border-0 outline-none text-slate-900 dark:text-slate-100 placeholder:text-slate-400 text-sm sm:text-base font-medium"
+            />
+            {/* Vernacular Voice-First Input (Speech-to-Text) */}
+            <VoiceInputButton
+              onTranscript={(spoken) => setQuery(spoken)}
+              size="sm"
             />
             {query && (
               <button

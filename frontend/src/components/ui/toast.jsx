@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useState, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { CheckCircle2, AlertTriangle, XCircle, Info, X } from 'lucide-react';
+import { CheckCircle2, AlertTriangle, XCircle, Info, X, RotateCcw } from 'lucide-react';
 
 const ToastContext = createContext(null);
 
@@ -52,6 +52,21 @@ const ToastItem = ({ toast, onDismiss }) => {
             {toast.action.label}
           </button>
         )}
+        {toast.isUndoable && (
+          <div className="mt-2.5 flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                if (toast.onUndo) toast.onUndo();
+                onDismiss(toast.id);
+              }}
+              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-extrabold text-xs shadow-xs transition-transform active:scale-95 cursor-pointer"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+              <span>UNDO (5s)</span>
+            </button>
+          </div>
+        )}
       </div>
       <button
         onClick={() => onDismiss(toast.id)}
@@ -60,6 +75,18 @@ const ToastItem = ({ toast, onDismiss }) => {
       >
         <X className="w-3.5 h-3.5 opacity-50" />
       </button>
+
+      {/* 5-Second Animated Progress Bar for Undoable Actions */}
+      {toast.isUndoable && (
+        <div className="absolute bottom-0 left-0 right-0 h-1 bg-amber-200/50 dark:bg-amber-950/50 overflow-hidden rounded-b-xl">
+          <motion.div
+            initial={{ width: '100%' }}
+            animate={{ width: '0%' }}
+            transition={{ duration: (toast.duration || 5000) / 1000, ease: 'linear' }}
+            className="h-full bg-amber-600 dark:bg-amber-400"
+          />
+        </div>
+      )}
     </motion.div>
   );
 };
@@ -71,12 +98,24 @@ export const ToastProvider = ({ children }) => {
     setToasts((prev) => prev.filter((t) => t.id !== id));
   }, []);
 
-  const addToast = useCallback(({ type = 'info', title, message, duration = 4000, action }) => {
+  const addToast = useCallback(({ type = 'info', title, message, duration = 4000, action, isUndoable, onUndo, onCommit }) => {
     const id = ++toastIdCounter;
-    setToasts((prev) => [...prev.slice(-4), { id, type, title, message, action }]);
+    let isUndone = false;
+
+    const handleUndo = () => {
+      isUndone = true;
+      if (onUndo) onUndo();
+    };
+
+    setToasts((prev) => [...prev.slice(-4), { id, type, title, message, action, isUndoable, onUndo: handleUndo, duration }]);
 
     if (duration > 0) {
-      setTimeout(() => dismiss(id), duration);
+      setTimeout(() => {
+        dismiss(id);
+        if (!isUndone && onCommit) {
+          try { onCommit(); } catch (err) { console.error('Undoable onCommit error:', err); }
+        }
+      }, duration);
     }
 
     return id;
@@ -87,6 +126,19 @@ export const ToastProvider = ({ children }) => {
     error: (title, message, opts) => addToast({ type: 'error', title, message, duration: 6000, ...opts }),
     warning: (title, message, opts) => addToast({ type: 'warning', title, message, ...opts }),
     info: (title, message, opts) => addToast({ type: 'info', title, message, ...opts }),
+    undoable: (title, message, { onUndo, onCommit, duration = 5000 } = {}) =>
+      addToast({
+        type: 'warning',
+        title,
+        message: message || 'Tap Undo within 5 seconds to revert this action.',
+        duration,
+        isUndoable: true,
+        onUndo: () => {
+          if (onUndo) onUndo();
+          addToast({ type: 'info', title: '↩️ Action Undone', message: 'Your changes were safely restored.', duration: 3000 });
+        },
+        onCommit,
+      }),
     dismiss,
   };
 
