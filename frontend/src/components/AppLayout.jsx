@@ -74,6 +74,7 @@ import { popDeviceNotification } from '../utils/deviceNotification';
 import CloudTelemetryPill from './common/CloudTelemetryPill';
 import { useCommandPalette } from '../hooks/useCommandPalette';
 import CommandPaletteModal from './common/CommandPaletteModal';
+import { resolvePortalRole, getPortalSearchMeta } from '../utils/portalSearchIndex';
 
 // Import primitive UI helpers for backwards compatibility
 import {
@@ -238,6 +239,7 @@ export const Navbar = ({ sidebarOpen, setSidebarOpen }) => {
   const navigate = useNavigate();
   const location = useLocation();
   const { t, i18n } = useTranslation();
+  const portalSearchMeta = getPortalSearchMeta(resolvePortalRole(user), t);
   const { activeFarm, farms, setActiveFarm, createFarm, profileCompleted } = useFarm();
 
   // Global WebSocket Context hook - authoritative owner of real-time state and unread count
@@ -978,27 +980,27 @@ export const Navbar = ({ sidebarOpen, setSidebarOpen }) => {
 
                 {/* Language selector removed from navbar — users change language via Profile → Settings → Languages page */}
 
-                {/* Universal Omnibox / Command Palette Trigger (Desktop) */}
+                {/* Dedicated Portal Omnibox / Command Palette Trigger (Desktop) */}
                 <button
                   type="button"
                   onClick={openCmd}
-                  className="hidden md:flex items-center gap-2 px-2.5 py-1.5 rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-800/40 text-slate-500 dark:text-slate-400 hover:border-emerald-400/80 dark:hover:border-emerald-700 hover:text-slate-900 dark:hover:text-slate-100 transition-all text-xs shadow-2xs cursor-pointer"
-                  title="Search or Jump to Screen (Ctrl + K)"
+                  className="hidden md:flex items-center gap-2 px-2.5 py-1.5 rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-800/40 text-slate-500 dark:text-slate-400 hover:border-emerald-400/80 dark:hover:border-emerald-700 hover:text-slate-900 dark:hover:text-slate-100 transition-all text-xs shadow-sm cursor-pointer"
+                  title={`${portalSearchMeta.badgeLabel} Search (Ctrl + K)`}
                 >
                   <Search className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                  <span className="text-[11px] font-semibold text-slate-600 dark:text-slate-300">Quick Jump...</span>
+                  <span className="text-[11px] font-semibold text-slate-600 dark:text-slate-300">{portalSearchMeta.navLabel}</span>
                   <kbd className="px-1.5 py-0.5 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-mono text-[9px] font-extrabold text-slate-400 dark:text-slate-500">
                     Ctrl K
                   </kbd>
                 </button>
 
-                {/* Universal Omnibox Trigger (Mobile) */}
+                {/* Dedicated Portal Omnibox Trigger (Mobile) */}
                 <button
                   type="button"
                   onClick={openCmd}
                   className="md:hidden p-2 min-w-[38px] min-h-[38px] flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition-colors cursor-pointer"
-                  title="Search / Omnibox (Ctrl+K)"
-                  aria-label="Open Omnibox"
+                  title={`${portalSearchMeta.badgeLabel} Search (Ctrl+K)`}
+                  aria-label={`Open ${portalSearchMeta.badgeLabel} Search`}
                 >
                   <Search className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                 </button>

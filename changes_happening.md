@@ -12700,3 +12700,14 @@ etPocketProfit (fully resolved to 	otalNetPocketProfit).
   - **Export Reporting Hub (`exportReportingHub.js`):** Coerced `bookingId` with `String(...)` so numeric IDs never throw `.replace is not a function`, and revoked temporary Blob URLs after CSV downloads.
   - **5-Second Undo Snackbar (`toast.jsx`):** Added `relative overflow-hidden` to `ToastItem` so the animated 5-second countdown progress bar pins cleanly to the bottom of the toast card.
   - **Service Worker Cache Bump (`sw.js` v305, `firebase-messaging-sw.js` v4):** Evicts older cached frontend assets on next load.
+
+## [2026-12-01 22:45:50] - Dedicated Per-Portal Search Bar (Omnibox) Architecture
+- **Portal-Isolated Search Index (`frontend/src/utils/portalSearchIndex.js`):**
+  - Replaced single global command list with strictly role-partitioned registries (`getFarmerCommands`, `getProviderCommands`, `getAdminCommands`, `getTesterCommands`) via `resolvePortalRole(user)`.
+  - **Farmer Portal:** Indexes Crop Doctor, Equipment Hiring, Mandi Prices, Farm Parcels, Khata Ledger, Soil NPK, Govt Schemes, Field Area Calculator, Advisory, History, Reports, Analytics, conditional IoT hardware (`hardwareMode`), plus live farm sectors from `FarmContext`. Zero Provider or Admin routes.
+  - **Equipment Provider Portal:** Indexes Fleet Hub Overview, Machinery Inventory, Rental Orders Queue, Booking Calendar, Earnings & Diesel/Driver Ledger, AI Machinery Copilot, GPS Field Calculator, Fleet Export Hub (`fleet` default), plus live cached machines & rental orders (`agrishield_provider_fleet_inventory`, `agrishield_custom_equipment_listings`, `agrishield_equipment_bookings`). Zero Farmer or Admin routes.
+  - **Admin Console:** Indexes all 10 Admin workstations (`overview`, `users`, `scans`, `activity`, `broadcast`, `geography`, `firmware`, `logs`, `storage`, `support`) + System Services & Admin Account. Zero Farmer or Provider operational routes.
+  - **QA Tester Portal:** Indexes strictly QA & Telemetry screens + conditional IoT hardware.
+- **Omnibox & Navbar Branding (`CommandPaletteModal.jsx` & `AppLayout.jsx`):**
+  - Added role-specific Omnibox header badge (`Farmer Portal`, `Provider Hub`, `Admin Console`, `QA Tester`), tailored search placeholders/empty hints, portal-scoped Export Hub default type, and context-aware desktop navbar trigger labels (`Search Farm...`, `Search Fleet...`, `Search Admin...`, `Search QA...`).
+- **Service Worker Cache Bump:** Bumped `sw.js` (`agrishield-v306-live`) and `firebase-messaging-sw.js` (`agrishield-static-v5`).
