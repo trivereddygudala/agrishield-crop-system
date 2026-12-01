@@ -31,8 +31,6 @@ export default function UniversalExportModal({
   const [exportType, setExportType] = useState(defaultType); // 'voucher' | 'fleet' | 'khata'
   const [isExporting, setIsExporting] = useState(false);
 
-  if (!isOpen) return null;
-
   const handleDownload = async () => {
     setIsExporting(true);
     try {
@@ -100,6 +98,7 @@ export default function UniversalExportModal({
 
   return (
     <AnimatePresence>
+      {isOpen && (
       <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
         {/* Backdrop */}
         <motion.div
@@ -107,7 +106,7 @@ export default function UniversalExportModal({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           onClick={onClose}
-          className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs transition-opacity"
+          className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity"
         />
 
         {/* Modal Card */}
@@ -239,7 +238,7 @@ export default function UniversalExportModal({
               type="button"
               onClick={handleDownload}
               disabled={isExporting}
-              className="flex-1 flex items-center justify-center gap-2 py-3 px-4 rounded-xl font-extrabold text-xs text-white bg-emerald-600 hover:bg-emerald-700 shadow-md shadow-emerald-600/20 active:scale-98 transition-all cursor-pointer disabled:opacity-50"
+              className="flex-1 flex items-center justify-center gap-2 py-3 px-4 rounded-xl font-extrabold text-xs text-white bg-emerald-600 hover:bg-emerald-700 shadow-md shadow-emerald-600/20 active:scale-[0.98] transition-all cursor-pointer disabled:opacity-50"
             >
               <Download className="w-4 h-4" />
               <span>{isExporting ? 'Generating Document...' : 'Download Official File'}</span>
@@ -257,6 +256,7 @@ export default function UniversalExportModal({
           </div>
         </motion.div>
       </div>
+      )}
     </AnimatePresence>
   );
 }

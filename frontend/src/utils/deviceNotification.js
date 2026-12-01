@@ -11,6 +11,15 @@ let lastDispatchedTime = 0;
 export const popDeviceNotification = async (title, body, tag = 'agrishield-alert', url = '/notifications') => {
   if (typeof window === 'undefined') return false;
 
+  // Deduplicate rapid repeat calls within 3 seconds before chiming or showing notification
+  const now = Date.now();
+  const alertKey = `${tag}::${title}::${body}`;
+  if (alertKey === lastDispatchedTag && (now - lastDispatchedTime < 3000)) {
+    return false;
+  }
+  lastDispatchedTag = alertKey;
+  lastDispatchedTime = now;
+
   // Sound multi-channel acoustic chime
   try {
     if (tag && (tag.includes('booking') || tag.includes('order'))) {
@@ -24,15 +33,6 @@ export const popDeviceNotification = async (title, body, tag = 'agrishield-alert
   if (!('Notification' in window) || Notification.permission !== 'granted') {
     return false;
   }
-
-  // Deduplicate rapid repeat calls within 3 seconds
-  const now = Date.now();
-  const alertKey = `${tag}::${title}::${body}`;
-  if (alertKey === lastDispatchedTag && (now - lastDispatchedTime < 3000)) {
-    return false;
-  }
-  lastDispatchedTag = alertKey;
-  lastDispatchedTime = now;
 
   const cleanTitle = title || '🌾 AgriShield Alert';
   const cleanBody = body || 'Important crop health or weather update.';

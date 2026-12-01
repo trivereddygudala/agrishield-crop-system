@@ -45,6 +45,7 @@ export default function CommandPaletteModal({ isOpen, onClose }) {
   const [showExportModal, setShowExportModal] = useState(false);
   const inputRef = useRef(null);
   const listRef = useRef(null);
+  const userRole = (user?.role || '').toLowerCase();
 
   // Auto focus input when opened
   useEffect(() => {
@@ -80,7 +81,7 @@ export default function CommandPaletteModal({ isOpen, onClose }) {
       keywords: ['book', 'equipment', 'tractor', 'harvester', 'rotavator', 'hire', 'rent', 'ట్రాక్టర్', 'కిరాయి'],
       perform: () => navigate('/equipment'),
     },
-    {
+    ...(['equipment_provider', 'provider', 'admin'].includes(userRole) ? [{
       id: 'action-provider-hub',
       title: t('cmd.provider_hub', 'Equipment Provider Operations Hub'),
       subtitle: t('cmd.provider_hub_sub', 'Manage machinery fleet, bookings, diesel fuel, and driver expenses'),
@@ -90,7 +91,7 @@ export default function CommandPaletteModal({ isOpen, onClose }) {
       color: 'text-amber-500 bg-amber-50 dark:bg-amber-950/40',
       keywords: ['provider', 'fleet', 'diesel', 'fuel', 'wage', 'net profit', 'orders', 'ఖర్చు', 'డీజిల్'],
       perform: () => navigate('/provider'),
-    },
+    }] : []),
     {
       id: 'action-market-prices',
       title: t('cmd.market_prices', 'Live Mandi Market Commodity Prices'),
@@ -236,6 +237,46 @@ export default function CommandPaletteModal({ isOpen, onClose }) {
       keywords: ['profile', 'account', 'user', 'kcc', 'aadhaar', 'ప్రొఫైల్'],
       perform: () => navigate('/profile'),
     },
+    {
+      id: 'nav-reports',
+      title: t('nav.reports', 'Diagnostic Reports & Records'),
+      subtitle: t('cmd.reports_sub', 'View and download crop diagnosis reports and farm summaries'),
+      category: t('cmd.cat_nav', 'Navigation'),
+      icon: FileText,
+      color: 'text-emerald-500 bg-emerald-50 dark:bg-emerald-950/40',
+      keywords: ['reports', 'pdf', 'summary', 'downloads', 'రిపోర్టులు'],
+      perform: () => navigate('/reports'),
+    },
+    {
+      id: 'nav-field-calculator',
+      title: t('nav.field_calculator', 'GPS Field Area Calculator'),
+      subtitle: t('cmd.field_calc_sub', 'Measure exact farm acreage and boundaries on satellite map'),
+      category: t('cmd.cat_nav', 'Navigation'),
+      icon: Flame,
+      color: 'text-lime-600 bg-lime-50 dark:bg-lime-950/40',
+      keywords: ['area', 'calculator', 'acres', 'gps', 'land', 'measure', 'విస్తీర్ణం'],
+      perform: () => navigate('/field-calculator'),
+    },
+    {
+      id: 'nav-node-control',
+      title: t('nav.node_control', 'IoT Node Control & Actuators'),
+      subtitle: t('cmd.node_ctrl_sub', 'Control field irrigation pumps, relays, and sampling intervals'),
+      category: t('cmd.cat_nav', 'Navigation'),
+      icon: Zap,
+      color: 'text-cyan-600 bg-cyan-50 dark:bg-cyan-950/40',
+      keywords: ['node', 'control', 'pump', 'relay', 'actuator', 'irrigation'],
+      perform: () => navigate('/node-control'),
+    },
+    {
+      id: 'nav-support',
+      title: t('nav.support', 'Help & Agronomist Support'),
+      subtitle: t('cmd.support_sub', 'FAQs, troubleshooting guides, and farmer helpdesk'),
+      category: t('cmd.cat_nav', 'Settings'),
+      icon: HelpCircle,
+      color: 'text-sky-500 bg-sky-50 dark:bg-sky-950/40',
+      keywords: ['help', 'support', 'faq', 'contact', 'సహాయం'],
+      perform: () => navigate('/support'),
+    },
     // Admin only
     ...(user?.role?.toLowerCase() === 'admin' ? [
       {
@@ -270,13 +311,24 @@ export default function CommandPaletteModal({ isOpen, onClose }) {
     setSelectedIndex(0);
   }, [query]);
 
+  useEffect(() => {
+    const activeBtn = listRef.current?.querySelector(`[data-cmd-index="${selectedIndex}"]`);
+    if (activeBtn && typeof activeBtn.scrollIntoView === 'function') {
+      activeBtn.scrollIntoView({ block: 'nearest' });
+    }
+  }, [selectedIndex]);
+
   const handleKeyDown = (e) => {
     if (e.key === 'ArrowDown') {
       e.preventDefault();
-      setSelectedIndex((prev) => (prev < filteredCommands.length - 1 ? prev + 1 : 0));
+      if (filteredCommands.length > 0) {
+        setSelectedIndex((prev) => (prev < filteredCommands.length - 1 ? prev + 1 : 0));
+      }
     } else if (e.key === 'ArrowUp') {
       e.preventDefault();
-      setSelectedIndex((prev) => (prev > 0 ? prev - 1 : filteredCommands.length - 1));
+      if (filteredCommands.length > 0) {
+        setSelectedIndex((prev) => (prev > 0 ? prev - 1 : filteredCommands.length - 1));
+      }
     } else if (e.key === 'Enter') {
       e.preventDefault();
       if (filteredCommands[selectedIndex]) {
@@ -289,11 +341,11 @@ export default function CommandPaletteModal({ isOpen, onClose }) {
     }
   };
 
-  if (!isOpen) return null;
-
   return (
-    <AnimatePresence>
-      <div className="fixed inset-0 z-50 flex items-start justify-center pt-12 sm:pt-20 px-3 sm:px-4">
+    <>
+      <AnimatePresence>
+        {isOpen && (
+          <div className="fixed inset-0 z-50 flex items-start justify-center pt-12 sm:pt-20 px-3 sm:px-4">
         {/* Backdrop */}
         <motion.div
           initial={{ opacity: 0 }}
@@ -357,6 +409,7 @@ export default function CommandPaletteModal({ isOpen, onClose }) {
                 return (
                   <button
                     key={cmd.id}
+                    data-cmd-index={idx}
                     type="button"
                     onClick={() => {
                       cmd.perform();
@@ -422,12 +475,14 @@ export default function CommandPaletteModal({ isOpen, onClose }) {
           </div>
         </motion.div>
       </div>
+        )}
+      </AnimatePresence>
 
-      {/* Universal Export Modal (PDF / CSV / WhatsApp) */}
+      {/* Universal Export Modal (PDF / CSV / WhatsApp) — kept mounted outside isOpen guard */}
       <UniversalExportModal
         isOpen={showExportModal}
         onClose={() => setShowExportModal(false)}
       />
-    </AnimatePresence>
+    </>
   );
 }

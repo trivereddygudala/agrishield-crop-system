@@ -207,4 +207,12 @@ if (typeof window !== 'undefined') {
   window.addEventListener('online', () => {
     setTimeout(flushOutbox, 1500);
   });
+
+  if ('serviceWorker' in navigator && navigator.serviceWorker) {
+    navigator.serviceWorker.addEventListener('message', (event) => {
+      if (event?.data?.type === 'AGRISHIELD_FLUSH_OUTBOX') {
+        flushOutbox();
+      }
+    });
+  }
 }

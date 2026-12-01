@@ -12688,3 +12688,15 @@ etPocketProfit (fully resolved to 	otalNetPocketProfit).
     3. Farmer Seasonal Khata Cost Sheet CSV for bank Kisan Credit Card (KCC) loan compliance.
   - Built rontend/src/components/common/UniversalExportModal.jsx with 1-click downloads and WhatsApp deep-link sharing.
   - Integrated export hub into the Universal Command Palette (CommandPaletteModal.jsx).
+
+## [2026-12-01 22:32:54] - Remove Milliseconds Telemetry Pill & Audit All Upgrades
+- **Navbar Telemetry Pill Cleanup (`CloudTelemetryPill.jsx`):**
+  - Removed the `1171ms` / millisecond latency readout and online ping indicator from the top navbar to keep the header uncluttered next to the Live WebSocket dot.
+  - `CloudTelemetryPill` now remains hidden during normal online operation (`return null`) and surfaces only if the device is offline or has queued IndexedDB offline outbox mutations waiting to sync.
+- **Cross-Upgrade Audit & Bugfixes:**
+  - **Omnibox + Export Hub (`CommandPaletteModal.jsx` & `UniversalExportModal.jsx`):** Moved `<UniversalExportModal />` outside the `isOpen` early-return guard so triggering "Reporting & Export Hub" from `Ctrl+K` does not unmount the export modal when the palette closes; added role filtering for `/provider`, added missing routes (`/reports`, `/field-calculator`, `/node-control`, `/support`), and added keyboard `scrollIntoView`.
+  - **Offline Outbox (`offlineOutbox.js`):** Added `navigator.serviceWorker` `message` listener for `AGRISHIELD_FLUSH_OUTBOX` so Service Worker background sync events automatically trigger `flushOutbox()`.
+  - **Multi-Channel Notifications (`deviceNotification.js`):** Moved the 3-second deduplication check ahead of `playBookingChime()` / `playAlertChime()` to prevent duplicate chimes on rapid alert bursts.
+  - **Export Reporting Hub (`exportReportingHub.js`):** Coerced `bookingId` with `String(...)` so numeric IDs never throw `.replace is not a function`, and revoked temporary Blob URLs after CSV downloads.
+  - **5-Second Undo Snackbar (`toast.jsx`):** Added `relative overflow-hidden` to `ToastItem` so the animated 5-second countdown progress bar pins cleanly to the bottom of the toast card.
+  - **Service Worker Cache Bump (`sw.js` v305, `firebase-messaging-sw.js` v4):** Evicts older cached frontend assets on next load.

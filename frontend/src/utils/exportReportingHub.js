@@ -43,7 +43,8 @@ export function exportEquipmentRentalVoucherPDF({
 
     const grossAmount = hoursWorked * hourlyRate;
     const netBalance = Math.max(0, grossAmount - advancePaid);
-    const voucherNo = 'AGRI-RENT-' + (bookingId.replace(/[^\d]/g, '') || Math.floor(100000 + Math.random() * 900000));
+    const cleanBookingDigits = String(bookingId || '').replace(/[^\d]/g, '');
+    const voucherNo = 'AGRI-RENT-' + (cleanBookingDigits || Math.floor(100000 + Math.random() * 900000));
     const issueDate = new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
 
     // --- 1. HEADER BRANDING ---
@@ -298,12 +299,14 @@ export function exportProviderFleetLedgerCSV({
     });
 
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
-    link.href = URL.createObjectURL(blob);
+    link.href = url;
     link.setAttribute('download', `AgriShield_Fleet_Ledger_${Date.now()}.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
 
     return { success: true };
   } catch (err) {
@@ -354,12 +357,14 @@ export function exportFarmerKhataCSV({
     });
 
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
-    link.href = URL.createObjectURL(blob);
+    link.href = url;
     link.setAttribute('download', `AgriShield_Khata_Ledger_${Date.now()}.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
 
     return { success: true };
   } catch (err) {
