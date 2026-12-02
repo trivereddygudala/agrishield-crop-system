@@ -203,7 +203,7 @@ export default function SmartFarmerActionCenter({ farmId, onActionComplete }) {
       window.speechSynthesis.cancel();
       const textToSpeak = `${action.title || action.action_title || ''}. ${action.description || action.action_desc || ''}`;
       const utterance = new SpeechSynthesisUtterance(textToSpeak);
-      utterance.lang = isTe ? 'te-IN' : 'en-IN';
+      utterance.lang = t("auto_te.en_in_11bd9c4e3f", "en-IN");
       utterance.rate = 0.95;
       window.speechSynthesis.speak(utterance);
     }
@@ -240,7 +240,7 @@ export default function SmartFarmerActionCenter({ farmId, onActionComplete }) {
               )}
             </div>
             <p className="text-xs text-slate-500 dark:text-slate-400 font-semibold">
-              {isTe ? 'నేటి పనులు, నీటి పారుదల మరియు స్ప్రే సమయాలు' : 'Daily tasks, irrigation & safe spray timings'}
+              {t("auto_te.daily_tasks_irrigation_saf_b1bb846e4f", "Daily tasks, irrigation & safe spray timings")}
             </p>
           </div>
         </div>
@@ -250,12 +250,12 @@ export default function SmartFarmerActionCenter({ farmId, onActionComplete }) {
           {isIoT ? (
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-700 dark:text-emerald-300 text-xs font-bold">
               <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-              <span>{isTe ? 'లైవ్ సెన్సార్లు' : 'Live IoT Mode'}</span>
+              <span>{t("auto_te.live_iot_mode_c9af6ca0c8", "Live IoT Mode")}</span>
             </div>
           ) : (
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sky-500/15 border border-sky-500/40 text-sky-700 dark:text-sky-300 text-xs font-bold">
               <span>☁️</span>
-              <span>{isTe ? 'స్మార్ట్ షెడ్యూల్' : 'Smart Schedule'}</span>
+              <span>{t("auto_te.smart_schedule_477dc1792a", "Smart Schedule")}</span>
             </div>
           )}
 
@@ -268,7 +268,7 @@ export default function SmartFarmerActionCenter({ farmId, onActionComplete }) {
               title="Share task list on WhatsApp"
             >
               <Share2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-              <span className="hidden sm:inline">{isTe ? 'వాట్సాప్ పనులు' : 'Share WhatsApp'}</span>
+              <span className="hidden sm:inline">{t("auto_te.share_whatsapp_1d0d4421d9", "Share WhatsApp")}</span>
             </button>
           )}
 
@@ -289,7 +289,7 @@ export default function SmartFarmerActionCenter({ farmId, onActionComplete }) {
         <div className="flex items-center justify-between">
           <span className="text-xs font-black uppercase text-emerald-800 dark:text-emerald-300 tracking-wider flex items-center gap-1.5">
             <Sparkles className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-            <span>{isTe ? 'ఈ వారపు ముఖ్యమైన పనులు & సూచనలు' : 'Weekly Field Priorities & Action Guide'}</span>
+            <span>{t("auto_te.weekly_field_priorities_ac_c9efa5ca02", "Weekly Field Priorities & Action Guide")}</span>
           </span>
           <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-700 dark:text-emerald-300">
             Smart Operations
@@ -297,24 +297,24 @@ export default function SmartFarmerActionCenter({ farmId, onActionComplete }) {
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-4 gap-2.5 text-xs">
           <div className="p-2.5 rounded-xl bg-white dark:bg-slate-900/70 border border-emerald-500/15">
-            <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 block">{isTe ? '1. నీటి పారుదల సమయం' : '1. Irrigation Timing'}</span>
+            <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 block">{t("auto_te.1_irrigation_timing_5022e78416", "1. Irrigation Timing")}</span>
             <strong className="text-slate-800 dark:text-slate-100 font-bold block mt-0.5">06:00 AM – 09:30 AM</strong>
-            <span className="text-[10px] text-emerald-600 dark:text-emerald-400">{isTe ? 'ఆవిరి నష్టాలు తక్కువ' : 'Minimal evaporation loss'}</span>
+            <span className="text-[10px] text-emerald-600 dark:text-emerald-400">{t("auto_te.minimal_evaporation_loss_b8e7f9f12a", "Minimal evaporation loss")}</span>
           </div>
           <div className="p-2.5 rounded-xl bg-white dark:bg-slate-900/70 border border-emerald-500/15">
-            <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 block">{isTe ? '2. మందుల పిచికారీ' : '2. Foliar Spraying'}</span>
-            <strong className="text-slate-800 dark:text-slate-100 font-bold block mt-0.5">{isTe ? 'శాంతమైన గాలి వేళ' : 'Wind < 12 km/h'}</strong>
-            <span className="text-[10px] text-emerald-600 dark:text-emerald-400">{isTe ? 'డ్రిఫ్ట్ లేకుండా రక్షణ' : 'Avoid high drift'}</span>
+            <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 block">{t("auto_te.2_foliar_spraying_9e39c8a49e", "2. Foliar Spraying")}</span>
+            <strong className="text-slate-800 dark:text-slate-100 font-bold block mt-0.5">{t("auto_te.wind_12_km_h_46f4c41d02", "Wind < 12 km/h")}</strong>
+            <span className="text-[10px] text-emerald-600 dark:text-emerald-400">{t("auto_te.avoid_high_drift_c2e598ea48", "Avoid high drift")}</span>
           </div>
           <div className="p-2.5 rounded-xl bg-white dark:bg-slate-900/70 border border-emerald-500/15">
-            <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 block">{isTe ? '3. తెగుళ్ల స్కౌటింగ్' : '3. Pest Scouting'}</span>
-            <strong className="text-slate-800 dark:text-slate-100 font-bold block mt-0.5">{isTe ? 'ఆకుల అడుగు భాగం' : 'Underside of Leaves'}</strong>
-            <span className="text-[10px] text-emerald-600 dark:text-emerald-400">{isTe ? 'జిగురు అట్టలు పరిశీలన' : 'Check sticky traps'}</span>
+            <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 block">{t("auto_te.3_pest_scouting_d43a97350e", "3. Pest Scouting")}</span>
+            <strong className="text-slate-800 dark:text-slate-100 font-bold block mt-0.5">{t("auto_te.underside_of_leaves_676377fbbb", "Underside of Leaves")}</strong>
+            <span className="text-[10px] text-emerald-600 dark:text-emerald-400">{t("auto_te.check_sticky_traps_1431f5b4d1", "Check sticky traps")}</span>
           </div>
           <div className="p-2.5 rounded-xl bg-white dark:bg-slate-900/70 border border-emerald-500/15">
-            <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 block">{isTe ? '4. ఎరువుల యాజమాన్యం' : '4. Top-Dressing'}</span>
-            <strong className="text-slate-800 dark:text-slate-100 font-bold block mt-0.5">{isTe ? 'తేమ ఉన్నప్పుడు' : 'Moist Soil Only'}</strong>
-            <span className="text-[10px] text-emerald-600 dark:text-emerald-400">{isTe ? 'వేర్లు సులభంగా గ్రహిస్తాయి' : 'Optimal root absorption'}</span>
+            <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 block">{t("auto_te.4_top_dressing_1fedfa2843", "4. Top-Dressing")}</span>
+            <strong className="text-slate-800 dark:text-slate-100 font-bold block mt-0.5">{t("auto_te.moist_soil_only_f5d6ca8ca7", "Moist Soil Only")}</strong>
+            <span className="text-[10px] text-emerald-600 dark:text-emerald-400">{t("auto_te.optimal_root_absorption_bc3c0beea9", "Optimal root absorption")}</span>
           </div>
         </div>
       </div>

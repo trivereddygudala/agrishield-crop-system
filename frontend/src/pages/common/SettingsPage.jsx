@@ -13,6 +13,7 @@ import { useTranslation } from 'react-i18next';
 import { Card, Button, Input, Select } from '../../components/ui/index';
 import { isBiometricSupported, registerBiometricCredential } from '../../utils/biometricAuth';
 import FarmerBiometricModal from '../../components/common/FarmerBiometricModal';
+import GlobalLanguageSwitcher from '../../components/common/GlobalLanguageSwitcher';
 
 const SettingsPage = () => {
   const { user, logout, updateProfile } = useAuth();
@@ -259,15 +260,18 @@ const SettingsPage = () => {
       className="space-y-6 max-w-4xl mx-auto w-full pb-28 sm:pb-16"
     >
       {/* Title Header */}
-      <div className="flex flex-col gap-1 pb-4 border-b border-slate-200/80 dark:border-white/10">
-        <h1 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight" style={{ fontFamily: 'var(--font-display)' }}>
-          {isEquipmentProvider ? t('settings_page.provider_hub_title', 'Machinery Provider Hub Settings') : t('settings_page.title', 'System Settings')}
-        </h1>
-        <p className="text-xs sm:text-sm text-slate-500 dark:text-white/40 mt-1">
-          {isEquipmentProvider 
-            ? t('settings_page.provider_hub_subtitle', 'Manage your machinery hub operations, dispatch contact, payout UPI, biometric unlock, and account credentials.')
-            : t('settings_page.subtitle', 'Manage your account, preferences, and notifications.')}
-        </p>
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-slate-200/80 dark:border-white/10">
+        <div>
+          <h1 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight" style={{ fontFamily: 'var(--font-display)' }}>
+            {isEquipmentProvider ? t('settings_page.provider_hub_title', 'Machinery Provider Hub Settings') : t('settings_page.title', 'System Settings')}
+          </h1>
+          <p className="text-xs sm:text-sm text-slate-500 dark:text-white/40 mt-1">
+            {isEquipmentProvider 
+              ? t('settings_page.provider_hub_subtitle', 'Manage your machinery hub operations, dispatch contact, payout UPI, biometric unlock, and account credentials.')
+              : t('settings_page.subtitle', 'Manage your account, preferences, and notifications.')}
+          </p>
+        </div>
+        <GlobalLanguageSwitcher variant="pill" className="self-start sm:self-center shrink-0" />
       </div>
 
       {/* Notifications & Provider Quick Links */}
@@ -344,7 +348,7 @@ const SettingsPage = () => {
                       1-Tap
                     </span>
                   </div>
-                  <p className="text-[10px] text-slate-450 dark:text-white/30">{t('settings_page.language_desc', 'Switch Telugu, Hindi, Tamil & 9 more Indian languages')}</p>
+                  <p className="text-[10px] text-slate-450 dark:text-white/30">{t('settings_page.language_desc', 'Switch English, Telugu, Hindi, Tamil, Kannada, Malayalam, Marathi & Odia')}</p>
                 </div>
               </div>
               <ChevronRight className="w-4 h-4 text-slate-400 dark:text-white/30 shrink-0" />

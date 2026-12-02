@@ -528,8 +528,8 @@ export default function SatelliteNDVIViewer({
             lat,
             lng,
             ndvi: val,
-            status: val >= 0.7 ? (isTe ? 'అత్యధిక పచ్చదనం (ఆరోగ్యకరం)' : 'Dense Vigorous Canopy') : (isTe ? 'మితమైన పచ్చదనం' : 'Moderate Biomass'),
-            details: isTe ? `పంట: ${cropName} · విస్తీర్ణం: ${acreage} ఎకరాలు` : `Crop: ${cropName} · Area: ${acreage} Acres`
+            status: val >= 0.7 ? (t("auto_te.dense_vigorous_canopy_1566d90737", "Dense Vigorous Canopy")) : (t("auto_te.moderate_biomass_c66bd82c0c", "Moderate Biomass")),
+            details: t("auto_te.crop_v0_area_v1_acres_d9e3c14349", { defaultValue: "Crop: {{v0}} · Area: {{v1}} Acres", v0: cropName, v1: acreage })
           });
         });
       } else if (activeLayer === 'moisture') {
@@ -561,8 +561,8 @@ export default function SatelliteNDVIViewer({
         lat: centroid[0].toFixed(5),
         lng: centroid[1].toFixed(5),
         ndvi: 0.76,
-        status: isTe ? 'అత్యధిక పచ్చదనం (ఆరోగ్యకరం)' : 'Optimal Vigorous Canopy',
-        details: isTe ? `పంట: ${cropName} · విస్తీర్ణం: ${acreage} ఎకరాలు` : `Crop: ${cropName} · Area: ${acreage} Acres`
+        status: t("auto_te.optimal_vigorous_canopy_a88100101b", "Optimal Vigorous Canopy"),
+        details: t("auto_te.crop_v0_area_v1_acres_d9e3c14349", { defaultValue: "Crop: {{v0}} · Area: {{v1}} Acres", v0: cropName, v1: acreage })
       });
 
     } else {
@@ -688,7 +688,7 @@ export default function SatelliteNDVIViewer({
       });
 
       const farmMarker = L.marker([safeLat, safeLng], { icon: beaconIcon }).addTo(boundaryLayerGroupRef.current);
-      farmMarker.bindTooltip(`<b>📍 ${farmName}</b> (${effectiveVillage})<br/>${isTe ? `మీ పొలం స్థానం · NDVI ${telemetry?.mean_ndvi || 0.74}` : `Your Field Location · NDVI ${telemetry?.mean_ndvi || 0.74}`}`, {
+      farmMarker.bindTooltip(`<b>📍 ${farmName}</b> (${effectiveVillage})<br/>${t("auto_te.your_field_location_ndvi_v_1f40896c08", { defaultValue: "Your Field Location · NDVI {{v0}}", v0: telemetry?.mean_ndvi || 0.74 })}`, {
         permanent: true,
         direction: 'top',
         offset: [0, -12]
@@ -700,7 +700,7 @@ export default function SatelliteNDVIViewer({
           lat: safeLat.toFixed(5),
           lng: safeLng.toFixed(5),
           ndvi: telemetry?.mean_ndvi || 0.74,
-          status: isTe ? 'మీ వ్యక్తిగత పొలం · అనుకూల క్లోరోఫిల్' : 'Your Individual Field · Optimal Chlorophyll',
+          status: t("auto_te.your_individual_field_opti_05f32aa79a", "Your Individual Field · Optimal Chlorophyll"),
           details: `${effectiveMandal} Mandal, ${effectiveDistrict} · ${telemetry?.soil_moisture_percent || '37.6%'} Soil Moisture`
         });
       });
@@ -711,10 +711,8 @@ export default function SatelliteNDVIViewer({
         lat: safeLat.toFixed(5),
         lng: safeLng.toFixed(5),
         ndvi: telemetry?.mean_ndvi || 0.69,
-        status: isTe ? `${effectiveMandal} మండలం & పరిసర ప్రాంతాల పచ్చదనం` : `${effectiveMandal} Sector & Surrounding Agronomic Basin`,
-        details: isTe 
-          ? `AgroMonitoring సెంటీనెల్-2 ప్రత్యక్ష ఉపగ్రహ సమాచారం · 42 మండలాలు`
-          : `AgroMonitoring Sentinel-2 MSI Live Telemetry · 42 Mandals Composite`
+        status: t("auto_te.v0_sector_surrounding_agro_6f4dab8b55", { defaultValue: "{{v0}} Sector & Surrounding Agronomic Basin", v0: effectiveMandal }),
+        details: t("auto_te.agromonitoring_sentinel_2__7433b2a731", "AgroMonitoring Sentinel-2 MSI Live Telemetry · 42 Mandals Composite")
       });
     }
 
@@ -759,8 +757,8 @@ export default function SatelliteNDVIViewer({
             </div>
             <h2 className="text-base sm:text-lg font-black text-white mt-0.5" style={{ fontFamily: 'var(--font-display)' }}>
               {viewScope === 'parcel'
-                ? (isTe ? 'పొలం పార్సెల్ NDVI పంట ఆరోగ్యం & బయోమాస్' : 'Field Parcel NDVI Crop Vigour & Biomass')
-                : (isTe ? `${effectiveDistrict} జిల్లా వ్యాప్త ఉపగ్రహ NDVI పచ్చదనం హీట్‌మ్యాప్` : `${effectiveDistrict} District Macro NDVI Satellite Heatmap`)}
+                ? (t("auto_te.field_parcel_ndvi_crop_vig_a81a5e2281", "Field Parcel NDVI Crop Vigour & Biomass"))
+                : (t("auto_te.v0_district_macro_ndvi_sat_77e24166c5", { defaultValue: "{{v0}} District Macro NDVI Satellite Heatmap", v0: effectiveDistrict }))}
             </h2>
           </div>
         </div>
@@ -787,10 +785,10 @@ export default function SatelliteNDVIViewer({
                   ? 'bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-md shadow-emerald-900/40 border border-emerald-400/40'
                   : 'text-white/60 hover:text-white hover:bg-white/[0.04]'
               }`}
-              title={isTe ? 'మీ వ్యక్తిగత పొలం పార్సెల్ (18x జూమ్)' : 'Your individual farm parcel (18x zoom)'}
+              title={t("auto_te.your_individual_farm_parce_3095f3e17e", "Your individual farm parcel (18x zoom)")}
             >
               <Crosshair className="w-3.5 h-3.5 text-emerald-300" />
-              <span>{isTe ? 'నా పొలం' : 'My Farm'}</span>
+              <span>{t("auto_te.my_farm_76d7035c1f", "My Farm")}</span>
               <span className="text-[9px] px-1.5 py-0.5 rounded-md bg-emerald-400/20 text-emerald-300 hidden sm:inline font-mono">
                 18x
               </span>
@@ -803,10 +801,10 @@ export default function SatelliteNDVIViewer({
                   ? 'bg-gradient-to-r from-sky-600 to-indigo-600 text-white shadow-md shadow-sky-900/40 border border-sky-400/40'
                   : 'text-white/60 hover:text-white hover:bg-white/[0.04]'
               }`}
-              title={isTe ? `${effectiveDistrict} మొత్తం జిల్లా హీట్‌మ్యాప్ (11x జూమ్)` : `${effectiveDistrict} entire district heatmap (11x zoom)'`}
+              title={t("auto_te.v0_entire_district_heatmap_eb1fdaa8d8", { defaultValue: "{{v0}} entire district heatmap (11x zoom)'", v0: effectiveDistrict })}
             >
               <Globe className="w-3.5 h-3.5 text-sky-300" />
-              <span>{isTe ? `${effectiveDistrict} జిల్లా` : `${effectiveDistrict} District`}</span>
+              <span>{t("auto_te.v0_district_311927b53a", { defaultValue: "{{v0}} District", v0: effectiveDistrict })}</span>
               <span className="text-[9px] px-1.5 py-0.5 rounded-md bg-sky-400/20 text-sky-300 hidden sm:inline font-mono">
                 Macro
               </span>
@@ -1014,8 +1012,8 @@ export default function SatelliteNDVIViewer({
           </p>
           <p className="text-[11px] text-white/60">
             {viewScope === 'parcel' 
-              ? (isTe ? 'గరిష్ట క్లోరోఫిల్ శోషణ' : 'Optimal high chlorophyll absorption')
-              : (isTe ? 'సెంటీనెల్-2 ప్రత్యక్ష ఉపగ్రహ సంయుక్త సగటు' : 'AgroMonitoring Sentinel-2 composite pass')}
+              ? (t("auto_te.optimal_high_chlorophyll_a_7a1ee5aed2", "Optimal high chlorophyll absorption"))
+              : (t("auto_te.agromonitoring_sentinel_2__33910be323", "AgroMonitoring Sentinel-2 composite pass"))}
           </p>
         </div>
 
@@ -1028,8 +1026,8 @@ export default function SatelliteNDVIViewer({
           </p>
           <p className="text-[11px] text-white/60">
             {viewScope === 'parcel' 
-              ? (isTe ? 'వరుసలలో ఏకరీతి పంట ఎదుగుదల' : 'Uniform growth across rows')
-              : (isTe ? 'క్రియాశీల సాగు విస్తీర్ణం పచ్చదనం' : 'Active cultivated acreage coverage')}
+              ? (t("auto_te.uniform_growth_across_rows_d232c95f7e", "Uniform growth across rows"))
+              : (t("auto_te.active_cultivated_acreage__c6d938bdd8", "Active cultivated acreage coverage"))}
           </p>
         </div>
 
@@ -1042,8 +1040,8 @@ export default function SatelliteNDVIViewer({
           </p>
           <p className="text-[11px] text-white/60">
             {viewScope === 'parcel' 
-              ? (isTe ? 'బాష్పోత్సేకం సాధారణం, నీటి ఎద్దడి లేదు' : 'Transpiration normal, low stress')
-              : (isTe ? `నేల ఉష్ణోగ్రత: ${telemetry?.soil_temperature_c || '26.8°C'}` : `Soil Temp: ${telemetry?.soil_temperature_c || '26.8°C'}`)}
+              ? (t("auto_te.transpiration_normal_low_s_90be89287e", "Transpiration normal, low stress"))
+              : (t("auto_te.soil_temp_v0_47c74a6567", { defaultValue: "Soil Temp: {{v0}}", v0: telemetry?.soil_temperature_c || '26.8°C' }))}
           </p>
         </div>
 
@@ -1056,8 +1054,8 @@ export default function SatelliteNDVIViewer({
           </p>
           <p className="text-[11px] text-white/60">
             {viewScope === 'parcel' 
-              ? (isTe ? 'వాతావరణ దోష రహిత ఉపగ్రహ పాస్' : 'Atmospherically corrected MSI pass')
-              : (isTe ? `మేఘాల అవరోధం: ${telemetry?.cloud_interference_percent || '5.0%'}` : `Cloud Interference: ${telemetry?.cloud_interference_percent || '5.0%'}`)}
+              ? (t("auto_te.atmospherically_corrected__6d13e6e74d", "Atmospherically corrected MSI pass"))
+              : (t("auto_te.cloud_interference_v0_d814cf6e54", { defaultValue: "Cloud Interference: {{v0}}", v0: telemetry?.cloud_interference_percent || '5.0%' }))}
           </p>
         </div>
       </div>

@@ -15,7 +15,7 @@ export const CropYieldLossEstimator = ({
   initialAcres = 1.0,
   compact = false
 }) => {
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
   const isTe = i18n.language === 'te';
 
   const [acres, setAcres] = useState(initialAcres);
@@ -44,7 +44,7 @@ export const CropYieldLossEstimator = ({
           <div>
             <div className="flex items-center gap-2">
               <h3 className="text-base font-black text-slate-900 dark:text-white tracking-tight" style={{ fontFamily: 'var(--font-display)' }}>
-                {isTe ? '💰 పంట దిగుబడి & ఆర్థిక నష్టం అంచనా' : 'AI Crop Yield Loss & Economic Estimator'}
+                {t("auto_te.ai_crop_yield_loss_economi_d1746da9bb", "AI Crop Yield Loss & Economic Estimator")}
               </h3>
               <span className="px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
                 ₹ APMC Mandi
@@ -61,7 +61,7 @@ export const CropYieldLossEstimator = ({
         {/* Protection ROI Pill */}
         <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-2xl bg-gradient-to-r from-emerald-500/20 to-teal-500/20 border border-emerald-500/35 text-emerald-600 dark:text-emerald-300 font-extrabold text-xs shrink-0 shadow-sm">
           <Sparkles className="w-3.5 h-3.5 text-emerald-400 animate-pulse" />
-          <span>{econ.roiMultiplier}x {isTe ? 'పిచికారీ లాభం (ROI)' : 'Spray ROI'}</span>
+          <span>{econ.roiMultiplier}x {t("auto_te.spray_roi_69f2df6a7e", "Spray ROI")}</span>
         </div>
       </div>
 
@@ -72,10 +72,10 @@ export const CropYieldLossEstimator = ({
           <div className="flex justify-between text-xs font-bold text-slate-700 dark:text-white/80">
             <span className="flex items-center gap-1.5">
               <Sliders className="w-3.5 h-3.5 text-emerald-500" />
-              {isTe ? 'పొలం విస్తీర్ణం (Plot Acreage):' : 'Plot Size (Acres):'}
+              {t("auto_te.plot_size_acres_92aa06af5a", "Plot Size (Acres):")}
             </span>
             <span className="text-emerald-600 dark:text-emerald-400 font-black text-sm">
-              {acres} {isTe ? 'ఎకరాలు' : 'Acre(s)'}
+              {acres} {t("auto_te.acre_s_e2515bece8", "Acre(s)")}
             </span>
           </div>
           <input
@@ -97,7 +97,7 @@ export const CropYieldLossEstimator = ({
         {/* Severity Stage Selector */}
         <div className="space-y-1.5">
           <span className="text-xs font-bold text-slate-700 dark:text-white/80 block">
-            {isTe ? 'వ్యాధి తీవ్రత దశ (Infection Stage):' : 'Infection Severity Stage:'}
+            {t("auto_te.infection_severity_stage_05de9d1d67", "Infection Severity Stage:")}
           </span>
           <div className="grid grid-cols-4 gap-1">
             {Object.keys(SEVERITY_LEVELS).map((lvlKey) => {
@@ -129,49 +129,49 @@ export const CropYieldLossEstimator = ({
         {/* 1. Untreated Projected Loss */}
         <div className="p-3.5 rounded-2xl bg-rose-500/10 border border-rose-500/25 space-y-1">
           <div className="flex items-center justify-between text-[11px] font-bold text-rose-600 dark:text-rose-400">
-            <span>{isTe ? 'అంచనా నష్టం' : 'Projected Loss'}</span>
+            <span>{t("auto_te.projected_loss_7e00be697d", "Projected Loss")}</span>
             <TrendingDown className="w-3.5 h-3.5" />
           </div>
           <p className="text-lg sm:text-xl font-black text-rose-600 dark:text-rose-300">
             {formatINR(econ.projectedLossINR)}
           </p>
           <span className="text-[10px] text-rose-700/80 dark:text-rose-300/60 block">
-            -{econ.yieldLossPct}% ({econ.yieldLossQuintals} {isTe ? 'క్వింటాళ్ళు' : 'Qtl'})
+            -{econ.yieldLossPct}% ({econ.yieldLossQuintals} {t("auto_te.qtl_c3191820be", "Qtl")})
           </span>
         </div>
 
         {/* 2. Protected Harvest Value */}
         <div className="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 space-y-1">
           <div className="flex items-center justify-between text-[11px] font-bold text-emerald-600 dark:text-emerald-400">
-            <span>{isTe ? 'రక్షించబడే విలువ' : 'Value Protected'}</span>
+            <span>{t("auto_te.value_protected_d4adbd6394", "Value Protected")}</span>
             <ShieldCheck className="w-3.5 h-3.5" />
           </div>
           <p className="text-lg sm:text-xl font-black text-emerald-600 dark:text-emerald-300">
             {formatINR(econ.harvestSavedINR)}
           </p>
           <span className="text-[10px] text-emerald-700/80 dark:text-emerald-300/60 block">
-            {isTe ? 'పిచికారీ చేసిన తర్వాత' : 'With timely treatment'}
+            {t("auto_te.with_timely_treatment_0da71a5854", "With timely treatment")}
           </span>
         </div>
 
         {/* 3. Treatment Spray Cost */}
         <div className="p-3.5 rounded-2xl bg-sky-500/10 border border-sky-500/25 space-y-1">
           <div className="flex items-center justify-between text-[11px] font-bold text-sky-600 dark:text-sky-400">
-            <span>{isTe ? 'పిచికారీ ఖర్చు' : 'Treatment Cost'}</span>
+            <span>{t("auto_te.treatment_cost_4cc8364182", "Treatment Cost")}</span>
             <span className="text-[10px] opacity-75">Chemical+Labor</span>
           </div>
           <p className="text-lg sm:text-xl font-black text-sky-600 dark:text-sky-300">
             {formatINR(econ.totalTreatmentCostINR)}
           </p>
           <span className="text-[10px] text-sky-700/80 dark:text-sky-300/60 block">
-            {isTe ? 'మొత్తం మందు ఖర్చు' : 'Total spray investment'}
+            {t("auto_te.total_spray_investment_45becf9199", "Total spray investment")}
           </span>
         </div>
 
         {/* 4. Total Potential Harvest Value */}
         <div className="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/25 space-y-1">
           <div className="flex items-center justify-between text-[11px] font-bold text-amber-600 dark:text-amber-400">
-            <span>{isTe ? 'మొత్తం పంట విలువ' : 'Total Harvest Value'}</span>
+            <span>{t("auto_te.total_harvest_value_49ffe7314d", "Total Harvest Value")}</span>
             <ArrowUpRight className="w-3.5 h-3.5" />
           </div>
           <p className="text-lg sm:text-xl font-black text-amber-600 dark:text-amber-300">
@@ -190,12 +190,10 @@ export const CropYieldLossEstimator = ({
         </div>
         <div className="text-xs">
           <span className="font-extrabold text-slate-800 dark:text-white block">
-            {isTe ? '⏱️ 48 గంటల తక్షణ చర్య హెచ్చరిక (Urgency Advisory):' : '⏱️ 48-Hour Immediate Spray Urgency Advisory:'}
+            {t("auto_te.48_hour_immediate_spray_ur_60706f97e7", "⏱️ 48-Hour Immediate Spray Urgency Advisory:")}
           </span>
           <p className="text-slate-600 dark:text-white/60 text-[11px] mt-0.5">
-            {isTe
-              ? `ఈరోజే మందు పిచికారీ చేయడం వల్ల, మరో 2 రోజులు ఆలస్యం చేయడంతో పోలిస్తే అదనంగా ${formatINR(econ.additionalDelayLossINR)} నష్టాన్ని నివారించవచ్చు.`
-              : `Spraying today prevents an additional ${formatINR(econ.additionalDelayLossINR)} in yield destruction compared to delaying by 48 hours.`}
+            {t("auto_te.spraying_today_prevents_an_eb72a112bb", { defaultValue: "Spraying today prevents an additional {{v0}} in yield destruction compared to delaying by 48 hours.", v0: formatINR(econ.additionalDelayLossINR) })}
           </p>
         </div>
       </div>

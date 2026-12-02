@@ -154,8 +154,8 @@ export default function DigitalFarmKhata({
       const isEst = Boolean(tx.is_estimated);
       const payStat = String(tx.payment_status || 'paid').toLowerCase();
       const cat = tx.category || 'other';
-      const crop = tx.crop_name || (isTe ? 'కేటాయించబడలేదు' : 'Unallocated');
-      const fld = tx.field_id || (isTe ? 'పొలం-స్థాయి' : 'Farm-level');
+      const crop = tx.crop_name || (t("auto_te.unallocated_9aeb35984c", "Unallocated"));
+      const fld = tx.field_id || (t("auto_te.farm_level_3faac19ab0", "Farm-level"));
 
       if (isEst) {
         if (tx.type === 'income') {
@@ -320,9 +320,7 @@ export default function DigitalFarmKhata({
   };
 
   const handleShareWhatsApp = () => {
-    const title = isTe
-      ? `🌾 *AgriShield డిజిటల్ పొలం ఖాతా & లాభం నివేదిక (B17)*`
-      : `🌾 *AgriShield Digital Farm Khata & Profit Report (B17)*`;
+    const title = t("auto_te.agrishield_digital_farm_kh_5a50c686b9", "🌾 *AgriShield Digital Farm Khata & Profit Report (B17)*");
 
     const details = isTe
       ? `📍 *పొలం:* ${farmName} (${village})\n🌱 *పంట:* ${cropName} (${acreage} ఎకరాలు)\n📅 *తేదీ:* ${new Date().toLocaleDateString()}\n\n` +
@@ -347,7 +345,7 @@ export default function DigitalFarmKhata({
 
   const handleExportCSV = () => {
     if (!transactions || transactions.length === 0) {
-      alert(isTe ? 'ఎగుమతి చేయడానికి ఎటువంటి లావాదేవీలు లేవు.' : 'No transactions to export.');
+      alert(t("auto_te.no_transactions_to_export_a3e7220184", "No transactions to export."));
       return;
     }
 
@@ -390,14 +388,14 @@ export default function DigitalFarmKhata({
           <div>
             <div className="flex items-center gap-2 flex-wrap">
               <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
-                {isTe ? 'పొలం పాస్‌బుక్' : 'Farm Passbook'}
+                {t("auto_te.farm_passbook_9d9f0b5a0c", "Farm Passbook")}
               </span>
               <span className="text-[10px] text-slate-500 dark:text-white/50 font-mono">
                 {farmName} · {cropName} ({acreage > 0 ? `${acreage} Acres` : 'General'})
               </span>
             </div>
             <h2 className="text-lg sm:text-xl font-black text-slate-900 dark:text-white mt-0.5">
-              {isTe ? 'డిజిటల్ పొలం ఖాతా & లాభనష్టాలు' : 'Digital Farm Khata & Profit'}
+              {t("auto_te.digital_farm_khata_profit_45596d5ca6", "Digital Farm Khata & Profit")}
             </h2>
           </div>
         </div>
@@ -411,7 +409,7 @@ export default function DigitalFarmKhata({
             title="Download CSV Ledger Spreadsheet"
           >
             <Download className="w-4 h-4 text-slate-600 dark:text-slate-300" />
-            <span>{isTe ? 'ఎక్సెల్ డౌన్‌లోడ్' : 'Download Excel (CSV)'}</span>
+            <span>{t("auto_te.download_excel_csv_5d62bc0e83", "Download Excel (CSV)")}</span>
           </button>
 
           <button
@@ -420,7 +418,7 @@ export default function DigitalFarmKhata({
             title="Share Ledger Summary on WhatsApp"
           >
             <Share2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-            <span>{isTe ? 'వాట్సాప్ నివేదిక' : 'Share WhatsApp'}</span>
+            <span>{t("auto_te.share_whatsapp_1d0d4421d9", "Share WhatsApp")}</span>
           </button>
 
           <button
@@ -431,7 +429,7 @@ export default function DigitalFarmKhata({
             className="px-3.5 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 text-white font-black text-xs flex items-center gap-1.5 shadow-md shadow-emerald-600/25 hover:from-emerald-500 hover:to-teal-500 transition-all cursor-pointer"
           >
             <Plus className="w-4 h-4" />
-            <span>{isTe ? '+ ఎంట్రీ జోడించు' : '+ Add Entry'}</span>
+            <span>{t("auto_te.add_entry_623722db7e", "+ Add Entry")}</span>
           </button>
         </div>
       </div>
@@ -443,7 +441,7 @@ export default function DigitalFarmKhata({
           <div className="flex items-center justify-between">
             <span className="text-[10px] font-bold text-rose-700 dark:text-white/50 uppercase tracking-widest flex items-center gap-1.5">
               <span className="w-2 h-2 rounded-full bg-rose-500"></span>
-              {isTe ? 'ఖర్చుల పెట్టుబడి (SPENT)' : 'Actual Spent'}
+              {t("auto_te.actual_spent_3bfd592323", "Actual Spent")}
             </span>
             <ArrowDownRight className="w-4 h-4 text-rose-500 dark:text-red-400" />
           </div>
@@ -452,8 +450,8 @@ export default function DigitalFarmKhata({
           </p>
           <p className="text-[11px] text-slate-600 dark:text-white/60 font-medium">
             {displayStats.costPerAcre
-              ? (isTe ? `ఎకరాకు ఖర్చు: ${formatINR(displayStats.costPerAcre)}/ఎకరా` : `Cost: ${formatINR(displayStats.costPerAcre)}/acre`)
-              : (isTe ? 'మొత్తం నిజమైన సాగు ఖర్చులు' : 'Total verified farm outlays')}
+              ? (t("auto_te.cost_v0_acre_d4baca2e59", { defaultValue: "Cost: {{v0}}/acre", v0: formatINR(displayStats.costPerAcre) }))
+              : (t("auto_te.total_verified_farm_outlay_284ecc6a4d", "Total verified farm outlays"))}
           </p>
         </div>
 
@@ -462,7 +460,7 @@ export default function DigitalFarmKhata({
           <div className="flex items-center justify-between">
             <span className="text-[10px] font-bold text-emerald-700 dark:text-white/50 uppercase tracking-widest flex items-center gap-1.5">
               <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
-              {isTe ? 'దిగుబడి రాబడి (EARNED)' : 'Actual Earned'}
+              {t("auto_te.actual_earned_ff3e055e51", "Actual Earned")}
             </span>
             <ArrowUpRight className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
           </div>
@@ -470,7 +468,7 @@ export default function DigitalFarmKhata({
             {formatINR(displayStats.totalActualIncome)}
           </p>
           <p className="text-[11px] text-slate-600 dark:text-white/60 font-medium">
-            {isTe ? 'నిర్ధారించబడిన మార్కెట్ & వ్యాపారి అమ్మకాలు' : 'Confirmed sales receipts'}
+            {t("auto_te.confirmed_sales_receipts_66bbc129de", "Confirmed sales receipts")}
           </p>
         </div>
 
@@ -478,7 +476,7 @@ export default function DigitalFarmKhata({
         <div className={`p-4 rounded-2xl ${displayStats.actualProfit >= 0 ? 'bg-teal-50/70 dark:bg-white/[0.03] border border-teal-200/90 dark:border-teal-500/30' : 'bg-amber-50/70 dark:bg-white/[0.03] border border-amber-200/90 dark:border-amber-500/30'} space-y-1 shadow-xs`}>
           <div className="flex items-center justify-between">
             <span className="text-[10px] font-bold text-slate-600 dark:text-white/50 uppercase tracking-widest">
-              {isTe ? 'నికర లాభం (ACTUAL PROFIT)' : 'Actual Net Profit'}
+              {t("auto_te.actual_net_profit_c1d30e8c32", "Actual Net Profit")}
             </span>
             <TrendingUp className={`w-4 h-4 ${displayStats.actualProfit >= 0 ? 'text-teal-600 dark:text-teal-400' : 'text-amber-600 dark:text-amber-400'}`} />
           </div>
@@ -487,8 +485,8 @@ export default function DigitalFarmKhata({
           </p>
           <p className="text-[11px] text-slate-600 dark:text-white/60 font-medium">
             {displayStats.profitPerAcre != null
-              ? (isTe ? `ఎకరాకు నికర మార్జిన్: ${formatINR(displayStats.profitPerAcre)}/ఎకరా` : `Margin: ${formatINR(displayStats.profitPerAcre)}/acre`)
-              : (isTe ? 'రాబడి - వాస్తవ ఖర్చులు' : 'Realized net farm cashflow')}
+              ? (t("auto_te.margin_v0_acre_befc7439b1", { defaultValue: "Margin: {{v0}}/acre", v0: formatINR(displayStats.profitPerAcre) }))
+              : (t("auto_te.realized_net_farm_cashflow_78d654c1d4", "Realized net farm cashflow"))}
           </p>
         </div>
 
@@ -497,9 +495,9 @@ export default function DigitalFarmKhata({
           <div className="flex items-center justify-between">
             <span className="text-[10px] font-bold text-sky-800 dark:text-cyan-300 uppercase tracking-widest flex items-center gap-1.5">
               <span className="px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 dark:bg-cyan-500/20 dark:text-cyan-300 border border-sky-300 dark:border-cyan-500/40 text-[9px] font-black">
-                {isTe ? 'అంచనా' : 'ESTIMATED'}
+                {t("auto_te.estimated_fc9812c330", "ESTIMATED")}
               </span>
-              {isTe ? 'అంచనా లాభం' : 'Projected Profit'}
+              {t("auto_te.projected_profit_319422a10a", "Projected Profit")}
             </span>
             <Sparkles className="w-4 h-4 text-sky-600 dark:text-cyan-400" />
           </div>
@@ -507,7 +505,7 @@ export default function DigitalFarmKhata({
             {displayStats.projectedProfit >= 0 ? '+' : ''}{formatINR(displayStats.projectedProfit)}
           </p>
           <p className="text-[11px] text-slate-600 dark:text-white/60 font-medium">
-            {isTe ? 'మండి ధర × అంచనా దిగుబడి కలుపుకొని' : 'Inc. expected harvest & mandi rates'}
+            {t("auto_te.inc_expected_harvest_mandi_323e807e10", "Inc. expected harvest & mandi rates")}
           </p>
         </div>
       </div>
@@ -520,7 +518,7 @@ export default function DigitalFarmKhata({
           </div>
           <div>
             <span className="text-[10px] font-black uppercase text-teal-800 dark:text-teal-300 tracking-wider block">
-              {isTe ? 'సాగు ఆర్థిక విశ్లేషణ & లాభదాయకత (ROI %)' : 'Cultivation Economics & Return on Investment'}
+              {t("auto_te.cultivation_economics_retu_c6b2187ae0", "Cultivation Economics & Return on Investment")}
             </span>
             <div className="flex items-center gap-2 mt-0.5">
               <span className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white">
@@ -530,15 +528,15 @@ export default function DigitalFarmKhata({
               </span>
               <span className="text-xs px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-bold">
                 {displayStats.costPerAcre && displayStats.costPerAcre < 45000
-                  ? (isTe ? 'సరైన పెట్టుబడి నియంత్రణ' : 'Optimal Budget Control')
-                  : (isTe ? 'మధ్యస్థ పెట్టుబడి' : 'Standard Investment')}
+                  ? (t("auto_te.optimal_budget_control_98b155d20a", "Optimal Budget Control"))
+                  : (t("auto_te.standard_investment_0b49453685", "Standard Investment"))}
               </span>
             </div>
           </div>
         </div>
         <div className="text-right text-xs text-slate-500 dark:text-white/60">
           <span className="block font-medium">
-            {isTe ? `విస్తీర్ణం: ${acreage} ఎకరాలు · నికర లాభం/ఎకరా:` : `Cultivated: ${acreage} Acres · Net Profit/Acre:`}
+            {t("auto_te.cultivated_v0_acres_net_pr_820ea84adf", { defaultValue: "Cultivated: {{v0}} Acres · Net Profit/Acre:", v0: acreage })}
           </span>
           <strong className="text-sm font-black text-slate-900 dark:text-white">
             {displayStats.profitPerAcre != null ? formatINR(displayStats.profitPerAcre) : '₹0'} / acre
@@ -553,17 +551,17 @@ export default function DigitalFarmKhata({
             <AlertCircle className="w-5 h-5 shrink-0 text-amber-600 dark:text-amber-400" />
             <div>
               <span className="font-bold">
-                {isTe ? 'బకాయి ఉన్న ఖర్చులు:' : 'Outstanding Farm Liabilities:'}
+                {t("auto_te.outstanding_farm_liabiliti_6f7865c6fc", "Outstanding Farm Liabilities:")}
               </span>{' '}
               <span className="text-slate-700 dark:text-white/80 font-medium">
-                {displayStats.unpaidAmount > 0 && `${isTe ? 'చెల్లించనివి' : 'Unpaid'}: ${formatINR(displayStats.unpaidAmount)}`}
+                {displayStats.unpaidAmount > 0 && `${t("auto_te.unpaid_c1df6f50cd", "Unpaid")}: ${formatINR(displayStats.unpaidAmount)}`}
                 {displayStats.unpaidAmount > 0 && displayStats.partialAmount > 0 && ' · '}
-                {displayStats.partialAmount > 0 && `${isTe ? 'పాక్షిక చెల్లింపు' : 'Partial'}: ${formatINR(displayStats.partialAmount)}`}
+                {displayStats.partialAmount > 0 && `${t("auto_te.partial_44ffd38a6d", "Partial")}: ${formatINR(displayStats.partialAmount)}`}
               </span>
             </div>
           </div>
           <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-200 border border-amber-300 dark:border-amber-500/40 font-bold">
-            {isTe ? 'చెల్లించాల్సిన బకాయి' : 'Credit Due to Dealers/Labour'}
+            {t("auto_te.credit_due_to_dealers_labo_192c3748eb", "Credit Due to Dealers/Labour")}
           </span>
         </div>
       )}
@@ -572,10 +570,10 @@ export default function DigitalFarmKhata({
       <div className="p-4 rounded-2xl bg-slate-50 dark:bg-white/[0.02] border border-slate-200/80 dark:border-white/10 space-y-2">
         <div className="flex items-center justify-between">
           <span className="text-xs font-bold text-slate-700 dark:text-white/70 uppercase tracking-wider">
-            {isTe ? 'ఖర్చుల వర్గీకరణ విశ్లేషణ' : 'Expense Category Breakdown'}
+            {t("auto_te.expense_category_breakdown_d3f9fe5274", "Expense Category Breakdown")}
           </span>
           <span className="text-[11px] text-slate-500 dark:text-white/40 font-medium">
-            {isTe ? 'నిజమైన ఖర్చుల వాటా' : 'Actual expense percentage share'}
+            {t("auto_te.actual_expense_percentage__66c25a1840", "Actual expense percentage share")}
           </span>
         </div>
         <div className="flex flex-wrap gap-2 pt-1">
@@ -611,7 +609,7 @@ export default function DigitalFarmKhata({
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
           <h3 className="text-sm font-black text-slate-900 dark:text-white flex items-center gap-2">
             <FileText className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-            <span>{isTe ? 'లావాదేవీల పూర్తి వివరాలు' : 'Farm Financial Ledger Entries'}</span>
+            <span>{t("auto_te.farm_financial_ledger_entr_eb4ad29f38", "Farm Financial Ledger Entries")}</span>
             <span className="text-xs px-2 py-0.5 rounded-full bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-white/60 font-mono font-bold">
               {filteredTransactions.length}
             </span>
@@ -639,7 +637,7 @@ export default function DigitalFarmKhata({
                     : 'text-slate-600 dark:text-white/50 hover:text-slate-900 dark:hover:text-white'
                   }`}
               >
-                {isTe ? 'ఖర్చులు' : 'Expenses'}
+                {t("auto_te.expenses_1349582859", "Expenses")}
               </button>
               <button
                 type="button"
@@ -649,7 +647,7 @@ export default function DigitalFarmKhata({
                     : 'text-slate-600 dark:text-white/50 hover:text-slate-900 dark:hover:text-white'
                   }`}
               >
-                {isTe ? 'రాబడి' : 'Income'}
+                {t("auto_te.income_1f08d08fd8", "Income")}
               </button>
             </div>
 
@@ -663,7 +661,7 @@ export default function DigitalFarmKhata({
                     : 'text-slate-600 dark:text-white/50 hover:text-slate-900 dark:hover:text-white'
                   }`}
               >
-                {isTe ? 'అన్నీ' : 'All Types'}
+                {t("auto_te.all_types_90b2f7433d", "All Types")}
               </button>
               <button
                 type="button"
@@ -673,7 +671,7 @@ export default function DigitalFarmKhata({
                     : 'text-slate-600 dark:text-white/50 hover:text-slate-900 dark:hover:text-white'
                   }`}
               >
-                {isTe ? 'వాస్తవ' : 'Actual'}
+                {t("auto_te.actual_d57ceb4533", "Actual")}
               </button>
               <button
                 type="button"
@@ -683,7 +681,7 @@ export default function DigitalFarmKhata({
                     : 'text-slate-600 dark:text-white/50 hover:text-slate-900 dark:hover:text-white'
                   }`}
               >
-                {isTe ? 'అంచనా' : 'Estimated'}
+                {t("auto_te.estimated_3c311fbd0f", "Estimated")}
               </button>
             </div>
 
@@ -697,7 +695,7 @@ export default function DigitalFarmKhata({
                     : 'text-slate-600 dark:text-white/50 hover:text-slate-900 dark:hover:text-white'
                   }`}
               >
-                {isTe ? 'అన్ని పేమెంట్లు' : 'All Status'}
+                {t("auto_te.all_status_162647d971", "All Status")}
               </button>
               <button
                 type="button"
@@ -707,7 +705,7 @@ export default function DigitalFarmKhata({
                     : 'text-slate-600 dark:text-white/50 hover:text-slate-900 dark:hover:text-white'
                   }`}
               >
-                {isTe ? 'చెల్లించినవి' : 'Paid'}
+                {t("auto_te.paid_e0010a0a1a", "Paid")}
               </button>
               <button
                 type="button"
@@ -717,7 +715,7 @@ export default function DigitalFarmKhata({
                     : 'text-slate-600 dark:text-white/50 hover:text-slate-900 dark:hover:text-white'
                   }`}
               >
-                {isTe ? 'బాకీలు' : 'Unpaid'}
+                {t("auto_te.unpaid_c1df6f50cd", "Unpaid")}
               </button>
             </div>
           </div>
@@ -728,8 +726,8 @@ export default function DigitalFarmKhata({
           {filteredTransactions.length === 0 ? (
             <div className="p-8 rounded-2xl bg-slate-50 dark:bg-white/[0.02] border border-slate-200 dark:border-white/5 text-center text-slate-500 dark:text-white/50 space-y-1">
               <AlertCircle className="w-8 h-8 text-slate-400 dark:text-white/20 mx-auto mb-2" />
-              <p className="text-sm font-bold text-slate-800 dark:text-white">{isTe ? 'ఎటువంటి ఎంట్రీలు నమోదు కాలేదు' : 'No entries found for this filter'}</p>
-              <p className="text-xs text-slate-500 dark:text-white/40">{isTe ? 'కొత్త ఎంట్రీని నమోదు చేయడానికి "+ ఎంట్రీ జోడించు" క్లిక్ చేయండి' : 'Click "+ Add Entry" to record your first farm expense or sale.'}</p>
+              <p className="text-sm font-bold text-slate-800 dark:text-white">{t("auto_te.no_entries_found_for_this__e415dd4c18", "No entries found for this filter")}</p>
+              <p className="text-xs text-slate-500 dark:text-white/40">{t("auto_te.click_add_entry_to_record__2c2c57e7da", "Click \"+ Add Entry\" to record your first farm expense or sale.")}</p>
             </div>
           ) : (
             filteredTransactions.map(tx => {
@@ -753,23 +751,23 @@ export default function DigitalFarmKhata({
                         {/* Actual vs Estimated Badge */}
                         {isEst ? (
                           <span className="text-[9px] px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 border border-sky-300 dark:bg-cyan-500/20 dark:text-cyan-300 dark:border-cyan-500/40 font-black uppercase">
-                            {isTe ? 'అంచనా' : 'ESTIMATED'}
+                            {t("auto_te.estimated_fc9812c330", "ESTIMATED")}
                           </span>
                         ) : (
                           <span className="text-[9px] px-1.5 py-0.5 rounded bg-slate-200 dark:bg-white/10 text-slate-700 dark:text-white/70 font-semibold uppercase">
-                            {isTe ? 'వాస్తవ' : 'ACTUAL'}
+                            {t("auto_te.actual_93234b3027", "ACTUAL")}
                           </span>
                         )}
 
                         {/* Payment Status Badge (for expenses) */}
                         {!isIncome && payStat === 'unpaid' && (
                           <span className="text-[9px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 border border-amber-300 dark:bg-amber-500/20 dark:text-amber-300 dark:border-amber-500/40 font-bold">
-                            {isTe ? 'బాకీ' : 'UNPAID'}
+                            {t("auto_te.unpaid_4121cb4edd", "UNPAID")}
                           </span>
                         )}
                         {!isIncome && payStat === 'partial' && (
                           <span className="text-[9px] px-1.5 py-0.5 rounded bg-orange-100 text-orange-800 border border-orange-300 dark:bg-orange-500/20 dark:text-orange-300 dark:border-orange-500/40 font-bold">
-                            {isTe ? 'పాక్షికం' : 'PARTIAL'}
+                            {t("auto_te.partial_fba5cdfa4b", "PARTIAL")}
                           </span>
                         )}
                       </div>
@@ -777,7 +775,7 @@ export default function DigitalFarmKhata({
                       {/* Attribution and Meta Row */}
                       <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-white/50">
                         <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-200/80 dark:bg-white/10 text-slate-700 dark:text-white/70 font-medium">
-                          {isIncome ? (isTe ? 'దిగుబడి అమ్మకం' : 'Harvest Sale') : (isTe ? catObj.labelTe : catObj.labelEn)}
+                          {isIncome ? (t("auto_te.harvest_sale_816e514b6a", "Harvest Sale")) : (isTe ? catObj.labelTe : catObj.labelEn)}
                         </span>
                         {tx.field_id && (
                           <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold flex items-center gap-0.5">
@@ -815,16 +813,14 @@ export default function DigitalFarmKhata({
                       <button
                         type="button"
                         onClick={() => {
-                          const msg = isTe
-                            ? `🙏 నమస్తే, ${tx.description} సంబంధించి: అగ్రిషీల్డ్ పొలం ఖాతాలో బాకీ ఉన్న మొత్తం ${formatINR(parseFloat(tx.amount))}. దయచేసి వీలైనంత త్వరగా జమ చేయగలరు.`
-                            : `🙏 Namaste, regarding ${tx.description}: Pending balance of ${formatINR(parseFloat(tx.amount))} recorded in AgriShield Farm Khata. Please clear at your earliest convenience.`;
+                          const msg = t("auto_te.namaste_regarding_v0_pendi_196f1923f0", { defaultValue: "🙏 Namaste, regarding {{v0}}: Pending balance of {{v1}} recorded in AgriShield Farm Khata. Please clear at your earliest convenience.", v0: tx.description, v1: formatINR(parseFloat(tx.amount)) });
                           window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`, '_blank');
                         }}
                         className="p-1.5 rounded-lg text-emerald-600 hover:bg-emerald-50 dark:text-emerald-400 dark:hover:bg-emerald-950/40 text-[11px] font-bold flex items-center gap-1 cursor-pointer"
-                        title={isTe ? 'వాట్సాప్ బాకీ రిమైండర్' : 'Send WhatsApp Reminder'}
+                        title={t("auto_te.send_whatsapp_reminder_37a04fee5f", "Send WhatsApp Reminder")}
                       >
                         <Share2 className="w-3.5 h-3.5" />
-                        <span className="hidden sm:inline">{isTe ? 'బాకీ రిమైండర్' : 'Remind'}</span>
+                        <span className="hidden sm:inline">{t("auto_te.remind_791ad6dd86", "Remind")}</span>
                       </button>
                     )}
                     <button
@@ -855,7 +851,7 @@ export default function DigitalFarmKhata({
             >
               <div className="flex items-center justify-between border-b border-slate-200 dark:border-white/10 pb-3">
                 <h3 className="text-base font-black text-slate-900 dark:text-white">
-                  {isTe ? 'కొత్త ఆర్థిక లావాదేవీని నమోదు చేయండి' : 'Add Farm Transaction (B17)'}
+                  {t("auto_te.add_farm_transaction_b17_ffbdc7fdbd", "Add Farm Transaction (B17)")}
                 </h3>
                 <button
                   type="button"
@@ -877,7 +873,7 @@ export default function DigitalFarmKhata({
                         : 'text-slate-600 dark:text-white/60 hover:text-slate-900 dark:hover:text-white'
                       }`}
                   >
-                    🔴 {isTe ? 'ఖర్చు (Expense)' : 'Expense'}
+                    🔴 {t("auto_te.expense_7bf48cb939", "Expense")}
                   </button>
                   <button
                     type="button"
@@ -887,7 +883,7 @@ export default function DigitalFarmKhata({
                         : 'text-slate-600 dark:text-white/60 hover:text-slate-900 dark:hover:text-white'
                       }`}
                   >
-                    🟢 {isTe ? 'రాబడి (Income)' : 'Income'}
+                    🟢 {t("auto_te.income_1f08d08fd8", "Income")}
                   </button>
                 </div>
 
@@ -901,7 +897,7 @@ export default function DigitalFarmKhata({
                         : 'text-slate-600 dark:text-white/50 hover:text-slate-900 dark:hover:text-white'
                       }`}
                   >
-                    ✓ {isTe ? 'వాస్తవ లావాదేవీ (Actual)' : 'Actual Transaction'}
+                    ✓ {t("auto_te.actual_transaction_83066792b1", "Actual Transaction")}
                   </button>
                   <button
                     type="button"
@@ -911,7 +907,7 @@ export default function DigitalFarmKhata({
                         : 'text-slate-600 dark:text-white/50 hover:text-slate-900 dark:hover:text-white'
                       }`}
                   >
-                    ✨ {isTe ? 'అంచనా / భవిష్యత్తు (Estimated)' : 'Estimated / Projection'}
+                    ✨ {t("auto_te.estimated_projection_624ed604f6", "Estimated / Projection")}
                   </button>
                 </div>
 
@@ -919,7 +915,7 @@ export default function DigitalFarmKhata({
                 {txType === 'expense' && (
                   <div>
                     <label className="text-xs font-bold text-slate-700 dark:text-white/70 block mb-1.5">
-                      {isTe ? 'ఖర్చు విభాగం' : 'Expense Category'}
+                      {t("auto_te.expense_category_4ae9073de6", "Expense Category")}
                     </label>
                     <select
                       value={category}
@@ -938,7 +934,7 @@ export default function DigitalFarmKhata({
                 {/* Description */}
                 <div>
                   <label className="text-xs font-bold text-slate-700 dark:text-white/70 block mb-1.5">
-                    {isTe ? 'వివరణ' : 'Description'}
+                    {t("auto_te.description_b5a7adde1a", "Description")}
                   </label>
                   <input
                     type="text"
@@ -953,7 +949,7 @@ export default function DigitalFarmKhata({
                 {/* Amount */}
                 <div>
                   <label className="text-xs font-bold text-slate-700 dark:text-white/70 block mb-1.5">
-                    {isTe ? 'మొత్తం (₹ రూపాయలలో)' : 'Amount (₹ INR)'}
+                    {t("auto_te.amount_inr_b46b4edc88", "Amount (₹ INR)")}
                   </label>
                   <input
                     type="number"
@@ -985,7 +981,7 @@ export default function DigitalFarmKhata({
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label className="text-xs font-bold text-slate-700 dark:text-white/70 block mb-1.5">
-                      {isTe ? 'తేదీ' : 'Transaction Date'}
+                      {t("auto_te.transaction_date_4586804ab3", "Transaction Date")}
                     </label>
                     <input
                       type="date"
@@ -997,7 +993,7 @@ export default function DigitalFarmKhata({
 
                   <div>
                     <label className="text-xs font-bold text-slate-700 dark:text-white/70 block mb-1.5">
-                      {isTe ? 'సీజన్' : 'Crop Season'}
+                      {t("auto_te.crop_season_1d25916906", "Crop Season")}
                     </label>
                     <select
                       value={season}
@@ -1016,7 +1012,7 @@ export default function DigitalFarmKhata({
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label className="text-xs font-bold text-slate-700 dark:text-white/70 block mb-1.5">
-                      {isTe ? 'పొలం విభాగం / ఫీల్డ్ (ఐచ్ఛికం)' : 'Field Reference (Optional)'}
+                      {t("auto_te.field_reference_optional_a9c9d3ffbf", "Field Reference (Optional)")}
                     </label>
                     <input
                       type="text"
@@ -1029,7 +1025,7 @@ export default function DigitalFarmKhata({
 
                   <div>
                     <label className="text-xs font-bold text-slate-700 dark:text-white/70 block mb-1.5">
-                      {isTe ? 'పంట పేరు (ఐచ్ఛికం)' : 'Crop Name (Optional)'}
+                      {t("auto_te.crop_name_optional_c22cb53a06", "Crop Name (Optional)")}
                     </label>
                     <input
                       type="text"
@@ -1045,13 +1041,13 @@ export default function DigitalFarmKhata({
                 {!isEstimated && (
                   <div>
                     <label className="text-xs font-bold text-slate-700 dark:text-white/70 block mb-1.5">
-                      {isTe ? 'చెల్లింపు స్థితి' : 'Payment Status'}
+                      {t("auto_te.payment_status_2ea78fadfa", "Payment Status")}
                     </label>
                     <div className="grid grid-cols-3 gap-2">
                       {[
-                        { id: 'paid', label: isTe ? 'చెల్లించబడింది' : 'Paid' },
-                        { id: 'unpaid', label: isTe ? 'బాకీ (Unpaid)' : 'Unpaid' },
-                        { id: 'partial', label: isTe ? 'పాక్షికం (Partial)' : 'Partial' }
+                        { id: 'paid', label: t("auto_te.paid_e0010a0a1a", "Paid") },
+                        { id: 'unpaid', label: t("auto_te.unpaid_c1df6f50cd", "Unpaid") },
+                        { id: 'partial', label: t("auto_te.partial_44ffd38a6d", "Partial") }
                       ].map(opt => (
                         <button
                           key={opt.id}
@@ -1073,7 +1069,7 @@ export default function DigitalFarmKhata({
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label className="text-xs font-bold text-slate-700 dark:text-white/70 block mb-1.5">
-                      {isTe ? 'డీలర్ / వ్యాపారి (ఐచ్ఛికం)' : 'Dealer / Buyer / Vendor'}
+                      {t("auto_te.dealer_buyer_vendor_67599dde53", "Dealer / Buyer / Vendor")}
                     </label>
                     <input
                       type="text"
@@ -1086,7 +1082,7 @@ export default function DigitalFarmKhata({
 
                   <div>
                     <label className="text-xs font-bold text-slate-700 dark:text-white/70 block mb-1.5">
-                      {isTe ? 'పరిమాణం & యూనిట్ (ఐచ్ఛికం)' : 'Quantity & Unit (Optional)'}
+                      {t("auto_te.quantity_unit_optional_3ba654fe3d", "Quantity & Unit (Optional)")}
                     </label>
                     <div className="flex gap-2">
                       <input
@@ -1137,11 +1133,11 @@ export default function DigitalFarmKhata({
             setIsEstimated(false);
             setShowAddModal(true);
           }}
-          aria-label={isTe ? 'ఖర్చు నమోదు చేయండి' : 'Add Expense Entry'}
+          aria-label={t("auto_te.add_expense_entry_c96b2af7da", "Add Expense Entry")}
           className="flex items-center gap-2 px-4 py-3 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-black text-xs rounded-full shadow-2xl shadow-black/80 active:scale-95 transition-all border border-emerald-400/40 cursor-pointer"
         >
           <Plus className="w-4 h-4" />
-          <span>{isTe ? '+ ఎంట్రీ' : '+ Add Entry'}</span>
+          <span>{t("auto_te.add_entry_623722db7e", "+ Add Entry")}</span>
         </button>
       </div>
     </div>

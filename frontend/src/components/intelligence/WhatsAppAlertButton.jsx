@@ -12,7 +12,7 @@ export default function WhatsAppAlertButton({
   isUrgent = false,
   className = ""
 }) {
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
   const currentLang = (i18n?.language || 'en').split('-')[0].toLowerCase();
   const isTe = currentLang === 'te';
   const isHi = currentLang === 'hi';
@@ -71,7 +71,7 @@ export default function WhatsAppAlertButton({
         title="Send alert to farm laborers or farmers on WhatsApp"
       >
         <MessageCircle className="w-3.5 h-3.5 fill-current" />
-        <span>{isTe ? 'WhatsApp హెచ్చరిక' : isHi ? 'WhatsApp अलर्ट' : 'WhatsApp Alert'}</span>
+        <span>{t("auto_te.whatsapp_alert_c1d6692e81", "WhatsApp Alert")}</span>
       </button>
 
       {/* Copy SMS Button */}

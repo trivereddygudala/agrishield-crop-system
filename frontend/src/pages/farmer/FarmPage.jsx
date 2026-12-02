@@ -421,50 +421,50 @@ const FarmPage = () => {
       const AGRONOMIC_MODULES = [
     {
       id: 'smart-actions',
-      title: isTe ? 'పొలం పనులు & షెడ్యూల్' : 'Field Operations & Tasks',
-      subtitle: isTe ? 'రోజువారీ పనులు, నీటి పారుదల & స్ప్రే సమయం' : 'Daily action checklist, irrigation & safe spray hours',
+      title: t("auto_te.field_operations_tasks_2bf4cad13b", "Field Operations & Tasks"),
+      subtitle: t("auto_te.daily_action_checklist_irr_4fa54f5b52", "Daily action checklist, irrigation & safe spray hours"),
       icon: '⚡',
-      badge: isTe ? 'యాక్టివ్ పనులు' : 'Active Tasks',
+      badge: t("auto_te.active_tasks_5c0a2c1c14", "Active Tasks"),
       badgeCls: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 border-emerald-300/40',
       borderHover: 'hover:border-emerald-500',
       bg: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
     },
     {
       id: 'crop-lifecycle',
-      title: isTe ? 'పంట దశలు & ప్రయాణం' : 'Crop Timeline & Milestones',
-      subtitle: isTe ? 'విత్తనం నుండి కోత వరకు 5 ముఖ్య దశల మార్గదర్శకత్వం' : '5-stage crop growth journey from seed to harvest',
+      title: t("auto_te.crop_timeline_milestones_9b15f9c8a1", "Crop Timeline & Milestones"),
+      subtitle: t("auto_te.5_stage_crop_growth_journe_f13e36409d", "5-stage crop growth journey from seed to harvest"),
       icon: '🌱',
-      badge: activeFarm?.growth_stage ? `${activeFarm.growth_stage}` : (isTe ? 'వృద్ధి దశ' : 'Growth Stage'),
+      badge: activeFarm?.growth_stage ? `${activeFarm.growth_stage}` : (t("auto_te.growth_stage_b5236a5bc8", "Growth Stage")),
       badgeCls: 'bg-lime-100 text-lime-800 dark:bg-lime-950 dark:text-lime-300 border-lime-300/40',
       borderHover: 'hover:border-lime-500',
       bg: 'bg-lime-500/10 text-lime-600 dark:text-lime-400'
     },
     {
       id: 'soil-npk',
-      title: isTe ? 'NPK ఎరువుల లెక్క' : 'Fertilizer & NPK Calculator',
-      subtitle: isTe ? 'ఎకరాకు సరిపడా యూరియా, డీఏపీ & పొటాష్ బస్తాల లెక్క' : 'Exact Urea, DAP & Potash bag recommendations tailored for your acres',
+      title: t("auto_te.fertilizer_npk_calculator_d766ed1d12", "Fertilizer & NPK Calculator"),
+      subtitle: t("auto_te.exact_urea_dap_potash_bag__70d5eaaf91", "Exact Urea, DAP & Potash bag recommendations tailored for your acres"),
       icon: '💊',
-      badge: isTe ? 'బస్తాల లెక్క' : 'Custom Bags',
+      badge: t("auto_te.custom_bags_07b2132030", "Custom Bags"),
       badgeCls: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 border-emerald-300/40',
       borderHover: 'hover:border-emerald-500',
       bg: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
     },
     {
       id: 'harvest-season',
-      title: isTe ? 'కోత & దిగుబడి అంచనా' : 'Harvest & Yield Forecaster',
-      subtitle: isTe ? 'అంచనా కోత తేదీ, ఎకరాకు దిగుబడి & మార్కెట్ విలువ' : 'Target harvest date, yield estimation & estimated mandi revenue',
+      title: t("auto_te.harvest_yield_forecaster_b30f7e5865", "Harvest & Yield Forecaster"),
+      subtitle: t("auto_te.target_harvest_date_yield__0ff3a8b86c", "Target harvest date, yield estimation & estimated mandi revenue"),
       icon: '🧺',
-      badge: isTe ? 'దిగుబడి' : 'Yield Forecast',
+      badge: t("auto_te.yield_forecast_e1a9afe327", "Yield Forecast"),
       badgeCls: 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300 border-amber-300/40',
       borderHover: 'hover:border-amber-500',
       bg: 'bg-amber-500/10 text-amber-600 dark:text-amber-400'
     },
     {
       id: 'farm-intelligence',
-      title: isTe ? 'స్మార్ట్ నీటి పారుదల & మోటార్' : 'Smart Irrigation & Pump',
-      subtitle: isTe ? 'పంట దశను బట్టి నీటి షెడ్యూల్ & మోటార్ రన్నింగ్ సమయాలు' : 'Crop water schedule, drip timer & motor running hours',
+      title: t("auto_te.smart_irrigation_pump_b04fb1224f", "Smart Irrigation & Pump"),
+      subtitle: t("auto_te.crop_water_schedule_drip_t_675ec2dc6a", "Crop water schedule, drip timer & motor running hours"),
       icon: '💧',
-      badge: isTe ? 'నీటి షెడ్యూల్' : 'Water Schedule',
+      badge: t("auto_te.water_schedule_cdb4175bda", "Water Schedule"),
       badgeCls: 'bg-sky-100 text-sky-800 dark:bg-sky-950 dark:text-sky-300 border-sky-300/40',
       borderHover: 'hover:border-sky-500',
       bg: 'bg-sky-500/10 text-sky-600 dark:text-sky-400'
@@ -474,60 +474,60 @@ const FarmPage = () => {
   const COMMERCE_MODULES = [
     {
       id: 'farm-khata',
-      title: isTe ? 'డిజిటల్ ఫార్మ్ ఖాతా' : 'Digital Farm Khata',
-      subtitle: isTe ? 'సాగు ఖర్చులు, పంట అమ్మకాలు & లాభనష్టాల లెక్క' : 'Track cultivation expenses, harvest sales & net profit per acre',
+      title: t("auto_te.digital_farm_khata_d0dc705b58", "Digital Farm Khata"),
+      subtitle: t("auto_te.track_cultivation_expenses_93f9295ef1", "Track cultivation expenses, harvest sales & net profit per acre"),
       icon: '💰',
-      badge: isTe ? 'లాభనష్టాలు' : '₹ Profit & Loss',
+      badge: t("auto_te.profit_loss_4bfafef594", "₹ Profit & Loss"),
       badgeCls: 'bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300 border-blue-300/40',
       borderHover: 'hover:border-blue-500',
       bg: 'bg-blue-500/10 text-blue-600 dark:text-blue-400'
     },
     {
       id: 'farm-inventory',
-      title: isTe ? 'స్టాక్ & విత్తనాల ఇన్వెంటరీ' : 'Farm Stock & Inventory',
-      subtitle: isTe ? 'ఎరువుల బస్తాలు, పురుగు మందులు & విత్తనాల నిల్వ' : 'Track seed bags, fertilizers, sprays & low-stock alerts',
+      title: t("auto_te.farm_stock_inventory_2b5482bdce", "Farm Stock & Inventory"),
+      subtitle: t("auto_te.track_seed_bags_fertilizer_7a8dbec682", "Track seed bags, fertilizers, sprays & low-stock alerts"),
       icon: '📦',
-      badge: isTe ? 'నిల్వ' : 'Stock Tracker',
+      badge: t("auto_te.stock_tracker_b54e73bb47", "Stock Tracker"),
       badgeCls: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 border-emerald-300/40',
       borderHover: 'hover:border-emerald-500',
       bg: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
     },
     {
       id: 'government-schemes',
-      title: isTe ? 'ప్రభుత్వ పథకాలు & సబ్సిడీలు' : 'Govt Schemes & Subsidies',
-      subtitle: isTe ? 'పీఎం కిసాన్, 90% డ్రిప్ సబ్సిడీ & పంట బీమా వివరాలు' : 'PM-Kisan status, 90% drip subsidy eligibility & crop insurance',
+      title: t("auto_te.govt_schemes_subsidies_451465b25a", "Govt Schemes & Subsidies"),
+      subtitle: t("auto_te.pm_kisan_status_90_drip_su_8bf14b8d86", "PM-Kisan status, 90% drip subsidy eligibility & crop insurance"),
       icon: '🏛️',
-      badge: isTe ? 'సబ్సిడీలు' : 'PM-Kisan & Drip',
+      badge: t("auto_te.pm_kisan_drip_eb11951a01", "PM-Kisan & Drip"),
       badgeCls: 'bg-orange-100 text-orange-800 dark:bg-orange-950 dark:text-orange-300 border-orange-300/40',
       borderHover: 'hover:border-orange-500',
       bg: 'bg-orange-500/10 text-orange-600 dark:text-orange-400'
     },
     {
       id: 'whatsapp-diagnosis',
-      title: isTe ? 'వాట్సాప్ అసిస్టెంట్ బాట్' : 'WhatsApp Diagnosis Bot',
-      subtitle: isTe ? 'వాట్సాప్‌లో ఆకు ఫోటో పంపి తక్షణ మందుల సలహా పొందండి' : 'Send leaf photo on WhatsApp for instant AI medicine advisory',
+      title: t("auto_te.whatsapp_diagnosis_bot_467b291381", "WhatsApp Diagnosis Bot"),
+      subtitle: t("auto_te.send_leaf_photo_on_whatsap_f73a1b02d2", "Send leaf photo on WhatsApp for instant AI medicine advisory"),
       icon: '💬',
-      badge: isTe ? 'వాట్సాప్' : 'WhatsApp AI',
+      badge: t("auto_te.whatsapp_ai_b9228cac79", "WhatsApp AI"),
       badgeCls: 'bg-teal-100 text-teal-800 dark:bg-teal-950 dark:text-teal-300 border-teal-300/40',
       borderHover: 'hover:border-teal-500',
       bg: 'bg-teal-500/10 text-teal-600 dark:text-teal-400'
     },
     {
       id: 'field-setup',
-      title: isTe ? 'పొలం వివరాలు & జీపీఎస్ మ్యాప్' : 'Field Setup & GPS Map',
-      subtitle: isTe ? 'పొలం సరిహద్దులు, నేల రకం, విత్తిన తేదీ & నీటి వనరు' : 'Field boundary polygon, soil type, sowing date & irrigation source',
+      title: t("auto_te.field_setup_gps_map_0a1593131b", "Field Setup & GPS Map"),
+      subtitle: t("auto_te.field_boundary_polygon_soi_a7297c382e", "Field boundary polygon, soil type, sowing date & irrigation source"),
       icon: '📍',
-      badge: activeFarm?.village ? activeFarm.village : (isTe ? 'సెటప్' : 'Settings'),
+      badge: activeFarm?.village ? activeFarm.village : (t("auto_te.settings_f4f70727dc", "Settings")),
       badgeCls: 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300 border-amber-300/40',
       borderHover: 'hover:border-amber-500',
       bg: 'bg-amber-500/10 text-amber-600 dark:text-amber-400'
     },
     {
       id: 'my-fields',
-      title: isTe ? 'నా పొలాలు & క్షేత్రాలు' : 'My Fields & Sectors',
-      subtitle: isTe ? `${farms.length} పొలాల మధ్య మారండి లేదా కొత్త పొలం చేర్చండి` : `Switch between & manage all ${farms.length} registered field sectors`,
+      title: t("auto_te.my_fields_sectors_9d1714ec04", "My Fields & Sectors"),
+      subtitle: t("auto_te.switch_between_manage_all__a0300088f0", { defaultValue: "Switch between & manage all {{v0}} registered field sectors", v0: farms.length }),
       icon: '🌾',
-      badge: `${farms.length} ${farms.length === 1 ? (isTe ? 'పొలం' : 'Field') : (isTe ? 'పొలాలు' : 'Fields')}`,
+      badge: `${farms.length} ${farms.length === 1 ? (t("auto_te.field_6f16a5f8ff", "Field")) : (t("auto_te.fields_a4ca5edd20", "Fields"))}`,
       badgeCls: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 border-emerald-300/40',
       borderHover: 'hover:border-emerald-500',
       bg: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
@@ -645,7 +645,7 @@ const FarmPage = () => {
         <div className="flex items-center justify-between gap-2 p-3 px-4 rounded-3xl bg-white/95 dark:bg-[#07111e]/95 backdrop-blur-xl border-2 border-slate-200/90 dark:border-slate-800 shadow-sm overflow-x-auto no-scrollbar">
           <div className="flex items-center gap-2 shrink-0">
             <span className="text-xs font-black text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-              {isTe ? '🌾 నా పొలం:' : '🌾 Active Field:'}
+              {t("auto_te.active_field_376c783fc2", "🌾 Active Field:")}
             </span>
             {farms.map((f) => {
               const isSelected = f.id === activeFarm?.id;
@@ -656,7 +656,7 @@ const FarmPage = () => {
                   onClick={async () => {
                     if (selectActiveFarm && !isSelected) {
                       await selectActiveFarm(f.id);
-                      setToastMsg(isTe ? `${f.farm_name} కి మారారు!` : `Switched to ${f.farm_name}!`);
+                      setToastMsg(t("auto_te.switched_to_v0_dccfe668d5", { defaultValue: "Switched to {{v0}}!", v0: f.farm_name }));
                       setTimeout(() => setToastMsg(''), 3000);
                     }
                   }}
@@ -677,17 +677,17 @@ const FarmPage = () => {
               type="button"
               onClick={() => setActiveTab('field-setup')}
               className="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-300 dark:border-emerald-700 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 transition-all cursor-pointer flex items-center gap-1.5 shadow-xs"
-              title={isTe ? 'పొలం సరిహద్దు జీపీఎస్ మ్యాప్ చూడండి' : 'View GPS Boundary Map'}
+              title={t("auto_te.view_gps_boundary_map_1ff21cbca6", "View GPS Boundary Map")}
             >
               <MapPin className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-              <span>{isTe ? 'జీపీఎస్ మ్యాప్' : 'GPS Map'}</span>
+              <span>{t("auto_te.gps_map_172dc380ec", "GPS Map")}</span>
             </button>
             <button
               type="button"
               onClick={() => setActiveTab('my-fields')}
               className="text-xs font-black text-emerald-600 dark:text-emerald-400 hover:underline shrink-0 cursor-pointer flex items-center gap-1"
             >
-              <span>{isTe ? '+ కొత్త పొలం' : '+ Add Field'}</span>
+              <span>{t("auto_te.add_field_fd035cbb46", "+ Add Field")}</span>
             </button>
           </div>
         </div>
@@ -779,13 +779,13 @@ const FarmPage = () => {
                       <div className="bg-white/15 backdrop-blur-sm rounded-xl px-3 py-2 text-center shadow-lg">
                         <span className="text-xl font-black text-white leading-none block">{daysSincePlanting}</span>
                         <span className="text-[9px] font-bold text-white/80 uppercase tracking-wide">
-                          {isTe ? 'రోజుల వయస్సు' : 'Days Old'}
+                          {t("auto_te.days_old_ccf3d662ea", "Days Old")}
                         </span>
                       </div>
                       <div className="bg-white/15 backdrop-blur-sm rounded-xl px-3 py-2 text-center shadow-lg">
                         <span className="text-xl font-black text-amber-200 leading-none block">{Math.max(0, 120 - daysSincePlanting)}</span>
                         <span className="text-[9px] font-bold text-amber-100/90 uppercase tracking-wide">
-                          {isTe ? 'కోతకు రోజులు' : 'To Harvest'}
+                          {t("auto_te.to_harvest_bc26ef8de1", "To Harvest")}
                         </span>
                       </div>
                     </div>
@@ -893,7 +893,7 @@ const FarmPage = () => {
                 className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/60 dark:border-emerald-800/40 text-emerald-700 dark:text-emerald-300 text-xs font-bold hover:bg-emerald-100 dark:hover:bg-emerald-900/60 transition-all active:scale-[0.98] cursor-pointer shadow-xs"
               >
                 <MapPin className="w-3.5 h-3.5" />
-                <span>{isTe ? 'జీపీఎస్ మ్యాప్' : 'GPS Boundary'}</span>
+                <span>{t("auto_te.gps_boundary_4acc19f9fb", "GPS Boundary")}</span>
               </button>
               <button
                 type="button"
@@ -901,7 +901,7 @@ const FarmPage = () => {
                 className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-lime-50 dark:bg-lime-950/40 border border-lime-200/60 dark:border-lime-800/40 text-lime-700 dark:text-lime-300 text-xs font-bold hover:bg-lime-100 dark:hover:bg-lime-900/60 transition-all active:scale-[0.98] cursor-pointer shadow-xs"
               >
                 <Leaf className="w-3.5 h-3.5" />
-                <span>{isTe ? 'పంట దశలు' : 'Crop Timeline'}</span>
+                <span>{t("auto_te.crop_timeline_ee21d97875", "Crop Timeline")}</span>
               </button>
               <button
                 type="button"
@@ -909,7 +909,7 @@ const FarmPage = () => {
                 className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-sky-50 dark:bg-sky-950/40 border border-sky-200/60 dark:border-sky-800/40 text-sky-700 dark:text-sky-300 text-xs font-bold hover:bg-sky-100 dark:hover:bg-sky-900/60 transition-all active:scale-[0.98] cursor-pointer shadow-xs"
               >
                 <ScanLine className="w-3.5 h-3.5" />
-                <span>{isTe ? 'ఆకు పరీక్ష' : 'AI Scan'}</span>
+                <span>{t("auto_te.ai_scan_a33bcf890b", "AI Scan")}</span>
               </button>
             </div>
           </motion.div>
@@ -923,10 +923,10 @@ const FarmPage = () => {
               </div>
               <div className="min-w-0">
                 <span className="text-[10px] font-black text-slate-500 dark:text-slate-400 uppercase tracking-wider block">
-                  {isTe ? 'నేల తేమ' : 'Soil Water'}
+                  {t("auto_te.soil_water_9be30ba63d", "Soil Water")}
                 </span>
                 <span className="text-sm font-black text-slate-900 dark:text-white block mt-0.5">
-                  68% • {isTe ? 'తగినంత' : 'Optimal'}
+                  68% • {t("auto_te.optimal_cb61fef1e5", "Optimal")}
                 </span>
               </div>
             </div>
@@ -938,10 +938,10 @@ const FarmPage = () => {
               </div>
               <div className="min-w-0">
                 <span className="text-[10px] font-black text-slate-500 dark:text-slate-400 uppercase tracking-wider block">
-                  {isTe ? 'ఎరువుల పోషణ' : 'Soil Nutrition'}
+                  {t("auto_te.soil_nutrition_49a9d20657", "Soil Nutrition")}
                 </span>
                 <span className="text-sm font-black text-slate-900 dark:text-white block mt-0.5">
-                  {isTe ? 'సమతుల్యం (NPK Profile)' : 'Balanced NPK'}
+                  {t("auto_te.balanced_npk_a61b17150a", "Balanced NPK")}
                 </span>
               </div>
             </div>
@@ -953,10 +953,10 @@ const FarmPage = () => {
               </div>
               <div className="min-w-0">
                 <span className="text-[10px] font-black text-slate-500 dark:text-slate-400 uppercase tracking-wider block">
-                  {isTe ? 'తెగుళ్ల రక్షణ' : 'Crop Defense'}
+                  {t("auto_te.crop_defense_14bf6bff67", "Crop Defense")}
                 </span>
                 <span className="text-sm font-black text-emerald-600 dark:text-emerald-400 block mt-0.5">
-                  {isTe ? 'సురక్షితం (Low Risk)' : 'Low Risk (Safe)'}
+                  {t("auto_te.low_risk_safe_03f0b9e925", "Low Risk (Safe)")}
                 </span>
               </div>
             </div>
@@ -968,7 +968,7 @@ const FarmPage = () => {
               <div className="flex items-center gap-2">
                 <span className="text-base">⚡</span>
                 <h3 className="text-xs sm:text-sm font-black text-slate-900 dark:text-white uppercase tracking-wider">
-                  {isTe ? 'నేటి 3 ముఖ్యమైన పొలం పనులు' : "Today's 3 Critical Field Tasks"}
+                  {t("auto_te.today_s_3_critical_field_t_93580b7a62", "Today's 3 Critical Field Tasks")}
                 </h3>
               </div>
               <button
@@ -976,7 +976,7 @@ const FarmPage = () => {
                 onClick={() => setActiveTab('smart-actions')}
                 className="text-xs font-bold text-emerald-600 dark:text-emerald-400 hover:underline cursor-pointer flex items-center gap-1"
               >
-                <span>{isTe ? 'పూర్తి షెడ్యూల్ →' : 'Full Schedule →'}</span>
+                <span>{t("auto_te.full_schedule_cc9e8a523a", "Full Schedule →")}</span>
               </button>
             </div>
 
@@ -1018,7 +1018,7 @@ const FarmPage = () => {
               className="p-3 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 text-white font-black text-xs shadow-md shadow-emerald-600/25 flex items-center justify-center gap-2 cursor-pointer active:scale-95 transition-all"
             >
               <Camera className="w-4 h-4 shrink-0" />
-              <span>{isTe ? 'ఆకు పరీక్ష' : 'Scan Leaf'}</span>
+              <span>{t("auto_te.scan_leaf_61326344a5", "Scan Leaf")}</span>
             </button>
 
             <button
@@ -1027,7 +1027,7 @@ const FarmPage = () => {
               className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 hover:border-emerald-400 font-bold text-xs shadow-xs flex items-center justify-center gap-2 cursor-pointer active:scale-95 transition-all"
             >
               <span>💊</span>
-              <span>{isTe ? 'ఎరువుల లెక్క' : 'NPK Calculator'}</span>
+              <span>{t("auto_te.npk_calculator_d8cb3b2cb9", "NPK Calculator")}</span>
             </button>
 
             <button
@@ -1036,7 +1036,7 @@ const FarmPage = () => {
               className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 hover:border-emerald-400 font-bold text-xs shadow-xs flex items-center justify-center gap-2 cursor-pointer active:scale-95 transition-all"
             >
               <span>💰</span>
-              <span>{isTe ? 'ఖర్చు నమోదు' : 'Add Expense'}</span>
+              <span>{t("auto_te.add_expense_48f4ee0d13", "Add Expense")}</span>
             </button>
 
             <a
@@ -1044,7 +1044,7 @@ const FarmPage = () => {
               className="p-3 rounded-2xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-300 dark:border-emerald-700 text-emerald-800 dark:text-emerald-300 font-black text-xs shadow-xs flex items-center justify-center gap-2 cursor-pointer active:scale-95 transition-all"
             >
               <span>📞</span>
-              <span>{isTe ? 'కిసాన్ కాల్ 1800' : 'Kisan Call 1800'}</span>
+              <span>{t("auto_te.kisan_call_1800_2bdb8919fe", "Kisan Call 1800")}</span>
             </a>
           </div>
           </div>
@@ -1186,7 +1186,7 @@ const FarmPage = () => {
                 {t('farm_tools.total_fields', 'Total Fields')}
               </span>
               <p className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white mt-0.5">
-                {farms.length} <span className="text-xs font-bold text-slate-400">{isTe ? 'పొలాలు' : 'Fields'}</span>
+                {farms.length} <span className="text-xs font-bold text-slate-400">{t("auto_te.fields_a4ca5edd20", "Fields")}</span>
               </p>
             </div>
             <div className="p-3.5 sm:p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-xs">
@@ -1195,7 +1195,7 @@ const FarmPage = () => {
               </span>
               <p className="text-xl sm:text-2xl font-black text-emerald-600 dark:text-emerald-400 mt-0.5">
                 {farms.reduce((sum, f) => sum + (parseFloat(f.farm_size) || 0), 0).toFixed(1)}{' '}
-                <span className="text-xs font-bold text-slate-400">{isTe ? 'ఎకరాలు' : 'Acres'}</span>
+                <span className="text-xs font-bold text-slate-400">{t("auto_te.acres_038e8e8687", "Acres")}</span>
               </p>
             </div>
             <div className="p-3.5 sm:p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-xs">
@@ -1208,11 +1208,11 @@ const FarmPage = () => {
             </div>
             <div className="p-3.5 sm:p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-xs">
               <span className="text-[10px] font-black uppercase text-amber-600 dark:text-amber-400 tracking-wider block">
-                {isTe ? 'పర్యవేక్షణ' : 'Monitoring'}
+                {t("auto_te.monitoring_423e555c5e", "Monitoring")}
               </span>
               <p className="text-sm sm:text-base font-black text-slate-900 dark:text-white mt-1 flex items-center gap-1.5">
                 <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                {isTe ? 'యాక్టివ్ మానిటరింగ్' : 'Live Monitored'}
+                {t("auto_te.live_monitored_cf3a1e3979", "Live Monitored")}
               </p>
             </div>
           </div>
@@ -1221,7 +1221,7 @@ const FarmPage = () => {
             <div>
               <h2 className="text-base sm:text-lg font-black text-slate-900 dark:text-slate-100 flex items-center gap-2">
                 <Sprout className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
-                {isTe ? 'నా రిజిస్టర్డ్ పొలాలు' : 'My Registered Fields'}
+                {t("auto_te.my_registered_fields_a1103a2be1", "My Registered Fields")}
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                 {t('farm_tools.registered_fields_desc', { count: farms.length, defaultValue: `You have ${farms.length} registered field sectors. Tap any field to switch active profile.` })}
@@ -1514,16 +1514,16 @@ const FarmPage = () => {
                 </div>
                 <div>
                   <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">
-                    {isTe ? 'పొలం వివరాలు & జీపీఎస్ మ్యాప్' : 'Farm Details & GPS Setup'}
+                    {t("auto_te.farm_details_gps_setup_a4a4d3b015", "Farm Details & GPS Setup")}
                   </h2>
                   <p className="text-xs text-slate-500 dark:text-slate-400">
-                    {isTe ? 'పొలం పేరు, విస్తీర్ణం, పంట రకం, నేల మరియు జీపీఎస్ సరిహద్దు వివరాలు నమోదు చేయండి.' : 'Set farm details, cultivated crop, stage, soil type, and precise GPS boundary.'}
+                    {t("auto_te.set_farm_details_cultivate_a80e6702ad", "Set farm details, cultivated crop, stage, soil type, and precise GPS boundary.")}
                   </p>
                 </div>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <Input label={isTe ? 'పొలం పేరు' : 'Farm / Field Name'} placeholder={isTe ? 'ఉదా. రాముడి పొలం - 1' : 'e.g. My North Field'} value={farmName} onChange={(e) => setFarmName(e.target.value)} required />
+                <Input label={t("auto_te.farm_field_name_c68d0ce9ab", "Farm / Field Name")} placeholder={t("auto_te.e_g_my_north_field_0570370c85", "e.g. My North Field")} value={farmName} onChange={(e) => setFarmName(e.target.value)} required />
                 <div className="space-y-2">
                   <div className="grid grid-cols-2 gap-2">
                     <Input label={t('farm_page.info.total_area', 'Total Farm Area')} type="number" placeholder="e.g. 2.5" value={farmSize} onChange={(e) => setFarmSize(e.target.value)} />

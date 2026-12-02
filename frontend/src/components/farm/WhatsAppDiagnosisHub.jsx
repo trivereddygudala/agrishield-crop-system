@@ -98,9 +98,7 @@ export default function WhatsAppDiagnosisHub({
   };
 
   const handleOpenRealWhatsApp = () => {
-    const text = isTe
-      ? `నమస్కారం అగ్రిషీల్డ్, నా పొలం ${village} లో ఉంది. నా ${cropName} పంట ఆకుల ఫోటో పంపుతున్నాను, తెగులును గుర్తించి మందుల సలహా ఇవ్వండి.`
-      : `Hello AgriShield AI, my farm is located in ${village}. I am sending a photo of my ${cropName} crop leaf. Please diagnose the disease and prescribe treatment.`;
+    const text = t("auto_te.hello_agrishield_ai_my_far_1a58a02e42", { defaultValue: "Hello AgriShield AI, my farm is located in {{v0}}. I am sending a photo of my {{v1}} crop leaf. Please diagnose the disease and prescribe treatment.", v0: village, v1: cropName });
     window.open(`https://api.whatsapp.com/send?phone=919876543210&text=${encodeURIComponent(text)}`, '_blank');
   };
 
@@ -126,7 +124,7 @@ export default function WhatsAppDiagnosisHub({
               </span>
             </div>
             <h2 className="text-lg sm:text-xl font-black text-slate-900 dark:text-white mt-0.5">
-              {isTe ? 'వాట్సాప్ ఫోటో వ్యాధి నిర్ధారణ & లైవ్ బాట్' : 'Direct WhatsApp Bot Photo Diagnosis'}
+              {t("auto_te.direct_whatsapp_bot_photo__9153dbd3bb", "Direct WhatsApp Bot Photo Diagnosis")}
             </h2>
           </div>
         </div>
@@ -137,7 +135,7 @@ export default function WhatsAppDiagnosisHub({
           className="px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-green-600 hover:from-emerald-500 hover:to-green-500 text-white font-black text-xs flex items-center gap-2 shadow-lg shadow-emerald-950/20 dark:shadow-emerald-950/40 transition-all cursor-pointer w-full sm:w-auto justify-center"
         >
           <MessageSquare className="w-4 h-4 fill-white" />
-          <span>{isTe ? 'వాట్సాప్‌లో మాట్లాడండి' : 'Chat on WhatsApp Bot'}</span>
+          <span>{t("auto_te.chat_on_whatsapp_bot_2142dfa52b", "Chat on WhatsApp Bot")}</span>
           <ExternalLink className="w-3.5 h-3.5" />
         </button>
       </div>
@@ -147,12 +145,10 @@ export default function WhatsAppDiagnosisHub({
         <div className="space-y-1">
           <span className="text-xs font-bold text-emerald-700 dark:text-emerald-400 uppercase tracking-wider flex items-center gap-1.5">
             <Sparkles className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-            {isTe ? 'రైతులకు అత్యంత సులభమైన పద్ధతి — వెబ్‌సైట్ తెరవాల్సిన అవసరం లేదు!' : 'Easiest Way for Farmers — No Website Login Needed!'}
+            {t("auto_te.easiest_way_for_farmers_no_e25c9b8db4", "Easiest Way for Farmers — No Website Login Needed!")}
           </span>
           <p className="text-xs text-slate-600 dark:text-white/80">
-            {isTe 
-              ? 'మీ వాట్సాప్ నుండి ఆకు ఫోటో తీసి అగ్రిషీల్డ్ నంబర్‌కు పంపండి. వెంటనే తెలుగులో వాయిస్ నోట్ ఆడియో మరియు సరైన పురుగు మందుల మోతాదు కార్డు వస్తుంది.'
-              : 'Farmers can simply snap a leaf photo and send it to AgriShield on WhatsApp. They receive an instant regional voice note and treatment prescription.'}
+            {t("auto_te.farmers_can_simply_snap_a__61bf8b0cb0", "Farmers can simply snap a leaf photo and send it to AgriShield on WhatsApp. They receive an instant regional voice note and treatment prescription.")}
           </p>
         </div>
 
@@ -168,7 +164,7 @@ export default function WhatsAppDiagnosisHub({
         {/* Left: Sample Scenario Selectors */}
         <div className="lg:col-span-4 space-y-3">
           <span className="text-xs font-bold text-slate-600 dark:text-white/70 uppercase tracking-wider block">
-            {isTe ? 'లైవ్ వాట్సాప్ పరీక్ష దృశ్యాలు (Click to Test):' : 'Interactive Test Scenarios:'}
+            {t("auto_te.interactive_test_scenarios_06840b6914", "Interactive Test Scenarios:")}
           </span>
 
           <div className="space-y-2">
@@ -195,11 +191,11 @@ export default function WhatsAppDiagnosisHub({
           <div className="p-4 rounded-2xl bg-slate-50 dark:bg-black/40 border border-slate-200 dark:border-white/10 space-y-2 text-xs text-slate-600 dark:text-white/70 shadow-xs">
             <p className="font-bold text-slate-800 dark:text-white flex items-center gap-1.5">
               <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-              {isTe ? 'రైతు ఎలా ఉపయోగించాలి?' : 'How Farmers Use WhatsApp Bot:'}
+              {t("auto_te.how_farmers_use_whatsapp_b_c485a6c35d", "How Farmers Use WhatsApp Bot:")}
             </p>
-            <p>1. {isTe ? 'నెంబర్ +91 98765 43210 సేవ్ చేసుకోండి.' : 'Save AgriShield contact on phone.'}</p>
-            <p>2. {isTe ? 'వ్యాధి సోకిన ఆకు స్పష్టమైన ఫోటో పంపండి.' : 'Send clear photo of infected crop leaf.'}</p>
-            <p>3. {isTe ? 'తక్షణమే వాయిస్ నోట్ & మందుల చీటీ అందుకోండి.' : 'Instantly receive voice advice & recipe.'}</p>
+            <p>1. {t("auto_te.save_agrishield_contact_on_2eef32c8bf", "Save AgriShield contact on phone.")}</p>
+            <p>2. {t("auto_te.send_clear_photo_of_infect_8a7c1f303f", "Send clear photo of infected crop leaf.")}</p>
+            <p>3. {t("auto_te.instantly_receive_voice_ad_b8c69ef1bb", "Instantly receive voice advice & recipe.")}</p>
           </div>
         </div>
 
@@ -261,7 +257,7 @@ export default function WhatsAppDiagnosisHub({
                               <div className={`h-full bg-emerald-400 ${isPlayingAudio ? 'w-2/3 animate-pulse' : 'w-0'}`} />
                             </div>
                             <div className="flex items-center justify-between text-[9px] text-white/60">
-                              <span>{isTe ? 'తెలుగు వాయిస్ నోట్' : 'Voice Advice'}</span>
+                              <span>{t("auto_te.voice_advice_cf823e26e7", "Voice Advice")}</span>
                               <span>{m.audioDuration}</span>
                             </div>
                           </div>
@@ -285,7 +281,7 @@ export default function WhatsAppDiagnosisHub({
               <input
                 type="text"
                 disabled
-                value={isTe ? 'వాట్సాప్‌లో సందేశం పంపండి...' : 'Type message on WhatsApp...'}
+                value={t("auto_te.type_message_on_whatsapp_50ce989cc7", "Type message on WhatsApp...")}
                 className="flex-1 px-3 py-1.5 rounded-full bg-[#2a3942] text-xs text-white/60 focus:outline-none"
               />
               <div className="w-8 h-8 rounded-full bg-[#00a884] text-white flex items-center justify-center">

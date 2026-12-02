@@ -4,7 +4,7 @@ import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 
 const FarmRoutineWidget = () => {
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
   const isTe = (i18n?.language || 'en').startsWith('te');
   const [currentHour, setCurrentHour] = useState(new Date().getHours());
 
@@ -18,7 +18,7 @@ const FarmRoutineWidget = () => {
   const routines = [
     {
       id: 'morning',
-      title: isTe ? 'ఉదయం తనిఖీ & మోటార్' : 'Morning Check & Irrigation',
+      title: t("auto_te.morning_check_irrigation_bbf2cbd4fe", "Morning Check & Irrigation"),
       time: '06:00 - 09:00',
       start: 6,
       end: 9,
@@ -26,11 +26,11 @@ const FarmRoutineWidget = () => {
       color: 'text-amber-500',
       bg: 'bg-amber-50 dark:bg-amber-950/40',
       border: 'border-amber-300 dark:border-amber-800',
-      desc: isTe ? 'ఎండ తీవ్రత పెరగకముందే నేల తేమ చూసి డ్రిప్ నీరు అందించండి.' : 'Check soil moisture & run early drip irrigation before peak heat.'
+      desc: t("auto_te.check_soil_moisture_run_ea_2b9a608406", "Check soil moisture & run early drip irrigation before peak heat.")
     },
     {
       id: 'day',
-      title: isTe ? 'మధ్యాహ్నం పంట రక్షణ' : 'Daytime Crop Care',
+      title: t("auto_te.daytime_crop_care_7d14625fbb", "Daytime Crop Care"),
       time: '09:00 - 17:00',
       start: 9,
       end: 17,
@@ -38,11 +38,11 @@ const FarmRoutineWidget = () => {
       color: 'text-emerald-500',
       bg: 'bg-emerald-50 dark:bg-emerald-950/40',
       border: 'border-emerald-300 dark:border-emerald-800',
-      desc: isTe ? 'ఎండ వేడిమి ప్రభావం పరిశీలించండి; మధ్యాహ్నం స్ప్రేలు నివారించండి.' : 'Monitor midday crop hydration; avoid foliar spraying under intense sun.'
+      desc: t("auto_te.monitor_midday_crop_hydrat_a4676d5157", "Monitor midday crop hydration; avoid foliar spraying under intense sun.")
     },
     {
       id: 'evening',
-      title: isTe ? 'సాయంత్రం స్ప్రే సమయం' : 'Evening Spray & Field Review',
+      title: t("auto_te.evening_spray_field_review_1bf21c1874", "Evening Spray & Field Review"),
       time: '17:00 - 20:00',
       start: 17,
       end: 20,
@@ -50,11 +50,11 @@ const FarmRoutineWidget = () => {
       color: 'text-teal-500',
       bg: 'bg-teal-50 dark:bg-teal-950/40',
       border: 'border-teal-300 dark:border-teal-800',
-      desc: isTe ? 'పురుగు మందులు, టానిక్ స్ప్రేకు అనుకూల సమయం & రోజువారీ పని ముగింపు.' : 'Optimal safe foliar spray window & review of daily farm tasks.'
+      desc: t("auto_te.optimal_safe_foliar_spray__20c5944c41", "Optimal safe foliar spray window & review of daily farm tasks.")
     },
     {
       id: 'night',
-      title: isTe ? 'రాత్రి విశ్రాంతి సమయం' : 'Night Rest & Motor Timing',
+      title: t("auto_te.night_rest_motor_timing_53af1f3674", "Night Rest & Motor Timing"),
       time: '20:00 - 06:00',
       start: 20,
       end: 6, // Wraps around
@@ -62,7 +62,7 @@ const FarmRoutineWidget = () => {
       color: 'text-sky-500',
       bg: 'bg-sky-50 dark:bg-sky-950/40',
       border: 'border-sky-300 dark:border-sky-800',
-      desc: isTe ? 'మంచు కురిసే సమయం; అవసరమైతే షెడ్యూల్డ్ రాత్రి మోటార్ నీరు.' : 'Plants rest with condensing dew; scheduled nocturnal motor running.'
+      desc: t("auto_te.plants_rest_with_condensin_310eb3ebac", "Plants rest with condensing dew; scheduled nocturnal motor running.")
     }
   ];
 
@@ -89,7 +89,7 @@ const FarmRoutineWidget = () => {
         <div className="flex items-center gap-2">
           <Clock className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
           <h3 className="text-xs font-black text-slate-800 dark:text-slate-200 uppercase tracking-wider">
-            {isTe ? 'రోజువారీ పొలం దినచర్య & షెడ్యూల్' : 'Daily Farm Routine & Schedule'}
+            {t("auto_te.daily_farm_routine_schedul_87bf235850", "Daily Farm Routine & Schedule")}
           </h3>
         </div>
         <div className="text-xs font-bold text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 px-2.5 py-1 rounded-lg border border-slate-200/60 dark:border-slate-700">

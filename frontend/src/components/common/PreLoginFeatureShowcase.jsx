@@ -65,21 +65,19 @@ const PreLoginFeatureShowcase = () => {
         <div>
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-[11px] font-black text-emerald-400 uppercase tracking-wider mb-1.5">
             <Sparkles className="w-3.5 h-3.5" />
-            {isTe ? 'అగ్రిషీల్డ్ సిస్టమ్ సామర్థ్యాలు & ఇంటర్‌ఫేస్' : 'AgriShield Certified System Capabilities & Live Interface'}
+            {t("auto_te.agrishield_certified_syste_a2769a94f5", "AgriShield Certified System Capabilities & Live Interface")}
           </div>
           <h3 className="text-lg sm:text-xl font-black text-white">
-            {isTe ? 'ఆధునిక వ్యవసాయ పరిజ్ఞానం — నిజమైన డేటా & ఫలితాలు' : 'Precision Agronomy Architecture — Real Data & Certified Benchmarks'}
+            {t("auto_te.precision_agronomy_archite_b6b7fdf165", "Precision Agronomy Architecture — Real Data & Certified Benchmarks")}
           </h3>
           <p className="text-xs sm:text-sm text-slate-400 mt-1 max-w-2xl leading-relaxed">
-            {isTe 
-              ? 'కేవలం సాఫ్ట్‌వేర్ మాత్రమే కాదు — పొలంలో అమర్చిన ESP32 సోలార్ సెన్సార్లు, 16,000 స్కాన్లతో ధృవీకరించిన పైటార్చ్ ఏఐ మరియు CIBRC ప్రభుత్వ ఆమోదిత మందుల విశ్లేషణ.'
-              : 'Complete integration of in-field ESP32 solar hardware nodes, 16,000-scan certified PyTorch neural vision, and CIBRC government-registered chemical prescriptions.'}
+            {t("auto_te.complete_integration_of_in_899a05f223", "Complete integration of in-field ESP32 solar hardware nodes, 16,000-scan certified PyTorch neural vision, and CIBRC government-registered chemical prescriptions.")}
           </p>
         </div>
 
         <div className="flex items-center gap-2 self-start sm:self-auto shrink-0">
           <Badge variant="healthy" className="text-[11px] font-black uppercase tracking-wider py-1.5 px-3">
-            {isTe ? '16,000 స్కాన్లు సర్టిఫైడ్' : '16,000 Scans Certified'}
+            {t("auto_te.16_000_scans_certified_730ffa76d9", "16,000 Scans Certified")}
           </Badge>
         </div>
       </div>
@@ -127,11 +125,11 @@ const PreLoginFeatureShowcase = () => {
                 </div>
                 <div>
                   <h4 className="text-sm sm:text-base font-black text-white">
-                    {isTe ? 'అగ్రిషీల్డ్ ESP32 సోలార్ ఫీల్డ్ ట్రాన్సీవర్ నోడ్' : 'AgriShield ESP32 Solar Field Transceiver (AgriShield_Main.ino)'}
+                    {t("auto_te.agrishield_esp32_solar_fie_1def3ba099", "AgriShield ESP32 Solar Field Transceiver (AgriShield_Main.ino)")}
                   </h4>
                   <span className="text-[11px] text-amber-400 font-semibold flex items-center gap-1.5 mt-0.5">
                     <Radio className="w-3.5 h-3.5 animate-pulse text-emerald-400" />
-                    {isTe ? 'పొలంలో లైవ్ వైర్‌లెస్ సెన్సార్ డేటా (GPIO 4 పవర్ గేట్)' : 'Real-Time In-Field Wireless Sensor Sync with Power-Gated Telemetry'}
+                    {t("auto_te.real_time_in_field_wireles_759678ad8b", "Real-Time In-Field Wireless Sensor Sync with Power-Gated Telemetry")}
                   </span>
                 </div>
               </div>
@@ -145,34 +143,34 @@ const PreLoginFeatureShowcase = () => {
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
               <div className="p-3 rounded-xl bg-slate-950/80 border border-white/10 space-y-1">
                 <span className="text-[10px] text-slate-400 font-bold uppercase flex items-center justify-center gap-1">
-                  <Thermometer className="w-3.5 h-3.5 text-rose-400" /> {isTe ? 'గాలి ఉష్ణోగ్రత (AHT20)' : 'Air Temp (AHT20)'}
+                  <Thermometer className="w-3.5 h-3.5 text-rose-400" /> {t("auto_te.air_temp_aht20_5ce8577128", "Air Temp (AHT20)")}
                 </span>
                 <span className="text-base sm:text-lg font-black text-white block">28.4°C</span>
-                <span className="text-[10px] text-emerald-400 font-semibold">{isTe ? 'అనుకూల ఉష్ణోగ్రత' : 'Optimal Growth'}</span>
+                <span className="text-[10px] text-emerald-400 font-semibold">{t("auto_te.optimal_growth_b4efac2ae9", "Optimal Growth")}</span>
               </div>
 
               <div className="p-3 rounded-xl bg-slate-950/80 border border-white/10 space-y-1">
                 <span className="text-[10px] text-slate-400 font-bold uppercase flex items-center justify-center gap-1">
-                  <Droplets className="w-3.5 h-3.5 text-sky-400" /> {isTe ? 'గాలిలో తేమ (BMP280)' : 'Humidity (BMP280)'}
+                  <Droplets className="w-3.5 h-3.5 text-sky-400" /> {t("auto_te.humidity_bmp280_b3d3ff714a", "Humidity (BMP280)")}
                 </span>
                 <span className="text-base sm:text-lg font-black text-white block">76%</span>
-                <span className="text-[10px] text-amber-400 font-semibold">{isTe ? 'శిలీంధ్రాల ప్రమాదం' : 'Fungal Spore Alert'}</span>
+                <span className="text-[10px] text-amber-400 font-semibold">{t("auto_te.fungal_spore_alert_9af02cdc0e", "Fungal Spore Alert")}</span>
               </div>
 
               <div className="p-3 rounded-xl bg-slate-950/80 border border-white/10 space-y-1">
                 <span className="text-[10px] text-slate-400 font-bold uppercase flex items-center justify-center gap-1">
-                  <Activity className="w-3.5 h-3.5 text-emerald-400" /> {isTe ? 'నేల తేమ (GPIO 34)' : 'Soil Moisture (ADC)'}
+                  <Activity className="w-3.5 h-3.5 text-emerald-400" /> {t("auto_te.soil_moisture_adc_ee1371fc63", "Soil Moisture (ADC)")}
                 </span>
                 <span className="text-base sm:text-lg font-black text-white block">42%</span>
-                <span className="text-[10px] text-emerald-400 font-semibold">{isTe ? 'తగినంత తేమ' : 'Good Field Level'}</span>
+                <span className="text-[10px] text-emerald-400 font-semibold">{t("auto_te.good_field_level_570f4e031b", "Good Field Level")}</span>
               </div>
 
               <div className="p-3 rounded-xl bg-slate-950/80 border border-white/10 space-y-1">
                 <span className="text-[10px] text-slate-400 font-bold uppercase flex items-center justify-center gap-1">
-                  <Sun className="w-3.5 h-3.5 text-amber-400" /> {isTe ? 'సూర్యకాంతి (BH1750)' : 'Sunlight (BH1750)'}
+                  <Sun className="w-3.5 h-3.5 text-amber-400" /> {t("auto_te.sunlight_bh1750_184695de8b", "Sunlight (BH1750)")}
                 </span>
                 <span className="text-base sm:text-lg font-black text-white block">84 kLux</span>
-                <span className="text-[10px] text-amber-400 font-semibold">{isTe ? 'పూర్తి ఎండ' : 'Bright Direct Sun'}</span>
+                <span className="text-[10px] text-amber-400 font-semibold">{t("auto_te.bright_direct_sun_013e9d6861", "Bright Direct Sun")}</span>
               </div>
             </div>
 
@@ -180,12 +178,10 @@ const PreLoginFeatureShowcase = () => {
             <div className="p-3.5 rounded-xl bg-slate-950/60 border border-amber-500/20 text-xs text-slate-300 space-y-1.5">
               <span className="font-extrabold text-amber-400 uppercase tracking-wider block text-[11px] flex items-center gap-1.5">
                 <ShieldCheck className="w-4 h-4" />
-                {isTe ? 'సాఫ్ట్‌వేర్ యాప్‌ల కంటే హార్డ్‌వేర్ ఆధిక్యత (Plantix మొదలైన వాటి కంటే ముందు):' : 'Hardware Superiority over Software-Only Apps (Plantix, etc.):'}
+                {t("auto_te.hardware_superiority_over__0fbfec4783", "Hardware Superiority over Software-Only Apps (Plantix, etc.):")}
               </span>
               <p className="text-xs text-slate-300 leading-relaxed">
-                {isTe 
-                  ? 'ప్లాంటిక్స్ వంటి యాప్‌లు కేవలం కెమెరా ఫోటోలను మాత్రమే చూస్తాయి. అగ్రిషీల్డ్ మీ పొలంలో అమర్చిన ESP32 సెన్సార్లతో నిరంతరం మైక్రోక్లైమేట్, ఆకు తడి గంటలను విశ్లేషిస్తూ తెగులు ఆకుపై కనిపించడానికి ముందే వ్యాధి సంకేతాలను పసిగట్టి హెచ్చరిస్తుంది.'
-                  : 'Software-only apps only analyze a camera photo after damage is visible. AgriShield integrates live in-field ESP32 sensor hardware to track continuous leaf wetness and humidity hours before fungal spores germinate, preventing crop loss before lesions appear.'}
+                {t("auto_te.software_only_apps_only_an_d74f900e2f", "Software-only apps only analyze a camera photo after damage is visible. AgriShield integrates live in-field ESP32 sensor hardware to track continuous leaf wetness and humidity hours before fungal spores germinate, preventing crop loss before lesions appear.")}
               </p>
             </div>
           </motion.div>
@@ -208,10 +204,10 @@ const PreLoginFeatureShowcase = () => {
                 </div>
                 <div>
                   <h4 className="text-sm sm:text-base font-black text-white">
-                    {isTe ? 'పైటార్చ్ FP16 న్యూరల్ విజన్ & Grad-CAM++ హీట్‌మ్యాప్స్' : 'PyTorch FP16 Convolutional Neural Vision & Lesion Heatmaps'}
+                    {t("auto_te.pytorch_fp16_convolutional_f3cb20c8d2", "PyTorch FP16 Convolutional Neural Vision & Lesion Heatmaps")}
                   </h4>
                   <span className="text-[11px] text-emerald-400 font-semibold">
-                    {isTe ? '16,000 రియల్ ఫీల్డ్ స్కాన్లలో 99.00% టాప్-1 ఖచ్చితత్వంతో సర్టిఫైడ్' : 'Certified: 99.00% Top-1 Pathogen Accuracy across 5,000 Real Crop Scans'}
+                    {t("auto_te.certified_99_00_top_1_path_59031de06c", "Certified: 99.00% Top-1 Pathogen Accuracy across 5,000 Real Crop Scans")}
                   </span>
                 </div>
               </div>
@@ -222,15 +218,15 @@ const PreLoginFeatureShowcase = () => {
 
             <div className="p-4 rounded-xl bg-slate-950/80 border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="space-y-1">
-                <span className="text-[10px] text-slate-400 uppercase font-bold block">{isTe ? 'ధృవీకరించిన డయాగ్నోసిస్ ఉదాహరణ' : 'Certified Live Diagnosis Sample'}</span>
+                <span className="text-[10px] text-slate-400 uppercase font-bold block">{t("auto_te.certified_live_diagnosis_s_32e28b5044", "Certified Live Diagnosis Sample")}</span>
                 <span className="text-base font-extrabold text-white block">
-                  {isTe ? 'టమాట — అకాల మాడ తెగులు (Early Blight - Alternaria solani)' : 'Tomato — Early Blight (Alternaria solani)'}
+                  {t("auto_te.tomato_early_blight_altern_241f639c36", "Tomato — Early Blight (Alternaria solani)")}
                 </span>
                 <span className="text-xs text-teal-400 font-semibold block">
-                  {isTe ? 'కేంద్రీకృత నల్లటి వలయాలు & క్లోరోటిక్ మచ్చలను Grad-CAM న్యూరల్ విజన్ గుర్తించింది' : 'Concentric dark target rings & chlorotic margins highlighted via Grad-CAM++ neural visual explainability'}
+                  {t("auto_te.concentric_dark_target_rin_e4ddad7133", "Concentric dark target rings & chlorotic margins highlighted via Grad-CAM++ neural visual explainability")}
                 </span>
                 <span className="text-[11px] text-slate-400 block pt-1">
-                  ⏱️ {isTe ? 'విశ్లేషణ సమయం: కేవలం 1.1 సెకన్లు (ఆఫ్‌లైన్ ఆర్కిటెక్చర్)' : 'Diagnostic Speed: 1.1s on standard CPU with zero cloud rate limits'}
+                  ⏱️ {t("auto_te.diagnostic_speed_1_1s_on_s_1b15fedd31", "Diagnostic Speed: 1.1s on standard CPU with zero cloud rate limits")}
                 </span>
               </div>
               <div className="sm:self-center flex flex-col items-center justify-center p-3 rounded-xl bg-emerald-950/60 border border-emerald-500/40 text-center shrink-0">
@@ -258,10 +254,10 @@ const PreLoginFeatureShowcase = () => {
                 </div>
                 <div>
                   <h4 className="text-sm sm:text-base font-black text-white">
-                    {isTe ? '20 లీటర్ల న్యాప్‌సాక్ పంపు మోతాదు & CIBRC రిటైల్ బ్రాండ్లు' : '20L Knapsack Sprayer Dilution & CIBRC Certified Shop Brands'}
+                    {t("auto_te.20l_knapsack_sprayer_dilut_47a4ec84b3", "20L Knapsack Sprayer Dilution & CIBRC Certified Shop Brands")}
                   </h4>
                   <span className="text-[11px] text-teal-400 font-semibold">
-                    {isTe ? 'భారత ప్రభుత్వ CIBRC గెజిట్ రిజిస్ట్రేషన్లతో 99.98% అనుగుణ్యత' : '99.98% Concordance with Official Central Insecticides Board (CIBRC) Gazette'}
+                    {t("auto_te.99_98_concordance_with_off_42b21ca3ca", "99.98% Concordance with Official Central Insecticides Board (CIBRC) Gazette")}
                   </span>
                 </div>
               </div>
@@ -272,19 +268,19 @@ const PreLoginFeatureShowcase = () => {
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
               <div className="p-3 rounded-xl bg-slate-950/80 border border-white/10 space-y-1">
-                <span className="text-[10px] text-slate-400 uppercase font-bold block">{isTe ? 'సిఫార్సు చేసిన రసాయన మందు' : 'Prescribed Chemical Formulation'}</span>
+                <span className="text-[10px] text-slate-400 uppercase font-bold block">{t("auto_te.prescribed_chemical_formul_0aee470337", "Prescribed Chemical Formulation")}</span>
                 <span className="text-sm font-black text-emerald-400 block">Saaf (UPL) / Mancozeb 75% WP</span>
                 <span className="text-[11px] text-slate-300 block">Carbendazim 12% + Mancozeb 63% WP</span>
               </div>
 
               <div className="p-3 rounded-xl bg-slate-950/80 border border-white/10 space-y-1">
-                <span className="text-[10px] text-slate-400 uppercase font-bold block">{isTe ? '20L పంపుకు ఖచ్చితమైన మోతాదు' : 'Exact 20L Backpack Pump Dose'}</span>
+                <span className="text-[10px] text-slate-400 uppercase font-bold block">{t("auto_te.exact_20l_backpack_pump_do_8926b7e52c", "Exact 20L Backpack Pump Dose")}</span>
                 <span className="text-sm font-black text-teal-300 block">40 Grams / 20L Tank</span>
                 <span className="text-[11px] text-slate-300 block">2.0 g/L (~2 full tablespoons per pump)</span>
               </div>
 
               <div className="p-3 rounded-xl bg-slate-950/80 border border-white/10 space-y-1">
-                <span className="text-[10px] text-slate-400 uppercase font-bold block">{isTe ? '1 ఎకరానికి మొత్తం నీరు & పంపులు' : '1-Acre Field Requirement'}</span>
+                <span className="text-[10px] text-slate-400 uppercase font-bold block">{t("auto_te.1_acre_field_requirement_cdaec80c4e", "1-Acre Field Requirement")}</span>
                 <span className="text-sm font-black text-sky-400 block">10 Pumps (200L Water)</span>
                 <span className="text-[11px] text-slate-300 block">400g total chemical formulation / acre</span>
               </div>
@@ -293,7 +289,7 @@ const PreLoginFeatureShowcase = () => {
             <div className="p-3 rounded-xl bg-emerald-950/40 border border-emerald-500/30 text-xs flex items-center justify-between flex-wrap gap-2">
               <span className="text-emerald-300 font-semibold flex items-center gap-1.5">
                 <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-                {isTe ? 'సేంద్రీయ ప్రత్యామ్నాయం: వేప నూనె (10,000 ppm) @ 3 ml/L + ట్రైకోడెర్మా విరిడే' : 'Organic Alternative: Cold-pressed Neem Oil (10,000 ppm) @ 3 ml/L + Trichoderma viride'}
+                {t("auto_te.organic_alternative_cold_p_eca9779ad4", "Organic Alternative: Cold-pressed Neem Oil (10,000 ppm) @ 3 ml/L + Trichoderma viride")}
               </span>
               <span className="text-[10px] font-bold text-slate-400 bg-white/5 px-2.5 py-1 rounded-md">
                 PHI: 14 Days
@@ -319,10 +315,10 @@ const PreLoginFeatureShowcase = () => {
                 </div>
                 <div>
                   <h4 className="text-sm sm:text-base font-black text-white">
-                    {isTe ? '8 భారతీయ భాషలలో వాయిస్ పంట డాక్టర్ & వాట్సాప్ స్లిప్' : '8-Language AI Voice Doctor & WhatsApp Agronomist Slip'}
+                    {t("auto_te.8_language_ai_voice_doctor_e5c5b335be", "8-Language AI Voice Doctor & WhatsApp Agronomist Slip")}
                   </h4>
                   <span className="text-[11px] text-purple-400 font-semibold">
-                    {isTe ? 'తెలుగు, హిందీ, తమిళం, కన్నడ సహా 8 భాషలలో స్వరం' : 'Native audio synthesizers across Telugu, Hindi, Tamil, Kannada, Marathi & English'}
+                    {t("auto_te.native_audio_synthesizers__3ceb2ea99c", "Native audio synthesizers across Telugu, Hindi, Tamil, Kannada, Marathi & English")}
                   </span>
                 </div>
               </div>
@@ -335,14 +331,12 @@ const PreLoginFeatureShowcase = () => {
             <div className="p-4 rounded-xl bg-slate-950/80 border border-white/10 space-y-2 text-xs">
               <div className="flex items-center justify-between border-b border-white/10 pb-2">
                 <span className="text-slate-400 font-bold uppercase tracking-wider text-[10px]">
-                  {isTe ? 'తెలుగు మాట్లాడే స్వర నమూనా:' : 'Native Vernacular Voice Readout Sample (Telugu & English):'}
+                  {t("auto_te.native_vernacular_voice_re_3ddd7a63f1", "Native Vernacular Voice Readout Sample (Telugu & English):")}
                 </span>
                 <span className="text-emerald-400 font-mono text-[10px]">1-Tap Audio Playback</span>
               </div>
               <p className="text-slate-200 text-xs sm:text-sm leading-relaxed font-medium">
-                {isTe 
-                  ? '🔊 "రైతు సోదరులారా, మీ టమాట పంటకు అకాల మాడ తెగులు సోకింది. నివారణకు 20 లీటర్ల పంపుకు 40 గ్రాముల సాఫ్ లేదా మాంకోజెబ్ మందును కలిపి ఉదయం వేళ పిచికారీ చేయండి. సేంద్రీయ పద్ధతిలో వేప నూనెను వాడవచ్చు."'
-                  : '🔊 "Farmer brother, your tomato crop is affected by Early Blight. To treat, mix 40 grams of Saaf or Mancozeb in your 20-litre backpack sprayer and spray during early morning hours. Organic alternative: Neem oil 10,000 ppm."'}
+                {t("auto_te.farmer_brother_your_tomato_b814605f02", "🔊 \"Farmer brother, your tomato crop is affected by Early Blight. To treat, mix 40 grams of Saaf or Mancozeb in your 20-litre backpack sprayer and spray during early morning hours. Organic alternative: Neem oil 10,000 ppm.\"")}
               </p>
             </div>
 

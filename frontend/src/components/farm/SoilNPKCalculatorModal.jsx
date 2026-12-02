@@ -7,6 +7,7 @@ import {
   Sparkles, RefreshCw, X, Info, ChevronDown
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import i18n from '../../i18n/config';
 
 // Agronomic Indian Soil Database with nutrient index
 const SOIL_TYPES = {
@@ -60,7 +61,7 @@ const NPK_BENCHMARKS = {
 
 // Farmer-Friendly Bag + Kg Breakdown Helper
 function formatBagAndKg(totalKg, bagWeight, isTe = false) {
-  if (!totalKg || totalKg <= 0) return { primary: isTe ? '0 బస్తాలు' : '0 Bags', secondary: '0 kg', bags: 0, looseKg: 0 };
+  if (!totalKg || totalKg <= 0) return { primary: i18n.t("auto_te.0_bags_eb102b512d", "0 Bags"), secondary: '0 kg', bags: 0, looseKg: 0 };
   const fullBags = Math.floor(totalKg / bagWeight);
   const looseKg = Math.round(totalKg % bagWeight);
 
@@ -75,9 +76,7 @@ function formatBagAndKg(totalKg, bagWeight, isTe = false) {
       : `${fullBags} ${fullBags === 1 ? 'Bag' : 'Bags'} + ${looseKg} kg`;
   }
 
-  const secondary = isTe
-    ? `మొత్తం ${totalKg} kg (${bagWeight} kg బస్తా)`
-    : `Total ${totalKg} kg (${bagWeight} kg/bag)`;
+  const secondary = i18n.t("auto_te.total_v0_kg_v1_kg_bag_954999f422", { defaultValue: "Total {{v0}} kg ({{v1}} kg/bag)", v0: totalKg, v1: bagWeight });
 
   return { primary, secondary, bags: fullBags, looseKg, totalKg };
 }
@@ -201,12 +200,12 @@ export default function SoilNPKCalculatorModal({ isOpen, onClose, initialCrop = 
           <div>
             <div className="flex items-center gap-2">
               <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
-                {isTe ? 'రైతు బస్తాల లెక్క' : 'Farmer Bag Units'}
+                {t("auto_te.farmer_bag_units_ca7a91e87d", "Farmer Bag Units")}
               </span>
               <span className="text-[10px] text-slate-500 dark:text-white/50 hidden sm:inline font-semibold">{t('farm_npk.icar_certified', 'ICAR Certified Fertigation')}</span>
             </div>
             <h2 className="text-base sm:text-lg font-black text-slate-900 dark:text-white" style={{ fontFamily: 'var(--font-display)' }}>
-              {isTe ? 'స్మార్ట్ నేల NPK ఎరువుల కాలిక్యులేటర్' : 'Smart Soil NPK Fertilizer & Dose Schedule'}
+              {t("auto_te.smart_soil_npk_fertilizer__d0c55a8eeb", "Smart Soil NPK Fertilizer & Dose Schedule")}
             </h2>
           </div>
         </div>
@@ -232,7 +231,7 @@ export default function SoilNPKCalculatorModal({ isOpen, onClose, initialCrop = 
           {/* Soil Type */}
           <div className="space-y-1">
             <label className="text-[11px] font-bold text-slate-700 dark:text-slate-300">
-              {isTe ? 'పొలం నేల రకం:' : 'Soil Type:'}
+              {t("auto_te.soil_type_fb9c1a44c7", "Soil Type:")}
             </label>
             <select
               value={selectedSoilKey}
@@ -250,7 +249,7 @@ export default function SoilNPKCalculatorModal({ isOpen, onClose, initialCrop = 
           {/* Target Crop */}
           <div className="space-y-1">
             <label className="text-[11px] font-bold text-slate-700 dark:text-slate-300">
-              {isTe ? 'సాగు పంట:' : 'Crop Name:'}
+              {t("auto_te.crop_name_b85e871eb9", "Crop Name:")}
             </label>
             <select
               value={selectedCropKey}
@@ -268,7 +267,7 @@ export default function SoilNPKCalculatorModal({ isOpen, onClose, initialCrop = 
           {/* Acreage */}
           <div className="space-y-1">
             <label className="text-[11px] font-bold text-slate-700 dark:text-slate-300">
-              {isTe ? 'విస్తీర్ణం (ఎకరాలు):' : 'Field Size (Acres):'}
+              {t("auto_te.field_size_acres_fb97e16ebf", "Field Size (Acres):")}
             </label>
             <input
               type="number"
@@ -298,7 +297,7 @@ export default function SoilNPKCalculatorModal({ isOpen, onClose, initialCrop = 
         <div>
           <div className="flex items-center justify-between mb-2">
             <span className="text-[11px] font-black uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
-              {isTe ? 'మొత్తం అవసరమైన ఎరువుల బస్తాల మోతాదు' : 'Total Fertilizer Bag Prescription (Whole Bags + Loose Kg)'}
+              {t("auto_te.total_fertilizer_bag_presc_5eef6e5b3a", "Total Fertilizer Bag Prescription (Whole Bags + Loose Kg)")}
             </span>
             <span className="text-[10px] font-bold text-slate-500 dark:text-white/50">
               {acres} {acres === 1 ? 'Acre' : 'Acres'}
@@ -364,7 +363,7 @@ export default function SoilNPKCalculatorModal({ isOpen, onClose, initialCrop = 
           <div className="flex items-center justify-between">
             <span className="text-xs font-black text-slate-900 dark:text-white flex items-center gap-1.5">
               <Calendar className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-              <span>{isTe ? '3-దశల ఎరువుల వేసే షెడ్యూల్ (Fertigation Schedule)' : 'Complete 3-Stage Application Schedule'}</span>
+              <span>{t("auto_te.complete_3_stage_applicati_69ea609fbb", "Complete 3-Stage Application Schedule")}</span>
             </span>
             <span className="text-[10px] px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-bold">
               100% Recommended
@@ -378,13 +377,11 @@ export default function SoilNPKCalculatorModal({ isOpen, onClose, initialCrop = 
                 <div className="flex items-center gap-2">
                   <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
                   <strong className="text-emerald-700 dark:text-emerald-400 text-xs font-bold">
-                    {isTe ? '1. ఆఖరి దుక్కిలో / నాటేటప్పుడు (Day 0 Basal):' : 'Stage 1: Basal Dressing (At Sowing / Transplanting):'}
+                    {t("auto_te.stage_1_basal_dressing_at__69a034a33b", "Stage 1: Basal Dressing (At Sowing / Transplanting):")}
                   </strong>
                 </div>
                 <p className="text-slate-600 dark:text-white/80 text-[11px] pl-4">
-                  {isTe
-                    ? `DAP మొత్తం (${schedule.splits.basal.dapKg} kg) + MOP ${schedule.splits.basal.mopKg} kg + యూరియా ${schedule.splits.basal.ureaKg} kg కలిపి భూమిలో వేయాలి.`
-                    : `Apply 100% DAP (${schedule.splits.basal.dapKg} kg) + 50% MOP (${schedule.splits.basal.mopKg} kg) + 33% Urea (${schedule.splits.basal.ureaKg} kg). Mix 5cm into soil.`}
+                  {t("auto_te.apply_100_dap_v0_kg_50_mop_d146a162cd", { defaultValue: "Apply 100% DAP ({{v0}} kg) + 50% MOP ({{v1}} kg) + 33% Urea ({{v2}} kg). Mix 5cm into soil.", v0: schedule.splits.basal.dapKg, v1: schedule.splits.basal.mopKg, v2: schedule.splits.basal.ureaKg })}
                 </p>
               </div>
               <span className="text-[10px] font-black text-emerald-700 dark:text-emerald-300 px-2 py-0.5 rounded-lg bg-emerald-500/10 border border-emerald-500/25 shrink-0 self-start sm:self-auto">
@@ -398,13 +395,11 @@ export default function SoilNPKCalculatorModal({ isOpen, onClose, initialCrop = 
                 <div className="flex items-center gap-2">
                   <span className="w-2 h-2 rounded-full bg-sky-500 shrink-0" />
                   <strong className="text-sky-700 dark:text-sky-400 text-xs font-bold">
-                    {isTe ? '2. శాఖీయ దశ / పిలకల దశ (25–30 రోజులు):' : 'Stage 2: Vegetative / Tillering Stage (25–30 DAS):'}
+                    {t("auto_te.stage_2_vegetative_tilleri_66bbe800b6", "Stage 2: Vegetative / Tillering Stage (25–30 DAS):")}
                   </strong>
                 </div>
                 <p className="text-slate-600 dark:text-white/80 text-[11px] pl-4">
-                  {isTe
-                    ? `రెండవ మోతాదుగా యూరియా ${schedule.splits.vegetative.ureaKg} kg తేమ ఉన్నప్పుడు పైపాటుగా చల్లాలి.`
-                    : `Top-dress 33% Urea (${schedule.splits.vegetative.ureaKg} kg) after weeding under moist soil conditions.`}
+                  {t("auto_te.top_dress_33_urea_v0_kg_af_bc9d2af016", { defaultValue: "Top-dress 33% Urea ({{v0}} kg) after weeding under moist soil conditions.", v0: schedule.splits.vegetative.ureaKg })}
                 </p>
               </div>
               <span className="text-[10px] font-black text-sky-700 dark:text-sky-300 px-2 py-0.5 rounded-lg bg-sky-500/10 border border-sky-500/25 shrink-0 self-start sm:self-auto">
@@ -418,13 +413,11 @@ export default function SoilNPKCalculatorModal({ isOpen, onClose, initialCrop = 
                 <div className="flex items-center gap-2">
                   <span className="w-2 h-2 rounded-full bg-amber-500 shrink-0" />
                   <strong className="text-amber-700 dark:text-amber-400 text-xs font-bold">
-                    {isTe ? '3. పూత & పిందె కాత దశ (50–60 రోజులు):' : 'Stage 3: Flowering & Fruit Set Stage (50–60 DAS):'}
+                    {t("auto_te.stage_3_flowering_fruit_se_55552e55ad", "Stage 3: Flowering & Fruit Set Stage (50–60 DAS):")}
                   </strong>
                 </div>
                 <p className="text-slate-600 dark:text-white/80 text-[11px] pl-4">
-                  {isTe
-                    ? `మిగిలిన యూరియా ${schedule.splits.flowering.ureaKg} kg + మిగిలిన పొటాష్ MOP ${schedule.splits.flowering.mopKg} kg పైపాటుగా వేయాలి.`
-                    : `Top-dress final 34% Urea (${schedule.splits.flowering.ureaKg} kg) + remaining 50% MOP (${schedule.splits.flowering.mopKg} kg) for fruit weight & grain sizing.`}
+                  {t("auto_te.top_dress_final_34_urea_v0_2b263f4a80", { defaultValue: "Top-dress final 34% Urea ({{v0}} kg) + remaining 50% MOP ({{v1}} kg) for fruit weight & grain sizing.", v0: schedule.splits.flowering.ureaKg, v1: schedule.splits.flowering.mopKg })}
                 </p>
               </div>
               <span className="text-[10px] font-black text-amber-700 dark:text-amber-300 px-2 py-0.5 rounded-lg bg-amber-500/10 border border-amber-500/25 shrink-0 self-start sm:self-auto">
@@ -439,10 +432,10 @@ export default function SoilNPKCalculatorModal({ isOpen, onClose, initialCrop = 
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <span className="text-xs font-black uppercase text-emerald-800 dark:text-emerald-300 tracking-wider flex items-center gap-1.5">
               <CreditCard className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-              <span>{isTe ? 'రాయితీ ఎరువుల అంచనా వ్యయం & ఖాతా సింక్' : 'Subsidized Retail Cost & Khata Sync'}</span>
+              <span>{t("auto_te.subsidized_retail_cost_kha_d4049ad0b5", "Subsidized Retail Cost & Khata Sync")}</span>
             </span>
             <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 w-fit">
-              {isTe ? 'కేంద్ర ప్రభుత్వ MRP ధరలు' : 'Govt Subsidized MRP'}
+              {t("auto_te.govt_subsidized_mrp_5fdc9dfbed", "Govt Subsidized MRP")}
             </span>
           </div>
 
@@ -493,7 +486,7 @@ export default function SoilNPKCalculatorModal({ isOpen, onClose, initialCrop = 
                           payment_status: 'paid'
                         };
                         localStorage.setItem('agrishield_khata_default', JSON.stringify([newEntry, ...existing]));
-                        alert(isTe ? `₹${totalCost} ఎరువుల ఖర్చు డిజిటల్ ఖాతాలో నమోదు చేయబడింది!` : `Recorded ₹${totalCost} fertilizer expense in Farm Khata!`);
+                        alert(t("auto_te.recorded_v0_fertilizer_exp_ef23e77790", { defaultValue: "Recorded ₹{{v0}} fertilizer expense in Farm Khata!", v0: totalCost }));
                       } catch (e) {
                         console.error(e);
                       }
@@ -501,7 +494,7 @@ export default function SoilNPKCalculatorModal({ isOpen, onClose, initialCrop = 
                     className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center gap-1.5 transition-all shadow-xs cursor-pointer"
                   >
                     <CreditCard className="w-3.5 h-3.5" />
-                    <span>{isTe ? `ఖాతాలో నమోదు చేయండి (₹${totalCost})` : `Record ₹${totalCost} in Farm Khata`}</span>
+                    <span>{t("auto_te.record_v0_in_farm_khata_802c6c1a71", { defaultValue: "Record ₹{{v0}} in Farm Khata", v0: totalCost })}</span>
                   </button>
                 </div>
               </div>
@@ -513,7 +506,7 @@ export default function SoilNPKCalculatorModal({ isOpen, onClose, initialCrop = 
         <div className="p-4 rounded-2xl bg-slate-50 dark:bg-[#060b13] border border-slate-200 dark:border-emerald-500/20 space-y-2.5">
           <span className="text-xs font-black text-slate-900 dark:text-white flex items-center gap-1.5">
             <Sparkles className="w-4 h-4 text-amber-500" />
-            <span>{isTe ? 'సూక్ష్మ పోషక లోపాల గుర్తింపు & నివారణ' : 'Micronutrient Deficiency Radar'}</span>
+            <span>{t("auto_te.micronutrient_deficiency_r_7c23015aa9", "Micronutrient Deficiency Radar")}</span>
           </span>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
             <div className="p-2.5 rounded-xl bg-white dark:bg-white/[0.03] border border-amber-500/20 space-y-1">
@@ -557,7 +550,7 @@ export default function SoilNPKCalculatorModal({ isOpen, onClose, initialCrop = 
           <div className="flex items-center justify-between">
             <span className="text-xs font-black uppercase text-emerald-800 dark:text-emerald-300 tracking-wider flex items-center gap-1.5">
               <Sprout className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-              <span>{isTe ? 'సేంద్రీయ & బయో ఎరువుల సమతుల్యత (Organic Equivalents)' : 'Organic & Bio-Fertilizer Equivalents'}</span>
+              <span>{t("auto_te.organic_bio_fertilizer_equ_672febd09c", "Organic & Bio-Fertilizer Equivalents")}</span>
             </span>
             <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-700 dark:text-emerald-300">
               Natural Farming
@@ -565,22 +558,22 @@ export default function SoilNPKCalculatorModal({ isOpen, onClose, initialCrop = 
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
             <div className="p-2.5 rounded-xl bg-white dark:bg-slate-900/70 border border-emerald-500/20">
-              <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 block">{isTe ? 'పశువుల ఎరువు (FYM)' : 'Farm Yard Manure'}</span>
+              <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 block">{t("auto_te.farm_yard_manure_93be39f5ee", "Farm Yard Manure")}</span>
               <strong className="text-slate-900 dark:text-white font-black text-sm block mt-0.5">{(acres * 4).toFixed(0)} Tonnes</strong>
               <span className="text-[10px] text-emerald-600 dark:text-emerald-400">4–5 T/acre basal</span>
             </div>
             <div className="p-2.5 rounded-xl bg-white dark:bg-slate-900/70 border border-emerald-500/20">
-              <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 block">{isTe ? 'వర్మీకంపోస్ట్' : 'Vermicompost'}</span>
+              <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 block">{t("auto_te.vermicompost_baa07d4de8", "Vermicompost")}</span>
               <strong className="text-slate-900 dark:text-white font-black text-sm block mt-0.5">{(acres * 1.5).toFixed(1)} Tonnes</strong>
               <span className="text-[10px] text-emerald-600 dark:text-emerald-400">1.5–2 T/acre rich humus</span>
             </div>
             <div className="p-2.5 rounded-xl bg-white dark:bg-slate-900/70 border border-emerald-500/20">
-              <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 block">{isTe ? 'జీవామృతం' : 'Jeevamrutha'}</span>
+              <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 block">{t("auto_te.jeevamrutha_3ccc8edda1", "Jeevamrutha")}</span>
               <strong className="text-slate-900 dark:text-white font-black text-sm block mt-0.5">{(acres * 200).toFixed(0)} Litres</strong>
               <span className="text-[10px] text-emerald-600 dark:text-emerald-400">Monthly fertigation</span>
             </div>
             <div className="p-2.5 rounded-xl bg-white dark:bg-slate-900/70 border border-emerald-500/20">
-              <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 block">{isTe ? 'వేప పిండి' : 'Neem Cake'}</span>
+              <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 block">{t("auto_te.neem_cake_96566793ba", "Neem Cake")}</span>
               <strong className="text-slate-900 dark:text-white font-black text-sm block mt-0.5">{(acres * 100).toFixed(0)} kg</strong>
               <span className="text-[10px] text-emerald-600 dark:text-emerald-400">Anti-nematode protection</span>
             </div>
@@ -592,14 +585,14 @@ export default function SoilNPKCalculatorModal({ isOpen, onClose, initialCrop = 
           <div className="flex items-center justify-between">
             <span className="text-xs font-black uppercase text-amber-800 dark:text-amber-300 tracking-wider flex items-center gap-1.5">
               <Layers className="w-4 h-4 text-amber-600 dark:text-amber-400" />
-              <span>{isTe ? 'భూమి pH స్థాయి & నిర్వహణ' : 'Soil pH & Condition Buffer'}</span>
+              <span>{t("auto_te.soil_ph_condition_buffer_ce2388d7a3", "Soil pH & Condition Buffer")}</span>
             </span>
             <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-700 dark:text-amber-300">
               {soil.name} · pH {soil.pH}
             </span>
           </div>
           <p className="text-xs text-slate-700 dark:text-slate-200 leading-relaxed font-medium">
-            {soil.desc} {isTe ? 'రైతులు విత్తే ముందు పచ్చిరొట్ట ఎరువులైన జీలుగ లేదా జనుము వేసి కలియదున్నడం వల్ల భూమిలో సేంద్రీయ కర్బనం (Organic Carbon) రెట్టింపు అవుతుంది.' : 'Incorporate green manure crops like Dhaincha or Sunn hemp before final plowing to boost organic carbon and nutrient retention.'}
+            {soil.desc} {t("auto_te.incorporate_green_manure_c_7390531212", "Incorporate green manure crops like Dhaincha or Sunn hemp before final plowing to boost organic carbon and nutrient retention.")}
           </p>
         </div>
       </div>
@@ -607,9 +600,7 @@ export default function SoilNPKCalculatorModal({ isOpen, onClose, initialCrop = 
       {/* Footer */}
       <div className="shrink-0 px-4 py-3 sm:px-6 border-t border-slate-200/80 dark:border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3 bg-slate-50 dark:bg-[#060b12]">
         <span className="text-[11px] text-slate-500 dark:text-white/50 text-center sm:text-left font-medium">
-          {isTe 
-            ? 'ICAR మరియు వ్యవసాయ విశ్వవిద్యాలయాల సిఫార్సుల ప్రకారం లెక్కించబడింది.' 
-            : 'Computed strictly per ICAR & State Agricultural University fertilizer benchmarks.'}
+          {t("auto_te.computed_strictly_per_icar_63184dcec8", "Computed strictly per ICAR & State Agricultural University fertilizer benchmarks.")}
         </span>
         <div className="flex items-center gap-2.5 w-full sm:w-auto">
           <button
@@ -617,14 +608,14 @@ export default function SoilNPKCalculatorModal({ isOpen, onClose, initialCrop = 
             className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs shadow-lg shadow-emerald-600/30 transition-all cursor-pointer active:scale-95"
           >
             <Share2 className="w-4 h-4" />
-            <span>{isTe ? 'WhatsApp లో పంపండి' : 'Share on WhatsApp'}</span>
+            <span>{t("auto_te.share_on_whatsapp_41a45dc6f7", "Share on WhatsApp")}</span>
           </button>
           {!embedded && (
             <button
               onClick={onClose}
               className="px-4 py-2.5 rounded-xl bg-slate-200 dark:bg-white/10 hover:bg-slate-300 dark:hover:bg-white/20 text-slate-800 dark:text-white font-bold text-xs transition-all cursor-pointer"
             >
-              {isTe ? 'ముగించు' : 'Close'}
+              {t("auto_te.close_d3d2e61733", "Close")}
             </button>
           )}
         </div>

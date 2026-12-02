@@ -229,10 +229,10 @@ export default function MandiArbitrageCalculator({
               </span>
               <div>
                 <h3 className="text-sm sm:text-base font-black text-slate-900 dark:text-white">
-                  {isTe ? 'మండీ ధరల ఆర్బిట్రేజ్ & లాభ రాడార్' : 'Mandi Price Arbitrage & Profit Radar'}
+                  {t("auto_te.mandi_price_arbitrage_prof_c77120aa37", "Mandi Price Arbitrage & Profit Radar")}
                 </h3>
                 <p className="text-xs text-slate-500 dark:text-slate-400">
-                  {isTe ? 'పక్క మండీల ధరలను పోల్చి రవాణా ఖర్చులు తీసివేసి అత్యధిక నికర లాభం లెక్కించండి' : 'Compare neighboring APMC mandis and deduct transport diesel to maximize net cash'}
+                  {t("auto_te.compare_neighboring_apmc_m_0eab50ef9b", "Compare neighboring APMC mandis and deduct transport diesel to maximize net cash")}
                 </p>
               </div>
             </div>
@@ -244,7 +244,7 @@ export default function MandiArbitrageCalculator({
             className="flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-black bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs cursor-pointer active:scale-95 transition-all shrink-0"
           >
             <Share2 className="w-3.5 h-3.5" />
-            <span>{isTe ? 'వాట్సాప్‌లో పంపండి' : 'Share on WhatsApp'}</span>
+            <span>{t("auto_te.share_on_whatsapp_41a45dc6f7", "Share on WhatsApp")}</span>
           </button>
         </div>
 
@@ -253,7 +253,7 @@ export default function MandiArbitrageCalculator({
           {/* 1. Crop Selector */}
           <div>
             <label className="block text-[11px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
-              {isTe ? 'పంటను ఎంచుకోండి' : '1. Target Crop'}
+              {t("auto_te.1_target_crop_6cfc2564fa", "1. Target Crop")}
             </label>
             <select
               value={selectedCrop}
@@ -274,7 +274,7 @@ export default function MandiArbitrageCalculator({
           {/* 2. Quantity (Quintals) */}
           <div>
             <label className="block text-[11px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
-              {isTe ? 'పంట పరిమాణం (క్వింటాళ్లు)' : '2. Harvest Volume (Quintals)'}
+              {t("auto_te.2_harvest_volume_quintals_42fd5b1b17", "2. Harvest Volume (Quintals)")}
             </label>
             <div className="relative">
               <input
@@ -293,7 +293,7 @@ export default function MandiArbitrageCalculator({
           {/* 3. Transport Vehicle */}
           <div>
             <label className="block text-[11px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
-              {isTe ? 'రవాణా వాహనం' : '3. Transport Vehicle'}
+              {t("auto_te.3_transport_vehicle_bb5b76de27", "3. Transport Vehicle")}
             </label>
             <select
               value={selectedVehicle}
@@ -318,24 +318,20 @@ export default function MandiArbitrageCalculator({
               </div>
               <div>
                 <span className="text-[10px] font-black uppercase tracking-wider text-emerald-800 dark:text-emerald-300 bg-emerald-500/20 px-2 py-0.5 rounded-full">
-                  {isTe ? 'గరిష్ట లాభం సిఫార్సు' : 'Maximum Profit Recommendation'}
+                  {t("auto_te.maximum_profit_recommendat_2b46e09473", "Maximum Profit Recommendation")}
                 </span>
                 <h4 className="text-sm sm:text-base font-black text-slate-900 dark:text-white mt-1">
-                  {isTe 
-                    ? `${comparisonResults.bestMandi.name} లో విక్రయిస్తే మీకు +₹${comparisonResults.extraProfit.toLocaleString('en-IN')} ఎక్కువ లాభం లభిస్తుంది!`
-                    : `Sell at ${comparisonResults.bestMandi.name} to earn +₹${comparisonResults.extraProfit.toLocaleString('en-IN')} extra net cash!`}
+                  {t("auto_te.sell_at_v0_to_earn_v1_extr_bd9cba8eae", { defaultValue: "Sell at {{v0}} to earn +₹{{v1}} extra net cash!", v0: comparisonResults.bestMandi.name, v1: comparisonResults.extraProfit.toLocaleString('en-IN') })}
                 </h4>
                 <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5">
-                  {isTe
-                    ? `రవాణా డీజిల్ ఖర్చు ₹${comparisonResults.bestMandi.freightCost.toLocaleString('en-IN')} తీసివేసిన తర్వాత కూడా ఈ నికర లాభం మిగులుతుంది.`
-                    : `Even after deducting ₹${comparisonResults.bestMandi.freightCost.toLocaleString('en-IN')} round-trip fuel costs, this market gives the highest cash in hand.`}
+                  {t("auto_te.even_after_deducting_v0_ro_3a2dafdac9", { defaultValue: "Even after deducting ₹{{v0}} round-trip fuel costs, this market gives the highest cash in hand.", v0: comparisonResults.bestMandi.freightCost.toLocaleString('en-IN') })}
                 </p>
               </div>
             </div>
 
             <div className="text-right sm:border-l sm:border-emerald-500/30 sm:pl-4 shrink-0">
               <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase">
-                {isTe ? 'అదనపు నికర లాభం' : 'Extra In-Hand Cash'}
+                {t("auto_te.extra_in_hand_cash_65a1e17f26", "Extra In-Hand Cash")}
               </span>
               <p className="text-2xl font-black text-emerald-700 dark:text-emerald-400">
                 +₹{comparisonResults.extraProfit.toLocaleString('en-IN')}
@@ -348,9 +344,9 @@ export default function MandiArbitrageCalculator({
       {/* ── MULTI-MANDI LEADERBOARD GRID ── */}
       <div className="space-y-3">
         <h4 className="text-xs sm:text-sm font-black text-slate-800 dark:text-slate-200 uppercase tracking-wider px-1 flex items-center justify-between">
-          <span>{isTe ? 'పక్క మండీల ధరలు & నికర లాభం ర్యాంకింగ్' : 'Nearby Mandis Net Profit Ranking'}</span>
+          <span>{t("auto_te.nearby_mandis_net_profit_r_7649b2eba4", "Nearby Mandis Net Profit Ranking")}</span>
           <span className="text-[11px] text-slate-400 font-bold lowercase">
-            {comparisonResults.list.length} {isTe ? 'మార్కెట్లు పరిశీలించబడ్డాయి' : 'markets analyzed'}
+            {comparisonResults.list.length} {t("auto_te.markets_analyzed_b5bc382c7f", "markets analyzed")}
           </span>
         </h4>
 
@@ -384,12 +380,12 @@ export default function MandiArbitrageCalculator({
                       </h5>
                       {isWinner && (
                         <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-emerald-600 text-white shadow-xs">
-                          🏆 {isTe ? 'అత్యధిక లాభం' : 'Top Net Profit'}
+                          🏆 {t("auto_te.top_net_profit_89fdc8e985", "Top Net Profit")}
                         </span>
                       )}
                       {isLocal && (
                         <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-700 dark:text-amber-400">
-                          {isTe ? 'ఊరి స్థానిక కొనుగోలుదారు' : 'Farm-Gate Buyer'}
+                          {t("auto_te.farm_gate_buyer_9dad2c8eaf", "Farm-Gate Buyer")}
                         </span>
                       )}
                     </div>
@@ -411,7 +407,7 @@ export default function MandiArbitrageCalculator({
                         className="flex items-center gap-1 text-[11px] font-bold text-emerald-600 hover:text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-2 py-0.5 rounded-lg border border-emerald-300 dark:border-emerald-700 ml-1 shrink-0"
                       >
                         <Phone className="w-3 h-3" />
-                        <span>{isTe ? 'కాల్ చేయి' : 'Call'}</span>
+                        <span>{t("auto_te.call_c3755e6120", "Call")}</span>
                       </a>
                     </div>
                   </div>
@@ -420,7 +416,7 @@ export default function MandiArbitrageCalculator({
                   <div className="flex items-center justify-between sm:justify-end gap-4 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-100 dark:border-slate-800">
                     <div className="text-left sm:text-right">
                       <span className="text-[10px] font-bold text-slate-400 uppercase">
-                        {isTe ? 'డీజిల్ రవాణా ఖర్చు' : 'Transport Diesel'}
+                        {t("auto_te.transport_diesel_3a34693e3d", "Transport Diesel")}
                       </span>
                       <p className="text-xs font-bold text-rose-500">
                         -₹{mandi.freightCost.toLocaleString('en-IN')}
@@ -432,7 +428,7 @@ export default function MandiArbitrageCalculator({
 
                     <div className="text-right pl-3 border-l border-slate-200 dark:border-slate-700">
                       <span className="text-[10px] font-black uppercase text-slate-500 dark:text-slate-400">
-                        {isTe ? 'రైతు నికర లాభం' : 'Net Cash in Hand'}
+                        {t("auto_te.net_cash_in_hand_78205828e5", "Net Cash in Hand")}
                       </span>
                       <p className={`text-lg sm:text-xl font-black ${
                         isWinner ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-900 dark:text-white'

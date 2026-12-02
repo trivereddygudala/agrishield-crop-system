@@ -1,6 +1,7 @@
 import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Sparkles, CheckCircle2 } from 'lucide-react';
+import { X, Sparkles } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 const CROPS = [
   { value: 'Chilli', nameEn: 'Chilli', nameTe: 'మిరప', icon: '🌶️', color: 'border-rose-400 bg-rose-50/70 hover:bg-rose-100 text-rose-800 dark:bg-rose-950/40 dark:text-rose-200' },
@@ -18,6 +19,7 @@ const CROPS = [
 ];
 
 export const QuickCropSelectorModal = ({ isOpen, onClose, onSelectCrop, activeLang = 'te' }) => {
+  const { t } = useTranslation();
   const isTe = activeLang === 'te';
 
   if (!isOpen) return null;
@@ -40,11 +42,11 @@ export const QuickCropSelectorModal = ({ isOpen, onClose, onSelectCrop, activeLa
               </span>
               <div>
                 <h3 className="text-sm sm:text-base font-black text-slate-900 dark:text-white leading-tight">
-                  {isTe ? 'పంటను ఎంచుకోండి' : 'Select Your Crop Family'}
+                  {t("auto_te.select_your_crop_family_33937de34a", "Select Your Crop Family")}
                 </h3>
                 <p className="text-[11px] text-emerald-600 dark:text-emerald-400 font-bold flex items-center gap-1 mt-0.5">
                   <Sparkles className="w-3 h-3" />
-                  {isTe ? '98%+ ఖచ్చితమైన నిర్ధారణ కోసం' : 'Locks 98%+ Diagnostic Precision'}
+                  {t("auto_te.locks_98_diagnostic_precis_7b0fc1007e", "Locks 98%+ Diagnostic Precision")}
                 </p>
               </div>
             </div>
@@ -60,9 +62,7 @@ export const QuickCropSelectorModal = ({ isOpen, onClose, onSelectCrop, activeLa
 
           {/* Subtext info */}
           <div className="px-4 py-2 bg-emerald-50/60 dark:bg-emerald-950/20 border-b border-emerald-100 dark:border-emerald-900/30 text-[11px] text-slate-600 dark:text-slate-300">
-            {isTe 
-              ? 'మీరు ఎంచుకున్న పంట ప్రత్యేక మైక్రో-మోడల్‌తో విశ్లేషణ జరుగుతుంది. ఇతర పంటల లక్షణాలు తొలగించబడతాయి.'
-              : 'Routes exclusively to this crop’s dedicated micro-model, silencing irrelevant diseases for instant, error-free results.'}
+            {t("auto_te.routes_exclusively_to_this_416cd84045", "Routes exclusively to this crop’s dedicated micro-model, silencing irrelevant diseases for instant, error-free results.")}
           </div>
 
           {/* Crops Grid */}
@@ -77,10 +77,10 @@ export const QuickCropSelectorModal = ({ isOpen, onClose, onSelectCrop, activeLa
                 <span className="text-2xl shrink-0">{crop.icon}</span>
                 <div className="min-w-0 flex-1">
                   <p className="text-xs font-black truncate leading-tight">
-                    {isTe ? crop.nameTe : crop.nameEn}
+                    {t(`crops.${(crop.value || 'all').toLowerCase()}`, crop.nameEn)}
                   </p>
                   <p className="text-[10px] opacity-75 truncate">
-                    {isTe ? crop.nameEn : crop.nameTe}
+                    {crop.nameEn}
                   </p>
                 </div>
               </button>
@@ -94,7 +94,7 @@ export const QuickCropSelectorModal = ({ isOpen, onClose, onSelectCrop, activeLa
               onClick={() => onSelectCrop('')}
               className="text-xs font-bold text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 transition-colors"
             >
-              {isTe ? 'పంట తెలియదా? అన్ని పంటల సాధారణ విశ్లేషణను ప్రారంభించండి →' : "Don't know the crop? Run generic All-Crops scan →"}
+              {t("auto_te.don_t_know_the_crop_run_ge_16f6d46286", "Don't know the crop? Run generic All-Crops scan →")}
             </button>
           </div>
         </motion.div>

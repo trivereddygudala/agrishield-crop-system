@@ -74,6 +74,7 @@ import { popDeviceNotification } from '../utils/deviceNotification';
 import CloudTelemetryPill from './common/CloudTelemetryPill';
 import { useCommandPalette } from '../hooks/useCommandPalette';
 import CommandPaletteModal from './common/CommandPaletteModal';
+import GlobalLanguageSwitcher from './common/GlobalLanguageSwitcher';
 import { resolvePortalRole, getPortalSearchMeta } from '../utils/portalSearchIndex';
 
 // Import primitive UI helpers for backwards compatibility
@@ -978,7 +979,8 @@ export const Navbar = ({ sidebarOpen, setSidebarOpen }) => {
                   )}
                 </button>
 
-                {/* Language selector removed from navbar — users change language via Profile → Settings → Languages page */}
+                {/* Global 8-Language Switcher across all Portals */}
+                <GlobalLanguageSwitcher variant="compact" />
 
                 {/* Dedicated Portal Omnibox / Command Palette Trigger (Desktop) */}
                 <button
@@ -1229,7 +1231,7 @@ export const Navbar = ({ sidebarOpen, setSidebarOpen }) => {
                   <span className="inline-block w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
                   <span className="text-[10px] font-black uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
                     {liveAlert.category === 'booking' || liveAlert.type === 'booking_chat'
-                      ? (i18n.language === 'te' ? '💬 వ్యవసాయ సందేశం' : '💬 Farm Message')
+                      ? t('nav.farm_message_tag', '💬 Farm Message')
                       : t('nav.live_alert_tag', 'AI Diagnosis Alert')}
                   </span>
                 </div>

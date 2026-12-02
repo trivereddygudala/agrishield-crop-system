@@ -56,9 +56,7 @@ export default function NearbyFieldsRadar({
         infected_count: 0,
         alert_level: 'SAFE',
         airborne_spore_risk: 'Low',
-        recommended_action: isTe 
-          ? '✅ మీ పరిసర ప్రాంతాల్లోని పొలాల్లో ఎటువంటి క్రియాశీల వ్యాధి ముప్పు నమోదు కాలేదు. పంటలు సురక్షితంగా ఉన్నాయి.'
-          : '✅ All surveyed neighboring fields in your area report healthy crops. No active airborne spore threats detected.',
+        recommended_action: t("auto_te.all_surveyed_neighboring_f_7294dd0d06", "✅ All surveyed neighboring fields in your area report healthy crops. No active airborne spore threats detected."),
         nearby_farms: []
       });
     } finally {
@@ -92,15 +90,13 @@ export default function NearbyFieldsRadar({
           </div>
           <div className="min-w-0">
             <h3 className="text-sm sm:text-base font-extrabold text-slate-900 dark:text-slate-100 flex flex-wrap items-center gap-2">
-              <span>{isTe ? 'సమీప పొలాలు & వ్యాధి నిఘా రాడార్' : 'Nearby Fields & Disease Surveillance Radar'}</span>
+              <span>{t("auto_te.nearby_fields_disease_surv_7ef641daea", "Nearby Fields & Disease Surveillance Radar")}</span>
               <span className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 shrink-0">
                 LIVE 5 KM
               </span>
             </h3>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-              {isTe 
-                ? 'మీ పొలం చుట్టూ ఉన్న రైతులు, వారి పంటలు & గాలి ద్వారా వ్యాపించే వ్యాధి హెచ్చరికలు' 
-                : 'Surrounding neighboring farms, crops & early airborne spore transmission warnings'}
+              {t("auto_te.surrounding_neighboring_fa_8ce6fb4712", "Surrounding neighboring farms, crops & early airborne spore transmission warnings")}
             </p>
           </div>
         </div>
@@ -126,7 +122,7 @@ export default function NearbyFieldsRadar({
             onClick={() => fetchRadar(true)}
             disabled={refreshing}
             className="p-1.5 rounded-xl text-slate-500 hover:text-emerald-600 transition-colors"
-            title={isTe ? 'తాజాపరచు' : 'Refresh Radar'}
+            title={t("auto_te.refresh_radar_be74cd871e", "Refresh Radar")}
           >
             <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin' : ''}`} />
           </button>
@@ -157,15 +153,15 @@ export default function NearbyFieldsRadar({
             <div className="flex flex-wrap items-center gap-2">
               <h4 className="text-sm font-black">
                 {isCritical
-                  ? (isTe ? '🚨 అత్యవసర హెచ్చరిక: సమీపంలో తీవ్ర వ్యాధి వ్యాప్తి!' : '🚨 Critical Threat: Active Nearby Outbreaks Detected!')
+                  ? (t("auto_te.critical_threat_active_nea_c9d6032165", "🚨 Critical Threat: Active Nearby Outbreaks Detected!"))
                   : isWarning
-                  ? (isTe ? '⚠️ అప్రమత్తత: సమీప పొలాల్లో శిలీంధ్ర వ్యాధులు గుర్తించబడ్డాయి' : '⚠️ Warning: Fungal Pathogens Reported Nearby')
-                  : (isTe ? '✅ సురక్షిత జోన్: సమీప పొలాలన్నీ ఆరోగ్యంగా ఉన్నాయి' : '✅ Safe Perimeter: All Nearby Farms Reporting Healthy')}
+                  ? (t("auto_te.warning_fungal_pathogens_r_e134062407", "⚠️ Warning: Fungal Pathogens Reported Nearby"))
+                  : (t("auto_te.safe_perimeter_all_nearby__8468fce004", "✅ Safe Perimeter: All Nearby Farms Reporting Healthy"))}
               </h4>
               <span className={`px-2 py-0.5 rounded-md text-[10px] font-black uppercase shrink-0 ${
                 isCritical ? 'bg-rose-200 dark:bg-rose-900 text-rose-800 dark:text-rose-200' : isWarning ? 'bg-amber-200 dark:bg-amber-900 text-amber-800 dark:text-amber-200' : 'bg-emerald-200 dark:bg-emerald-900 text-emerald-800 dark:text-emerald-200'
               }`}>
-                {radarData?.infected_count || 0} {isTe ? 'సోకిన పొలాలు' : 'Infected'} / {radarData?.total_nearby || 0} {isTe ? 'మొత్తం' : 'Total'}
+                {radarData?.infected_count || 0} {t("auto_te.infected_e11a453510", "Infected")} / {radarData?.total_nearby || 0} {t("auto_te.total_96b0141273", "Total")}
               </span>
             </div>
             <p className="text-xs opacity-90 mt-1 leading-relaxed">
@@ -176,7 +172,7 @@ export default function NearbyFieldsRadar({
 
         <div className="shrink-0 flex sm:flex-col items-end gap-1 self-end sm:self-auto">
           <span className="text-[10px] font-bold uppercase tracking-wider opacity-70">
-            {isTe ? 'గాలి స్పోర్ రిస్క్' : 'Airborne Spore Risk'}
+            {t("auto_te.airborne_spore_risk_0cf17876b6", "Airborne Spore Risk")}
           </span>
           <span className={`px-2.5 py-1 rounded-xl text-xs font-black uppercase ${
             isCritical ? 'bg-rose-600 text-white' : isWarning ? 'bg-amber-500 text-white' : 'bg-emerald-600 text-white'
@@ -192,7 +188,7 @@ export default function NearbyFieldsRadar({
           <div className="flex items-center gap-2 min-w-0">
             <Radio className="w-4 h-4 text-emerald-600 shrink-0 animate-pulse" />
             <p className="text-xs font-black text-emerald-950 dark:text-emerald-200 truncate">
-              {isTe ? 'పూర్తి స్క్రీన్ రాడార్ మ్యాప్' : 'Full-Screen Radar Map'}
+              {t("auto_te.full_screen_radar_map_2fda1b5cb7", "Full-Screen Radar Map")}
             </p>
           </div>
           <button
@@ -201,7 +197,7 @@ export default function NearbyFieldsRadar({
             className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black flex items-center gap-1 shadow-xs shrink-0 cursor-pointer active:scale-95 transition-all"
           >
             <Maximize2 className="w-3 h-3" />
-            <span>{isTe ? 'మ్యాప్ తెరవండి' : 'Open Map'}</span>
+            <span>{t("auto_te.open_map_affcf6b57e", "Open Map")}</span>
           </button>
         </div>
       )}
@@ -229,7 +225,7 @@ export default function NearbyFieldsRadar({
           <div className="flex items-center gap-2">
             <Users className="w-4 h-4 text-emerald-600" />
             <h4 className="text-sm font-bold text-slate-900 dark:text-slate-100">
-              {isTe ? 'పరిసర ప్రాంత రైతులు & పంట ఆరోగ్య వివరాలు' : 'Neighboring Farmers & Crop Health Status'}
+              {t("auto_te.neighboring_farmers_crop_h_f2931f22b8", "Neighboring Farmers & Crop Health Status")}
             </h4>
             <span className="text-xs text-slate-400">({filteredFarms.length})</span>
           </div>
@@ -279,12 +275,10 @@ export default function NearbyFieldsRadar({
               <ShieldCheck className="w-5 h-5" />
             </div>
             <h5 className="text-xs font-bold text-emerald-900 dark:text-emerald-200">
-              {isTe ? 'పరిసర ప్రాంతాలు సురక్షితం' : 'Safe Perimeter — No Nearby Outbreaks'}
+              {t("auto_te.safe_perimeter_no_nearby_o_926134baf0", "Safe Perimeter — No Nearby Outbreaks")}
             </h5>
             <p className="text-[11px] text-slate-500 dark:text-slate-400 max-w-md mx-auto">
-              {isTe 
-                ? `${radiusKm} కి.మీ పరిధిలోని పొలాల్లో ఎటువంటి వ్యాధి ముప్పు లేదు. మీ పంట సురక్షితమైన జోన్‌లో ఉంది.` 
-                : `All surveyed fields within ${radiusKm} km radius are reporting healthy canopies. Your field is currently in a safe, low-risk perimeter.`}
+              {t("auto_te.all_surveyed_fields_within_e2b62397fe", { defaultValue: "All surveyed fields within {{v0}} km radius are reporting healthy canopies. Your field is currently in a safe, low-risk perimeter.", v0: radiusKm })}
             </p>
           </div>
         ) : (
@@ -305,10 +299,10 @@ export default function NearbyFieldsRadar({
                 <div className="flex items-start justify-between gap-2">
                   <div>
                     <h5 className="text-xs font-bold text-slate-900 dark:text-slate-100">
-                      {farm.farmer_name || (isTe ? 'పొరుగు రైతు' : 'Neighbor Cultivator')}
+                      {farm.farmer_name || (t("auto_te.neighbor_cultivator_66ddbbbf3e", "Neighbor Cultivator"))}
                     </h5>
                     <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">
-                      {farm.farm_name ? `${farm.farm_name}${farm.village ? ` • ${farm.village}` : ''}` : (isTe ? 'సమీప పొలం' : 'Neighbor Plot')}
+                      {farm.farm_name ? `${farm.farm_name}${farm.village ? ` • ${farm.village}` : ''}` : (t("auto_te.neighbor_plot_51e2741ea9", "Neighbor Plot"))}
                     </p>
                   </div>
                   <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 shrink-0">

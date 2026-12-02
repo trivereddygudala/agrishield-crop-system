@@ -109,7 +109,7 @@ const LoginPage = () => {
     if (loading) return;
 
     if (!email || !password) {
-      const msg = isTe ? 'దయచేసి మీ యూజర్‌నేమ్ మరియు పాస్‌వర్డ్ నమోదు చేయండి.' : 'Please enter your username and password.';
+      const msg = t("auto_te.please_enter_your_username_d83912de5c", "Please enter your username and password.");
       setErrorMsg(msg);
       toast.error('Validation Error', msg);
       return;
@@ -133,7 +133,7 @@ const LoginPage = () => {
       const raw = err.response?.data?.detail;
       const detail = Array.isArray(raw)
         ? raw.map(e => e.msg || JSON.stringify(e)).join(', ')
-        : (typeof raw === 'string' ? raw : (isTe ? 'యూజర్‌నేమ్ లేదా పాస్‌వర్డ్ తప్పుగా ఉంది. దయచేసి మళ్ళీ ప్రయత్నించండి.' : 'Incorrect username or password. Please try again.'));
+        : (typeof raw === 'string' ? raw : (t("auto_te.incorrect_username_or_pass_58ec30dc25", "Incorrect username or password. Please try again.")));
       setErrorMsg(detail);
       toast.error(t('auth.login.login_failed', 'Login Failed'), detail);
     } finally {
@@ -146,11 +146,9 @@ const LoginPage = () => {
     
     const accountToUse = (email || savedBiometricUser?.email || '').trim();
     if (!accountToUse) {
-      const msg = isTe 
-        ? 'దయచేసి మీ యూజర్‌నేమ్ పైన నమోదు చేయండి.' 
-        : 'Please enter your username above first.';
+      const msg = t("auto_te.please_enter_your_username_0c9e5c50f3", "Please enter your username above first.");
       setErrorMsg(msg);
-      toast.warning(isTe ? 'యూజర్‌నేమ్ అవసరం' : 'Username Required', msg);
+      toast.warning(t("auto_te.username_required_223775955d", "Username Required"), msg);
       return;
     }
 
@@ -166,11 +164,9 @@ const LoginPage = () => {
         const bioInfo = checkRes.data;
 
         if (bioInfo && !bioInfo.biometric_enabled) {
-          const setupNeededMsg = isTe
-            ? `ఈ ఖాతా (${accountToUse}) లో బయోమెట్రిక్ ఇంకా సక్రియం చేయబడలేదు. దయచేసి ముందుగా పాస్‌వర్డ్‌తో లాగిన్ అయ్యి సెట్టింగ్స్‌లో మీ వేలిముద్రను ప్రారంభించండి.`
-            : `Biometric sign-in is not yet enabled for this account (${accountToUse}). Please sign in with your password first, then enable Fingerprint in Settings.`;
+          const setupNeededMsg = t("auto_te.biometric_sign_in_is_not_y_e0fd87b681", { defaultValue: "Biometric sign-in is not yet enabled for this account ({{v0}}). Please sign in with your password first, then enable Fingerprint in Settings.", v0: accountToUse });
           setErrorMsg(setupNeededMsg);
-          toast.info(isTe ? 'బయోమెట్రిక్ ప్రారంభించండి' : 'Biometric Setup Required', setupNeededMsg);
+          toast.info(t("auto_te.biometric_setup_required_731e7792c3", "Biometric Setup Required"), setupNeededMsg);
           setBiometricLoading(false);
           return;
         }
@@ -183,11 +179,9 @@ const LoginPage = () => {
       }
 
       if (!targetCredentialId) {
-        const noCredMsg = isTe
-          ? 'ఈ ఖాతాకి నమోదు చేసిన బయోమెట్రిక్ కీ కనుగొనబడలేదు. దయచేసి పాస్‌వర్డ్‌తో లాగిన్ అవ్వండి.'
-          : 'No registered biometric passkey found. Please sign in with your password.';
+        const noCredMsg = t("auto_te.no_registered_biometric_pa_39a3dcfce4", "No registered biometric passkey found. Please sign in with your password.");
         setErrorMsg(noCredMsg);
-        toast.info(isTe ? 'పాస్‌వర్డ్‌తో లాగిన్ అవ్వండి' : 'Password Login Required', noCredMsg);
+        toast.info(t("auto_te.password_login_required_2bfe584c90", "Password Login Required"), noCredMsg);
         setBiometricLoading(false);
         return;
       }
@@ -212,22 +206,18 @@ const LoginPage = () => {
       if (!result.success) {
         setBiometricLoading(false);
         if (result.noCredential) {
-          const noCredMsg = isTe
-            ? 'ఈ పరికరంలో బయోమెట్రిక్ కనుగొనబడలేదు. దయచేసి పాస్‌వర్డ్‌తో లాగిన్ అవ్వండి.'
-            : 'No passkey found on this device. Please sign in with your password.';
+          const noCredMsg = t("auto_te.no_passkey_found_on_this_d_b1299aed2b", "No passkey found on this device. Please sign in with your password.");
           setBioModalError(noCredMsg);
           return;
         }
 
         if (result.cancelled) {
-          const cancelMsg = isTe
-            ? 'బయోమెట్రిక్ రద్దు చేయబడింది. దయచేసి మళ్ళీ ప్రయత్నించండి.'
-            : 'Biometric scan was cancelled. Please try again.';
+          const cancelMsg = t("auto_te.biometric_scan_was_cancell_f9f55da56f", "Biometric scan was cancelled. Please try again.");
           setBioModalError(cancelMsg);
           return;
         }
 
-        setBioModalError(result.error || (isTe ? 'బయోమెట్రిక్ విఫలమైంది.' : 'Biometric authentication failed.'));
+        setBioModalError(result.error || (t("auto_te.biometric_authentication_f_0ee2f78587", "Biometric authentication failed.")));
         return;
       }
 
@@ -244,7 +234,7 @@ const LoginPage = () => {
       isLoggingInRef.current = false;
       console.error('Biometric authentication failed:', err);
       const raw = err.response?.data?.detail;
-      const msg = typeof raw === 'string' ? raw : (isTe ? 'బయోమెట్రిక్ లాగిన్ విఫలమైంది.' : 'Biometric sign-in failed.');
+      const msg = typeof raw === 'string' ? raw : (t("auto_te.biometric_sign_in_failed_7852d9b6de", "Biometric sign-in failed."));
       setBioModalError(msg);
       toast.error('Biometric Login Failed', msg);
     } finally {
@@ -268,7 +258,7 @@ const LoginPage = () => {
     } catch (err) {
       isLoggingInRef.current = false;
       console.error('Google sign-in error:', err);
-      const msg = err.response?.data?.detail || err.message || (isTe ? 'Google లాగిన్ విఫలమైంది.' : 'Google sign-in failed.');
+      const msg = err.response?.data?.detail || err.message || (t("auto_te.google_sign_in_failed_c8658f2f64", "Google sign-in failed."));
       setErrorMsg(msg);
       toast.error('Google Sign-In', msg);
     } finally {
@@ -333,7 +323,7 @@ const LoginPage = () => {
                     AgriShield <span className="text-emerald-400">AI</span>
                   </span>
                   <span className="text-[10px] font-bold text-emerald-300/80 block -mt-0.5">
-                    {isTe ? 'స్మార్ట్ వ్యవసాయ సేవలు' : 'Smart Agriculture Portal'}
+                    {t("auto_te.smart_agriculture_portal_43d8418a23", "Smart Agriculture Portal")}
                   </span>
                 </div>
               </Link>
@@ -343,19 +333,19 @@ const LoginPage = () => {
                   ? 'bg-indigo-500/20 text-indigo-300 border-indigo-400/50 shadow-[0_0_12px_rgba(99,102,241,0.4)]'
                   : 'bg-emerald-500/20 text-emerald-300 border-emerald-400/50 shadow-[0_0_12px_rgba(16,185,129,0.4)]'
               }`}>
-                {role === 'equipment_provider' ? (isTe ? 'ప్రదాత' : 'Provider') : (isTe ? 'రైతు' : 'Farmer')}
+                {role === 'equipment_provider' ? (t("auto_te.provider_27703c8f15", "Provider")) : (t("auto_te.farmer_8bf7aa45ee", "Farmer"))}
               </span>
             </div>
 
             {/* Welcoming Heading */}
             <div className="mt-2 mb-5">
               <h1 className="text-2xl sm:text-3xl font-black text-white tracking-tight drop-shadow-sm">
-                {isTe ? 'స్వాగతం / లాగిన్' : 'Welcome Back'}
+                {t("auto_te.welcome_back_d6504885eb", "Welcome Back")}
               </h1>
               <p className="text-xs font-semibold text-slate-300 mt-1">
-                {isTe ? 'ఖాతా లేదా?' : "Don't have an account yet?"}{' '}
+                {t("auto_te.don_t_have_an_account_yet_07557093cc", "Don't have an account yet?")}{' '}
                 <Link to="/register" className="font-black text-emerald-400 hover:text-emerald-300 underline underline-offset-2">
-                  {isTe ? 'ఇప్పుడే నమోదు చేయండి (Sign Up)' : 'Create Account'}
+                  {t("auto_te.create_account_739405e73c", "Create Account")}
                 </Link>
               </p>
             </div>
@@ -372,7 +362,7 @@ const LoginPage = () => {
                 }`}
               >
                 <Sprout className={`w-4 h-4 ${role === 'farmer' ? 'text-white' : 'text-slate-400'}`} />
-                <span>{isTe ? 'రైతు (Farmer)' : 'Farmer'}</span>
+                <span>{t("auto_te.farmer_8bf7aa45ee", "Farmer")}</span>
               </button>
 
               <button
@@ -385,7 +375,7 @@ const LoginPage = () => {
                 }`}
               >
                 <Truck className={`w-4 h-4 ${role === 'equipment_provider' ? 'text-white' : 'text-slate-400'}`} />
-                <span>{isTe ? 'యంత్రాల ప్రదాత' : 'Equipment Provider'}</span>
+                <span>{t("auto_te.equipment_provider_2777bb7427", "Equipment Provider")}</span>
               </button>
             </div>
 
@@ -403,7 +393,7 @@ const LoginPage = () => {
                       {biometricLoading ? <ScanFace className="w-4 h-4 animate-spin" /> : <Fingerprint className="w-4 h-4" />}
                     </div>
                     <span className="font-extrabold text-white text-sm">
-                      {isTe ? '1-ట్యాప్ వేలిముద్రతో లాగిన్' : '1-Tap Biometric Sign In'}
+                      {t("auto_te.1_tap_biometric_sign_in_93e92b866a", "1-Tap Biometric Sign In")}
                     </span>
                   </div>
                   <span className="text-[10px] uppercase font-black px-2 py-0.5 rounded-md bg-emerald-400 text-slate-950 shadow-xs">
@@ -414,7 +404,7 @@ const LoginPage = () => {
                 <div className="relative my-4 flex items-center justify-center">
                   <div className="w-full border-t border-white/20" />
                   <span className="absolute px-3 bg-slate-950 text-[10px] font-black text-slate-300 uppercase tracking-widest">
-                    {isTe ? 'లేదా పాస్‌వర్డ్‌తో' : 'OR WITH PASSWORD'}
+                    {t("auto_te.or_with_password_a2dc4854d6", "OR WITH PASSWORD")}
                   </span>
                 </div>
               </div>
@@ -443,7 +433,7 @@ const LoginPage = () => {
               {/* Username Input (Replaced Mobile Number word with Username) */}
               <div className="space-y-1.5">
                 <label className="block text-xs font-extrabold text-white tracking-wide drop-shadow-sm">
-                  {isTe ? 'యూజర్‌నేమ్ (Username)' : 'Username'}
+                  {t("auto_te.username_f6039d44b2", "Username")}
                 </label>
                 <div className="relative">
                   <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-emerald-600">
@@ -454,7 +444,7 @@ const LoginPage = () => {
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder={isTe ? 'ఉదా: farmer1 లేదా మీ యూజర్‌నేమ్' : 'e.g. farmer1 or your username'}
+                    placeholder={t("auto_te.e_g_farmer1_or_your_userna_f6125c8268", "e.g. farmer1 or your username")}
                     className="w-full pl-10 pr-4 py-3.5 rounded-2xl bg-white text-slate-950 font-bold text-sm placeholder-slate-400 border-2 border-white/50 focus:border-emerald-400 focus:ring-4 focus:ring-emerald-500/30 shadow-md transition-all outline-none"
                   />
                 </div>
@@ -464,10 +454,10 @@ const LoginPage = () => {
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between">
                   <label className="block text-xs font-extrabold text-white tracking-wide drop-shadow-sm">
-                    {isTe ? 'పాస్‌వర్డ్ (Password)' : 'Password'}
+                    {t("auto_te.password_dc647eb65e", "Password")}
                   </label>
                   <Link to="/forgot-password" tabIndex={-1} className="text-xs font-extrabold text-emerald-400 hover:text-emerald-300">
-                    {isTe ? 'మర్చిపోయారా?' : 'Forgot Password?'}
+                    {t("auto_te.forgot_password_38c8c1f415", "Forgot Password?")}
                   </Link>
                 </div>
                 <div className="relative">
@@ -501,7 +491,7 @@ const LoginPage = () => {
                     onChange={(e) => setRememberMe(e.target.checked)}
                     className="w-4 h-4 rounded border-slate-300 text-emerald-500 focus:ring-emerald-400 accent-emerald-500"
                   />
-                  <span>{isTe ? 'నన్ను గుర్తుంచుకో' : 'Remember me on this phone'}</span>
+                  <span>{t("auto_te.remember_me_on_this_phone_d19cdd8b04", "Remember me on this phone")}</span>
                 </label>
               </div>
 
@@ -517,8 +507,8 @@ const LoginPage = () => {
                   }`}
                 >
                   {loading
-                    ? (isTe ? 'ధృవీకరిస్తోంది...' : 'Signing in...')
-                    : (isTe ? 'లాగిన్ అవ్వండి (Login)' : 'LOGIN TO FIELD')}
+                    ? (t("auto_te.signing_in_4381b667ec", "Signing in..."))
+                    : (t("auto_te.login_to_field_eeca84e677", "LOGIN TO FIELD"))}
                 </Button>
               </div>
 
@@ -526,7 +516,7 @@ const LoginPage = () => {
               <div className="relative my-3 flex items-center justify-center">
                 <div className="border-t border-white/20 w-full" />
                 <span className="bg-slate-900/90 px-3 text-[11px] font-black uppercase text-slate-400 tracking-wider">
-                  {isTe ? 'లేదా' : 'OR'}
+                  {t("auto_te.or_1d00e7dce6", "OR")}
                 </span>
                 <div className="border-t border-white/20 w-full" />
               </div>
@@ -546,8 +536,8 @@ const LoginPage = () => {
                 </svg>
                 <span>
                   {googleLoading 
-                    ? (isTe ? 'Google ద్వారా లాగిన్ అవుతోంది...' : 'Connecting to Google...') 
-                    : (isTe ? 'Google తో కొనసాగించండి' : 'Continue with Google')}
+                    ? (t("auto_te.connecting_to_google_2314cc4fd9", "Connecting to Google...")) 
+                    : (t("auto_te.continue_with_google_a7f3dfc629", "Continue with Google"))}
                 </span>
               </button>
             </form>

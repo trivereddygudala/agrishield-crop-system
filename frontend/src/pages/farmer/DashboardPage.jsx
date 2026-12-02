@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { 
+import {
   Droplets, Sprout, Clock, RefreshCw, ChevronRight, TrendingUp, Camera, ShieldCheck, MapPin,
   Volume2, VolumeX, Share2, Phone, Check, Zap
 } from 'lucide-react';
@@ -18,6 +18,7 @@ import { useSpeechReader } from '../../hooks/useSpeechReader';
 import FieldIntelligenceWidget from '../../components/intelligence/FieldIntelligenceWidget';
 import { translateCrop, translateStage, translateDisease } from '../../utils/diseaseAdvisoryData';
 import { CURATED_FARM_PHOTOS } from '../../services/photoService';
+import i18n from '../../i18n/config';
 
 // In-memory module-level cache to enable instantaneous (0ms) page transitions
 let cachedDashboardStats = null;
@@ -48,8 +49,8 @@ const getTimeOfDayWeather = (hour, liveWeather, language) => {
       icon: '🌧️',
       hasTwinkle: false,
       hasPulseGlow: true,
-      text: isTe ? 'వర్షం' : isHi ? 'बारिश' : 'Rainy Weather',
-      voiceText: isTe ? 'వర్షంగా ఉంది' : isHi ? 'बारिश हो रही है' : 'it is rainy',
+      text: i18n.t("auto_te.rainy_weather_ad906a5a27", "Rainy Weather"),
+      voiceText: i18n.t("auto_te.it_is_rainy_f725fbb6de", "it is rainy"),
       bgClasses: 'bg-gradient-to-r from-sky-600 via-blue-600 to-indigo-700 text-white border-2 border-sky-300 shadow-lg shadow-blue-500/30',
       tempVal
     };
@@ -61,12 +62,12 @@ const getTimeOfDayWeather = (hour, liveWeather, language) => {
       icon: isCloudy ? '☁️' : '🌙',
       hasTwinkle: !isCloudy,
       hasPulseGlow: true,
-      text: isCloudy 
-        ? (isTe ? 'మేఘావృత రాత్రి' : isHi ? 'बादल वाली रात' : 'Cloudy Night')
-        : (isTe ? 'శాంతమైన రాత్రి' : isHi ? 'शांत रात' : 'Clear Night'),
+      text: isCloudy
+        ? (i18n.t("auto_te.cloudy_night_d4a74d4119", "Cloudy Night"))
+        : (i18n.t("auto_te.clear_night_1835f9cafd", "Clear Night")),
       voiceText: isCloudy
-        ? (isTe ? 'మేఘావృత రాత్రిగా ఉంది' : isHi ? 'बादल वाली रात है' : 'cloudy night')
-        : (isTe ? 'చల్లని మరియు శాంతమైన రాత్రిగా ఉంది' : isHi ? 'शांत और सुहावनी रात है' : 'pleasant clear night'),
+        ? (i18n.t("auto_te.cloudy_night_5eace25241", "cloudy night"))
+        : (i18n.t("auto_te.pleasant_clear_night_4132133daf", "pleasant clear night")),
       bgClasses: 'bg-gradient-to-r from-emerald-950 via-slate-900 to-teal-950 text-emerald-100 border-2 border-emerald-400/70 shadow-lg shadow-emerald-950/70',
       tempVal
     };
@@ -78,8 +79,8 @@ const getTimeOfDayWeather = (hour, liveWeather, language) => {
       icon: isCloudy ? '⛅' : '🌅',
       hasTwinkle: false,
       hasPulseGlow: true,
-      text: isTe ? 'చల్లని ఉదయం' : isHi ? 'सुहावनी सुबह' : 'Fresh Morning',
-      voiceText: isTe ? 'చల్లని ఆహ్లాదకరమైన ఉదయం' : isHi ? 'ताज़ा और सुहावनी सुबह' : 'crisp fresh morning',
+      text: i18n.t("auto_te.fresh_morning_d677d73641", "Fresh Morning"),
+      voiceText: i18n.t("auto_te.crisp_fresh_morning_30f09e1891", "crisp fresh morning"),
       bgClasses: 'bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 text-white border-2 border-amber-300 shadow-lg shadow-orange-500/30',
       tempVal
     };
@@ -91,8 +92,8 @@ const getTimeOfDayWeather = (hour, liveWeather, language) => {
       icon: isCloudy ? '⛅' : '🌇',
       hasTwinkle: true,
       hasPulseGlow: true,
-      text: isTe ? 'చల్లని సాయంత్రం' : isHi ? 'सुहावनी शाम' : 'Cool Evening',
-      voiceText: isTe ? 'ఆహ్లాదకరమైన సాయంత్రం' : isHi ? 'सुहावनी शाम' : 'pleasant cool evening',
+      text: i18n.t("auto_te.cool_evening_fa6d6953c3", "Cool Evening"),
+      voiceText: i18n.t("auto_te.pleasant_cool_evening_daa4f14a3c", "pleasant cool evening"),
       bgClasses: 'bg-gradient-to-r from-amber-600 via-orange-600 to-emerald-800 text-white border-2 border-amber-300 shadow-lg shadow-orange-500/30',
       tempVal
     };
@@ -104,12 +105,12 @@ const getTimeOfDayWeather = (hour, liveWeather, language) => {
     icon: isCloudy ? '⛅' : '☀️',
     hasTwinkle: false,
     hasPulseGlow: true,
-    text: isCloudy 
-      ? (isTe ? 'తేలికపాటి మేఘాలు' : isHi ? 'हल्के बादल' : 'Partly Cloudy')
-      : (isTe ? 'ఎండ' : isHi ? 'धूप' : 'Sunny'),
+    text: isCloudy
+      ? (i18n.t("auto_te.partly_cloudy_aa333f460a", "Partly Cloudy"))
+      : (i18n.t("auto_te.sunny_ffc7608344", "Sunny")),
     voiceText: isCloudy
-      ? (isTe ? 'తేలికపాటి మేఘాలు ఉన్నాయి' : isHi ? 'हल्के बादल हैं' : 'partly cloudy')
-      : (isTe ? 'ఎండగా ఉంది' : isHi ? 'धूप खिली है' : 'bright and sunny'),
+      ? (i18n.t("auto_te.partly_cloudy_a705e3af14", "partly cloudy"))
+      : (i18n.t("auto_te.bright_and_sunny_47f7f30314", "bright and sunny")),
     bgClasses: 'bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-500 text-slate-950 border-2 border-amber-300 shadow-lg shadow-amber-400/40',
     tempVal
   };
@@ -204,9 +205,9 @@ const DashboardPage = () => {
       const devicesPromise = skipDeviceStatus
         ? Promise.resolve({ data: null })
         : API.get('/api/v1/devices/status').catch(err => {
-            console.warn('Devices status load failed:', err);
-            return { data: [] };
-          });
+          console.warn('Devices status load failed:', err);
+          return { data: [] };
+        });
 
       const [statsRes, devicesRes] = await Promise.all([statsPromise, devicesPromise]);
 
@@ -214,7 +215,7 @@ const DashboardPage = () => {
       const total = statsRes.data?.total || 0;
       let healthy = 0;
       let diseased = 0;
-      
+
       list.forEach(item => {
         if (item.prediction_status === 'healthy') healthy++;
         else diseased++;
@@ -346,12 +347,12 @@ const DashboardPage = () => {
   const farmSize = activeFarm?.farm_size || 1.0;
 
   const currentDateFormatted = new Date().toLocaleDateString(
-    i18n.language === 'te' ? 'te-IN' : i18n.language === 'hi' ? 'hi-IN' : 'en-US',
+    ({ te: 'te-IN', hi: 'hi-IN', ta: 'ta-IN', kn: 'kn-IN', ml: 'ml-IN', mr: 'mr-IN', or: 'or-IN' }[(i18n.language || 'en').split('-')[0].toLowerCase()] || 'en-IN'),
     { weekday: 'long', month: 'long', day: 'numeric' }
   );
 
-  const farmLocationDisplay = activeFarm?.village 
-    ? `${activeFarm.village}${activeFarm.district ? `, ${activeFarm.district}` : ''}` 
+  const farmLocationDisplay = activeFarm?.village
+    ? `${activeFarm.village}${activeFarm.district ? `, ${activeFarm.district}` : ''}`
     : (activeFarm?.district || activeFarm?.farm_name || t('dashboard.my_farm_field', 'My Farm Field'));
 
   // ─── Dynamic Real-Time Time-of-Day Weather & Colors ───
@@ -360,19 +361,19 @@ const DashboardPage = () => {
   const isNightTime = currentHour >= 20 || currentHour < 5;
 
   const dynamicSprayWindow = currentHour < 12
-    ? (i18n.language === 'te' ? '8:00 AM – 11:30 AM (అనుకూల సమయం)' : '8:00 AM – 11:30 AM (Optimal Window)')
+    ? (t("auto_te.8_00_am_11_30_am_optimal_w_6bb04dd490", "8:00 AM – 11:30 AM (Optimal Window)"))
     : currentHour < 17
-    ? (i18n.language === 'te' ? '4:00 PM – 6:30 PM (సాయంత్రం విండో)' : '4:00 PM – 6:30 PM (Evening Window)')
-    : (i18n.language === 'te' ? 'రేపు ఉదయం 7:30 AM (తదుపరి విండో)' : 'Tomorrow 7:30 AM (Next Window)');
+      ? (t("auto_te.4_00_pm_6_30_pm_evening_wi_692a6cda60", "4:00 PM – 6:30 PM (Evening Window)"))
+      : (t("auto_te.tomorrow_7_30_am_next_wind_9a2a0065f9", "Tomorrow 7:30 AM (Next Window)"));
 
   // Ambient Sky Glow depending on actual time of day
   const ambientSkyGlow = currentHour >= 5 && currentHour < 8
     ? 'from-amber-500/25 via-rose-500/20 to-transparent'
     : currentHour >= 8 && currentHour < 17
-    ? 'from-sky-500/20 via-emerald-500/15 to-transparent'
-    : currentHour >= 17 && currentHour < 20
-    ? 'from-orange-600/30 via-rose-600/20 to-indigo-950/30'
-    : 'from-slate-950/90 via-emerald-950/60 to-slate-950/90';
+      ? 'from-sky-500/20 via-emerald-500/15 to-transparent'
+      : currentHour >= 17 && currentHour < 20
+        ? 'from-orange-600/30 via-rose-600/20 to-indigo-950/30'
+        : 'from-slate-950/90 via-emerald-950/60 to-slate-950/90';
 
   // ─── Today's 3-Task Quick Field Routine Checklist ───
   const todayDateKey = new Date().toISOString().slice(0, 10);
@@ -412,10 +413,10 @@ const DashboardPage = () => {
     } else {
       const isTe = i18n.language === 'te';
       const isHi = i18n.language === 'hi';
-      const farmerName = user?.name || user?.username || (isTe ? 'రైతు సోదరులారా' : 'Farmer');
-      const localizedCropName = cropName ? (translateCrop(cropName, i18n.language) || cropName) : (isTe ? 'పంట' : 'crop');
+      const farmerName = user?.name || user?.username || (t("auto_te.farmer_8bf7aa45ee", "Farmer"));
+      const localizedCropName = cropName ? (translateCrop(cropName, i18n.language) || cropName) : (t("auto_te.crop_a634e7960e", "crop"));
       const localizedStage = translateStage(growthStage, i18n.language) || growthStage;
-      const soilVal = activeTelemetry?.soil_moisture != null ? `${activeTelemetry.soil_moisture}%` : (isTe ? 'సరైన స్థాయిలో' : 'optimal');
+      const soilVal = activeTelemetry?.soil_moisture != null ? `${activeTelemetry.soil_moisture}%` : (t("auto_te.optimal_5fc685faa5", "optimal"));
 
       const currentTemp = timeWeatherInfo.tempVal;
       const weatherCond = timeWeatherInfo.voiceText;
@@ -439,25 +440,25 @@ const DashboardPage = () => {
     const farmerName = user?.name || user?.username || 'Farmer';
     const localizedCropName = cropName ? (translateCrop(cropName, i18n.language) || cropName) : 'Crop';
     const soilVal = activeTelemetry?.soil_moisture != null ? `${activeTelemetry.soil_moisture}%` : 'Normal';
-    const currentTemp = liveWeather?.current?.temperature != null 
-      ? Math.round(liveWeather.current.temperature) 
+    const currentTemp = liveWeather?.current?.temperature != null
+      ? Math.round(liveWeather.current.temperature)
       : 34;
     const rainProb = liveWeather?.current?.rain_probability ?? 0;
-    const weatherCond = rainProb > 50 
-      ? (isTe ? 'వర్షం' : isHi ? 'बारिश' : 'Rainy') 
-      : (isTe ? 'ఎండ' : isHi ? 'धूप' : 'Sunny');
+    const weatherCond = rainProb > 50
+      ? (t("auto_te.rainy_c4bded8f0a", "Rainy"))
+      : (t("auto_te.sunny_ffc7608344", "Sunny"));
     const weatherEmoji = rainProb > 50 ? '🌧️' : (rainProb > 25 ? '⛅' : '☀️');
 
-    const message = `🌾 *AgriShield AI - ${isTe ? 'నేటి వ్యవసాయ నివేదిక' : 'Daily Farm Status'}* 🌾\n` +
+    const message = `🌾 *AgriShield AI - ${t("auto_te.daily_farm_status_3556eef418", "Daily Farm Status")}* 🌾\n` +
       `👤 ${farmerName} | 📍 ${farmLocationDisplay}\n` +
       `📅 ${currentDateFormatted}\n` +
       `--------------------------------\n` +
-      `${weatherEmoji} ${isTe ? 'వాతావరణం' : 'Weather'}: ${currentTemp}°C & ${weatherCond}\n` +
-      `⏱️ ${isTe ? 'స్ప్రే సమయం' : 'Safe Spray'}: ${dynamicSprayWindow}\n` +
-      `💧 ${isTe ? 'నేల తేమ' : 'Soil Moisture'}: ${soilVal}\n` +
-      `🌿 ${isTe ? 'క్రియాశీల పంట' : 'Crop'}: ${localizedCropName} (${translateStage(growthStage, i18n.language)})\n` +
-      `📈 ${isTe ? 'మార్కెట్ ధర' : 'Mandi Rate'}: ₹2,150/Qtl (+₹50)\n` +
-      `🛡️ ${isTe ? 'తెగులు ముప్పు' : 'Disease Risk'}: ${isTe ? 'తక్కువ (రక్షణలో ఉంది)' : 'Low (Safe)'}\n` +
+      `${weatherEmoji} ${t("auto_te.weather_1441df6b1c", "Weather")}: ${currentTemp}°C & ${weatherCond}\n` +
+      `⏱️ ${t("auto_te.safe_spray_919863f887", "Safe Spray")}: ${dynamicSprayWindow}\n` +
+      `💧 ${t("auto_te.soil_moisture_0a4cde4c5e", "Soil Moisture")}: ${soilVal}\n` +
+      `🌿 ${t("auto_te.crop_d388632d05", "Crop")}: ${localizedCropName} (${translateStage(growthStage, i18n.language)})\n` +
+      `📈 ${t("auto_te.mandi_rate_5e8b1e0202", "Mandi Rate")}: ₹2,150/Qtl (+₹50)\n` +
+      `🛡️ ${t("auto_te.disease_risk_c342956b7e", "Disease Risk")}: ${t("auto_te.low_safe_489d67b03d", "Low (Safe)")}\n` +
       `--------------------------------\n` +
       `🚜 _AgriShield AI Smart Agriculture System_`;
 
@@ -499,7 +500,7 @@ const DashboardPage = () => {
   const isTe = i18n.language === 'te';
 
   return (
-    <motion.div 
+    <motion.div
       variants={containerVariants}
       initial="hidden"
       animate="show"
@@ -514,7 +515,7 @@ const DashboardPage = () => {
             </div>
             <div>
               <h1 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight" style={{ fontFamily: 'var(--font-display)' }}>
-                {activeFarm?.farm_name ? `${activeFarm.farm_name}` : (isTe ? 'నా పొలం పరిశీలన' : 'My Farm Overview')}
+                {activeFarm?.farm_name ? `${activeFarm.farm_name}` : (t("auto_te.my_farm_overview_d64b6ac7c4", "My Farm Overview"))}
               </h1>
               <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-0.5 font-bold">
                 <span className="flex items-center gap-1 text-emerald-600 dark:text-emerald-400">
@@ -529,11 +530,11 @@ const DashboardPage = () => {
 
           {/* Header Actions: Refresh + WhatsApp Share + Quick Field Actions */}
           <div className="flex items-center gap-2 sm:gap-3 self-end sm:self-auto">
-            <button 
+            <button
               type="button"
               onClick={handleManualRefresh}
               className="p-2.5 sm:p-3 rounded-2xl border-2 border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 hover:bg-emerald-50 dark:hover:bg-slate-700 hover:text-emerald-600 transition-all shadow-xs shrink-0 cursor-pointer active:scale-95"
-              title={isTe ? 'సమాచారాన్ని రీఫ్రెష్ చేయండి' : 'Refresh Farm Data'}
+              title={t("auto_te.refresh_farm_data_fd20e8909b", "Refresh Farm Data")}
               disabled={isRefreshing}
             >
               <RefreshCw className={`w-4 h-4 ${isRefreshing ? 'animate-spin text-emerald-500' : ''}`} />
@@ -543,18 +544,18 @@ const DashboardPage = () => {
               type="button"
               onClick={handleShareWhatsApp}
               className="px-3.5 py-2.5 sm:py-3 rounded-2xl border-2 border-emerald-500/30 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 transition-all shadow-xs shrink-0 cursor-pointer active:scale-95 flex items-center gap-2 text-xs font-black"
-              title={isTe ? 'నేటి నివేదికను వాట్సాప్‌లో పంపండి' : 'Share Farm Status on WhatsApp'}
+              title={t("auto_te.share_farm_status_on_whats_ef81d1b406", "Share Farm Status on WhatsApp")}
             >
               <Share2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-              <span>{isTe ? 'వాట్సాప్ నివేదిక' : 'WhatsApp Share'}</span>
+              <span>{t("auto_te.whatsapp_share_39f10c435b", "WhatsApp Share")}</span>
             </button>
 
-            <Link 
+            <Link
               to="/farm?tab=smart-actions"
               className="hidden md:inline-flex items-center gap-1.5 px-3.5 py-2.5 sm:py-3 rounded-2xl border-2 border-teal-500/30 bg-teal-50 dark:bg-teal-950/40 text-teal-700 dark:text-teal-300 hover:bg-teal-100 text-xs font-black transition-all shadow-xs"
             >
               <Zap className="w-4 h-4 text-teal-600 dark:text-teal-400" />
-              <span>{isTe ? 'పొలం పనులు' : 'Field Actions'}</span>
+              <span>{t("auto_te.field_actions_8e0e8e0769", "Field Actions")}</span>
             </Link>
           </div>
         </div>
@@ -564,9 +565,9 @@ const DashboardPage = () => {
       <motion.div variants={itemVariants} className="col-span-12">
         <div className="relative overflow-hidden rounded-3xl border-2 border-emerald-500/40 dark:border-emerald-500/30 shadow-2xl bg-slate-950">
           {/* Authentic agricultural photography background with gentle blur */}
-          <img 
-            src={CURATED_FARM_PHOTOS.farmHero} 
-            alt="Authentic Farm Field" 
+          <img
+            src={CURATED_FARM_PHOTOS.farmHero}
+            alt="Authentic Farm Field"
             className="absolute inset-0 w-full h-full object-cover object-center scale-105 filter blur-[1.5px] opacity-60"
             loading="eager"
           />
@@ -582,10 +583,10 @@ const DashboardPage = () => {
               <div>
                 <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/30 border border-emerald-400/50 text-emerald-300 text-xs font-black mb-2 shadow-xs">
                   <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                  <span>{isTe ? '🌾 ఈ రోజు పొలం స్థితి' : "🌾 Today's Field Condition"}</span>
+                  <span>{t("auto_te.today_s_field_condition_7f20799fb6", "🌾 Today's Field Condition")}</span>
                 </div>
                 <h2 className="text-2xl sm:text-3xl lg:text-4xl font-black text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)]" style={{ fontFamily: 'var(--font-display)' }}>
-                  {t('dashboard.namaste_farmer', 'Namaste, {{name}}! 👋', { name: user?.name || user?.username || (isTe ? 'రైతు' : 'Farmer') })}
+                  {t('dashboard.namaste_farmer', 'Namaste, {{name}}! 👋', { name: user?.name || user?.username || (t("auto_te.farmer_8bf7aa45ee", "Farmer")) })}
                 </h2>
               </div>
 
@@ -593,22 +594,21 @@ const DashboardPage = () => {
               <button
                 type="button"
                 onClick={handleToggleAudio}
-                className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-black shadow-lg cursor-pointer transition-all active:scale-95 border ${
-                  isAudioPlaying
-                    ? 'bg-rose-600 border-rose-400 text-white animate-pulse'
-                    : 'bg-emerald-500 hover:bg-emerald-400 border-emerald-300 text-slate-950 hover:shadow-emerald-500/40'
-                }`}
-                title={isTe ? 'నేటి వ్యవసాయ సమాచారాన్ని తెలుగులో వినండి' : "Listen to today's farm audio briefing"}
+                className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-black shadow-lg cursor-pointer transition-all active:scale-95 border ${isAudioPlaying
+                  ? 'bg-rose-600 border-rose-400 text-white animate-pulse'
+                  : 'bg-emerald-500 hover:bg-emerald-400 border-emerald-300 text-slate-950 hover:shadow-emerald-500/40'
+                  }`}
+                title={t("auto_te.listen_to_today_s_farm_aud_4483856b92", "Listen to today's farm audio briefing")}
               >
                 {isAudioPlaying ? (
                   <>
                     <VolumeX className="w-4 h-4" />
-                    <span>{isTe ? 'ఆపండి (Stop)' : 'Stop Audio'}</span>
+                    <span>{t("auto_te.stop_audio_d9c4c23bb3", "Stop Audio")}</span>
                   </>
                 ) : (
                   <>
                     <Volume2 className="w-4 h-4" />
-                    <span>{isTe ? '🔊 వినండి (Voice Brief)' : '🔊 1-Tap Voice Brief'}</span>
+                    <span>{t("auto_te.1_tap_voice_brief_a62a90e6d6", "🔊 1-Tap Voice Brief")}</span>
                   </>
                 )}
               </button>
@@ -622,15 +622,15 @@ const DashboardPage = () => {
                     timeWeatherInfo.period === 'night'
                       ? { rotate: [0, -12, 12, 0], scale: [1, 1.12, 1] }
                       : timeWeatherInfo.period === 'day'
-                      ? { rotate: [0, 180, 360], scale: [1, 1.08, 1] }
-                      : timeWeatherInfo.period === 'rain'
-                      ? { y: [0, -2, 0], scale: [1, 1.06, 1] }
-                      : { scale: [1, 1.1, 1] }
+                        ? { rotate: [0, 180, 360], scale: [1, 1.08, 1] }
+                        : timeWeatherInfo.period === 'rain'
+                          ? { y: [0, -2, 0], scale: [1, 1.06, 1] }
+                          : { scale: [1, 1.1, 1] }
                   }
-                  transition={{ 
-                    duration: timeWeatherInfo.period === 'day' ? 14 : timeWeatherInfo.period === 'night' ? 4 : 2, 
-                    repeat: Infinity, 
-                    ease: "easeInOut" 
+                  transition={{
+                    duration: timeWeatherInfo.period === 'day' ? 14 : timeWeatherInfo.period === 'night' ? 4 : 2,
+                    repeat: Infinity,
+                    ease: "easeInOut"
                   }}
                   className="inline-flex items-center justify-center text-lg shrink-0 select-none"
                 >
@@ -653,19 +653,18 @@ const DashboardPage = () => {
               </div>
 
               {/* Safe Spray Window Badge with Time-Aware Night/Day Palette */}
-              <div className={`px-4 py-2 rounded-2xl font-black shadow-lg flex items-center gap-2 border transition-all duration-500 ${
-                isNightTime
-                  ? 'bg-emerald-950/80 border-emerald-400/60 text-emerald-300 shadow-emerald-950/50'
-                  : 'bg-emerald-400 text-slate-950 border-emerald-300 shadow-emerald-500/30'
-              }`}>
-                <motion.span 
+              <div className={`px-4 py-2 rounded-2xl font-black shadow-lg flex items-center gap-2 border transition-all duration-500 ${isNightTime
+                ? 'bg-emerald-950/80 border-emerald-400/60 text-emerald-300 shadow-emerald-950/50'
+                : 'bg-emerald-400 text-slate-950 border-emerald-300 shadow-emerald-500/30'
+                }`}>
+                <motion.span
                   animate={{ scale: [1, 1.15, 1] }}
                   transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
                   className="inline-block"
                 >
                   ⏱️
                 </motion.span>
-                <span>{isTe ? 'మందుల స్ప్రే సమయం:' : 'Safe Spray:'} {dynamicSprayWindow}</span>
+                <span>{t("auto_te.safe_spray_e3c1b2fb19", "Safe Spray:")} {dynamicSprayWindow}</span>
               </div>
             </div>
 
@@ -677,11 +676,11 @@ const DashboardPage = () => {
                   className="w-full sm:w-auto inline-flex items-center justify-center gap-3 py-4 px-8 rounded-2xl bg-gradient-to-r from-emerald-500 via-emerald-600 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-black text-base sm:text-lg shadow-xl shadow-emerald-600/40 border border-emerald-400/50 cursor-pointer transform active:scale-95 transition-all"
                 >
                   <Camera className="w-6 h-6 stroke-[2.5]" />
-                  <span>{isTe ? '📷 ఆకు తెగులు పరీక్ష (Scan Crop Leaf)' : '📷 Scan Crop Leaf Now'}</span>
+                  <span>{t("auto_te.scan_crop_leaf_now_ee8af49ad1", "📷 Scan Crop Leaf Now")}</span>
                 </button>
               </Link>
               <p className="text-xs text-slate-300 font-semibold self-center">
-                {isTe ? 'ఫోన్ కెమెరాతో ఆకు ఫోటో తీసి తక్షణ వ్యాధి నివారణ పొందండి' : 'Take a photo of diseased leaf for instant AI prescription'}
+                {t("auto_te.take_a_photo_of_diseased_l_b57ed1e5e0", "Take a photo of diseased leaf for instant AI prescription")}
               </p>
             </div>
 
@@ -689,21 +688,21 @@ const DashboardPage = () => {
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2 border-t border-white/15">
               <div className="flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-slate-950/70 backdrop-blur-md border border-emerald-400/60 text-emerald-300 text-xs sm:text-sm font-black shadow-md">
                 <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse shrink-0" />
-                <span className="truncate">{isTe ? '🟢 పంట ఆరోగ్యం: సురక్షితం' : '🟢 Crop Condition: Healthy'}</span>
+                <span className="truncate">{t("auto_te.crop_condition_healthy_cd08b69d32", "🟢 Crop Condition: Healthy")}</span>
               </div>
 
               <div className="flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-slate-950/70 backdrop-blur-md border border-sky-400/60 text-sky-300 text-xs sm:text-sm font-black shadow-md">
                 <span className="shrink-0">💧</span>
                 <span className="truncate">
                   {activeTelemetry?.soil_moisture != null
-                    ? (isTe ? `నేల తేమ: ${activeTelemetry.soil_moisture}% (తగినంత)` : `Soil Moisture: ${activeTelemetry.soil_moisture}% (Good)`)
-                    : (isTe ? 'నేల తేమ: సాధారణం (వాతావరణ మోడ్)' : 'Soil Moisture: Normal (Weather)')}
+                    ? (t("auto_te.soil_moisture_v0_good_bd38b025a4", { defaultValue: "Soil Moisture: {{v0}}% (Good)", v0: activeTelemetry.soil_moisture }))
+                    : (t("auto_te.soil_moisture_normal_weath_0d9099c27f", "Soil Moisture: Normal (Weather)"))}
                 </span>
               </div>
 
               <div className="flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-slate-950/70 backdrop-blur-md border border-emerald-400/60 text-emerald-300 text-xs sm:text-sm font-black shadow-md">
                 <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
-                <span className="truncate">{isTe ? '🛡️ తెగుళ్ల ముప్పు: తక్కువ' : '🛡️ Pest Risk: Low (Safe)'}</span>
+                <span className="truncate">{t("auto_te.pest_risk_low_safe_82660b4a37", "🛡️ Pest Risk: Low (Safe)")}</span>
               </div>
             </div>
           </div>
@@ -720,14 +719,14 @@ const DashboardPage = () => {
             <div>
               <div className="flex items-center gap-2">
                 <h2 className="text-base sm:text-lg lg:text-xl font-black text-slate-900 dark:text-white tracking-tight" style={{ fontFamily: 'var(--font-display)' }}>
-                  {isTe ? 'ఈ రోజు పొలం పరిస్థితి' : "Today's Field Condition"}
+                  {t("auto_te.today_s_field_condition_b0a4892099", "Today's Field Condition")}
                 </h2>
                 <span className="px-2.5 py-0.5 rounded-full text-[10px] sm:text-[11px] font-black bg-emerald-100 text-emerald-800 dark:bg-emerald-950/90 dark:text-emerald-300 border border-emerald-300/80 dark:border-emerald-700 shadow-xs">
-                  {isTe ? 'ప్రత్యక్ష నివేదిక' : 'Live Telemetry'}
+                  {t("auto_te.live_telemetry_7da16dbe6e", "Live Telemetry")}
                 </span>
               </div>
               <p className="text-xs text-slate-500 dark:text-slate-400 font-semibold mt-0.5">
-                {isTe ? 'పంట దశ, పరీక్షలు, నేల & మార్కెట్ ధర' : 'Crop stage, scans, soil & market price'}
+                {t("auto_te.crop_stage_scans_soil_mark_835d8d5bc9", "Crop stage, scans, soil & market price")}
               </p>
             </div>
           </div>
@@ -740,7 +739,7 @@ const DashboardPage = () => {
               <div>
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-[11px] sm:text-xs font-black text-slate-600 dark:text-slate-400 uppercase tracking-wider block">
-                    {isTe ? 'నా పంట & దశ' : 'My Crop & Stage'}
+                    {t("auto_te.my_crop_stage_45c96daec0", "My Crop & Stage")}
                   </span>
                   <div className="w-8 h-8 rounded-xl bg-emerald-500/15 dark:bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center text-emerald-600 dark:text-emerald-400 shrink-0">
                     <Sprout className="w-4 h-4" />
@@ -749,7 +748,7 @@ const DashboardPage = () => {
                 <div className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white mt-1" style={{ fontFamily: 'var(--font-display)' }}>
                   {cropName ? (translateCrop(cropName, i18n.language) || cropName) : (
                     <Link to="/farm" className="text-sm font-bold text-emerald-600 dark:text-emerald-400 hover:underline inline-flex items-center gap-1">
-                      <span>+ {isTe ? 'పంటను సెట్ చేయండి' : 'Set Crop'}</span>
+                      <span>+ {t("auto_te.set_crop_cff7ce8cc1", "Set Crop")}</span>
                     </Link>
                   )}
                 </div>
@@ -758,11 +757,11 @@ const DashboardPage = () => {
                 {cropName ? (
                   <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800/80 text-emerald-800 dark:text-emerald-300 font-bold text-xs">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                    {translateStage(growthStage, i18n.language)} {isTe ? 'దశ' : 'Stage'}
+                    {translateStage(growthStage, i18n.language)} {t("auto_te.stage_64c6da2436", "Stage")}
                   </span>
                 ) : (
                   <p className="text-xs text-slate-500 dark:text-slate-400 font-semibold">
-                    {isTe ? 'మై ఫార్మ్ ట్యాబ్‌లో అమర్చండి' : 'Configure in My Farm'}
+                    {t("auto_te.configure_in_my_farm_fd868c7aff", "Configure in My Farm")}
                   </p>
                 )}
               </div>
@@ -775,22 +774,22 @@ const DashboardPage = () => {
               <div>
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-[11px] sm:text-xs font-black text-slate-600 dark:text-slate-400 uppercase tracking-wider block">
-                    {isTe ? 'ఆకు పరీక్షల సంఖ్య' : 'Leaf Health Checks'}
+                    {t("auto_te.leaf_health_checks_33bda23abe", "Leaf Health Checks")}
                   </span>
                   <div className="w-8 h-8 rounded-xl bg-teal-500/15 dark:bg-teal-500/20 border border-teal-500/30 flex items-center justify-center text-teal-600 dark:text-teal-400 shrink-0">
                     <Camera className="w-4 h-4" />
                   </div>
                 </div>
                 <div className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white mt-1" style={{ fontFamily: 'var(--font-display)' }}>
-                  {stats.total} {isTe ? 'పరీక్షలు' : 'Scans'}
+                  {stats.total} {t("auto_te.scans_4beddb0d8b", "Scans")}
                 </div>
               </div>
               <div className="mt-3 flex flex-wrap items-center gap-1.5">
                 <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-teal-50 dark:bg-teal-950/60 border border-teal-200 dark:border-teal-800/80 text-teal-800 dark:text-teal-300 font-bold text-xs">
-                  🌿 {stats.healthy} {isTe ? 'ఆరోగ్యం' : 'Healthy'}
+                  🌿 {stats.healthy} {t("auto_te.healthy_396d45b57c", "Healthy")}
                 </span>
                 <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800/80 text-rose-800 dark:text-rose-300 font-bold text-xs">
-                  🍂 {stats.diseased} {isTe ? 'నివారణ' : 'Treated'}
+                  🍂 {stats.diseased} {t("auto_te.treated_9d37622214", "Treated")}
                 </span>
               </div>
             </div>
@@ -802,7 +801,7 @@ const DashboardPage = () => {
               <div>
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-[11px] sm:text-xs font-black text-slate-600 dark:text-slate-400 uppercase tracking-wider block">
-                    {isTe ? 'నేల తేమ శాతం' : 'Soil Moisture (Water)'}
+                    {t("auto_te.soil_moisture_water_93da0687b1", "Soil Moisture (Water)")}
                   </span>
                   <div className="w-8 h-8 rounded-xl bg-sky-500/15 dark:bg-sky-500/20 border border-sky-500/30 flex items-center justify-center text-sky-600 dark:text-sky-400 shrink-0">
                     <Droplets className="w-4 h-4" />
@@ -815,8 +814,8 @@ const DashboardPage = () => {
               <div className="mt-3">
                 <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-sky-50 dark:bg-sky-950/60 border border-sky-200 dark:border-sky-800/80 text-sky-800 dark:text-sky-300 font-bold text-xs">
                   💧 {activeTelemetry?.soil_moisture != null
-                    ? (activeTelemetry.soil_moisture > 50 ? (isTe ? 'సరైన తేమ' : 'Optimal') : activeTelemetry.soil_moisture > 30 ? (isTe ? 'తగినంత నీరు' : 'Adequate') : (isTe ? 'నీరు అవసరం' : 'Needs Water'))
-                    : (isTe ? 'తగినంత తేమ (సహజం)' : 'Adequate (Good)')}
+                    ? (activeTelemetry.soil_moisture > 50 ? (t("auto_te.optimal_cb61fef1e5", "Optimal")) : activeTelemetry.soil_moisture > 30 ? (t("auto_te.adequate_b005579720", "Adequate")) : (t("auto_te.needs_water_2781580a45", "Needs Water")))
+                    : (t("auto_te.adequate_good_4ae94fae30", "Adequate (Good)"))}
                 </span>
               </div>
             </div>
@@ -829,7 +828,7 @@ const DashboardPage = () => {
                 <div>
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-[11px] sm:text-xs font-black text-slate-600 dark:text-slate-400 uppercase tracking-wider block">
-                      {isTe ? 'నేటి మార్కెట్ ధర' : "Today's Mandi Price"}
+                      {t("auto_te.today_s_mandi_price_a8021b0d06", "Today's Mandi Price")}
                     </span>
                     <div className="w-8 h-8 rounded-xl bg-amber-500/15 dark:bg-amber-500/20 border border-amber-500/30 flex items-center justify-center text-amber-600 dark:text-amber-400 shrink-0">
                       <TrendingUp className="w-4 h-4" />
@@ -841,7 +840,7 @@ const DashboardPage = () => {
                 </div>
                 <div className="mt-3 flex items-center justify-between">
                   <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800/80 text-amber-800 dark:text-amber-300 font-bold text-xs">
-                    ▲ +₹50 {isTe ? 'ఈ రోజు' : 'today'}
+                    ▲ +₹50 {t("auto_te.today_c5e7dfaf77", "today")}
                   </span>
                   <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-amber-500 group-hover:translate-x-0.5 transition-all" />
                 </div>
@@ -862,14 +861,14 @@ const DashboardPage = () => {
               <div>
                 <div className="flex items-center gap-2">
                   <h2 className="text-base sm:text-lg lg:text-xl font-black text-slate-900 dark:text-white tracking-tight" style={{ fontFamily: 'var(--font-display)' }}>
-                    {isTe ? 'నేటి పొలం పనులు' : "Today's Field Work"}
+                    {t("auto_te.today_s_field_work_ce5e32a3bc", "Today's Field Work")}
                   </h2>
                   <span className="px-2.5 py-0.5 rounded-full text-[10px] sm:text-[11px] font-black bg-sky-100 text-sky-800 dark:bg-sky-950/90 dark:text-sky-300 border border-sky-300/80 dark:border-sky-700 shadow-xs">
-                    {completedTasksCount} / {dailyTasks.length} {isTe ? 'పూర్తయింది' : 'Completed'}
+                    {completedTasksCount} / {dailyTasks.length} {t("auto_te.completed_07ca5050e6", "Completed")}
                   </span>
                 </div>
                 <p className="text-xs text-slate-500 dark:text-slate-400 font-semibold mt-0.5">
-                  {isTe ? 'ఈ రోజు 3 ముఖ్యమైన పనులు' : '3 priority farm tasks for today'}
+                  {t("auto_te.3_priority_farm_tasks_for__db6f196cef", "3 priority farm tasks for today")}
                 </p>
               </div>
             </div>
@@ -877,7 +876,7 @@ const DashboardPage = () => {
             {/* Micro Progress Bar */}
             <div className="flex items-center gap-2 w-full sm:w-48">
               <div className="flex-1 h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
-                <div 
+                <div
                   className="h-full bg-emerald-500 rounded-full transition-all duration-300"
                   style={{ width: `${(completedTasksCount / dailyTasks.length) * 100}%` }}
                 />
@@ -895,11 +894,10 @@ const DashboardPage = () => {
                 key={task.id}
                 type="button"
                 onClick={() => toggleTask(task.id)}
-                className={`p-3 rounded-2xl border text-left transition-all cursor-pointer flex items-center justify-between gap-3 ${
-                  task.completed
-                    ? 'bg-emerald-50/80 dark:bg-emerald-950/40 border-emerald-400/60 text-emerald-900 dark:text-emerald-200'
-                    : 'bg-slate-50 dark:bg-slate-800/60 border-slate-200/80 dark:border-slate-800 text-slate-800 dark:text-slate-200 hover:border-emerald-400/40'
-                }`}
+                className={`p-3 rounded-2xl border text-left transition-all cursor-pointer flex items-center justify-between gap-3 ${task.completed
+                  ? 'bg-emerald-50/80 dark:bg-emerald-950/40 border-emerald-400/60 text-emerald-900 dark:text-emerald-200'
+                  : 'bg-slate-50 dark:bg-slate-800/60 border-slate-200/80 dark:border-slate-800 text-slate-800 dark:text-slate-200 hover:border-emerald-400/40'
+                  }`}
               >
                 <div className="flex items-center gap-2.5 min-w-0">
                   <span className="text-base shrink-0">{task.icon}</span>
@@ -907,11 +905,10 @@ const DashboardPage = () => {
                     {isTe ? task.titleTe : task.titleEn}
                   </span>
                 </div>
-                <div className={`w-5 h-5 rounded-full flex items-center justify-center shrink-0 border transition-all ${
-                  task.completed
-                    ? 'bg-emerald-600 border-emerald-600 text-white'
-                    : 'border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700'
-                }`}>
+                <div className={`w-5 h-5 rounded-full flex items-center justify-center shrink-0 border transition-all ${task.completed
+                  ? 'bg-emerald-600 border-emerald-600 text-white'
+                  : 'border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700'
+                  }`}>
                   {task.completed && <Check className="w-3 h-3 stroke-[3]" />}
                 </div>
               </button>
@@ -919,11 +916,11 @@ const DashboardPage = () => {
           </div>
 
           <div className="pt-1 flex justify-end">
-            <Link 
-              to="/farm?tab=smart-actions" 
+            <Link
+              to="/farm?tab=smart-actions"
               className="text-xs font-black text-emerald-600 dark:text-emerald-400 hover:underline inline-flex items-center gap-1"
             >
-              <span>{isTe ? 'అన్ని పొలం పనులను చూడండి →' : 'View all field tasks & schedules →'}</span>
+              <span>{t("auto_te.view_all_field_tasks_sched_a6fd0c1484", "View all field tasks & schedules →")}</span>
             </Link>
           </div>
         </div>
@@ -939,19 +936,19 @@ const DashboardPage = () => {
             <div>
               <div className="flex items-center gap-2">
                 <h2 className="text-base sm:text-lg lg:text-xl font-black text-slate-900 dark:text-white tracking-tight" style={{ fontFamily: 'var(--font-display)' }}>
-                  {isTe ? 'రైతు సేవలు & సాధనాలు' : 'Rythu Services & Tools'}
+                  {t("auto_te.rythu_services_tools_21333560a2", "Rythu Services & Tools")}
                 </h2>
                 <span className="px-2.5 py-0.5 rounded-full text-[10px] sm:text-[11px] font-black bg-amber-100 text-amber-900 dark:bg-amber-950/90 dark:text-amber-300 border border-amber-300/80 dark:border-amber-700 shadow-xs">
-                  {isTe ? '6 ముఖ్యమైన సేవలు' : '6 Core Services'}
+                  {t("auto_te.6_core_services_1e5044d539", "6 Core Services")}
                 </span>
               </div>
               <p className="text-xs text-slate-500 dark:text-slate-400 font-semibold mt-0.5">
-                {isTe ? 'ఆకు డాక్టర్, సలహా, ట్రాక్టర్లు & కాల్ సెంటర్' : 'Leaf doctor, farm chat, equipment & helpline'}
+                {t("auto_te.leaf_doctor_farm_chat_equi_1aac1fb082", "Leaf doctor, farm chat, equipment & helpline")}
               </p>
             </div>
           </div>
           <Link to="/more" className="self-start sm:self-auto inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-300/70 dark:border-emerald-700 text-emerald-700 dark:text-emerald-300 text-xs font-black hover:bg-emerald-100 dark:hover:bg-emerald-900/60 shadow-xs transition-all">
-            <span>{isTe ? 'అన్ని సేవలు చూడండి' : 'See all tools'}</span>
+            <span>{t("auto_te.see_all_tools_5645fb1e3d", "See all tools")}</span>
             <ChevronRight className="w-3.5 h-3.5" />
           </Link>
         </div>
@@ -969,10 +966,10 @@ const DashboardPage = () => {
                     <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-emerald-500 group-hover:translate-x-0.5 transition-all" />
                   </div>
                   <h4 className="text-sm sm:text-base font-black text-slate-900 dark:text-white">
-                    {isTe ? 'ఆకు తెగులు పరీక్ష' : 'Scan Leaf Disease'}
+                    {t("auto_te.scan_leaf_disease_713298e005", "Scan Leaf Disease")}
                   </h4>
                   <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-snug">
-                    {isTe ? 'ఫోటో తీసి తక్షణ తెగులు నివారణ' : 'Scan leaf for instant AI disease detection.'}
+                    {t("auto_te.scan_leaf_for_instant_ai_d_378f3f9212", "Scan leaf for instant AI disease detection.")}
                   </p>
                 </div>
               </Card>
@@ -991,10 +988,10 @@ const DashboardPage = () => {
                     <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-emerald-500 group-hover:translate-x-0.5 transition-all" />
                   </div>
                   <h4 className="text-sm sm:text-base font-black text-slate-900 dark:text-white">
-                    {isTe ? 'వ్యవసాయ సలహాదారు' : 'Ask Farm Doctor'}
+                    {t("auto_te.ask_farm_doctor_4c1f25073d", "Ask Farm Doctor")}
                   </h4>
                   <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-snug">
-                    {isTe ? 'వాయిస్ లేదా చాట్ ద్వారా అడగండి' : 'Ask farming advice in voice or chat.'}
+                    {t("auto_te.ask_farming_advice_in_voic_b63ac8d443", "Ask farming advice in voice or chat.")}
                   </p>
                 </div>
               </Card>
@@ -1013,10 +1010,10 @@ const DashboardPage = () => {
                     <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-amber-500 group-hover:translate-x-0.5 transition-all" />
                   </div>
                   <h4 className="text-sm sm:text-base font-black text-slate-900 dark:text-white">
-                    {isTe ? 'ట్రాక్టర్లు & డ్రోన్లు' : 'Rent Machinery'}
+                    {t("auto_te.rent_machinery_9b540c9d22", "Rent Machinery")}
                   </h4>
                   <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-snug">
-                    {isTe ? 'సమీపంలోని ట్రాక్టర్లు, డ్రోన్ల బుకింగ్' : 'Book tractors, drones & harvesters nearby.'}
+                    {t("auto_te.book_tractors_drones_harve_19b0c512ac", "Book tractors, drones & harvesters nearby.")}
                   </p>
                 </div>
               </Card>
@@ -1035,10 +1032,10 @@ const DashboardPage = () => {
                     <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-emerald-500 group-hover:translate-x-0.5 transition-all" />
                   </div>
                   <h4 className="text-sm sm:text-base font-black text-slate-900 dark:text-white">
-                    {isTe ? 'నేటి మార్కెట్ ధరలు' : 'Mandi Prices'}
+                    {t("auto_te.mandi_prices_11ebec755d", "Mandi Prices")}
                   </h4>
                   <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-snug">
-                    {isTe ? 'రోజువారీ మార్కెట్ ధరల పరిశీలన' : 'Track daily live agricultural mandi rates.'}
+                    {t("auto_te.track_daily_live_agricultu_962e24e864", "Track daily live agricultural mandi rates.")}
                   </p>
                 </div>
               </Card>
@@ -1057,10 +1054,10 @@ const DashboardPage = () => {
                     <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-emerald-500 group-hover:translate-x-0.5 transition-all" />
                   </div>
                   <h4 className="text-sm sm:text-base font-black text-slate-900 dark:text-white">
-                    {isTe ? 'పొలం మ్యాప్ & వివరాలు' : 'Farm GPS Map'}
+                    {t("auto_te.farm_gps_map_5e54d2665f", "Farm GPS Map")}
                   </h4>
                   <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-snug">
-                    {isTe ? 'పొలం సరిహద్దులు & పంట సెటప్' : 'View field GPS boundary & crop setup.'}
+                    {t("auto_te.view_field_gps_boundary_cr_052f565e1f", "View field GPS boundary & crop setup.")}
                   </p>
                 </div>
               </Card>
@@ -1079,10 +1076,10 @@ const DashboardPage = () => {
                     <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-indigo-500 group-hover:translate-x-0.5 transition-all" />
                   </div>
                   <h4 className="text-sm sm:text-base font-black text-slate-900 dark:text-white">
-                    {isTe ? 'ఉచిత కిసాన్ కాల్' : '24×7 Kisan Helpline'}
+                    {t("auto_te.24_7_kisan_helpline_ac5ae8c98d", "24×7 Kisan Helpline")}
                   </h4>
                   <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-snug">
-                    {isTe ? 'ప్రభుత్వ ఉచిత వ్యవసాయ హెల్ప్‌లైన్' : 'Official government toll-free helpline.'}
+                    {t("auto_te.official_government_toll_f_fac61b15af", "Official government toll-free helpline.")}
                   </p>
                   <a
                     href="tel:18001801551"
@@ -1116,18 +1113,17 @@ const DashboardPage = () => {
             <div>
               <div className="flex items-center gap-2">
                 <h2 className="text-base sm:text-lg lg:text-xl font-black text-slate-900 dark:text-white tracking-tight" style={{ fontFamily: 'var(--font-display)' }}>
-                  {isTe ? 'వాతావరణం & సురక్షిత స్ప్రే సమయం' : 'Weather & Safe Spray Times'}
+                  {t("auto_te.weather_safe_spray_times_646f750d6e", "Weather & Safe Spray Times")}
                 </h2>
-                <span className={`px-2.5 py-0.5 rounded-full text-[10px] sm:text-[11px] font-black border shadow-xs ${
-                  isNightTime
-                    ? 'bg-emerald-950 text-emerald-300 border-emerald-700'
-                    : 'bg-emerald-100 text-emerald-900 dark:bg-emerald-950/90 dark:text-emerald-300 border-emerald-300/80 dark:border-emerald-700'
-                }`}>
-                  {isNightTime ? (isTe ? 'రాత్రి రాడార్' : 'Night Radar') : (isTe ? 'ప్రత్యక్ష రాడార్' : 'Live Radar')}
+                <span className={`px-2.5 py-0.5 rounded-full text-[10px] sm:text-[11px] font-black border shadow-xs ${isNightTime
+                  ? 'bg-emerald-950 text-emerald-300 border-emerald-700'
+                  : 'bg-emerald-100 text-emerald-900 dark:bg-emerald-950/90 dark:text-emerald-300 border-emerald-300/80 dark:border-emerald-700'
+                  }`}>
+                  {isNightTime ? (t("auto_te.night_radar_3059bdc2a0", "Night Radar")) : (t("auto_te.live_radar_71ada0b314", "Live Radar"))}
                 </span>
               </div>
               <p className="text-xs text-slate-500 dark:text-slate-400 font-semibold mt-0.5">
-                {isTe ? 'పొలం వాతావరణం మరియు సురక్షిత స్ప్రే సమయం' : 'Live weather and safe spray hours'}
+                {t("auto_te.live_weather_and_safe_spra_8ae84ed088", "Live weather and safe spray hours")}
               </p>
             </div>
           </div>
@@ -1148,19 +1144,19 @@ const DashboardPage = () => {
               <div>
                 <div className="flex items-center gap-2">
                   <h2 className="text-base sm:text-lg lg:text-xl font-black text-slate-900 dark:text-white tracking-tight" style={{ fontFamily: 'var(--font-display)' }}>
-                    {isTe ? 'ఇటీవల స్కాన్ చేసిన ఆకుల ఫలితాలు' : 'Recent Leaf Scan Results'}
+                    {t("auto_te.recent_leaf_scan_results_08e4f185a7", "Recent Leaf Scan Results")}
                   </h2>
                   <span className="px-2.5 py-0.5 rounded-full text-[10px] sm:text-[11px] font-black bg-teal-100 text-teal-900 dark:bg-teal-950/90 dark:text-teal-300 border border-teal-300/80 dark:border-teal-700 shadow-xs">
-                    {stats.total} {isTe ? 'మొత్తం రికార్డులు' : 'Total Records'}
+                    {stats.total} {t("auto_te.total_records_6e65caba47", "Total Records")}
                   </span>
                 </div>
                 <p className="text-xs text-slate-500 dark:text-slate-400 font-semibold mt-0.5">
-                  {isTe ? 'ఆకుల పరీక్షలు & నివారణ రికార్డులు' : 'Recent leaf scans & remedy records'}
+                  {t("auto_te.recent_leaf_scans_remedy_r_5a22046f09", "Recent leaf scans & remedy records")}
                 </p>
               </div>
             </div>
             <Link to="/history" className="self-start sm:self-auto inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-300/70 dark:border-emerald-700 text-emerald-700 dark:text-emerald-300 text-xs font-black hover:bg-emerald-100 dark:hover:bg-emerald-900/60 shadow-xs transition-all">
-              <span>{isTe ? `అన్ని రికార్డులు (${stats.total})` : `View all history (${stats.total})`}</span>
+              <span>{t("auto_te.view_all_history_v0_9ea3d5c294", { defaultValue: "View all history ({{v0}})", v0: stats.total })}</span>
               <ChevronRight className="w-3.5 h-3.5" />
             </Link>
           </div>
@@ -1171,29 +1167,28 @@ const DashboardPage = () => {
               return (
                 <Card key={scan.id || idx} hover className="p-3.5 flex items-center justify-between gap-3 border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900/90 shadow-xs">
                   <div className="flex items-center gap-3 min-w-0">
-                    <div className={`w-10 h-10 rounded-xl flex items-center justify-center text-lg shrink-0 border ${
-                      isHealthy ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-400' : 'bg-rose-500/15 border-rose-500/30 text-rose-400'
-                    }`}>
+                    <div className={`w-10 h-10 rounded-xl flex items-center justify-center text-lg shrink-0 border ${isHealthy ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-400' : 'bg-rose-500/15 border-rose-500/30 text-rose-400'
+                      }`}>
                       {isHealthy ? '🌿' : '🍂'}
                     </div>
                     <div className="min-w-0">
                       <p className="text-xs font-extrabold text-slate-900 dark:text-white truncate">
-                        {translateCrop(scan.crop_name, i18n.language) || (isTe ? 'పంట' : 'Crop')} • {translateDisease(scan.predicted_class || scan.disease_name, i18n.language) || (isHealthy ? (isTe ? 'ఆరోగ్యకరమైన ఆకు' : 'Healthy Leaf') : (isTe ? 'వ్యాధి సోకిన ఆకు' : 'Infection Detected'))}
+                        {translateCrop(scan.crop_name, i18n.language) || (t("auto_te.crop_d388632d05", "Crop"))} • {translateDisease(scan.predicted_class || scan.disease_name, i18n.language) || (isHealthy ? (t("auto_te.healthy_leaf_e0ab74c4af", "Healthy Leaf")) : (t("auto_te.infection_detected_67d482cb53", "Infection Detected")))}
                       </p>
                       <div className="flex items-center gap-2 mt-0.5">
                         <span className={`text-[10px] font-bold ${isHealthy ? 'text-emerald-500' : 'text-rose-400'}`}>
-                          {isHealthy ? `100% ${isTe ? 'ఆరోగ్యం' : 'Healthy'}` : `${Math.round((scan.confidence || scan.confidence_score || 0.95) * 100)}% ${isTe ? 'మ్యాచ్' : 'Match'}`}
+                          {isHealthy ? `100% ${t("auto_te.healthy_396d45b57c", "Healthy")}` : `${Math.round((scan.confidence || scan.confidence_score || 0.95) * 100)}% ${t("auto_te.match_6da89265a9", "Match")}`}
                         </span>
                         <span className="text-[10px] text-slate-400 dark:text-slate-500">•</span>
                         <span className="text-[10px] text-slate-500 dark:text-slate-400 truncate">
                           {scan.created_at ? (() => {
                             try {
                               const d = new Date(scan.created_at);
-                              return isNaN(d.getTime()) ? (isTe ? 'ఇటీవల' : 'Recent') : d.toLocaleDateString();
+                              return isNaN(d.getTime()) ? (t("auto_te.recent_dae52b8071", "Recent")) : d.toLocaleDateString();
                             } catch (e) {
-                              return isTe ? 'ఇటీవల' : 'Recent';
+                              return t("auto_te.recent_dae52b8071", "Recent");
                             }
-                          })() : (isTe ? 'ఇటీవల' : 'Recent')}
+                          })() : (t("auto_te.recent_dae52b8071", "Recent"))}
                         </span>
                       </div>
                     </div>

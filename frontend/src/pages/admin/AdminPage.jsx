@@ -1406,17 +1406,17 @@ export default function AdminPage() {
     { 
       id: 'users', 
       label: t('admin.users_tab', 'Registered Users'), 
-      description: 'User directory, role management, and farmer account inspection.',
+      description: t('admin.module_users_desc', 'User directory, role management, and farmer account inspection.'),
       icon: Users, 
-      badge: `${totalUsers} Users`, 
+      badge: `${totalUsers} ${t('admin.users_badge_unit', 'Users')}`, 
       badgeColor: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300' 
     },
     { 
       id: 'activity', 
-      label: 'Daily Activity & Sessions', 
-      description: 'Daily logins, logouts, active sessions, and mobile vs desktop device breakdown.',
+      label: t('admin.activity_tab', 'Daily Activity & Sessions'), 
+      description: t('admin.module_activity_desc', 'Daily logins, logouts, active sessions, and mobile vs desktop device breakdown.'),
       icon: Activity, 
-      badge: 'Daily Tracker', 
+      badge: t('admin.activity_badge', 'Daily Tracker'), 
       badgeColor: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300' 
     },
     {
@@ -1430,49 +1430,49 @@ export default function AdminPage() {
     {
       id: 'broadcast', 
       label: t('admin.broadcast', 'Global Broadcasts'), 
-      description: 'Dispatch real-time emergency agricultural alerts with priority tags and expiry timestamps.',
+      description: t('admin.module_broadcast_desc', 'Dispatch real-time emergency agricultural alerts with priority tags and expiry timestamps.'),
       icon: Radio, 
-      badge: 'Live Stream', 
+      badge: t('admin.broadcast_badge', 'Live Stream'), 
       badgeColor: 'bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300' 
     },
     { 
       id: 'geography', 
       label: t('admin.geography', 'Farmer Geography'), 
-      description: 'Interactive state/district choropleth and farmer distribution map.',
+      description: t('admin.module_geography_desc', 'Interactive state/district choropleth and farmer distribution map.'),
       icon: Globe, 
-      badge: 'Choropleth Map', 
+      badge: t('admin.geography_badge', 'Choropleth Map'), 
       badgeColor: 'bg-sky-100 text-sky-700 dark:bg-sky-950 dark:text-sky-300' 
     },
     { 
       id: 'firmware', 
       label: t('admin.firmware_ota', 'Firmware OTA'), 
-      description: 'Over-the-air firmware binary uploads and remote hardware flashing controls.',
+      description: t('admin.module_firmware_desc', 'Over-the-air firmware binary uploads and remote hardware flashing controls.'),
       icon: UploadCloud, 
-      badge: firmwareList.length > 0 ? firmwareList[0].version : 'OTA Ready', 
+      badge: firmwareList.length > 0 ? firmwareList[0].version : t('admin.firmware_badge', 'OTA Ready'), 
       badgeColor: 'bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300' 
     },
     { 
       id: 'logs', 
       label: t('admin.audit_logs', 'Security Audit Logs'), 
-      description: 'Access logs, authentication events, and system security timestamps.',
+      description: t('admin.module_logs_desc', 'Access logs, authentication events, and system security timestamps.'),
       icon: FileText, 
-      badge: 'Live Audit', 
+      badge: t('admin.logs_badge', 'Live Audit'), 
       badgeColor: 'bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300' 
     },
     { 
       id: 'support', 
       label: t('admin.helpdesk', 'Farmer Support & Helpdesk'), 
-      description: 'Incoming farmer support tickets, 15-minute phone callback requests, and issue resolution.',
+      description: t('admin.module_support_desc', 'Incoming farmer support tickets, 15-minute phone callback requests, and issue resolution.'),
       icon: Headphones, 
-      badge: supportStats?.open > 0 ? `${supportStats.open} Open` : 'Helpdesk', 
+      badge: supportStats?.open > 0 ? `${supportStats.open} ${t('admin.open_badge', 'Open')}` : t('admin.helpdesk_badge', 'Helpdesk'), 
       badgeColor: supportStats?.urgent_callbacks > 0 ? 'bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300 animate-pulse' : 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300' 
     },
     { 
       id: 'storage', 
-      label: 'Cloud Storage & Retention', 
-      description: 'Online Supabase Cloud Storage bucket & MongoDB Atlas database cluster telemetry, asset explorer, and safe cloud retention controls.',
+      label: t('admin.storage_tab', 'Cloud Storage & Retention'), 
+      description: t('admin.module_storage_desc', 'Online Supabase Cloud Storage bucket & MongoDB Atlas database cluster telemetry, asset explorer, and safe cloud retention controls.'),
       icon: Cloud, 
-      badge: storageStats?.total_cloud_used_mb ? `${storageStats.total_cloud_used_mb} MB Cloud` : 'Cloud Live', 
+      badge: storageStats?.total_cloud_used_mb ? `${storageStats.total_cloud_used_mb} MB` : t('admin.storage_badge', 'Cloud Live'), 
       badgeColor: storageStats?.is_almost_full 
         ? 'bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300 animate-pulse' 
         : (storageStats?.warning_elevated ? 'bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300' : 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300')
@@ -1560,7 +1560,7 @@ export default function AdminPage() {
             <div className="flex items-center gap-2 shrink-0">
               <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping" />
               <span className="text-[10px] font-black uppercase tracking-wider text-emerald-400 font-mono">
-                LIVE OPERATIONS STREAM
+                {t('admin.live_stream', 'LIVE OPERATIONS STREAM')}
               </span>
               <span className="text-slate-600">|</span>
             </div>
@@ -1908,13 +1908,13 @@ export default function AdminPage() {
                 <div className="flex items-center justify-between">
                   <span className="font-bold text-slate-800 dark:text-white flex items-center gap-1.5">
                     <Headphones className="w-3.5 h-3.5 text-rose-500" />
-                    <span>Farmer Support Callbacks</span>
+                    <span>{t('admin.overview_callbacks_title', 'Farmer Support Callbacks')}</span>
                   </span>
                   <span className="px-1.5 py-0.2 rounded-full bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300 text-[10px] font-bold">
-                    {supportStats?.urgent_callbacks || 2} Urgent
+                    {supportStats?.urgent_callbacks || 2} {t('admin.urgent_label', 'Urgent')}
                   </span>
                 </div>
-                <p className="text-[11px] text-slate-500">15-minute phone consultation SLA active.</p>
+                <p className="text-[11px] text-slate-500">{t('admin.overview_callbacks_desc', '15-minute phone consultation SLA active.')}</p>
               </div>
 
               <div 
@@ -1924,13 +1924,13 @@ export default function AdminPage() {
                 <div className="flex items-center justify-between">
                   <span className="font-bold text-slate-800 dark:text-white flex items-center gap-1.5">
                     <UploadCloud className="w-3.5 h-3.5 text-indigo-500" />
-                    <span>Firmware Fleet OTA</span>
+                    <span>{t('admin.overview_firmware_title', 'Firmware Fleet OTA')}</span>
                   </span>
                   <span className="px-1.5 py-0.2 rounded-full bg-indigo-100 text-indigo-800 dark:bg-indigo-950 dark:text-indigo-300 text-[10px] font-bold">
-                    {firmwareList.length > 0 ? firmwareList[0].version : 'OTA Ready'}
+                    {firmwareList.length > 0 ? firmwareList[0].version : t('admin.firmware_badge', 'OTA Ready')}
                   </span>
                 </div>
-                <p className="text-[11px] text-slate-500">Over-The-Air hardware updates and binary deployment.</p>
+                <p className="text-[11px] text-slate-500">{t('admin.overview_firmware_desc', 'Over-The-Air hardware updates and binary deployment.')}</p>
               </div>
 
               <div 
@@ -1940,13 +1940,13 @@ export default function AdminPage() {
                 <div className="flex items-center justify-between">
                   <span className="font-bold text-slate-800 dark:text-white flex items-center gap-1.5">
                     <History className="w-3.5 h-3.5 text-teal-500" />
-                    <span>Pathology Diagnoses Audits</span>
+                    <span>{t('admin.overview_scans_title', 'Pathology Diagnoses Audits')}</span>
                   </span>
                   <span className="px-1.5 py-0.2 rounded-full bg-teal-100 text-teal-800 dark:bg-teal-950 dark:text-teal-300 text-[10px] font-bold">
-                    Agronomist Review
+                    {t('admin.agronomist_review_badge', 'Agronomist Review')}
                   </span>
                 </div>
-                <p className="text-[11px] text-slate-500">PyTorch 1,252-class confidence & active learning.</p>
+                <p className="text-[11px] text-slate-500">{t('admin.overview_scans_desc', 'PyTorch 1,252-class confidence & active learning.')}</p>
               </div>
             </div>
           </div>
@@ -2031,8 +2031,8 @@ export default function AdminPage() {
               className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-sm transition-all disabled:opacity-50 cursor-pointer btn-spring"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${(loading || supportLoading) ? 'animate-spin' : ''}`} />
-              <span className="hidden xs:inline sm:inline">Refresh Data</span>
-              <span className="xs:hidden sm:hidden">Refresh</span>
+              <span className="hidden xs:inline sm:inline">{t('admin.refresh_data', 'Refresh Data')}</span>
+              <span className="xs:hidden sm:hidden">{t('common.refresh', 'Refresh')}</span>
             </button>
           </div>
 
@@ -2050,15 +2050,15 @@ export default function AdminPage() {
                 {activeTab === 'storage' && <Cloud className="w-3.5 h-3.5 text-emerald-400" />}
                 {activeTab === 'support' && <Headphones className="w-3.5 h-3.5" />}
                 <span>
-                  {activeTab === 'users' && 'Farmer Directory & Roles'}
-                  {activeTab === 'activity' && 'Daily Tenant Activity & Sessions'}
-                  {activeTab === 'scans' && 'Tenant Crop Scan Audits & Pathology Diagnoses'}
-                  {activeTab === 'broadcast' && 'Emergency Broadcasting Service'}
-                  {activeTab === 'geography' && 'State & District Choropleth'}
-                  {activeTab === 'firmware' && 'Over-The-Air Fleet Flashing'}
-                  {activeTab === 'logs' && 'Security & Access Logs'}
-                  {activeTab === 'storage' && 'Online Cloud Storage & Retention (Supabase & MongoDB Atlas)'}
-                  {activeTab === 'support' && 'Farmer Support & Emergency Helpdesk'}
+                  {activeTab === 'users' && t('admin.banner_users_tag', 'Farmer Directory & Roles')}
+                  {activeTab === 'activity' && t('admin.banner_activity_tag', 'Daily Tenant Activity & Sessions')}
+                  {activeTab === 'scans' && t('admin.banner_scans_tag', 'Tenant Crop Scan Audits & Pathology Diagnoses')}
+                  {activeTab === 'broadcast' && t('admin.banner_broadcast_tag', 'Emergency Broadcasting Service')}
+                  {activeTab === 'geography' && t('admin.banner_geography_tag', 'State & District Choropleth')}
+                  {activeTab === 'firmware' && t('admin.banner_firmware_tag', 'Over-The-Air Fleet Flashing')}
+                  {activeTab === 'logs' && t('admin.banner_logs_tag', 'Security & Access Logs')}
+                  {activeTab === 'storage' && t('admin.banner_storage_tag', 'Online Cloud Storage & Retention (Supabase & MongoDB Atlas)')}
+                  {activeTab === 'support' && t('admin.banner_support_tag', 'Farmer Support & Emergency Helpdesk')}
                 </span>
               </div>
               
@@ -2067,15 +2067,15 @@ export default function AdminPage() {
               </h1>
               
               <p className="text-sm text-slate-300 max-w-2xl mt-1">
-                {activeTab === 'users' && <span>Manage farmer accounts, roles, credentials, and locations in <code className="bg-emerald-950/80 px-1.5 py-0.5 rounded text-emerald-300">crop_disease_db.users</code></span>}
-                {activeTab === 'activity' && 'Monitor daily logins, logouts, active sessions, and mobile vs desktop device ratios across all roles.'}
-                {activeTab === 'scans' && 'Inspect leaf scans submitted by farmers across all fields, verify PyTorch AI confidence, and audit prescription safety.'}
-                {activeTab === 'broadcast' && 'Dispatch real-time emergency disease outbreak alerts and system announcements to all farmers.'}
-                {activeTab === 'geography' && 'Visualize where your registered farmers and farm fields are located across Indian states.'}
-                {activeTab === 'firmware' && 'Upload and deploy Over-The-Air (OTA) binary firmware updates to deployed field devices.'}
-                {activeTab === 'logs' && 'Real-time security log stream of user logins, role modifications, and administrative operations.'}
-                {activeTab === 'storage' && 'Live cloud telemetry for Supabase Object Storage bucket (agrishield-crop-images), MongoDB Atlas cloud cluster (agrishield_db), asset explorer, and cloud data retention purges.'}
-                {activeTab === 'support' && 'Directly assist registered farmers, dispatch 15-minute phone callbacks, WhatsApp consultations, and resolve technical issues.'}
+                {activeTab === 'users' && t('admin.banner_users_sub', 'Manage farmer accounts, roles, credentials, and locations.')}
+                {activeTab === 'activity' && t('admin.banner_activity_sub', 'Monitor daily logins, logouts, active sessions, and mobile vs desktop device ratios across all roles.')}
+                {activeTab === 'scans' && t('admin.banner_scans_sub', 'Inspect leaf scans submitted by farmers across all fields, verify PyTorch AI confidence, and audit prescription safety.')}
+                {activeTab === 'broadcast' && t('admin.banner_broadcast_sub', 'Dispatch real-time emergency disease outbreak alerts and system announcements to all farmers.')}
+                {activeTab === 'geography' && t('admin.banner_geography_sub', 'Visualize where your registered farmers and farm fields are located across Indian states.')}
+                {activeTab === 'firmware' && t('admin.banner_firmware_sub', 'Upload and deploy Over-The-Air (OTA) binary firmware updates to deployed field devices.')}
+                {activeTab === 'logs' && t('admin.banner_logs_sub', 'Real-time security log stream of user logins, role modifications, and administrative operations.')}
+                {activeTab === 'storage' && t('admin.banner_storage_sub', 'Live cloud telemetry for Supabase Object Storage bucket, MongoDB Atlas cloud cluster, asset explorer, and cloud data retention purges.')}
+                {activeTab === 'support' && t('admin.banner_support_sub', 'Directly assist registered farmers, dispatch 15-minute phone callbacks, WhatsApp consultations, and resolve technical issues.')}
               </p>
             </div>
 

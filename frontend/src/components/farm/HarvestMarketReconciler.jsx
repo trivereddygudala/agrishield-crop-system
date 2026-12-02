@@ -24,7 +24,7 @@ export default function HarvestMarketReconciler({ farmId, onInitiateSale }) {
       setAdvisory(res.data);
     } catch (err) {
       console.warn('Error loading selling advisory:', err);
-      setErrorMsg(isTe ? 'మార్కెట్ విక్రయ సలహాలు లోడ్ చేయడంలో విఫలమైంది.' : 'Failed to load market selling advisory.');
+      setErrorMsg(t("auto_te.failed_to_load_market_sell_df604db90d", "Failed to load market selling advisory."));
     } finally {
       setLoading(false);
     }
@@ -38,7 +38,7 @@ export default function HarvestMarketReconciler({ farmId, onInitiateSale }) {
     return (
       <div className="p-6 rounded-3xl bg-slate-50 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 flex items-center justify-center gap-3 text-xs text-slate-500">
         <RefreshCw className="w-4 h-4 animate-spin text-emerald-600" />
-        {isTe ? 'దిగుబడి సమాచారం లోడ్ అవుతోంది...' : 'Loading harvest information...'}
+        {t("auto_te.loading_harvest_informatio_2fae9f432a", "Loading harvest information...")}
       </div>
     );
   }
@@ -46,8 +46,8 @@ export default function HarvestMarketReconciler({ farmId, onInitiateSale }) {
   if (errorMsg || !advisory) {
     return (
       <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-amber-700 dark:text-amber-300 text-xs flex items-center justify-between">
-        <span>{errorMsg || (isTe ? 'మార్కెట్ సమాచారం తాత్కాలికంగా అందుబాటులో లేదు. దయచేసి మళ్లీ ప్రయత్నించండి.' : 'Market information is temporarily unavailable. Please try again.')}</span>
-        <button onClick={fetchAdvisory} className="underline font-bold text-xs">{isTe ? 'మళ్ళీ ప్రయత్నించండి' : 'Retry'}</button>
+        <span>{errorMsg || (t("auto_te.market_information_is_temp_3b497c4ce9", "Market information is temporarily unavailable. Please try again."))}</span>
+        <button onClick={fetchAdvisory} className="underline font-bold text-xs">{t("auto_te.retry_6327b4e59f", "Retry")}</button>
       </div>
     );
   }
@@ -69,7 +69,7 @@ export default function HarvestMarketReconciler({ farmId, onInitiateSale }) {
             </span>
             <div>
               <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">
-                {isTe ? 'దిగుబడి & విక్రయాల సమీకరణ' : 'Harvest to Market Stock'}
+                {t("auto_te.harvest_to_market_stock_4c171ab92a", "Harvest to Market Stock")}
               </h3>
               <p className="text-[11px] text-slate-500 dark:text-slate-400">
                 {advisory.crop_name} {advisory.variety ? `• ${advisory.variety}` : ''}
@@ -90,7 +90,7 @@ export default function HarvestMarketReconciler({ farmId, onInitiateSale }) {
         <div className="grid grid-cols-3 gap-2.5 sm:gap-4">
           <div className="p-3 sm:p-4 rounded-2xl bg-white dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 space-y-1">
             <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">
-              {isTe ? 'మొత్తం కోత' : 'Harvested'}
+              {t("auto_te.harvested_a33d97f085", "Harvested")}
             </span>
             <p className="text-base sm:text-xl font-black text-slate-900 dark:text-slate-100">
               {inventory?.total_harvested_quintals !== null && inventory?.total_harvested_quintals !== undefined
@@ -98,13 +98,13 @@ export default function HarvestMarketReconciler({ farmId, onInitiateSale }) {
                 : (inventory?.total_harvested ? `${inventory.total_harvested} ${inventory.unit}` : '0')}
             </p>
             <span className="text-[10px] text-slate-400">
-              {inventory?.number_of_pickings || 0} {isTe ? 'కోతలు' : 'pickings'}
+              {inventory?.number_of_pickings || 0} {t("auto_te.pickings_2114309e8d", "pickings")}
             </span>
           </div>
 
           <div className="p-3 sm:p-4 rounded-2xl bg-white dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 space-y-1">
             <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">
-              {isTe ? 'అమ్మినది' : 'Actual Sold'}
+              {t("auto_te.actual_sold_e6d6c0a955", "Actual Sold")}
             </span>
             <p className="text-base sm:text-xl font-black text-slate-700 dark:text-slate-300">
               {inventory?.total_sold_quintals !== null && inventory?.total_sold_quintals !== undefined
@@ -112,7 +112,7 @@ export default function HarvestMarketReconciler({ farmId, onInitiateSale }) {
                 : (inventory?.total_sold ? `${inventory.total_sold} ${inventory.unit}` : '0')}
             </p>
             <span className="text-[10px] text-slate-400">
-              {inventory?.number_of_sales || 0} {isTe ? 'విక్రయాలు' : 'sales'}
+              {inventory?.number_of_sales || 0} {t("auto_te.sales_9ed083b143", "sales")}
             </span>
           </div>
 
@@ -122,21 +122,21 @@ export default function HarvestMarketReconciler({ farmId, onInitiateSale }) {
               : 'bg-white dark:bg-slate-900/90 border-slate-200/80 dark:border-slate-800'
           }`}>
             <span className="text-[10px] font-bold uppercase tracking-wider block text-emerald-700 dark:text-emerald-400">
-              {isTe ? 'అమ్మని నిల్వ' : 'Unsold Stock'}
+              {t("auto_te.unsold_stock_24c47cbf06", "Unsold Stock")}
             </span>
             <p className={`text-base sm:text-xl font-black ${hasUnsold ? 'text-emerald-700 dark:text-emerald-300' : 'text-slate-400'}`}>
               {unsoldQty !== null && unsoldQty !== undefined
                 ? `${unsoldQty} ${unsoldUnit}`
                 : (inventory?.number_of_pickings === 0
-                    ? (isTe ? 'ఇంకా కోత లేదు' : 'No harvest yet')
-                    : (isTe ? 'అందుబాటులో లేదు' : 'Not available'))}
+                    ? (t("auto_te.no_harvest_yet_97230380ab", "No harvest yet"))
+                    : (t("auto_te.not_available_2d25c72c1b", "Not available")))}
             </p>
             <span className="text-[10px] text-emerald-600/80 dark:text-emerald-400/80">
               {inventory?.number_of_pickings === 0
-                ? (isTe ? 'ఇంకా కోత నమోదు కాలేదు.' : 'No harvest recorded yet.')
+                ? (t("auto_te.no_harvest_recorded_yet_a72bcaa788", "No harvest recorded yet."))
                 : (inventory?.is_fully_sold || !hasUnsold
-                    ? (isTe ? 'అమ్మని నిల్వ ఏదీ అందుబాటులో లేదు.' : 'No unsold harvest available.')
-                    : (isTe ? 'విక్రయానికి సిద్ధంగా ఉంది' : 'Available on farm'))}
+                    ? (t("auto_te.no_unsold_harvest_availabl_ea87a49728", "No unsold harvest available."))
+                    : (t("auto_te.available_on_farm_35efa42743", "Available on farm")))}
             </span>
           </div>
         </div>
@@ -146,16 +146,16 @@ export default function HarvestMarketReconciler({ farmId, onInitiateSale }) {
           <div className="flex items-center gap-2">
             <Tag className="w-4 h-4 text-slate-400" />
             <span className="text-slate-600 dark:text-slate-300">
-              {isTe ? 'రికార్డైన సాగు ఖర్చు:' : 'Recorded Production Cost:'}{' '}
+              {t("auto_te.recorded_production_cost_37e7e6e145", "Recorded Production Cost:")}{' '}
               <strong className="text-slate-900 dark:text-slate-100">
                 {cost_per_quintal !== null && cost_per_quintal !== undefined
                   ? `₹${cost_per_quintal.toLocaleString('en-IN')}/Qtl`
-                  : (isTe ? 'అందుబాటులో లేదు' : 'Not available')}
+                  : (t("auto_te.not_available_2d25c72c1b", "Not available"))}
               </strong>
             </span>
             {cost_status === 'actual' && (
               <span className="px-2 py-0.5 rounded-full text-[9px] font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
-                {isTe ? 'ఖాతా నుంచి వాస్తవ' : 'Actual from Khata'}
+                {t("auto_te.actual_from_khata_055fe4d464", "Actual from Khata")}
               </span>
             )}
           </div>
@@ -163,7 +163,7 @@ export default function HarvestMarketReconciler({ farmId, onInitiateSale }) {
           {estimated_reference_market_value !== null && estimated_reference_market_value !== undefined && (
             <div className="text-left sm:text-right">
               <span className="text-[11px] text-slate-500 dark:text-slate-400 block">
-                {isTe ? 'అంచనా మార్కెట్ విలువ:' : 'Estimated Market Reference Value:'}
+                {t("auto_te.estimated_market_reference_e19015cbe6", "Estimated Market Reference Value:")}
               </span>
               <span className="text-sm font-black text-emerald-600 dark:text-emerald-400">
                 ₹{estimated_reference_market_value.toLocaleString('en-IN')}
@@ -182,7 +182,7 @@ export default function HarvestMarketReconciler({ farmId, onInitiateSale }) {
           <div>
             <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
               <Store className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-              {isTe ? 'ప్రస్తుత మార్కెట్ సూచన ధరలు (APMC Mandis)' : 'Current APMC Mandi Market References'}
+              {t("auto_te.current_apmc_mandi_market__4559da0bf3", "Current APMC Mandi Market References")}
             </h3>
             <p className="text-[11px] text-slate-500 dark:text-slate-400">
               {advisory.source || 'Agmarknet APMC Central Grid'}
@@ -193,7 +193,7 @@ export default function HarvestMarketReconciler({ farmId, onInitiateSale }) {
             <div className="px-3 py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800/50 text-[11px] text-indigo-700 dark:text-indigo-300 flex items-center gap-1.5">
               <span>🏛️</span>
               <span>
-                {isTe ? 'ప్రభుత్వ MSP సూచన:' : 'Govt MSP Reference:'}{' '}
+                {t("auto_te.govt_msp_reference_0d88d31f7c", "Govt MSP Reference:")}{' '}
                 <strong>₹{government_msp_reference.toLocaleString('en-IN')}/Qtl</strong>
               </span>
             </div>
@@ -223,12 +223,12 @@ export default function HarvestMarketReconciler({ farmId, onInitiateSale }) {
                       </span>
                       {idx === 0 && (
                         <span className="text-[9px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
-                          {isTe ? 'అత్యధిక సూచన ధర' : 'Highest Reference Price'}
+                          {t("auto_te.highest_reference_price_3cee20c253", "Highest Reference Price")}
                         </span>
                       )}
                     </div>
                     <p className="text-[11px] text-slate-500">
-                      {m.variety || 'Standard'} • {m.grade || 'FAQ Grade'} • {isTe ? 'కనిష్ట:' : 'Min:'} ₹{m.min_price} / {isTe ? 'గరిష్ట:' : 'Max:'} ₹{m.max_price}
+                      {m.variety || 'Standard'} • {m.grade || 'FAQ Grade'} • {t("auto_te.min_8ba6668969", "Min:")} ₹{m.min_price} / {t("auto_te.max_9ace3edeca", "Max:")} ₹{m.max_price}
                     </p>
                   </div>
 
@@ -249,7 +249,7 @@ export default function HarvestMarketReconciler({ farmId, onInitiateSale }) {
                         </span>
                       ) : (
                         <span className="text-[10px] text-slate-400 block">
-                          {isTe ? 'ఖర్చు అందుబాటులో లేదు' : 'Cost not available'}
+                          {t("auto_te.cost_not_available_44c3bb5d45", "Cost not available")}
                         </span>
                       )}
                     </div>
@@ -270,7 +270,7 @@ export default function HarvestMarketReconciler({ farmId, onInitiateSale }) {
                       className="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm flex items-center gap-1.5 transition-all cursor-pointer shrink-0"
                     >
                       <DollarSign className="w-3.5 h-3.5" />
-                      {isTe ? 'అమ్మకం నమోదు' : 'Record Sale'}
+                      {t("auto_te.record_sale_7bc5c3c7a4", "Record Sale")}
                     </button>
                   </div>
                 </div>
@@ -279,16 +279,14 @@ export default function HarvestMarketReconciler({ farmId, onInitiateSale }) {
           </div>
         ) : (
           <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/40 text-center text-xs text-slate-500">
-            {isTe ? 'మార్కెట్ ధరల సమాచారం అందుబాటులో లేదు.' : 'Market price data is not available.'}
+            {t("auto_te.market_price_data_is_not_a_745b07eb1a", "Market price data is not available.")}
           </div>
         )}
 
         <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/30 border border-slate-200/50 dark:border-slate-800 text-[10px] text-slate-500 flex items-start gap-2">
           <Info className="w-3.5 h-3.5 text-slate-400 shrink-0 mt-0.5" />
           <span>
-            {isTe
-              ? 'సూచన ధర వ్యత్యాసం రికార్డైన సాగు ఖర్చుతో మాత్రమే పోల్చబడుతుంది. రవాణా ఖర్చులు, కమీషన్, మరియు లోడింగ్ చార్జీలు చేర్చబడలేదు. ఇది హామీ ఇవ్వబడిన లాభం కాదు.'
-              : 'Reference price spread is compared strictly against recorded cultivation cost. Transport, loading, commission, and local buyer deductions may vary. Reference spread does not represent guaranteed profit.'}
+            {t("auto_te.reference_price_spread_is__42c30376d0", "Reference price spread is compared strictly against recorded cultivation cost. Transport, loading, commission, and local buyer deductions may vary. Reference spread does not represent guaranteed profit.")}
           </span>
         </div>
       </div>

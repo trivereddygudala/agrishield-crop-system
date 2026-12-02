@@ -163,10 +163,10 @@ export default function UniversalExportModal({
                 </div>
                 <div>
                   <p className="text-xs font-black text-slate-900 dark:text-slate-100">
-                    Equipment Rental Voucher (PDF)
+                    {t('export.voucher_title', 'Equipment Rental Voucher (PDF)')}
                   </p>
                   <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                    Official A4 receipt with QR code, advance paid & signature blocks.
+                    {t('export.voucher_desc', 'Official A4 receipt with QR code, advance paid & signature blocks.')}
                   </p>
                 </div>
               </div>
@@ -191,10 +191,10 @@ export default function UniversalExportModal({
                 </div>
                 <div>
                   <p className="text-xs font-black text-slate-900 dark:text-slate-100">
-                    Fleet Operations Ledger (Excel / CSV)
+                    {t('export.fleet_title', 'Fleet Operations Ledger (Excel / CSV)')}
                   </p>
                   <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                    Machinery utilization, diesel liters, driver wage, and net pocket profit.
+                    {t('export.fleet_desc', 'Machinery utilization, diesel liters, driver wage, and net pocket profit.')}
                   </p>
                 </div>
               </div>
@@ -219,10 +219,10 @@ export default function UniversalExportModal({
                 </div>
                 <div>
                   <p className="text-xs font-black text-slate-900 dark:text-slate-100">
-                    Farmer Seasonal Khata Cost Sheet (Excel / CSV)
+                    {t('export.khata_title', 'Farmer Seasonal Khata Cost Sheet (Excel / CSV)')}
                   </p>
                   <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                    Bank KCC crop loan statement with itemized inflow & expense outflow.
+                    {t('export.khata_desc', 'Bank KCC crop loan statement with itemized inflow & expense outflow.')}
                   </p>
                 </div>
               </div>
@@ -241,7 +241,7 @@ export default function UniversalExportModal({
               className="flex-1 flex items-center justify-center gap-2 py-3 px-4 rounded-xl font-extrabold text-xs text-white bg-emerald-600 hover:bg-emerald-700 shadow-md shadow-emerald-600/20 active:scale-[0.98] transition-all cursor-pointer disabled:opacity-50"
             >
               <Download className="w-4 h-4" />
-              <span>{isExporting ? 'Generating Document...' : 'Download Official File'}</span>
+              <span>{isExporting ? t('export.generating', 'Generating Document...') : t('export.download_btn', 'Download Official File')}</span>
             </button>
 
             <button

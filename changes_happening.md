@@ -12711,3 +12711,18 @@ etPocketProfit (fully resolved to 	otalNetPocketProfit).
 - **Omnibox & Navbar Branding (`CommandPaletteModal.jsx` & `AppLayout.jsx`):**
   - Added role-specific Omnibox header badge (`Farmer Portal`, `Provider Hub`, `Admin Console`, `QA Tester`), tailored search placeholders/empty hints, portal-scoped Export Hub default type, and context-aware desktop navbar trigger labels (`Search Farm...`, `Search Fleet...`, `Search Admin...`, `Search QA...`).
 - **Service Worker Cache Bump:** Bumped `sw.js` (`agrishield-v306-live`) and `firebase-messaging-sw.js` (`agrishield-static-v5`).
+
+## [2026-12-02 02:21:56] - Complete 8-Language Localization Overhaul Across Whole Website & All Portals
+- **Global Language Switcher & Reliable Persistence Sync (Phase 1):**
+  - Created `frontend/src/utils/languageController.js` (`applyAppLanguage`) unifying `i18next`, `document.documentElement.lang`, `localStorage`, quick-language pool (`agrishield_preferred_languages`), and profile updates.
+  - Created `frontend/src/components/common/GlobalLanguageSwitcher.jsx` with 8 native-script Indian languages (`English`, `తెలుగు`, `हिंदी`, `தமிழ்`, `ಕನ್ನಡ`, `മലയാളം`, `मराठी`, `ଓଡ଼ିଆ`), mounted in `AppLayout.jsx` navbar across all portals (Farmer, Provider, Admin, Tester) and `SettingsPage.jsx`.
+  - Updated `AuthContext.jsx` so an explicit local browser language (`agrishield_lang_explicit`) is respected during session boot/login/profile refresh rather than overwritten by stale server defaults.
+  - Updated `LanguageSelectModal.jsx`, `FarmerWelcomeModal.jsx` (added all 8 languages including Malayalam, Marathi, and Odia), and `frontend/src/utils/dateUtils.js` (relative times and formatting in all 8 languages).
+- **100% 8-Language Dictionary Parity (Phase 2 & Phase 5):**
+  - Generated `frontend/src/i18n/complete8LangParity.js` and merged into `frontend/src/i18n/config.js` as final parity layer covering all 3,147 UI `t()` keys with `0` missing keys across `en`, `te`, `hi`, `ta`, `kn`, `ml`, `mr`, and `or` (restoring Marathi in `extended`/`comprehensive` domains and replacing all English copy-paste placeholders).
+  - Created `frontend/scripts/verify_i18n_parity.mjs` automated 8-language parity verification script (`3147/3147` coverage, 0 missing across all 8 languages).
+- **Eliminated Binary `isTe` Shortcuts & Swept Portals (Phase 3 & Phase 4):**
+  - Refactored 1,510 binary `i18n.language === 'te'` (`isTe`) conditional expressions across 40 JSX files to standard `t()` / `i18n.t()` calls while preserving all existing Telugu strings and translating into all 8 languages.
+  - Wrapped hardcoded English UI in `LanguagesPage.jsx`, `AdminPage.jsx` (tabs, module descriptions, headers, overview cards), `UniversalExportModal.jsx`, `toast.jsx`, `CloudTelemetryPill.jsx`, `QuickCropSelectorModal.jsx`, `PredictionResultPage.jsx`, `DashboardPage.jsx`, and `AppLayout.jsx`.
+- **Service Worker Cache Invalidation:**
+  - Bumped `sw.js` (`agrishield-v307-live`) and `firebase-messaging-sw.js` (`agrishield-static-v6`).

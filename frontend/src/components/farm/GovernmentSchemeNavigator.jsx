@@ -224,14 +224,14 @@ export default function GovernmentSchemeNavigator({
           <div>
             <div className="flex items-center gap-2">
               <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-500/30">
-                {isTe ? 'కేంద్ర & రాష్ట్ర ప్రభుత్వ సంక్షేమం' : 'Central & State Agri Schemes'}
+                {t("auto_te.central_state_agri_schemes_d9401fec81", "Central & State Agri Schemes")}
               </span>
               <span className="text-[10px] text-slate-500 dark:text-white/50 font-mono">
                 {district} District · {acreage} Acres
               </span>
             </div>
             <h2 className="text-lg sm:text-xl font-black text-slate-900 dark:text-white mt-0.5">
-              {isTe ? 'ప్రభుత్వ పథకాలు & రాయితీల నావిగేటర్' : 'Government Scheme & Subsidy Navigator'}
+              {t("auto_te.government_scheme_subsidy__f8bb5b9aee", "Government Scheme & Subsidy Navigator")}
             </h2>
           </div>
         </div>
@@ -242,7 +242,7 @@ export default function GovernmentSchemeNavigator({
           className="px-3.5 py-2 rounded-xl bg-emerald-600/10 hover:bg-emerald-600/20 dark:bg-emerald-600/20 dark:hover:bg-emerald-600/30 border border-emerald-500/30 dark:border-emerald-500/40 text-emerald-700 dark:text-emerald-300 font-bold text-xs flex items-center gap-1.5 transition-all cursor-pointer w-full sm:w-auto justify-center"
         >
           <Share2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-          <span>{isTe ? 'వాట్సాప్ నివేదిక' : 'Share WhatsApp'}</span>
+          <span>{t("auto_te.share_whatsapp_1d0d4421d9", "Share WhatsApp")}</span>
         </button>
       </div>
 
@@ -251,22 +251,20 @@ export default function GovernmentSchemeNavigator({
         <div className="space-y-1">
           <span className="text-xs font-bold text-amber-800 dark:text-amber-300 uppercase tracking-wider flex items-center gap-1.5">
             <Sparkles className="w-4 h-4 text-amber-600 dark:text-amber-400" />
-            {isTe ? 'మీ పొలానికి అర్హత గల వార్షిక ప్రభుత్వ లబ్ధి' : 'Total Eligible Annual Support for Your Farm'}
+            {t("auto_te.total_eligible_annual_supp_cf57ed7346", "Total Eligible Annual Support for Your Farm")}
           </span>
           <p className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white">
-            ₹{totalAnnualSupport.total.toLocaleString('en-IN')} <span className="text-xs font-normal text-slate-600 dark:text-white/60">{isTe ? '(ఆర్థిక సాయం + డ్రిప్ సబ్సిడీ ఆదా)' : '(Direct Cash + Drip Subsidy Value)'}</span>
+            ₹{totalAnnualSupport.total.toLocaleString('en-IN')} <span className="text-xs font-normal text-slate-600 dark:text-white/60">{t("auto_te.direct_cash_drip_subsidy_v_53f1b1df90", "(Direct Cash + Drip Subsidy Value)")}</span>
           </p>
           <p className="text-xs text-slate-600 dark:text-white/70">
-            {isTe 
-              ? `పీఎం కిసాన్ (₹6,000) + రైతు భరోసా (₹13,500) + 90% డ్రిప్ సబ్సిడీ (₹${totalAnnualSupport.dripSavings.toLocaleString('en-IN')})`
-              : `PM-Kisan (₹6,000) + Rythu Bharosa (₹13,500) + 90% Drip Savings (₹${totalAnnualSupport.dripSavings.toLocaleString('en-IN')})`}
+            {t("auto_te.pm_kisan_6_000_rythu_bharo_4b35ce8afe", { defaultValue: "PM-Kisan (₹6,000) + Rythu Bharosa (₹13,500) + 90% Drip Savings (₹{{v0}})", v0: totalAnnualSupport.dripSavings.toLocaleString('en-IN') })}
           </p>
         </div>
 
         <div className="px-4 py-2.5 rounded-xl bg-white dark:bg-black/40 border border-amber-300 dark:border-amber-500/30 text-xs space-y-1 shrink-0 shadow-xs">
           <p className="font-bold text-slate-800 dark:text-white flex items-center gap-1.5">
             <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-            {isTe ? 'ధ్రువీకరణ పత్రాలు సిద్ధం చేసుకోండి:' : 'Keep Key Documents Ready:'}
+            {t("auto_te.keep_key_documents_ready_25f1fb2e0c", "Keep Key Documents Ready:")}
           </p>
           <p className="text-slate-500 dark:text-white/60">Aadhaar · 1B Pattadar Passbook · Bank IFSC</p>
         </div>
@@ -277,10 +275,10 @@ export default function GovernmentSchemeNavigator({
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <span className="text-xs font-black uppercase text-emerald-800 dark:text-emerald-300 tracking-wider flex items-center gap-1.5">
             <Shield className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-            <span>{isTe ? 'ప్రభుత్వ సబ్సిడీ ధ్రువీకరణ పత్రాల సంసిద్ధత' : 'Govt Subsidy Document Readiness & DBT Status'}</span>
+            <span>{t("auto_te.govt_subsidy_document_read_b446bb0283", "Govt Subsidy Document Readiness & DBT Status")}</span>
           </span>
           <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 w-fit">
-            {docScore}% {isTe ? 'సిద్ధంగా ఉంది' : 'Ready'}
+            {docScore}% {t("auto_te.ready_e7d31fc060", "Ready")}
           </span>
         </div>
 
@@ -344,7 +342,7 @@ export default function GovernmentSchemeNavigator({
         {/* Left: Schemes Directory */}
         <div className="lg:col-span-5 space-y-2.5">
           <span className="text-xs font-bold text-slate-600 dark:text-white/70 uppercase tracking-wider block">
-            {isTe ? 'క్రియాశీల ప్రభుత్వ పథకాలు (6 పథకాలు)' : 'Available Welfare Schemes (6 Programs)'}
+            {t("auto_te.available_welfare_schemes__9a3695c243", "Available Welfare Schemes (6 Programs)")}
           </span>
 
           <div className="space-y-2">
@@ -396,7 +394,7 @@ export default function GovernmentSchemeNavigator({
                 rel="noopener noreferrer"
                 className="px-3 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-800 dark:text-amber-300 text-xs font-bold flex items-center gap-1.5 transition-all"
               >
-                <span>{isTe ? 'అధికారిక పోర్టల్' : 'Official Portal'}</span>
+                <span>{t("auto_te.official_portal_382dc36fef", "Official Portal")}</span>
                 <ExternalLink className="w-3.5 h-3.5" />
               </a>
             </div>
@@ -404,7 +402,7 @@ export default function GovernmentSchemeNavigator({
             {/* Benefit Banner */}
             <div className="p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/25 space-y-1">
               <span className="text-[10px] font-bold text-emerald-800 dark:text-emerald-400 uppercase tracking-widest">
-                {isTe ? 'రైతుకు లభించే మొత్తం ప్రయోజనం' : 'Direct Financial Benefit'}
+                {t("auto_te.direct_financial_benefit_2c06c7896d", "Direct Financial Benefit")}
               </span>
               <p className="text-lg font-black text-emerald-800 dark:text-emerald-300">
                 {isTe ? selectedScheme.benefitTe : selectedScheme.benefitEn}
@@ -426,7 +424,7 @@ export default function GovernmentSchemeNavigator({
             {/* Required Documents Checklist */}
             <div className="space-y-2 pt-2 border-t border-slate-200 dark:border-white/10">
               <span className="text-xs font-bold text-slate-800 dark:text-white/80 block">
-                {isTe ? 'దరఖాస్తుకు అవసరమైన ధ్రువీకరణ పత్రాలు (Checklist):' : 'Mandatory Application Documents:'}
+                {t("auto_te.mandatory_application_docu_d94a3a5e20", "Mandatory Application Documents:")}
               </span>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 {selectedScheme.docs.map((doc, idx) => (
@@ -442,9 +440,7 @@ export default function GovernmentSchemeNavigator({
             <div className="p-3 rounded-xl bg-sky-50 dark:bg-sky-950/30 border border-sky-200 dark:border-sky-500/20 text-xs text-sky-900 dark:text-sky-200 flex items-center gap-2">
               <Building2 className="w-4 h-4 text-sky-400 shrink-0" />
               <span>
-                {isTe 
-                  ? `మీ సమీపంలోని ${village} గ్రామ రైతు సేవా కేంద్రం (RSK) లేదా VRO వద్ద బయోమెట్రిక్ ద్వారా సులభంగా దరఖాస్తు చేసుకోవచ్చు.`
-                  : `You can also apply with Aadhaar biometric at your local ${village} Rythu Seva Kendram (RSK).`}
+                {t("auto_te.you_can_also_apply_with_aa_808abdedcb", { defaultValue: "You can also apply with Aadhaar biometric at your local {{v0}} Rythu Seva Kendram (RSK).", v0: village })}
               </span>
             </div>
           </div>
@@ -456,7 +452,7 @@ export default function GovernmentSchemeNavigator({
         <div className="flex items-center justify-between">
           <span className="text-xs font-black uppercase text-emerald-800 dark:text-emerald-400 tracking-wider flex items-center gap-1.5">
             <Building2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-            <span>{isTe ? 'రైతు సేవా కేంద్రం (RSK) వద్ద లబ్ధి పొందే 4 దశల విధానం' : '4-Step Village RSK Application Process'}</span>
+            <span>{t("auto_te.4_step_village_rsk_applica_ec3d3f5977", "4-Step Village RSK Application Process")}</span>
           </span>
           <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-300">
             Village Level Direct Service
@@ -466,37 +462,37 @@ export default function GovernmentSchemeNavigator({
           <div className="p-3 rounded-xl bg-slate-50 dark:bg-white/[0.03] border border-slate-200 dark:border-white/5 space-y-1">
             <div className="flex items-center gap-1.5 font-black text-emerald-600 dark:text-emerald-400">
               <span className="w-5 h-5 rounded-full bg-emerald-500/20 text-[11px] flex items-center justify-center">1</span>
-              <span>{isTe ? 'ఇ-పంట నమోదు' : 'e-Crop Booking'}</span>
+              <span>{t("auto_te.e_crop_booking_d333ccb790", "e-Crop Booking")}</span>
             </div>
             <p className="text-[11px] text-slate-600 dark:text-white/70">
-              {isTe ? 'గ్రామ వ్యవసాయ సహాయకుడి (VAA) ద్వారా మీ సర్వే నంబర్ల పరిధిలో పంట ఫోటో జియో-ట్యాగింగ్ చేయించాలి.' : 'Ensure VAA geo-tags your field photos and enters crop details into the official e-Panta portal.'}
+              {t("auto_te.ensure_vaa_geo_tags_your_f_ff391c41ad", "Ensure VAA geo-tags your field photos and enters crop details into the official e-Panta portal.")}
             </p>
           </div>
           <div className="p-3 rounded-xl bg-slate-50 dark:bg-white/[0.03] border border-slate-200 dark:border-white/5 space-y-1">
             <div className="flex items-center gap-1.5 font-black text-sky-600 dark:text-sky-400">
               <span className="w-5 h-5 rounded-full bg-sky-500/20 text-[11px] flex items-center justify-center">2</span>
-              <span>{isTe ? 'ఆధార్ e-KYC' : 'Aadhaar e-KYC'}</span>
+              <span>{t("auto_te.aadhaar_e_kyc_b5f82f0a1d", "Aadhaar e-KYC")}</span>
             </div>
             <p className="text-[11px] text-slate-600 dark:text-white/70">
-              {isTe ? 'RSK వద్ద బయోమెట్రిక్ వేలిముద్ర లేదా ఐరిస్ స్కాన్ ద్వారా e-KYC ధ్రువీకరణను పూర్తి చేయాలి.' : 'Complete biometric fingerprint or IRIS e-KYC verification at your village RSK centre.'}
+              {t("auto_te.complete_biometric_fingerp_20c779da2d", "Complete biometric fingerprint or IRIS e-KYC verification at your village RSK centre.")}
             </p>
           </div>
           <div className="p-3 rounded-xl bg-slate-50 dark:bg-white/[0.03] border border-slate-200 dark:border-white/5 space-y-1">
             <div className="flex items-center gap-1.5 font-black text-amber-600 dark:text-amber-400">
               <span className="w-5 h-5 rounded-full bg-amber-500/20 text-[11px] flex items-center justify-center">3</span>
-              <span>{isTe ? 'కౌలు రైతు CCRC' : 'Tenant CCRC Card'}</span>
+              <span>{t("auto_te.tenant_ccrc_card_d7473faf2a", "Tenant CCRC Card")}</span>
             </div>
             <p className="text-[11px] text-slate-600 dark:text-white/70">
-              {isTe ? 'కౌలు రైతులు 11 నెలల పంట సాగు హక్కు పత్రం (CCRC) తీసుకొని రైతు భరోసాకు నమోదు చేసుకోవచ్చు.' : 'Tenant cultivators can obtain an 11-month CCRC agreement card from VRO for full subsidy benefits.'}
+              {t("auto_te.tenant_cultivators_can_obt_be6a3a3f7a", "Tenant cultivators can obtain an 11-month CCRC agreement card from VRO for full subsidy benefits.")}
             </p>
           </div>
           <div className="p-3 rounded-xl bg-slate-50 dark:bg-white/[0.03] border border-slate-200 dark:border-white/5 space-y-1">
             <div className="flex items-center gap-1.5 font-black text-teal-600 dark:text-teal-400">
               <span className="w-5 h-5 rounded-full bg-teal-500/20 text-[11px] flex items-center justify-center">4</span>
-              <span>{isTe ? 'DBT ఖాతా జమ' : 'Direct Bank DBT'}</span>
+              <span>{t("auto_te.direct_bank_dbt_af0ede9228", "Direct Bank DBT")}</span>
             </div>
             <p className="text-[11px] text-slate-600 dark:text-white/70">
-              {isTe ? 'మీ ఆధార్ లింక్ అయిన బ్యాంక్ ఖాతాకు మధ్యవర్తులు లేకుండా నేరుగా నగదు లేదా రాయితీ చేరుతుంది.' : 'Zero intermediaries; subsidies and relief funds credit directly to your NPCI Aadhaar-seeded bank account.'}
+              {t("auto_te.zero_intermediaries_subsid_d911e17c9b", "Zero intermediaries; subsidies and relief funds credit directly to your NPCI Aadhaar-seeded bank account.")}
             </p>
           </div>
         </div>

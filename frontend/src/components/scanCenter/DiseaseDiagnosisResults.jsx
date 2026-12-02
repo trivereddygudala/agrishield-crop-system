@@ -27,6 +27,7 @@ import ScanLanguageBar from './ScanLanguageBar';
 import KisanHelpdeskModal from '../intelligence/KisanHelpdeskModal';
 import PrescriptionSlipModal from './PrescriptionSlipModal';
 import { shareDiagnosticToWhatsApp } from '../../utils/prescriptionShare';
+import i18n from '../../i18n/config';
 
 /**
  * Professional Agronomic Disease Diagnosis Dossier
@@ -90,9 +91,9 @@ const getBaselineICARReferences = (crop, disease, lang = 'en') => {
     }
 
     return makeStages([
-      { id: 'healthy_01', crop: crop || 'Crop', disease: isTe ? 'ఆరోగ్యకరమైన పైరు' : 'Healthy Specimen', url: healthyImg1, stage: isTe ? 'ప్రారంభ పెరుగుదల (Healthy Growth)' : 'Early Healthy Growth' },
-      { id: 'healthy_02', crop: crop || 'Crop', disease: isTe ? 'ఆరోగ్యకరమైన పైరు' : 'Healthy Specimen', url: healthyImg2, stage: isTe ? 'క్రియాశీల వృద్ధి (Active Vegetative)' : 'Active Vegetative Vigor' },
-      { id: 'healthy_03', crop: crop || 'Crop', disease: isTe ? 'ఆరోగ్యకరమైన పైరు' : 'Healthy Specimen', url: healthyImg3, stage: isTe ? 'పరిపక్వ దశ (Full Canopy Maturity)' : 'Canopy Maturity' }
+      { id: 'healthy_01', crop: crop || 'Crop', disease: i18n.t("auto_te.healthy_specimen_b317180be6", "Healthy Specimen"), url: healthyImg1, stage: i18n.t("auto_te.early_healthy_growth_3f57f49a6d", "Early Healthy Growth") },
+      { id: 'healthy_02', crop: crop || 'Crop', disease: i18n.t("auto_te.healthy_specimen_b317180be6", "Healthy Specimen"), url: healthyImg2, stage: i18n.t("auto_te.active_vegetative_vigor_a246502a9b", "Active Vegetative Vigor") },
+      { id: 'healthy_03', crop: crop || 'Crop', disease: i18n.t("auto_te.healthy_specimen_b317180be6", "Healthy Specimen"), url: healthyImg3, stage: i18n.t("auto_te.canopy_maturity_f75e2204e5", "Canopy Maturity") }
     ]);
   }
 
@@ -100,30 +101,30 @@ const getBaselineICARReferences = (crop, disease, lang = 'en') => {
   if (cLow.includes('corn') || cLow.includes('maize') || cLow.includes('మొక్కజొన్న') || cLow.includes('మక్కజొన్న') || cLow.includes('मक्का')) {
     if (dLow.includes('rust') || dLow.includes('తుప్పు') || dLow.includes('కుంకుమ') || dLow.includes('రస్ట్') || dLow.includes('గేరుయి') || dLow.includes('puccinia')) {
       return makeStages([
-        { id: 'corn_rust_01', crop: 'Corn', disease: 'Common Rust', url: '/samples/dataset/corn/corn_common_rust_01.jpg', stage: isTe ? 'ప్రారంభ దశ (Early Pustules)' : 'Early Pustules' },
-        { id: 'corn_rust_02', crop: 'Corn', disease: 'Common Rust', url: '/samples/dataset/corn/corn_common_rust_02.jpg', stage: isTe ? 'మధ్యస్థ దశ (Developing Lesions)' : 'Developing Lesions' },
-        { id: 'corn_rust_03', crop: 'Corn', disease: 'Common Rust', url: '/samples/dataset/corn/corn_common_rust_03.jpg', stage: isTe ? 'తీవ్ర దశ (Severe Rust Spread)' : 'Severe Rust Spread' }
+        { id: 'corn_rust_01', crop: 'Corn', disease: 'Common Rust', url: '/samples/dataset/corn/corn_common_rust_01.jpg', stage: i18n.t("auto_te.early_pustules_34bb31e270", "Early Pustules") },
+        { id: 'corn_rust_02', crop: 'Corn', disease: 'Common Rust', url: '/samples/dataset/corn/corn_common_rust_02.jpg', stage: i18n.t("auto_te.developing_lesions_6859775aa0", "Developing Lesions") },
+        { id: 'corn_rust_03', crop: 'Corn', disease: 'Common Rust', url: '/samples/dataset/corn/corn_common_rust_03.jpg', stage: i18n.t("auto_te.severe_rust_spread_0cfca67b17", "Severe Rust Spread") }
       ]);
     }
     if (dLow.includes('blight') || dLow.includes('మాడు') || dLow.includes('బ్లైట్') || dLow.includes('టర్సికం') || dLow.includes('turcicum')) {
       return makeStages([
-        { id: 'corn_blight_01', crop: 'Corn', disease: 'Northern Leaf Blight', url: '/samples/dataset/corn/corn_northern_leaf_blight_01.jpg', stage: isTe ? 'ప్రారంభ దశ (Small Lesions)' : 'Early Lesions' },
-        { id: 'corn_blight_02', crop: 'Corn', disease: 'Northern Leaf Blight', url: '/samples/dataset/corn/corn_northern_leaf_blight_02.jpg', stage: isTe ? 'మధ్యస్థ దశ (Cigar-shaped Blight)' : 'Cigar-shaped Blight' },
-        { id: 'corn_blight_03', crop: 'Corn', disease: 'Northern Leaf Blight', url: '/samples/dataset/corn/corn_northern_leaf_blight_03.jpg', stage: isTe ? 'తీవ్ర దశ (Extensive Necrosis)' : 'Extensive Necrosis' }
+        { id: 'corn_blight_01', crop: 'Corn', disease: 'Northern Leaf Blight', url: '/samples/dataset/corn/corn_northern_leaf_blight_01.jpg', stage: i18n.t("auto_te.early_lesions_edaa20e182", "Early Lesions") },
+        { id: 'corn_blight_02', crop: 'Corn', disease: 'Northern Leaf Blight', url: '/samples/dataset/corn/corn_northern_leaf_blight_02.jpg', stage: i18n.t("auto_te.cigar_shaped_blight_f426dd8626", "Cigar-shaped Blight") },
+        { id: 'corn_blight_03', crop: 'Corn', disease: 'Northern Leaf Blight', url: '/samples/dataset/corn/corn_northern_leaf_blight_03.jpg', stage: i18n.t("auto_te.extensive_necrosis_02d9ca7b66", "Extensive Necrosis") }
       ]);
     }
     if (dLow.includes('spot') || dLow.includes('మచ్చ') || dLow.includes('gray')) {
       return makeStages([
-        { id: 'corn_spot_01', crop: 'Corn', disease: 'Gray Leaf Spot', url: '/samples/dataset/corn/corn_gray_leaf_spot_01.jpg', stage: isTe ? 'ప్రారంభ దశ (Tan Specks)' : 'Early Tan Specks' },
-        { id: 'corn_spot_02', crop: 'Corn', disease: 'Gray Leaf Spot', url: '/samples/dataset/corn/corn_gray_leaf_spot_02.jpg', stage: isTe ? 'మధ్యస్థ దశ (Rectangular Spots)' : 'Rectangular Spots' },
-        { id: 'corn_spot_03', crop: 'Corn', disease: 'Gray Leaf Spot', url: '/samples/dataset/corn/corn_gray_leaf_spot_03.jpg', stage: isTe ? 'తీవ్ర దశ (Foliar Collapse)' : 'Foliar Collapse' }
+        { id: 'corn_spot_01', crop: 'Corn', disease: 'Gray Leaf Spot', url: '/samples/dataset/corn/corn_gray_leaf_spot_01.jpg', stage: i18n.t("auto_te.early_tan_specks_15c314a85c", "Early Tan Specks") },
+        { id: 'corn_spot_02', crop: 'Corn', disease: 'Gray Leaf Spot', url: '/samples/dataset/corn/corn_gray_leaf_spot_02.jpg', stage: i18n.t("auto_te.rectangular_spots_4e2c2af4ee", "Rectangular Spots") },
+        { id: 'corn_spot_03', crop: 'Corn', disease: 'Gray Leaf Spot', url: '/samples/dataset/corn/corn_gray_leaf_spot_03.jpg', stage: i18n.t("auto_te.foliar_collapse_6a43424293", "Foliar Collapse") }
       ]);
     }
     // Default Corn
     return makeStages([
-      { id: 'corn_def_01', crop: 'Corn', disease: 'Common Rust', url: '/samples/dataset/corn/corn_common_rust_01.jpg', stage: isTe ? 'కుంకుమ తెగులు (Common Rust)' : 'Common Rust' },
-      { id: 'corn_def_02', crop: 'Corn', disease: 'Northern Leaf Blight', url: '/samples/dataset/corn/corn_northern_leaf_blight_01.jpg', stage: isTe ? 'ఆకుమాడు (Leaf Blight)' : 'Leaf Blight' },
-      { id: 'corn_def_03', crop: 'Corn', disease: 'Gray Leaf Spot', url: '/samples/dataset/corn/corn_gray_leaf_spot_01.jpg', stage: isTe ? 'బూడిద ఆకుమచ్చ (Gray Spot)' : 'Gray Spot' }
+      { id: 'corn_def_01', crop: 'Corn', disease: 'Common Rust', url: '/samples/dataset/corn/corn_common_rust_01.jpg', stage: i18n.t("auto_te.common_rust_5f8262104d", "Common Rust") },
+      { id: 'corn_def_02', crop: 'Corn', disease: 'Northern Leaf Blight', url: '/samples/dataset/corn/corn_northern_leaf_blight_01.jpg', stage: i18n.t("auto_te.leaf_blight_75e3f7ab81", "Leaf Blight") },
+      { id: 'corn_def_03', crop: 'Corn', disease: 'Gray Leaf Spot', url: '/samples/dataset/corn/corn_gray_leaf_spot_01.jpg', stage: i18n.t("auto_te.gray_spot_ef4a68affd", "Gray Spot") }
     ]);
   }
 
@@ -131,30 +132,30 @@ const getBaselineICARReferences = (crop, disease, lang = 'en') => {
   if (cLow.includes('tomato') || cLow.includes('టమాటా') || cLow.includes('టమోటా') || cLow.includes('टमाटर')) {
     if (dLow.includes('late') || dLow.includes('లేట్') || dLow.includes('వెనుకస్తు')) {
       return makeStages([
-        { id: 'tom_lb_01', crop: 'Tomato', disease: 'Late Blight', url: '/samples/dataset/tomato/tomato_late_blight_01.jpg', stage: isTe ? 'ప్రారంభ దశ (Water-soaked Spots)' : 'Early Lesions' },
-        { id: 'tom_lb_02', crop: 'Tomato', disease: 'Late Blight', url: '/samples/dataset/tomato/tomato_late_blight_02.jpg', stage: isTe ? 'మధ్యస్థ దశ (Dark Necrotic Rings)' : 'Spreading Blight' },
-        { id: 'tom_lb_03', crop: 'Tomato', disease: 'Late Blight', url: '/samples/dataset/tomato/tomato_late_blight_03.jpg', stage: isTe ? 'తీవ్ర దశ (Foliar Wilt & Rot)' : 'Severe Foliar Rot' }
+        { id: 'tom_lb_01', crop: 'Tomato', disease: 'Late Blight', url: '/samples/dataset/tomato/tomato_late_blight_01.jpg', stage: i18n.t("auto_te.early_lesions_edaa20e182", "Early Lesions") },
+        { id: 'tom_lb_02', crop: 'Tomato', disease: 'Late Blight', url: '/samples/dataset/tomato/tomato_late_blight_02.jpg', stage: i18n.t("auto_te.spreading_blight_7d6c08c0bf", "Spreading Blight") },
+        { id: 'tom_lb_03', crop: 'Tomato', disease: 'Late Blight', url: '/samples/dataset/tomato/tomato_late_blight_03.jpg', stage: i18n.t("auto_te.severe_foliar_rot_65724a09a2", "Severe Foliar Rot") }
       ]);
     }
     if (dLow.includes('bacterial') || dLow.includes('బాక్టీరియల్') || dLow.includes('spot') || dLow.includes('మచ్చ')) {
       return makeStages([
-        { id: 'tom_bs_01', crop: 'Tomato', disease: 'Bacterial Spot', url: '/samples/dataset/tomato/tomato_bacterial_spot_01.jpg', stage: isTe ? 'ప్రారంభ దశ (Tiny Dark Spots)' : 'Early Spots' },
-        { id: 'tom_bs_02', crop: 'Tomato', disease: 'Bacterial Spot', url: '/samples/dataset/tomato/tomato_bacterial_spot_02.jpg', stage: isTe ? 'మధ్యస్థ దశ (Halos Around Spots)' : 'Yellow Halos' },
-        { id: 'tom_bs_03', crop: 'Tomato', disease: 'Bacterial Spot', url: '/samples/dataset/tomato/tomato_bacterial_spot_03.jpg', stage: isTe ? 'తీవ్ర దశ (Extensive Spotting)' : 'Severe Spotting' }
+        { id: 'tom_bs_01', crop: 'Tomato', disease: 'Bacterial Spot', url: '/samples/dataset/tomato/tomato_bacterial_spot_01.jpg', stage: i18n.t("auto_te.early_spots_c69a869fd3", "Early Spots") },
+        { id: 'tom_bs_02', crop: 'Tomato', disease: 'Bacterial Spot', url: '/samples/dataset/tomato/tomato_bacterial_spot_02.jpg', stage: i18n.t("auto_te.yellow_halos_499ee25d98", "Yellow Halos") },
+        { id: 'tom_bs_03', crop: 'Tomato', disease: 'Bacterial Spot', url: '/samples/dataset/tomato/tomato_bacterial_spot_03.jpg', stage: i18n.t("auto_te.severe_spotting_94d7b14bfe", "Severe Spotting") }
       ]);
     }
     if (dLow.includes('curl') || dLow.includes('ముడుత') || dLow.includes('వైరస్') || dLow.includes('virus')) {
       return makeStages([
-        { id: 'tom_yv_01', crop: 'Tomato', disease: 'Yellow Leaf Curl Virus', url: '/samples/dataset/tomato/tomato_yellow_leaf_curl_virus_01.jpg', stage: isTe ? 'ప్రారంభ దశ (Margin Curling)' : 'Margin Curling' },
-        { id: 'tom_yv_02', crop: 'Tomato', disease: 'Yellow Leaf Curl Virus', url: '/samples/dataset/tomato/tomato_yellow_leaf_curl_virus_02.jpg', stage: isTe ? 'మధ్యస్థ దశ (Chlorosis & Stunting)' : 'Chlorosis & Stunting' },
-        { id: 'tom_yv_03', crop: 'Tomato', disease: 'Yellow Leaf Curl Virus', url: '/samples/dataset/tomato/tomato_yellow_leaf_curl_virus_03.jpg', stage: isTe ? 'తీవ్ర దశ (Severe Leaf Cupping)' : 'Severe Cupping' }
+        { id: 'tom_yv_01', crop: 'Tomato', disease: 'Yellow Leaf Curl Virus', url: '/samples/dataset/tomato/tomato_yellow_leaf_curl_virus_01.jpg', stage: i18n.t("auto_te.margin_curling_33f85d67c3", "Margin Curling") },
+        { id: 'tom_yv_02', crop: 'Tomato', disease: 'Yellow Leaf Curl Virus', url: '/samples/dataset/tomato/tomato_yellow_leaf_curl_virus_02.jpg', stage: i18n.t("auto_te.chlorosis_stunting_ab08c44b46", "Chlorosis & Stunting") },
+        { id: 'tom_yv_03', crop: 'Tomato', disease: 'Yellow Leaf Curl Virus', url: '/samples/dataset/tomato/tomato_yellow_leaf_curl_virus_03.jpg', stage: i18n.t("auto_te.severe_cupping_b4e4d06ce7", "Severe Cupping") }
       ]);
     }
     // Default Tomato: Early Blight
     return makeStages([
-      { id: 'tom_eb_01', crop: 'Tomato', disease: 'Early Blight', url: '/samples/dataset/tomato/tomato_early_blight_01.jpg', stage: isTe ? 'ప్రారంభ దశ (Target Rings)' : 'Early Target Spots' },
-      { id: 'tom_eb_02', crop: 'Tomato', disease: 'Early Blight', url: '/samples/dataset/tomato/tomato_early_blight_02.jpg', stage: isTe ? 'మధ్యస్థ దశ (Concentric Lesions)' : 'Concentric Lesions' },
-      { id: 'tom_eb_03', crop: 'Tomato', disease: 'Early Blight', url: '/samples/dataset/tomato/tomato_early_blight_03.jpg', stage: isTe ? 'తీవ్ర దశ (Extensive Defoliation)' : 'Extensive Defoliation' }
+      { id: 'tom_eb_01', crop: 'Tomato', disease: 'Early Blight', url: '/samples/dataset/tomato/tomato_early_blight_01.jpg', stage: i18n.t("auto_te.early_target_spots_585626d66e", "Early Target Spots") },
+      { id: 'tom_eb_02', crop: 'Tomato', disease: 'Early Blight', url: '/samples/dataset/tomato/tomato_early_blight_02.jpg', stage: i18n.t("auto_te.concentric_lesions_fb80afea63", "Concentric Lesions") },
+      { id: 'tom_eb_03', crop: 'Tomato', disease: 'Early Blight', url: '/samples/dataset/tomato/tomato_early_blight_03.jpg', stage: i18n.t("auto_te.extensive_defoliation_224a347c79", "Extensive Defoliation") }
     ]);
   }
 
@@ -162,30 +163,30 @@ const getBaselineICARReferences = (crop, disease, lang = 'en') => {
   if (cLow.includes('chilli') || cLow.includes('chili') || cLow.includes('pepper') || cLow.includes('మిరప') || cLow.includes('mirchi') || cLow.includes('capsicum')) {
     if (dLow.includes('curl') || dLow.includes('ముడుత') || dLow.includes('వైరస్') || dLow.includes('virus')) {
       return makeStages([
-        { id: 'chi_lcv_01', crop: 'Chilli', disease: 'Leaf Curl Virus', url: '/samples/dataset/chilli/chilli_leaf_curl_virus_01.jpg', stage: isTe ? 'ప్రారంభ దశ (Upward Leaf Curling)' : 'Upward Leaf Curling' },
-        { id: 'chi_lcv_02', crop: 'Chilli', disease: 'Leaf Curl Virus', url: '/samples/dataset/chilli/chilli_leaf_curl_virus_02.jpg', stage: isTe ? 'మధ్యస్థ దశ (Stunting & Vein Clearing)' : 'Stunting & Vein Clearing' },
-        { id: 'chi_lcv_03', crop: 'Chilli', disease: 'Leaf Curl Virus', url: '/samples/dataset/chilli/chilli_leaf_curl_virus_03.jpg', stage: isTe ? 'తీవ్ర దశ (Severe Foliar Distortion)' : 'Severe Foliar Distortion' }
+        { id: 'chi_lcv_01', crop: 'Chilli', disease: 'Leaf Curl Virus', url: '/samples/dataset/chilli/chilli_leaf_curl_virus_01.jpg', stage: i18n.t("auto_te.upward_leaf_curling_667497398b", "Upward Leaf Curling") },
+        { id: 'chi_lcv_02', crop: 'Chilli', disease: 'Leaf Curl Virus', url: '/samples/dataset/chilli/chilli_leaf_curl_virus_02.jpg', stage: i18n.t("auto_te.stunting_vein_clearing_dc6370b814", "Stunting & Vein Clearing") },
+        { id: 'chi_lcv_03', crop: 'Chilli', disease: 'Leaf Curl Virus', url: '/samples/dataset/chilli/chilli_leaf_curl_virus_03.jpg', stage: i18n.t("auto_te.severe_foliar_distortion_1471cab7b2", "Severe Foliar Distortion") }
       ]);
     }
     if (dLow.includes('anthracnose') || dLow.includes('కొమ్మ ఎండు') || dLow.includes('కాయ కుళ్లు') || dLow.includes('dieback')) {
       return makeStages([
-        { id: 'chi_ant_01', crop: 'Chilli', disease: 'Anthracnose Dieback', url: '/samples/dataset/chilli/chilli_anthracnose___dieback_01.jpg', stage: isTe ? 'ప్రారంభ దశ (Tip Dieback)' : 'Tip Dieback' },
-        { id: 'chi_ant_02', crop: 'Chilli', disease: 'Anthracnose Dieback', url: '/samples/dataset/chilli/chilli_anthracnose___dieback_02.jpg', stage: isTe ? 'మధ్యస్థ దశ (Circular Sunken Spots)' : 'Sunken Lesions' },
-        { id: 'chi_ant_03', crop: 'Chilli', disease: 'Anthracnose Dieback', url: '/samples/dataset/chilli/chilli_anthracnose___dieback_03.jpg', stage: isTe ? 'తీవ్ర దశ (Complete Twig Blight)' : 'Twig Blight' }
+        { id: 'chi_ant_01', crop: 'Chilli', disease: 'Anthracnose Dieback', url: '/samples/dataset/chilli/chilli_anthracnose___dieback_01.jpg', stage: i18n.t("auto_te.tip_dieback_49b02c9c64", "Tip Dieback") },
+        { id: 'chi_ant_02', crop: 'Chilli', disease: 'Anthracnose Dieback', url: '/samples/dataset/chilli/chilli_anthracnose___dieback_02.jpg', stage: i18n.t("auto_te.sunken_lesions_0b0f8cd8b1", "Sunken Lesions") },
+        { id: 'chi_ant_03', crop: 'Chilli', disease: 'Anthracnose Dieback', url: '/samples/dataset/chilli/chilli_anthracnose___dieback_03.jpg', stage: i18n.t("auto_te.twig_blight_064bff208b", "Twig Blight") }
       ]);
     }
     if (dLow.includes('cercospora') || dLow.includes('spot') || dLow.includes('మచ్చ')) {
       return makeStages([
-        { id: 'chi_cls_01', crop: 'Chilli', disease: 'Cercospora Leaf Spot', url: '/samples/dataset/chilli/chilli_cercospora_leaf_spot_01.jpg', stage: isTe ? 'ప్రారంభ దశ (White Center Spot)' : 'White Center Spot' },
-        { id: 'chi_cls_02', crop: 'Chilli', disease: 'Cercospora Leaf Spot', url: '/samples/dataset/chilli/chilli_cercospora_leaf_spot_02.jpg', stage: isTe ? 'మధ్యస్థ దశ (Expanding Dark Margin)' : 'Expanding Dark Margin' },
-        { id: 'chi_cls_03', crop: 'Chilli', disease: 'Cercospora Leaf Spot', url: '/samples/dataset/chilli/chilli_cercospora_leaf_spot_03.jpg', stage: isTe ? 'తీవ్ర దశ (Extensive Defoliation)' : 'Extensive Defoliation' }
+        { id: 'chi_cls_01', crop: 'Chilli', disease: 'Cercospora Leaf Spot', url: '/samples/dataset/chilli/chilli_cercospora_leaf_spot_01.jpg', stage: i18n.t("auto_te.white_center_spot_d55657c346", "White Center Spot") },
+        { id: 'chi_cls_02', crop: 'Chilli', disease: 'Cercospora Leaf Spot', url: '/samples/dataset/chilli/chilli_cercospora_leaf_spot_02.jpg', stage: i18n.t("auto_te.expanding_dark_margin_cc4ccbfe36", "Expanding Dark Margin") },
+        { id: 'chi_cls_03', crop: 'Chilli', disease: 'Cercospora Leaf Spot', url: '/samples/dataset/chilli/chilli_cercospora_leaf_spot_03.jpg', stage: i18n.t("auto_te.extensive_defoliation_224a347c79", "Extensive Defoliation") }
       ]);
     }
     // Default Chilli: Bacterial Leaf Spot
     return makeStages([
-      { id: 'chi_bs_01', crop: 'Chilli', disease: 'Bacterial Leaf Spot', url: '/samples/dataset/chilli/chilli_bacterial_leaf_spot_01.jpg', stage: isTe ? 'ప్రారంభ దశ (Dark Specks)' : 'Early Dark Specks' },
-      { id: 'chi_bs_02', crop: 'Chilli', disease: 'Bacterial Leaf Spot', url: '/samples/dataset/chilli/chilli_bacterial_leaf_spot_02.jpg', stage: isTe ? 'మధ్యస్థ దశ (Spreading Spots)' : 'Spreading Spots' },
-      { id: 'chi_bs_03', crop: 'Chilli', disease: 'Bacterial Leaf Spot', url: '/samples/dataset/chilli/chilli_bacterial_leaf_spot_03.jpg', stage: isTe ? 'తీవ్ర దశ (Leaf Drop & Scorching)' : 'Leaf Drop & Scorching' }
+      { id: 'chi_bs_01', crop: 'Chilli', disease: 'Bacterial Leaf Spot', url: '/samples/dataset/chilli/chilli_bacterial_leaf_spot_01.jpg', stage: i18n.t("auto_te.early_dark_specks_b95a6ccf7a", "Early Dark Specks") },
+      { id: 'chi_bs_02', crop: 'Chilli', disease: 'Bacterial Leaf Spot', url: '/samples/dataset/chilli/chilli_bacterial_leaf_spot_02.jpg', stage: i18n.t("auto_te.spreading_spots_771eaa3d71", "Spreading Spots") },
+      { id: 'chi_bs_03', crop: 'Chilli', disease: 'Bacterial Leaf Spot', url: '/samples/dataset/chilli/chilli_bacterial_leaf_spot_03.jpg', stage: i18n.t("auto_te.leaf_drop_scorching_e6ef042f8c", "Leaf Drop & Scorching") }
     ]);
   }
 
@@ -193,66 +194,66 @@ const getBaselineICARReferences = (crop, disease, lang = 'en') => {
   if (cLow.includes('rice') || cLow.includes('paddy') || cLow.includes('వరి') || cLow.includes('चावल') || cLow.includes('धान')) {
     if (dLow.includes('blast') || dLow.includes('అగ్గి') || dLow.includes('బ్లాస్ట్')) {
       return makeStages([
-        { id: 'rice_bl_01', crop: 'Rice', disease: 'Leaf Blast', url: '/samples/dataset/rice/rice_leaf_blast_01.jpg', stage: isTe ? 'ప్రారంభ దశ (Spindle Lesions)' : 'Spindle Lesions' },
-        { id: 'rice_bl_02', crop: 'Rice', disease: 'Leaf Blast', url: '/samples/dataset/rice/rice_leaf_blast_02.jpg', stage: isTe ? 'మధ్యస్థ దశ (Enlarging Gray Center)' : 'Enlarging Gray Center' },
-        { id: 'rice_bl_03', crop: 'Rice', disease: 'Leaf Blast', url: '/samples/dataset/rice/rice_leaf_blast_03.jpg', stage: isTe ? 'తీవ్ర దశ (Severe Foliar Blast)' : 'Severe Foliar Blast' }
+        { id: 'rice_bl_01', crop: 'Rice', disease: 'Leaf Blast', url: '/samples/dataset/rice/rice_leaf_blast_01.jpg', stage: i18n.t("auto_te.spindle_lesions_2f5f831fae", "Spindle Lesions") },
+        { id: 'rice_bl_02', crop: 'Rice', disease: 'Leaf Blast', url: '/samples/dataset/rice/rice_leaf_blast_02.jpg', stage: i18n.t("auto_te.enlarging_gray_center_dcbf2abba5", "Enlarging Gray Center") },
+        { id: 'rice_bl_03', crop: 'Rice', disease: 'Leaf Blast', url: '/samples/dataset/rice/rice_leaf_blast_03.jpg', stage: i18n.t("auto_te.severe_foliar_blast_38b861d984", "Severe Foliar Blast") }
       ]);
     }
     return makeStages([
-      { id: 'rice_blb_01', crop: 'Rice', disease: 'Bacterial Leaf Blight', url: '/samples/dataset/rice/rice_bacterial_leaf_blight_01.jpg', stage: isTe ? 'ప్రారంభ దశ (Wavy Yellow Margins)' : 'Wavy Yellow Margins' },
-      { id: 'rice_blb_02', crop: 'Rice', disease: 'Bacterial Leaf Blight', url: '/samples/dataset/rice/rice_bacterial_leaf_blight_02.jpg', stage: isTe ? 'మధ్యస్థ దశ (Wilting Leaf Blades)' : 'Wilting Blades' },
-      { id: 'rice_blb_03', crop: 'Rice', disease: 'Bacterial Leaf Blight', url: '/samples/dataset/rice/rice_bacterial_leaf_blight_03.jpg', stage: isTe ? 'తీవ్ర దశ (Bleached Straw Dryness)' : 'Bleached Foliage' }
+      { id: 'rice_blb_01', crop: 'Rice', disease: 'Bacterial Leaf Blight', url: '/samples/dataset/rice/rice_bacterial_leaf_blight_01.jpg', stage: i18n.t("auto_te.wavy_yellow_margins_91ce2e1027", "Wavy Yellow Margins") },
+      { id: 'rice_blb_02', crop: 'Rice', disease: 'Bacterial Leaf Blight', url: '/samples/dataset/rice/rice_bacterial_leaf_blight_02.jpg', stage: i18n.t("auto_te.wilting_blades_f90b9b02c0", "Wilting Blades") },
+      { id: 'rice_blb_03', crop: 'Rice', disease: 'Bacterial Leaf Blight', url: '/samples/dataset/rice/rice_bacterial_leaf_blight_03.jpg', stage: i18n.t("auto_te.bleached_foliage_4487ce2967", "Bleached Foliage") }
     ]);
   }
 
   // 5. COTTON
   if (cLow.includes('cotton') || cLow.includes('పత్తి') || cLow.includes('कपास')) {
     return makeStages([
-      { id: 'cot_bb_01', crop: 'Cotton', disease: 'Bacterial Blight', url: '/samples/dataset/cotton/cotton_bacterial_blight___angular_leaf_spot_01.jpg', stage: isTe ? 'ప్రారంభ దశ (Angular Water Spots)' : 'Angular Water Spots' },
-      { id: 'cot_bb_02', crop: 'Cotton', disease: 'Bacterial Blight', url: '/samples/dataset/cotton/cotton_bacterial_blight___angular_leaf_spot_02.jpg', stage: isTe ? 'మధ్యస్థ దశ (Vein Blight & Reddening)' : 'Vein Blight' },
-      { id: 'cot_bb_03', crop: 'Cotton', disease: 'Bacterial Blight', url: '/samples/dataset/cotton/cotton_bacterial_blight___angular_leaf_spot_03.jpg', stage: isTe ? 'తీవ్ర దశ (Severe Boll Rot & Drop)' : 'Severe Defoliation' }
+      { id: 'cot_bb_01', crop: 'Cotton', disease: 'Bacterial Blight', url: '/samples/dataset/cotton/cotton_bacterial_blight___angular_leaf_spot_01.jpg', stage: i18n.t("auto_te.angular_water_spots_05f48ba2ae", "Angular Water Spots") },
+      { id: 'cot_bb_02', crop: 'Cotton', disease: 'Bacterial Blight', url: '/samples/dataset/cotton/cotton_bacterial_blight___angular_leaf_spot_02.jpg', stage: i18n.t("auto_te.vein_blight_5186c6fb4c", "Vein Blight") },
+      { id: 'cot_bb_03', crop: 'Cotton', disease: 'Bacterial Blight', url: '/samples/dataset/cotton/cotton_bacterial_blight___angular_leaf_spot_03.jpg', stage: i18n.t("auto_te.severe_defoliation_f63744b928", "Severe Defoliation") }
     ]);
   }
 
   // 6. POTATO
   if (cLow.includes('potato') || cLow.includes('బంగాళాదుంప') || cLow.includes('आलू')) {
     return makeStages([
-      { id: 'pot_eb_01', crop: 'Potato', disease: 'Early Blight', url: '/samples/dataset/potato/potato_early_blight_01.jpg', stage: isTe ? 'ప్రారంభ దశ (Brown Spots)' : 'Early Spots' },
-      { id: 'pot_eb_02', crop: 'Potato', disease: 'Early Blight', url: '/samples/dataset/potato/potato_early_blight_02.jpg', stage: isTe ? 'మధ్యస్థ దశ (Target Rings)' : 'Target Rings' },
-      { id: 'pot_eb_03', crop: 'Potato', disease: 'Early Blight', url: '/samples/dataset/potato/potato_early_blight_03.jpg', stage: isTe ? 'తీవ్ర దశ (Leaf Necrosis)' : 'Leaf Necrosis' }
+      { id: 'pot_eb_01', crop: 'Potato', disease: 'Early Blight', url: '/samples/dataset/potato/potato_early_blight_01.jpg', stage: i18n.t("auto_te.early_spots_c69a869fd3", "Early Spots") },
+      { id: 'pot_eb_02', crop: 'Potato', disease: 'Early Blight', url: '/samples/dataset/potato/potato_early_blight_02.jpg', stage: i18n.t("auto_te.target_rings_56f0d05d38", "Target Rings") },
+      { id: 'pot_eb_03', crop: 'Potato', disease: 'Early Blight', url: '/samples/dataset/potato/potato_early_blight_03.jpg', stage: i18n.t("auto_te.leaf_necrosis_be12465659", "Leaf Necrosis") }
     ]);
   }
 
   // 7. WHEAT
   if (cLow.includes('wheat') || cLow.includes('గోధుమ') || cLow.includes('गेहूं')) {
     return makeStages([
-      { id: 'wht_01', crop: 'Wheat', disease: 'Armyworm Damage', url: '/samples/dataset/wheat/wheat_armyworm_leaf_damage_01.jpg', stage: isTe ? 'ప్రారంభ దశ' : 'Early Feeding' },
-      { id: 'wht_02', crop: 'Wheat', disease: 'Armyworm Damage', url: '/samples/dataset/wheat/wheat_armyworm_leaf_damage_02.jpg', stage: isTe ? 'మధ్యస్థ దశ' : 'Moderate Defoliation' },
-      { id: 'wht_03', crop: 'Wheat', disease: 'Armyworm Damage', url: '/samples/dataset/wheat/wheat_armyworm_leaf_damage_03.jpg', stage: isTe ? 'తీవ్ర దశ' : 'Severe Chewing Damage' }
+      { id: 'wht_01', crop: 'Wheat', disease: 'Armyworm Damage', url: '/samples/dataset/wheat/wheat_armyworm_leaf_damage_01.jpg', stage: i18n.t("auto_te.early_feeding_3bfd04ed9d", "Early Feeding") },
+      { id: 'wht_02', crop: 'Wheat', disease: 'Armyworm Damage', url: '/samples/dataset/wheat/wheat_armyworm_leaf_damage_02.jpg', stage: i18n.t("auto_te.moderate_defoliation_4da5f81f0b", "Moderate Defoliation") },
+      { id: 'wht_03', crop: 'Wheat', disease: 'Armyworm Damage', url: '/samples/dataset/wheat/wheat_armyworm_leaf_damage_03.jpg', stage: i18n.t("auto_te.severe_chewing_damage_c2d2c8937c", "Severe Chewing Damage") }
     ]);
   }
 
   // 8. SUGARCANE
   if (cLow.includes('sugarcane') || cLow.includes('చెరకు') || cLow.includes('गन्ना')) {
     return makeStages([
-      { id: 'sc_01', crop: 'Sugarcane', disease: 'Sugarcane Rust', url: '/samples/dataset/sugarcane/sugarcane_sugarcane_rust_01.jpg', stage: isTe ? 'ప్రారంభ దశ' : 'Early Pustules' },
-      { id: 'sc_02', crop: 'Sugarcane', disease: 'Sugarcane Rust', url: '/samples/dataset/sugarcane/sugarcane_sugarcane_rust_02.jpg', stage: isTe ? 'మధ్యస్థ దశ' : 'Developing Rust' },
-      { id: 'sc_03', crop: 'Sugarcane', disease: 'Sugarcane Rust', url: '/samples/dataset/sugarcane/sugarcane_sugarcane_rust_03.jpg', stage: isTe ? 'తీవ్ర దశ' : 'Severe Foliar Rust' }
+      { id: 'sc_01', crop: 'Sugarcane', disease: 'Sugarcane Rust', url: '/samples/dataset/sugarcane/sugarcane_sugarcane_rust_01.jpg', stage: i18n.t("auto_te.early_pustules_34bb31e270", "Early Pustules") },
+      { id: 'sc_02', crop: 'Sugarcane', disease: 'Sugarcane Rust', url: '/samples/dataset/sugarcane/sugarcane_sugarcane_rust_02.jpg', stage: i18n.t("auto_te.developing_rust_c2c686e54e", "Developing Rust") },
+      { id: 'sc_03', crop: 'Sugarcane', disease: 'Sugarcane Rust', url: '/samples/dataset/sugarcane/sugarcane_sugarcane_rust_03.jpg', stage: i18n.t("auto_te.severe_foliar_rust_4aeaa8ecc8", "Severe Foliar Rust") }
     ]);
   }
 
   // Universal Fallback (Authentic ICAR specimen trio)
   if (cLow.includes('chilli') || cLow.includes('pepper') || cLow.includes('మిరప') || cLow.includes('capsicum')) {
     return makeStages([
-      { id: 'chi_fb_01', crop: 'Chilli', disease: 'Leaf Curl Virus', url: '/samples/dataset/chilli/chilli_leaf_curl_virus_01.jpg', stage: isTe ? 'ప్రారంభ దశ (Early Stage)' : 'Early Stage' },
-      { id: 'chi_fb_02', crop: 'Chilli', disease: 'Healthy Foliage', url: '/samples/dataset/chilli/chilli_healthy_foliage_01.jpg', stage: isTe ? 'ఆరోగ్యకరమైన పెరుగుదల' : 'Healthy Growth' },
-      { id: 'chi_fb_03', crop: 'Chilli', disease: 'Bacterial Leaf Spot', url: '/samples/dataset/chilli/chilli_bacterial_leaf_spot_01.jpg', stage: isTe ? 'మచ్చల వ్యాప్తి' : 'Developing Spots' }
+      { id: 'chi_fb_01', crop: 'Chilli', disease: 'Leaf Curl Virus', url: '/samples/dataset/chilli/chilli_leaf_curl_virus_01.jpg', stage: i18n.t("auto_te.early_stage_ff1d710b71", "Early Stage") },
+      { id: 'chi_fb_02', crop: 'Chilli', disease: 'Healthy Foliage', url: '/samples/dataset/chilli/chilli_healthy_foliage_01.jpg', stage: i18n.t("auto_te.healthy_growth_0141467b2e", "Healthy Growth") },
+      { id: 'chi_fb_03', crop: 'Chilli', disease: 'Bacterial Leaf Spot', url: '/samples/dataset/chilli/chilli_bacterial_leaf_spot_01.jpg', stage: i18n.t("auto_te.developing_spots_c987f57475", "Developing Spots") }
     ]);
   }
   return makeStages([
-    { id: 'gen_01', crop: crop || 'Chilli', disease: disease || 'Healthy Growth', url: '/samples/dataset/chilli/chilli_healthy_foliage_01.jpg', stage: isTe ? 'ప్రారంభ దశ' : 'Early Stage' },
-    { id: 'gen_02', crop: crop || 'Chilli', disease: disease || 'Pathology Match', url: '/samples/dataset/chilli/chilli_leaf_curl_virus_01.jpg', stage: isTe ? 'మధ్యస్థ దశ' : 'Mid Stage' },
-    { id: 'gen_03', crop: crop || 'Tomato', disease: disease || 'Target Spot', url: '/samples/dataset/tomato/tomato_early_blight_01.jpg', stage: isTe ? 'తీవ్ర దశ' : 'Advanced Stage' }
+    { id: 'gen_01', crop: crop || 'Chilli', disease: disease || 'Healthy Growth', url: '/samples/dataset/chilli/chilli_healthy_foliage_01.jpg', stage: i18n.t("auto_te.early_stage_ff1d710b71", "Early Stage") },
+    { id: 'gen_02', crop: crop || 'Chilli', disease: disease || 'Pathology Match', url: '/samples/dataset/chilli/chilli_leaf_curl_virus_01.jpg', stage: i18n.t("auto_te.mid_stage_c191ba7050", "Mid Stage") },
+    { id: 'gen_03', crop: crop || 'Tomato', disease: disease || 'Target Spot', url: '/samples/dataset/tomato/tomato_early_blight_01.jpg', stage: i18n.t("auto_te.advanced_stage_54a0b82be5", "Advanced Stage") }
   ]);
 };
 

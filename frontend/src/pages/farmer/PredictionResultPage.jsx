@@ -445,7 +445,7 @@ const PredictionResultPage = () => {
                 }`}
               leftIcon={speakingId === 'pred_summary' ? <VolumeX className="w-4 h-4 text-white" /> : <Volume2 className="w-4 h-4 text-emerald-500" />}
             >
-              {speakingId === 'pred_summary' ? (i18n.language === 'te' ? 'వాయిస్ ఆపండి' : i18n.language === 'hi' ? 'आवाज रोकें' : 'Stop Voice') : (i18n.language === 'te' ? 'సారాంశం వినండి' : i18n.language === 'hi' ? 'सारांश सुनें' : 'Listen Voice')}
+              {speakingId === 'pred_summary' ? t('scan_hub.stop_voice', 'Stop Voice') : t('scan_hub.listen_voice', 'Listen Voice')}
             </Button>
           )}
 

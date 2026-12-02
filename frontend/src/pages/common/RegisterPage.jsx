@@ -89,21 +89,21 @@ const RegisterPage = () => {
     setErrorMsg('');
     const trimmedName = name.trim();
     if (!trimmedName || !password || !confirmPassword || !village) {
-      const msg = isTe ? 'దయచేసి పేరు, పాస్‌వర్డ్ మరియు గ్రామం వివరాలను నమోదు చేయండి.' : 'Please enter your name, password and village.';
+      const msg = t("auto_te.please_enter_your_name_pas_3785a2db49", "Please enter your name, password and village.");
       setErrorMsg(msg);
       toast.error('Validation Error', msg);
       return false;
     }
 
     if (password.length < 4) {
-      const msg = isTe ? 'పాస్‌వర్డ్ కనీసం 4 అక్షరాలు లేదా అంకెలు ఉండాలి.' : 'Password must be at least 4 characters long.';
+      const msg = t("auto_te.password_must_be_at_least__c8681a1ea4", "Password must be at least 4 characters long.");
       setErrorMsg(msg);
       toast.error('Validation Error', msg);
       return false;
     }
 
     if (password !== confirmPassword) {
-      const msg = isTe ? 'పాస్‌వర్డ్‌లు సరిపోలలేదు. దయచేసి సరిచూసుకోండి.' : 'Passwords do not match. Please re-enter.';
+      const msg = t("auto_te.passwords_do_not_match_ple_ad588853e1", "Passwords do not match. Please re-enter.");
       setErrorMsg(msg);
       toast.error('Validation Error', msg);
       return false;
@@ -131,7 +131,7 @@ const RegisterPage = () => {
       navigate(role === 'equipment_provider' ? '/provider/dashboard' : '/dashboard');
     } catch (err) {
       console.error('Google sign-up error:', err);
-      const msg = err.response?.data?.detail || err.message || (isTe ? 'Google సైన్-అప్ విఫలమైంది.' : 'Google sign-up failed.');
+      const msg = err.response?.data?.detail || err.message || (t("auto_te.google_sign_up_failed_320ffea52f", "Google sign-up failed."));
       toast.error('Google Sign-Up', msg);
     } finally {
       setGoogleLoading(false);
@@ -151,14 +151,14 @@ const RegisterPage = () => {
 
     // Role-specific step 2 validation
     if (role === 'farmer' && selectedCrops.length === 0) {
-      const msg = isTe ? 'దయచేసి కనీసం 1 పంటను ఎంచుకోండి.' : 'Please select at least 1 crop.';
+      const msg = t("auto_te.please_select_at_least_1_c_6d09edac7d", "Please select at least 1 crop.");
       setErrorMsg(msg);
       toast.warning('Crop Selection Required', msg);
       return;
     }
 
     if (role === 'equipment_provider' && equipmentTypes.length === 0) {
-      const msg = isTe ? 'దయచేసి కనీసం 1 యంత్రాల కేటగిరీని ఎంచుకోండి.' : 'Please select at least 1 machinery category.';
+      const msg = t("auto_te.please_select_at_least_1_m_290af0d022", "Please select at least 1 machinery category.");
       setErrorMsg(msg);
       toast.warning('Equipment Category Required', msg);
       return;
@@ -208,8 +208,8 @@ const RegisterPage = () => {
       toast.success(
         t('auth.register.success_title', 'Account Created!'),
         role === 'equipment_provider'
-          ? (isTe ? 'యంత్రాల ప్రదాత పోర్టల్‌కి స్వాగతం!' : 'Welcome to the Equipment Provider Hub!')
-          : (isTe ? 'అగ్రిషీల్డ్ రైతు వేదికకు స్వాగతం!' : 'Welcome to AgriShield AI!')
+          ? (t("auto_te.welcome_to_the_equipment_p_9072531256", "Welcome to the Equipment Provider Hub!"))
+          : (t("auto_te.welcome_to_agrishield_ai_269a058e68", "Welcome to AgriShield AI!"))
       );
 
       if (role === 'equipment_provider') {
@@ -222,7 +222,7 @@ const RegisterPage = () => {
       const raw = err.response?.data?.detail;
       const detail = Array.isArray(raw)
         ? raw.map(e => e.msg || JSON.stringify(e)).join(', ')
-        : (typeof raw === 'string' ? raw : (isTe ? 'ఖాతా నమోదు విఫలమైంది. దయచేసి వివరాలను సరిచూసుకోండి.' : 'Failed to create account. Please check your information.'));
+        : (typeof raw === 'string' ? raw : (t("auto_te.failed_to_create_account_p_c03d1afcd8", "Failed to create account. Please check your information.")));
       setErrorMsg(detail);
       toast.error('Registration Failed', detail);
     } finally {
@@ -276,7 +276,7 @@ const RegisterPage = () => {
                   AgriShield <span className="text-emerald-400">AI</span>
                 </span>
                 <span className="text-[10px] font-bold text-emerald-300/80 block -mt-0.5">
-                  {isTe ? 'రైతు నమోదు వేదిక' : 'Farmer Registration'}
+                  {t("auto_te.farmer_registration_3a89dc3eb6", "Farmer Registration")}
                 </span>
               </div>
             </Link>
@@ -290,13 +290,13 @@ const RegisterPage = () => {
           <div className="mt-2 mb-4">
             <h1 className="text-2xl sm:text-3xl font-black text-white tracking-tight drop-shadow-sm">
               {step === 1 
-                ? (isTe ? 'కొత్త ఖాతా తెరవండి' : 'Create Account') 
-                : (role === 'farmer' ? (isTe ? 'మీ 8 పంటల ఎంపిక' : 'Your 8 AI Crops') : (isTe ? 'యంత్రాల వివరాలు' : 'Machinery Fleet Setup'))}
+                ? (t("auto_te.create_account_739405e73c", "Create Account")) 
+                : (role === 'farmer' ? (t("auto_te.your_8_ai_crops_321c509c37", "Your 8 AI Crops")) : (t("auto_te.machinery_fleet_setup_88a2b31d73", "Machinery Fleet Setup")))}
             </h1>
             <p className="text-xs font-semibold text-slate-300 mt-1">
-              {isTe ? 'ఇప్పటికే ఖాతా ఉందా?' : 'Already have an account?'}{' '}
+              {t("auto_te.already_have_an_account_21bdc5689c", "Already have an account?")}{' '}
               <Link to="/login" className="font-black text-emerald-400 hover:text-emerald-300 underline underline-offset-2">
-                {isTe ? 'లాగిన్ అవ్వండి (Sign In)' : 'Sign In'}
+                {t("auto_te.sign_in_f2fdea440d", "Sign In")}
               </Link>
             </p>
           </div>
@@ -314,7 +314,7 @@ const RegisterPage = () => {
                 }`}
               >
                 <Sprout className={`w-4 h-4 ${role === 'farmer' ? 'text-white' : 'text-slate-400'}`} />
-                <span>{isTe ? 'రైతు (Farmer)' : 'Farmer'}</span>
+                <span>{t("auto_te.farmer_8bf7aa45ee", "Farmer")}</span>
               </button>
 
               <button
@@ -327,7 +327,7 @@ const RegisterPage = () => {
                 }`}
               >
                 <Truck className={`w-4 h-4 ${role === 'equipment_provider' ? 'text-white' : 'text-slate-400'}`} />
-                <span>{isTe ? 'యంత్రాల ప్రదాత' : 'Equipment Provider'}</span>
+                <span>{t("auto_te.equipment_provider_2777bb7427", "Equipment Provider")}</span>
               </button>
             </div>
           )}
@@ -357,7 +357,7 @@ const RegisterPage = () => {
               {/* Name */}
               <div className="space-y-1">
                 <label className="block text-xs font-extrabold text-white tracking-wide drop-shadow-sm">
-                  {role === 'equipment_provider' ? (isTe ? 'ప్రదాత / ఏజెన్సీ పేరు' : 'Provider / Business Name') : (isTe ? 'రైతు పూర్తి పేరు' : 'Full Name')}
+                  {role === 'equipment_provider' ? (t("auto_te.provider_business_name_4ff8189022", "Provider / Business Name")) : (t("auto_te.full_name_6300580296", "Full Name"))}
                 </label>
                 <div className="relative">
                   <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-emerald-600">
@@ -368,7 +368,7 @@ const RegisterPage = () => {
                     required
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    placeholder={role === 'equipment_provider' ? 'e.g. Balaji Agro Machinery Hub' : (isTe ? 'ఉదా: రమేష్ రెడ్డి' : 'e.g. Ramesh Reddy')}
+                    placeholder={role === 'equipment_provider' ? 'e.g. Balaji Agro Machinery Hub' : (t("auto_te.e_g_ramesh_reddy_1784c26c6a", "e.g. Ramesh Reddy"))}
                     className="w-full pl-10 pr-3.5 py-3 rounded-2xl bg-white text-slate-950 font-bold text-sm placeholder-slate-400 border-2 border-white/50 focus:border-emerald-400 focus:ring-4 focus:ring-emerald-500/30 shadow-md transition-all outline-none"
                   />
                 </div>
@@ -377,7 +377,7 @@ const RegisterPage = () => {
               {/* Username (Replaced Mobile Number with Username) */}
               <div className="space-y-1">
                 <label className="block text-xs font-extrabold text-white tracking-wide drop-shadow-sm">
-                  {isTe ? 'యూజర్‌నేమ్ (Username)' : 'Username'}
+                  {t("auto_te.username_f6039d44b2", "Username")}
                 </label>
                 <div className="relative">
                   <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-emerald-600">
@@ -387,7 +387,7 @@ const RegisterPage = () => {
                     type="text"
                     value={emailInput}
                     onChange={(e) => setEmailInput(e.target.value)}
-                    placeholder={isTe ? 'ఉదా: farmer1 లేదా మీ యూజర్‌నేమ్' : 'e.g. farmer1 or your username'}
+                    placeholder={t("auto_te.e_g_farmer1_or_your_userna_f6125c8268", "e.g. farmer1 or your username")}
                     className="w-full pl-10 pr-3.5 py-3 rounded-2xl bg-white text-slate-950 font-bold text-sm placeholder-slate-400 border-2 border-white/50 focus:border-emerald-400 focus:ring-4 focus:ring-emerald-500/30 shadow-md transition-all outline-none"
                   />
                 </div>
@@ -397,7 +397,7 @@ const RegisterPage = () => {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1">
                   <label className="block text-xs font-extrabold text-white tracking-wide drop-shadow-sm">
-                    {isTe ? 'పాస్‌వర్డ్' : 'Password'}
+                    {t("auto_te.password_dc647eb65e", "Password")}
                   </label>
                   <div className="relative">
                     <input
@@ -420,7 +420,7 @@ const RegisterPage = () => {
 
                 <div className="space-y-1">
                   <label className="block text-xs font-extrabold text-white tracking-wide drop-shadow-sm">
-                    {isTe ? 'పాస్‌వర్డ్ సరిచూడండి' : 'Confirm Password'}
+                    {t("auto_te.confirm_password_887f7db126", "Confirm Password")}
                   </label>
                   <div className="relative">
                     <input
@@ -447,7 +447,7 @@ const RegisterPage = () => {
                 <div className="space-y-1">
                   <label className="block text-xs font-extrabold text-white tracking-wide drop-shadow-sm flex items-center gap-1">
                     <MapPin className="w-3.5 h-3.5 text-emerald-400" />
-                    <span>{role === 'equipment_provider' ? (isTe ? 'హబ్ గ్రామం/నగరం' : 'Hub Village/Town') : (isTe ? 'గ్రామం' : 'Village')}</span>
+                    <span>{role === 'equipment_provider' ? (t("auto_te.hub_village_town_21c7763082", "Hub Village/Town")) : (t("auto_te.village_abc63490c8", "Village"))}</span>
                   </label>
                   <input
                     type="text"
@@ -461,7 +461,7 @@ const RegisterPage = () => {
 
                 <div className="space-y-1">
                   <label className="block text-xs font-extrabold text-white tracking-wide drop-shadow-sm">
-                    {isTe ? 'జిల్లా' : 'District'}
+                    {t("auto_te.district_e0bb2f66e5", "District")}
                   </label>
                   <input
                     type="text"
@@ -484,7 +484,7 @@ const RegisterPage = () => {
                       : 'bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 shadow-[0_0_25px_rgba(16,185,129,0.55)] border-emerald-300/40'
                   }`}
                 >
-                  <span>{role === 'farmer' ? (isTe ? 'తదుపరి: పంటల ఎంపిక' : 'Next: Select Crops') : (isTe ? 'తదుపరి: యంత్రాల వివరాలు' : 'Next: Setup Fleet')}</span>
+                  <span>{role === 'farmer' ? (t("auto_te.next_select_crops_52bcfc8dd7", "Next: Select Crops")) : (t("auto_te.next_setup_fleet_9eae1ed19f", "Next: Setup Fleet"))}</span>
                   <ArrowRight className="w-4 h-4" />
                 </Button>
               </div>
@@ -493,7 +493,7 @@ const RegisterPage = () => {
               <div className="relative my-3 flex items-center justify-center">
                 <div className="border-t border-white/20 w-full" />
                 <span className="bg-slate-900/90 px-3 text-[11px] font-black uppercase text-slate-400 tracking-wider">
-                  {isTe ? 'లేదా' : 'OR'}
+                  {t("auto_te.or_1d00e7dce6", "OR")}
                 </span>
                 <div className="border-t border-white/20 w-full" />
               </div>
@@ -513,8 +513,8 @@ const RegisterPage = () => {
                 </svg>
                 <span>
                   {googleLoading 
-                    ? (isTe ? 'Google ద్వారా ఖాతా సృష్టిస్తోంది...' : 'Creating Account with Google...') 
-                    : (isTe ? 'Google తో తక్షణ ఖాతా తెరవండి' : 'Sign up instantly with Google')}
+                    ? (t("auto_te.creating_account_with_goog_97b14a76b4", "Creating Account with Google...")) 
+                    : (t("auto_te.sign_up_instantly_with_goo_7ef0c61e09", "Sign up instantly with Google"))}
                 </span>
               </button>
             </form>
@@ -538,7 +538,7 @@ const RegisterPage = () => {
                 <div className="space-y-3.5">
                   <div>
                     <label className="text-xs font-black text-white">
-                      {isTe ? 'మీరు అద్దెకు అందించే యంత్రాల కేటగిరీలను ఎంచుకోండి' : 'Select Machinery Categories You Provide for Rent'}
+                      {t("auto_te.select_machinery_categorie_240dfb2a5c", "Select Machinery Categories You Provide for Rent")}
                     </label>
                   </div>
 
@@ -573,7 +573,7 @@ const RegisterPage = () => {
                   <div className="p-3 rounded-2xl bg-black/40 border border-white/15">
                     <div className="flex items-center justify-between mb-1">
                       <label className="text-xs font-black text-white">
-                        {isTe ? 'సేవా పరిధి' : 'Service Radius'}
+                        {t("auto_te.service_radius_d162a53cf9", "Service Radius")}
                       </label>
                       <span className="text-xs font-black text-indigo-300">
                         {providerRadiusKm} km
@@ -605,7 +605,7 @@ const RegisterPage = () => {
                   className="px-4 py-3.5 rounded-2xl border border-white/20 text-xs font-bold text-slate-200 hover:bg-white/10 transition-all flex items-center gap-1.5 cursor-pointer"
                 >
                   <ArrowLeft className="w-3.5 h-3.5" />
-                  <span>{isTe ? 'వెనుకకు' : 'Back'}</span>
+                  <span>{t("auto_te.back_0557fa923d", "Back")}</span>
                 </button>
 
                 <Button
@@ -618,8 +618,8 @@ const RegisterPage = () => {
                   }`}
                 >
                   {loading
-                    ? (isTe ? 'నమోదు చేస్తోంది...' : 'Creating Account...')
-                    : (isTe ? 'ఖాతా నమోదు పూర్తి చేయండి' : 'COMPLETE REGISTRATION')}
+                    ? (t("auto_te.creating_account_b0a8eb9f56", "Creating Account..."))
+                    : (t("auto_te.complete_registration_aa4bc3749e", "COMPLETE REGISTRATION"))}
                 </Button>
               </div>
             </form>

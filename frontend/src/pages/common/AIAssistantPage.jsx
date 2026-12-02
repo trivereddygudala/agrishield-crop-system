@@ -283,9 +283,9 @@ const AIAssistantPage = () => {
       pillBg: 'bg-emerald-600 text-white',
       borderAccent: 'border-emerald-500',
       headerIcon: '🌾',
-      title: isTe ? "అగ్రిషీల్డ్ చాట్ అసిస్టెంట్" : "AgriShield Chat Assistant",
-      roleLabel: isTe ? "రైతు మిత్ర & క్రాప్ డాక్టర్" : "Crop Doctor & Smart Advisor",
-      tagline: isTe ? "పంట తెగుళ్ల నివారణ, 16L పంపు మోతాదు, వాతావరణం మరియు మండి ధరలు" : "Crop Disease Prescriptions, 16L Calibrations, Weather Windows & Mandi Rates",
+      title: t("auto_te.agrishield_chat_assistant_f17743687b", "AgriShield Chat Assistant"),
+      roleLabel: t("auto_te.crop_doctor_smart_advisor_11fb4ee39b", "Crop Doctor & Smart Advisor"),
+      tagline: t("auto_te.crop_disease_prescriptions_0219dd75b0", "Crop Disease Prescriptions, 16L Calibrations, Weather Windows & Mandi Rates"),
       welcomeMsg: isTe
         ? `🌾 **నమస్కారం ${user?.name || 'రైతు సోదరులారా'}! నేను మీ అగ్రిషీల్డ్ చాట్ అసిస్టెంట్‌ని.**\n\nపంట తెగుళ్ల గుర్తింపు, 16 లీటర్ల పంపుకి మందు మోతాదు, నేటి వాతావరణంలో మందు కొట్టవచ్చా లేదా, మరియు తాజా మండి మార్కెట్ ధరల గురించి నన్ను అడగండి!`
         : `🌾 **Hello ${user?.name || 'Farmer'}! Welcome to the AgriShield Chat Assistant.**\n\nI can help you diagnose crop diseases, calculate exact 16L knapsack sprayer dilutions, check today's weather spray safety window, and look up real-time Mandi market prices!`,
@@ -337,20 +337,20 @@ const AIAssistantPage = () => {
   // Extensive Portal Commands List (14-16 commands per portal)
   const portalCommands = {
     farmer: [
-      { id: 'f1', cat: 'spray', icon: Leaf, label: isTe ? "🌿 16L పంపు మోతాదు" : "🌿 16L Sprayer Dosage", prompt: isTe ? "16 లీటర్ల స్ప్రే పంపుకు సరైన పురుగుమందు మోతాదు ఎంత?" : "What is the standard 16L knapsack spray pump dosage for my crop?" },
-      { id: 'f2', cat: 'weather', icon: CloudRain, label: isTe ? "🌦️ స్ప్రే చేయవచ్చా?" : "🌦️ Rain / Spray Window", prompt: isTe ? "ఈ రోజు తోటలో మందు పిచికారీ చేయడం సురక్షితమేనా?" : "Is it safe to spray pesticides today based on weather and rain?" },
-      { id: 'f3', cat: 'mandi', icon: Globe, label: isTe ? "💰 మండి మార్కెట్ ధరలు" : "💰 Mandi Market Rates", prompt: isTe ? "ఈ రోజు మార్కెట్ మండిలో పంట ధరలు ఎలా ఉన్నాయి?" : "What are today's wholesale Mandi market prices for major crops in my region?" },
-      { id: 'f4', cat: 'schemes', icon: Building2, label: isTe ? "🏛️ రైతు భరోసా & RBK" : "🏛️ RBK Subsidies & Seeds", prompt: isTe ? "రైతు భరోసా కేంద్రాల్లో (RBK) లభించే సబ్సిడీ విత్తనాలు మరియు ఎరువుల వివరాలు ఏమిటి?" : "Where is the nearest Rythu Bharosa Kendram (RBK) and what subsidized inputs are available?" },
-      { id: 'f5', cat: 'spray', icon: Bug, label: isTe ? "🐛 జీవ నియంత్రణ & ఉచ్చులు" : "🐛 Biological IPM Traps", prompt: "What biological IPM traps, pheromone lures, and neem oil formulations should I use?" },
-      { id: 'f6', cat: 'spray', icon: FlaskConical, label: isTe ? "🧪 లేబుల్ రంగు త్రిభుజం" : "🧪 Toxicity Color Triangle", prompt: "Explain the CIB&RC pesticide label color triangles and safe handling precautions." },
-      { id: 'f7', cat: 'fertilizer', icon: Droplets, label: isTe ? "💧 డ్రిప్ ఎరువుల షెడ్యూల్" : "💧 Drip Fertigation Math", prompt: "How to calculate water requirement and venturi fertigation schedule for my farm?" },
-      { id: 'f8', cat: 'fertilizer', icon: Sun, label: isTe ? "🌾 ఎన్పీకే ఎరువుల మోతాదు" : "🌾 NPK Fertilizer Schedule", prompt: "What is the recommended N-P-K fertilizer schedule and micronutrient dose per acre?" },
-      { id: 'f9', cat: 'soil', icon: Compass, label: isTe ? "🧪 భూసార పరీక్ష ఫలితాలు" : "🧪 Soil Health Card Results", prompt: "How do I interpret my soil test results for pH, organic carbon, and electrical conductivity?" },
-      { id: 'f10', cat: 'organic', icon: Leaf, label: isTe ? "🐄 జీవామృతం తయారీ" : "🐄 Jeevamrutha Recipe", prompt: "How to prepare authentic Jeevamrutha and Neemastra for organic pest management?" },
-      { id: 'f11', cat: 'schemes', icon: FileText, label: isTe ? "📜 కౌలు రైతు CCRC కార్డ్" : "📜 Tenant CCRC Cards", prompt: "How can tenant farmers get CCRC cards for crop loan and e-Crop insurance benefits?" },
-      { id: 'f12', cat: 'helpline', icon: Store, label: isTe ? "🏪 ఎరువుల దుకాణాలు" : "🏪 Nearest Agro Stores", prompt: "Where is the nearest authorized agro-chemical dealer and Rythu Bharosa Kendram?" },
-      { id: 'f13', cat: 'helpline', icon: PhoneCall, label: isTe ? "📞 కిసాన్ కాల్ సెంటర్" : "📞 Kisan Call Center", prompt: "What is the official toll-free Kisan Call Center phone number and emergency working hours?" },
-      { id: 'f14', cat: 'postharvest', icon: CheckCircle2, label: isTe ? "📦 నిల్వ తెగుళ్ల నివారణ" : "📦 Post-Harvest Storage", prompt: "How to prevent grain storage pests, aflatoxin contamination, and moisture spoilage?" }
+      { id: 'f1', cat: 'spray', icon: Leaf, label: t("auto_te.16l_sprayer_dosage_9c3255c00a", "🌿 16L Sprayer Dosage"), prompt: t("auto_te.what_is_the_standard_16l_k_4ee6f7c030", "What is the standard 16L knapsack spray pump dosage for my crop?") },
+      { id: 'f2', cat: 'weather', icon: CloudRain, label: t("auto_te.rain_spray_window_2d5c6bcb3f", "🌦️ Rain / Spray Window"), prompt: t("auto_te.is_it_safe_to_spray_pestic_8515eeb1f7", "Is it safe to spray pesticides today based on weather and rain?") },
+      { id: 'f3', cat: 'mandi', icon: Globe, label: t("auto_te.mandi_market_rates_83032a1188", "💰 Mandi Market Rates"), prompt: t("auto_te.what_are_today_s_wholesale_507c4da9b0", "What are today's wholesale Mandi market prices for major crops in my region?") },
+      { id: 'f4', cat: 'schemes', icon: Building2, label: t("auto_te.rbk_subsidies_seeds_22cc19a957", "🏛️ RBK Subsidies & Seeds"), prompt: t("auto_te.where_is_the_nearest_rythu_e6fd541ef5", "Where is the nearest Rythu Bharosa Kendram (RBK) and what subsidized inputs are available?") },
+      { id: 'f5', cat: 'spray', icon: Bug, label: t("auto_te.biological_ipm_traps_c7c4d75035", "🐛 Biological IPM Traps"), prompt: "What biological IPM traps, pheromone lures, and neem oil formulations should I use?" },
+      { id: 'f6', cat: 'spray', icon: FlaskConical, label: t("auto_te.toxicity_color_triangle_34a8b4406a", "🧪 Toxicity Color Triangle"), prompt: "Explain the CIB&RC pesticide label color triangles and safe handling precautions." },
+      { id: 'f7', cat: 'fertilizer', icon: Droplets, label: t("auto_te.drip_fertigation_math_41f6ca35ee", "💧 Drip Fertigation Math"), prompt: "How to calculate water requirement and venturi fertigation schedule for my farm?" },
+      { id: 'f8', cat: 'fertilizer', icon: Sun, label: t("auto_te.npk_fertilizer_schedule_63fa8c8828", "🌾 NPK Fertilizer Schedule"), prompt: "What is the recommended N-P-K fertilizer schedule and micronutrient dose per acre?" },
+      { id: 'f9', cat: 'soil', icon: Compass, label: t("auto_te.soil_health_card_results_430d8a3c16", "🧪 Soil Health Card Results"), prompt: "How do I interpret my soil test results for pH, organic carbon, and electrical conductivity?" },
+      { id: 'f10', cat: 'organic', icon: Leaf, label: t("auto_te.jeevamrutha_recipe_2bc3b60ed5", "🐄 Jeevamrutha Recipe"), prompt: "How to prepare authentic Jeevamrutha and Neemastra for organic pest management?" },
+      { id: 'f11', cat: 'schemes', icon: FileText, label: t("auto_te.tenant_ccrc_cards_ffa9bed751", "📜 Tenant CCRC Cards"), prompt: "How can tenant farmers get CCRC cards for crop loan and e-Crop insurance benefits?" },
+      { id: 'f12', cat: 'helpline', icon: Store, label: t("auto_te.nearest_agro_stores_8e1d22e959", "🏪 Nearest Agro Stores"), prompt: "Where is the nearest authorized agro-chemical dealer and Rythu Bharosa Kendram?" },
+      { id: 'f13', cat: 'helpline', icon: PhoneCall, label: t("auto_te.kisan_call_center_eb236604f7", "📞 Kisan Call Center"), prompt: "What is the official toll-free Kisan Call Center phone number and emergency working hours?" },
+      { id: 'f14', cat: 'postharvest', icon: CheckCircle2, label: t("auto_te.post_harvest_storage_dff06d44fb", "📦 Post-Harvest Storage"), prompt: "How to prevent grain storage pests, aflatoxin contamination, and moisture spoilage?" }
     ],
     equipment_provider: [
       { id: 'e1', cat: 'diesel', icon: Fuel, label: "⛽ Rotavator Diesel / Acre", prompt: "What is the recommended diesel consumption per acre for a 45HP tractor with a 6-foot rotavator?" },
@@ -1527,43 +1527,43 @@ ${formattedBody}
                       🌱 Active Farm Profile
                     </span>
                     <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300">
-                      {activeFarmerCrop || (isTe ? 'పంట ఎంచుకోండి' : 'Active Farm')}
+                      {activeFarmerCrop || (t("auto_te.active_farm_4e0742b3fe", "Active Farm"))}
                     </span>
                   </div>
                   <div className="text-xs font-bold text-slate-800 dark:text-slate-100">
-                    {activeFarm?.farm_name || user?.farm_name || (isTe ? 'నా వ్యవసాయ క్షేత్రం' : 'My Farm Field')}
+                    {activeFarm?.farm_name || user?.farm_name || (t("auto_te.my_farm_field_5bb8196cd4", "My Farm Field"))}
                   </div>
 
                   {/* Dynamic Crop Selector */}
                   <div>
                     <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 block mb-1">
-                      {isTe ? 'సాగు చేస్తున్న పంట:' : 'Select Cultivated Crop:'}
+                      {t("auto_te.select_cultivated_crop_ff2fc95334", "Select Cultivated Crop:")}
                     </span>
                     <select
                       value={activeFarmerCrop}
                       onChange={(e) => setFarmerSelectedCrop(e.target.value)}
                       className="w-full bg-white dark:bg-[#202126] text-xs font-semibold rounded-xl px-2.5 py-1.5 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 focus:outline-none focus:border-emerald-500"
                     >
-                      <option value="">{isTe ? '-- పంటను ఎంచుకోండి --' : '-- Choose Cultivated Crop --'}</option>
-                      <option value="Paddy / Rice">🌾 {isTe ? 'వరి (Paddy / Rice)' : 'Paddy / Rice'}</option>
-                      <option value="Chilli">🌶️ {isTe ? 'మిరప (Chilli)' : 'Chilli'}</option>
-                      <option value="Cotton">🧶 {isTe ? 'పత్తి (Cotton)' : 'Cotton'}</option>
-                      <option value="Maize">🌽 {isTe ? 'మొక్కజొన్న (Maize / Corn)' : 'Maize / Corn'}</option>
-                      <option value="Groundnut">🥜 {isTe ? 'వేరుశనగ (Groundnut)' : 'Groundnut'}</option>
-                      <option value="Tomato">🍅 {isTe ? 'టమోటా (Tomato)' : 'Tomato'}</option>
-                      <option value="Potato">🥔 {isTe ? 'బంగాళాదుంప (Potato)' : 'Potato'}</option>
-                      <option value="Wheat">🌾 {isTe ? 'గోధుమ (Wheat)' : 'Wheat'}</option>
-                      <option value="Sugarcane">🎋 {isTe ? 'చెరకు (Sugarcane)' : 'Sugarcane'}</option>
-                      <option value="Soybean">🫘 {isTe ? 'సోయాబీన్ (Soybean)' : 'Soybean'}</option>
-                      <option value="Onion">🧅 {isTe ? 'ఉల్లి (Onion)' : 'Onion'}</option>
-                      <option value="Banana">🍌 {isTe ? 'అరటి (Banana)' : 'Banana'}</option>
+                      <option value="">{t("auto_te.choose_cultivated_crop_da2bc4b135", "-- Choose Cultivated Crop --")}</option>
+                      <option value="Paddy / Rice">🌾 {t("auto_te.paddy_rice_deccfa4ca0", "Paddy / Rice")}</option>
+                      <option value="Chilli">🌶️ {t("auto_te.chilli_054e8f52a1", "Chilli")}</option>
+                      <option value="Cotton">🧶 {t("auto_te.cotton_db547a9a5b", "Cotton")}</option>
+                      <option value="Maize">🌽 {t("auto_te.maize_corn_3c4296968f", "Maize / Corn")}</option>
+                      <option value="Groundnut">🥜 {t("auto_te.groundnut_d70d95543b", "Groundnut")}</option>
+                      <option value="Tomato">🍅 {t("auto_te.tomato_77bd79b3dc", "Tomato")}</option>
+                      <option value="Potato">🥔 {t("auto_te.potato_bb8e09a312", "Potato")}</option>
+                      <option value="Wheat">🌾 {t("auto_te.wheat_966d953817", "Wheat")}</option>
+                      <option value="Sugarcane">🎋 {t("auto_te.sugarcane_a943b37838", "Sugarcane")}</option>
+                      <option value="Soybean">🫘 {t("auto_te.soybean_6e1bf5dedd", "Soybean")}</option>
+                      <option value="Onion">🧅 {t("auto_te.onion_8eaa10d1a3", "Onion")}</option>
+                      <option value="Banana">🍌 {t("auto_te.banana_e6f9c34767", "Banana")}</option>
                     </select>
                   </div>
 
                   <div className="text-[11px] text-slate-500 dark:text-slate-400 space-y-0.5 pt-1 border-t border-slate-100 dark:border-slate-800/80">
-                    <div>📍 Location: {activeFarm?.location || activeFarm?.village || user?.district || (isTe ? 'మీ ప్రాంతం' : 'Local Region')}</div>
-                    <div>🌱 Soil Type: {activeFarm?.soil_type || (isTe ? 'సారవంతమైన నేల' : 'Fertile Farm Soil')}</div>
-                    <div>📅 Growth Stage: {activeFarm?.growth_stage || (isTe ? 'ప్రస్తుత పంట దశ' : 'Active Growth Phase')}</div>
+                    <div>📍 Location: {activeFarm?.location || activeFarm?.village || user?.district || (t("auto_te.local_region_1a9656cca5", "Local Region"))}</div>
+                    <div>🌱 Soil Type: {activeFarm?.soil_type || (t("auto_te.fertile_farm_soil_75a7bb19d2", "Fertile Farm Soil"))}</div>
+                    <div>📅 Growth Stage: {activeFarm?.growth_stage || (t("auto_te.active_growth_phase_5adce1cc71", "Active Growth Phase"))}</div>
                   </div>
                 </div>
 

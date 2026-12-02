@@ -343,14 +343,14 @@ const MarketPricesPage = () => {
             <div>
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-700 dark:text-emerald-300">
-                  {isTe ? 'మీ పొలం దిగుబడి' : 'Your Farm Harvest'}
+                  {t("auto_te.your_farm_harvest_618aa47c1b", "Your Farm Harvest")}
                 </span>
                 <span className="text-xs font-bold text-slate-900 dark:text-slate-100">
-                  {harvestStock.unsold_quantity} {harvestStock.unit} {harvestStock.crop_name} {isTe ? 'అమ్మని నిల్వ ఉంది' : 'currently unsold'}
+                  {harvestStock.unsold_quantity} {harvestStock.unit} {harvestStock.crop_name} {t("auto_te.currently_unsold_90dea3f9e7", "currently unsold")}
                 </span>
               </div>
               <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-                {isTe ? 'మార్కెట్ సూచన ధరలను పరిశీలించి అమ్మకాన్ని నమోదు చేయండి.' : 'Review APMC market references and record your realized crop sale.'}
+                {t("auto_te.review_apmc_market_referen_af077be956", "Review APMC market references and record your realized crop sale.")}
               </p>
             </div>
           </div>
@@ -358,7 +358,7 @@ const MarketPricesPage = () => {
             to="/farm?tab=harvest-season&subtab=market"
             className="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs flex items-center gap-1.5 transition-all shrink-0 cursor-pointer"
           >
-            <span>{isTe ? 'దిగుబడి సమీకరణ చూడండి' : 'View Market Selling Advisory'}</span>
+            <span>{t("auto_te.view_market_selling_adviso_4d891a9fbc", "View Market Selling Advisory")}</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </Link>
         </div>
@@ -428,7 +428,7 @@ const MarketPricesPage = () => {
           }`}
         >
           <TrendingUp className="w-4 h-4" />
-          <span>{isTe ? '💰 మండీ ఆర్బిట్రేజ్ & లాభ రాడార్' : '💰 Mandi Arbitrage & Profit Radar'}</span>
+          <span>{t("auto_te.mandi_arbitrage_profit_rad_f102218b45", "💰 Mandi Arbitrage & Profit Radar")}</span>
         </button>
         <button
           type="button"
@@ -440,7 +440,7 @@ const MarketPricesPage = () => {
           }`}
         >
           <Store className="w-4 h-4" />
-          <span>{isTe ? '📊 రోజువారీ మార్కెట్ ధరలు & ఫిల్టర్లు' : '📊 Daily Mandi Rates & Filters'}</span>
+          <span>{t("auto_te.daily_mandi_rates_filters_dab4c5b3b4", "📊 Daily Mandi Rates & Filters")}</span>
         </button>
       </div>
 

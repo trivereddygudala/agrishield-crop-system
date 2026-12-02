@@ -60,7 +60,7 @@ export const VoiceCropDoctorModal = ({
   const silenceTimerRef = useRef(null);
   const shouldListenRef = useRef(false);
 
-  const currentCrop = initialCrop || activeFarm?.crop_name || activeFarm?.crop_type || (isTe ? 'పంట' : 'Field Crop');
+  const currentCrop = initialCrop || activeFarm?.crop_name || activeFarm?.crop_type || (t("auto_te.field_crop_966540bcff", "Field Crop"));
   const farmLocation = activeFarm?.village || activeFarm?.district || activeFarm?.location || 'Pasupugallu';
 
   // Topic prompt pills for quick farmer questions across all 6 languages

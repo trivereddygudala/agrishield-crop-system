@@ -566,9 +566,9 @@ const AgrochemicalResults = ({ data = {}, previewUrl, onScanAnother }) => {
     }
 
     return [
-      { id: 'agro_01', image_url: primary, stage: isTe ? 'బాటిల్ లేబుల్ (Official Bottle Label)' : 'Official Bottle Label' },
-      { id: 'agro_02', image_url: secondaryImg, stage: isTe ? 'రిజిస్టర్డ్ ప్యాకింగ్ (Registered Pack Spec)' : 'Registered Pack Spec' },
-      { id: 'agro_03', image_url: tertiaryImg, stage: isTe ? 'CIB&RC భద్రతా పత్రం (Official Registry Record)' : 'Official Registry Record' }
+      { id: 'agro_01', image_url: primary, stage: t("auto_te.official_bottle_label_49573be35d", "Official Bottle Label") },
+      { id: 'agro_02', image_url: secondaryImg, stage: t("auto_te.registered_pack_spec_80822e9ec7", "Registered Pack Spec") },
+      { id: 'agro_03', image_url: tertiaryImg, stage: t("auto_te.official_registry_record_11687b9fdc", "Official Registry Record") }
     ];
   }, [productDetails, activeLang]);
 

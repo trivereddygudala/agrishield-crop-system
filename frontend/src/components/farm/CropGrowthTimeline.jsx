@@ -182,7 +182,7 @@ export default function CropGrowthTimeline({
               </span>
             </div>
             <h2 className="text-lg sm:text-xl font-black text-slate-900 dark:text-white mt-0.5">
-              {isTe ? 'పంట క్యాలెండర్ & పనుల ప్రణాళిక' : 'Crop Calendar & Farm Planner'}
+              {t("auto_te.crop_calendar_farm_planner_eca5f108bd", "Crop Calendar & Farm Planner")}
             </h2>
           </div>
         </div>
@@ -193,7 +193,7 @@ export default function CropGrowthTimeline({
           className="px-3.5 py-2 rounded-xl bg-emerald-600/10 hover:bg-emerald-600/20 dark:bg-emerald-600/20 dark:hover:bg-emerald-600/30 border border-emerald-500/30 dark:border-emerald-500/40 text-emerald-700 dark:text-emerald-300 font-bold text-xs flex items-center gap-1.5 transition-all cursor-pointer w-full sm:w-auto justify-center"
         >
           <Share2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-          <span>{isTe ? 'వాట్సాప్ షెడ్యూల్' : 'Share WhatsApp'}</span>
+          <span>{t("auto_te.share_whatsapp_1d0d4421d9", "Share WhatsApp")}</span>
         </button>
       </div>
 
@@ -206,7 +206,7 @@ export default function CropGrowthTimeline({
         <div className="flex items-center gap-2.5">
           <Sparkles className="w-4 h-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
           <span className="font-medium">
-            {calendarState?.mode_description || (isTe ? 'పంట దశ మరియు వాతావరణ సమాచారం ఆధారంగా' : 'Based on crop stage, field records and live weather')}
+            {calendarState?.mode_description || (t("auto_te.based_on_crop_stage_field__7133c2ebe8", "Based on crop stage, field records and live weather"))}
           </span>
         </div>
         {weatherCtx?.note && (
@@ -227,7 +227,7 @@ export default function CropGrowthTimeline({
             <div className="space-y-1">
               <div className="flex items-center gap-2">
                 <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-400/20 dark:text-emerald-300">
-                  {isTe ? 'ప్రస్తుత క్రియాశీల దశ' : 'Active Growth Phase'}
+                  {t("auto_te.active_growth_phase_5adce1cc71", "Active Growth Phase")}
                 </span>
                 <span className="text-xs font-mono font-bold text-slate-600 dark:text-white/60">
                   Day {calendarState.days_since_sowing} of {calendarState.total_lifecycle_days || 120}
@@ -237,9 +237,7 @@ export default function CropGrowthTimeline({
                 {calendarState.current_stage}
               </h3>
               <p className="text-xs text-slate-600 dark:text-white/70">
-                {isTe
-                  ? `నాటిన తర్వాత ${calendarState.days_since_sowing}వ రోజు. ఈ దశలో పోషకాలు మరియు రసం పీల్చు పురుగుల నిఘా అత్యంత కీలకం.`
-                  : `Day ${calendarState.days_since_sowing} after sowing. Nutrient splits, moisture consistency and pest scouting are primary priorities.`}
+                {t("auto_te.day_v0_after_sowing_nutrie_dc28e62c56", { defaultValue: "Day {{v0}} after sowing. Nutrient splits, moisture consistency and pest scouting are primary priorities.", v0: calendarState.days_since_sowing })}
               </p>
             </div>
           </div>
@@ -256,38 +254,38 @@ export default function CropGrowthTimeline({
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <span className="text-xs font-black uppercase text-amber-800 dark:text-amber-300 tracking-wider flex items-center gap-1.5">
               <Sun className="w-4 h-4 text-amber-500" />
-              <span>{isTe ? 'అంచనా కోత సమయం & తెగుళ్ల ముప్పు' : 'Estimated Harvest Time & Disease Risks'}</span>
+              <span>{t("auto_te.estimated_harvest_time_dis_1f47d539f9", "Estimated Harvest Time & Disease Risks")}</span>
             </span>
             <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-700 dark:text-amber-300 w-fit">
-              {isTe ? 'లైవ్ వాతావరణం' : 'Live Weather Synced'}
+              {t("auto_te.live_weather_synced_f25b485970", "Live Weather Synced")}
             </span>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
             <div className="p-2.5 rounded-xl bg-white/80 dark:bg-slate-900/60 border border-amber-500/20">
               <span className="text-[10px] text-slate-500 dark:text-slate-400 font-bold block">
-                {isTe ? 'పంట వయస్సు & ఎదుగుదల' : 'Crop Growth Progress'}
+                {t("auto_te.crop_growth_progress_c8bd1f4208", "Crop Growth Progress")}
               </span>
               <strong className="text-slate-900 dark:text-slate-100 font-black text-sm">
-                {(calendarState?.days_since_sowing || 45)} / {(calendarState?.total_lifecycle_days || 120)} {isTe ? 'రోజులు' : 'Days'}
+                {(calendarState?.days_since_sowing || 45)} / {(calendarState?.total_lifecycle_days || 120)} {t("auto_te.days_e807d3ccf8", "Days")}
               </strong>
             </div>
             <div className="p-2.5 rounded-xl bg-white/80 dark:bg-slate-900/60 border border-amber-500/20">
               <span className="text-[10px] text-slate-500 dark:text-slate-400 font-bold block">
-                {isTe ? 'అంచనా కోత తేదీ' : 'Estimated Harvest Date'}
+                {t("auto_te.estimated_harvest_date_b82cee54d5", "Estimated Harvest Date")}
               </span>
               <strong className="text-emerald-600 dark:text-emerald-400 font-black text-sm">
                 {(() => {
                   const d = new Date();
                   const rem = Math.max(5, (calendarState?.total_lifecycle_days || 120) - (calendarState?.days_since_sowing || 45));
                   d.setDate(d.getDate() + rem);
-                  return d.toLocaleDateString(isTe ? 'te-IN' : 'en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+                  return d.toLocaleDateString(t("auto_te.en_us_cce16c45e6", "en-US"), { month: 'short', day: 'numeric', year: 'numeric' });
                 })()} (±3 Days)
               </strong>
             </div>
             <div className="p-2.5 rounded-xl bg-white/80 dark:bg-slate-900/60 border border-amber-500/20">
               <span className="text-[10px] text-slate-500 dark:text-slate-400 font-bold block">
-                {isTe ? 'కీలక నిఘా తెగుళ్లు' : 'Key Diseases to Watch'}
+                {t("auto_te.key_diseases_to_watch_dffc4d7311", "Key Diseases to Watch")}
               </span>
               <strong className="text-rose-600 dark:text-rose-400 font-black text-xs truncate block">
                 {cropName === 'Tomato' ? 'Early Blight & Fruit Borer' : cropName === 'Red Chilli' ? 'Thrips & Anthracnose' : 'Leaf Blast & Stem Borer'}
@@ -304,10 +302,10 @@ export default function CropGrowthTimeline({
             <span className="text-xl">🧺</span>
             <div>
               <h4 className="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
-                {isTe ? 'పంట కోత దశ — దిగుబడి & అమ్మకాలు నమోదు చేయండి' : 'Harvest Stage Active — Log Yield & Mandi Sales'}
+                {t("auto_te.harvest_stage_active_log_y_3f6ced1f3d", "Harvest Stage Active — Log Yield & Mandi Sales")}
               </h4>
               <p className="text-[11px] text-slate-600 dark:text-white/60">
-                {isTe ? 'దిగుబడిని నమోదు చేసి పూర్తి సీజన్ లాభం స్కోర్‌కార్డ్ రూపొందించండి.' : 'Record harvest pickings and crop sales below to view your Season Scorecard.'}
+                {t("auto_te.record_harvest_pickings_an_93fa9a52df", "Record harvest pickings and crop sales below to view your Season Scorecard.")}
               </p>
             </div>
           </div>
@@ -319,7 +317,7 @@ export default function CropGrowthTimeline({
             }}
             className="px-3 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-800 dark:text-amber-300 border border-amber-500/40 text-xs font-bold shrink-0 cursor-pointer"
           >
-            {isTe ? 'దిగుబడి విభాగం చూడండి' : 'Go to Harvest & Seasons'}
+            {t("auto_te.go_to_harvest_seasons_dd091b3243", "Go to Harvest & Seasons")}
           </button>
         </div>
       )}
@@ -336,7 +334,7 @@ export default function CropGrowthTimeline({
           }`}
         >
           <CheckSquare className="w-4 h-4" />
-          <span>{isTe ? 'నేటి పనులు' : "Today's Tasks"}</span>
+          <span>{t("auto_te.today_s_tasks_2293982a1a", "Today's Tasks")}</span>
           <span className="ml-1 px-1.5 py-0.2 rounded-full text-[10px] bg-black/20 dark:bg-black/40 text-white font-mono">
             {calendarState?.today_tasks?.length || 0}
           </span>
@@ -352,7 +350,7 @@ export default function CropGrowthTimeline({
           }`}
         >
           <Calendar className="w-4 h-4" />
-          <span>{isTe ? 'రాబోవు పనులు' : 'Upcoming'}</span>
+          <span>{t("auto_te.upcoming_14ab5b8597", "Upcoming")}</span>
           <span className="ml-1 px-1.5 py-0.2 rounded-full text-[10px] bg-black/20 dark:bg-black/40 text-white font-mono">
             {calendarState?.upcoming_activities?.length || 0}
           </span>
@@ -368,7 +366,7 @@ export default function CropGrowthTimeline({
           }`}
         >
           <CheckCircle2 className="w-4 h-4" />
-          <span>{isTe ? 'పూర్తయిన పనులు' : 'Completed / History'}</span>
+          <span>{t("auto_te.completed_history_5dcfab7e30", "Completed / History")}</span>
           <span className="ml-1 px-1.5 py-0.2 rounded-full text-[10px] bg-black/20 dark:bg-black/40 text-white font-mono">
             {calendarState?.completed_activities?.length || 0}
           </span>
@@ -379,15 +377,15 @@ export default function CropGrowthTimeline({
       {activeView === 'today' && (
         <div className="space-y-3">
           <div className="flex items-center justify-between text-xs text-slate-500 dark:text-white/60">
-            <span>{isTe ? 'ఈ రోజు నిర్వహించవలసిన పనులు మరియు సలహాలు' : 'Actionable farming tasks and alerts for today'}</span>
-            <span>{calendarState?.today_tasks?.length || 0} {isTe ? 'పనులు ఉన్నాయి' : 'Items'}</span>
+            <span>{t("auto_te.actionable_farming_tasks_a_9c6e56fc1f", "Actionable farming tasks and alerts for today")}</span>
+            <span>{calendarState?.today_tasks?.length || 0} {t("auto_te.items_9dea4016db", "Items")}</span>
           </div>
 
           {calendarState?.today_tasks?.length === 0 ? (
             <div className="p-8 text-center rounded-2xl bg-slate-50 dark:bg-white/[0.02] border border-slate-200 dark:border-white/5 space-y-2">
               <CheckCircle2 className="w-8 h-8 text-emerald-500 mx-auto" />
-              <p className="text-sm font-bold text-slate-900 dark:text-white">{isTe ? 'నేటికి పనులన్నీ పూర్తయ్యాయి!' : 'All Tasks Completed for Today!'}</p>
-              <p className="text-xs text-slate-500 dark:text-white/50">{isTe ? 'పంట పరిస్థితులు నిలకడగా ఉన్నాయి.' : 'Your field condition is stable.'}</p>
+              <p className="text-sm font-bold text-slate-900 dark:text-white">{t("auto_te.all_tasks_completed_for_to_88f6869368", "All Tasks Completed for Today!")}</p>
+              <p className="text-xs text-slate-500 dark:text-white/50">{t("auto_te.your_field_condition_is_st_fecff77b5c", "Your field condition is stable.")}</p>
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
@@ -447,7 +445,7 @@ export default function CropGrowthTimeline({
                         className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs transition-all active:scale-95 cursor-pointer shadow-xs"
                       >
                         <CheckCircle2 className="w-3.5 h-3.5" />
-                        <span>{isTe ? 'పూర్తయింది' : 'Mark Done'}</span>
+                        <span>{t("auto_te.mark_done_54a072fcb1", "Mark Done")}</span>
                       </button>
 
                       <button
@@ -457,7 +455,7 @@ export default function CropGrowthTimeline({
                         title="Delay Task"
                       >
                         <Hourglass className="w-3.5 h-3.5" />
-                        <span>{isTe ? 'వాయిదా' : 'Delay'}</span>
+                        <span>{t("auto_te.delay_8f497c1a3d", "Delay")}</span>
                       </button>
 
                       <button
@@ -467,7 +465,7 @@ export default function CropGrowthTimeline({
                         title="Skip Task"
                       >
                         <SkipForward className="w-3.5 h-3.5" />
-                        <span>{isTe ? 'దాటవేయి' : 'Skip'}</span>
+                        <span>{t("auto_te.skip_72ef2b9b69", "Skip")}</span>
                       </button>
                     </div>
                   </div>
@@ -482,8 +480,8 @@ export default function CropGrowthTimeline({
       {activeView === 'upcoming' && (
         <div className="space-y-3">
           <div className="flex items-center justify-between text-xs text-slate-500 dark:text-white/60">
-            <span>{isTe ? 'తదుపరి దశలలో రాబోవు ముఖ్యమైన పనులు' : 'Upcoming agronomic activities for subsequent growth stages'}</span>
-            <span>{calendarState?.upcoming_activities?.length || 0} {isTe ? 'పనులు ఉన్నాయి' : 'Items'}</span>
+            <span>{t("auto_te.upcoming_agronomic_activit_62636218e8", "Upcoming agronomic activities for subsequent growth stages")}</span>
+            <span>{calendarState?.upcoming_activities?.length || 0} {t("auto_te.items_9dea4016db", "Items")}</span>
           </div>
 
           <div className="space-y-2.5">
@@ -512,7 +510,7 @@ export default function CropGrowthTimeline({
                     onClick={() => handleUpdateTaskStatus(task.task_id, 'completed')}
                     className="px-3 py-1.5 rounded-xl bg-white dark:bg-white/[0.04] hover:bg-emerald-600 hover:text-white text-slate-700 dark:text-white/70 border border-slate-200 dark:border-white/10 text-xs font-bold transition-all cursor-pointer shadow-xs"
                   >
-                    {isTe ? 'ముందే పూర్తి చేయండి' : 'Complete Early'}
+                    {t("auto_te.complete_early_373106d8b4", "Complete Early")}
                   </button>
                 </div>
               </div>
@@ -525,14 +523,14 @@ export default function CropGrowthTimeline({
       {activeView === 'completed' && (
         <div className="space-y-3">
           <div className="flex items-center justify-between text-xs text-slate-500 dark:text-white/60">
-            <span>{isTe ? 'మీరు విజయవంతంగా పూర్తి చేసిన పనుల రికార్డు' : 'Record of completed, skipped, or delayed farming activities'}</span>
-            <span>{calendarState?.completed_activities?.length || 0} {isTe ? 'రికార్డులు' : 'Records'}</span>
+            <span>{t("auto_te.record_of_completed_skippe_d3165455ac", "Record of completed, skipped, or delayed farming activities")}</span>
+            <span>{calendarState?.completed_activities?.length || 0} {t("auto_te.records_db231ec39f", "Records")}</span>
           </div>
 
           {calendarState?.completed_activities?.length === 0 ? (
             <div className="p-8 text-center rounded-2xl bg-slate-50 dark:bg-white/[0.02] border border-slate-200 dark:border-white/5 space-y-2">
               <Clock className="w-8 h-8 text-slate-400 dark:text-white/30 mx-auto" />
-              <p className="text-xs text-slate-500 dark:text-white/50">{isTe ? 'ఇంకా ఎటువంటి పనులు పూర్తి చేయలేదు.' : 'No completed activities recorded yet.'}</p>
+              <p className="text-xs text-slate-500 dark:text-white/50">{t("auto_te.no_completed_activities_re_4738ea3597", "No completed activities recorded yet.")}</p>
             </div>
           ) : (
             <div className="space-y-2.5">
@@ -558,7 +556,7 @@ export default function CropGrowthTimeline({
                     onClick={() => handleUpdateTaskStatus(task.task_id, 'pending')}
                     className="text-[11px] text-slate-400 dark:text-white/40 hover:text-slate-800 dark:hover:text-white underline cursor-pointer"
                   >
-                    {isTe ? 'రద్దు చేయి' : 'Undo'}
+                    {t("auto_te.undo_1cdc076b28", "Undo")}
                   </button>
                 </div>
               ))}
@@ -572,7 +570,7 @@ export default function CropGrowthTimeline({
         <div className="flex items-center justify-between">
           <span className="text-xs font-black uppercase text-amber-800 dark:text-amber-400 tracking-wider flex items-center gap-1.5">
             <ShieldCheck className="w-4 h-4 text-amber-600 dark:text-amber-400" />
-            <span>{isTe ? 'పంట దశల వారీ తెగుళ్లు & కీటకాల స్కౌటింగ్ ప్రోటోకాల్' : 'Stage-Wise Pest & Disease Scouting Radar'}</span>
+            <span>{t("auto_te.stage_wise_pest_disease_sc_9b5cca22d5", "Stage-Wise Pest & Disease Scouting Radar")}</span>
           </span>
           <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-amber-500/10 text-amber-700 dark:text-amber-300">
             IPM Protocol
@@ -585,7 +583,7 @@ export default function CropGrowthTimeline({
             </span>
             <strong className="text-slate-800 dark:text-slate-200 block text-xs">Thrips, Aphids & Early Blight</strong>
             <p className="text-[11px] text-slate-500 dark:text-white/60">
-              {isTe ? 'ఆకుల అడుగు భాగాన రసం పీల్చే పురుగులను గమనించండి. పసుపు జిగురు అట్టలు (Yellow Sticky Traps) ఎకరానికి 10 అమర్చండి.' : 'Inspect undersides of leaves for sucking pests. Erect 10 yellow/blue sticky traps per acre.'}
+              {t("auto_te.inspect_undersides_of_leav_286e63ab01", "Inspect undersides of leaves for sucking pests. Erect 10 yellow/blue sticky traps per acre.")}
             </p>
           </div>
           <div className="p-3 rounded-xl bg-slate-50 dark:bg-white/[0.02] border border-slate-200 dark:border-white/5 space-y-1">
@@ -594,7 +592,7 @@ export default function CropGrowthTimeline({
             </span>
             <strong className="text-slate-800 dark:text-slate-200 block text-xs">Flower Drop & Fruit Borers</strong>
             <p className="text-[11px] text-slate-500 dark:text-white/60">
-              {isTe ? 'పూత రాలకుండా బోరాన్ 20% (1g/L) స్ప్రే చేయండి. హెలికోపా కాయ తొలుచు పురుగు కోసం లింగాకర్షక బుట్టలు పెట్టండి.' : 'Foliar spray Boron 20% (1g/L) to prevent flower abortion. Install pheromone traps for Helicoverpa.'}
+              {t("auto_te.foliar_spray_boron_20_1g_l_49d9c2e0ef", "Foliar spray Boron 20% (1g/L) to prevent flower abortion. Install pheromone traps for Helicoverpa.")}
             </p>
           </div>
           <div className="p-3 rounded-xl bg-slate-50 dark:bg-white/[0.02] border border-slate-200 dark:border-white/5 space-y-1">
@@ -603,7 +601,7 @@ export default function CropGrowthTimeline({
             </span>
             <strong className="text-slate-800 dark:text-slate-200 block text-xs">Late Blight & Fruit Rot</strong>
             <p className="text-[11px] text-slate-500 dark:text-white/60">
-              {isTe ? 'అధిక తేమ ఉన్నప్పుడు కాయ కుళ్ళు తెగులు రాకుండా మాంకోజెబ్ లేదా కాపర్ ఆక్సిక్లోరైడ్ పిచికారీ చేయండి.' : 'During high humidity, apply preventive Mancozeb (2.5g/L) or Copper Oxychloride to avoid fruit lesions.'}
+              {t("auto_te.during_high_humidity_apply_abc95021e9", "During high humidity, apply preventive Mancozeb (2.5g/L) or Copper Oxychloride to avoid fruit lesions.")}
             </p>
           </div>
         </div>
@@ -614,16 +612,14 @@ export default function CropGrowthTimeline({
         <div className="flex items-center justify-between">
           <span className="text-xs font-black uppercase text-cyan-900 dark:text-cyan-300 tracking-wider flex items-center gap-1.5">
             <Droplets className="w-4 h-4 text-cyan-600 dark:text-cyan-400" />
-            <span>{isTe ? 'నీటి పారుదల లోతు & తేమ అవసరాలు' : 'Irrigation & Water Depth Requirement Guide'}</span>
+            <span>{t("auto_te.irrigation_water_depth_req_9baef32435", "Irrigation & Water Depth Requirement Guide")}</span>
           </span>
           <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-800 dark:text-cyan-200">
             Smart Hydrology
           </span>
         </div>
         <p className="text-xs text-slate-700 dark:text-slate-200 leading-relaxed font-medium">
-          {isTe 
-            ? 'శాఖీయ దశలో 4–5 రోజులకు ఒకసారి తేలికపాటి తడులు (25–30mm) ఇవ్వాలి. పూత దశలో నీటి ఎద్దడి రాకుండా చూడాలి; కాయల పరిమాణం పెరిగే సమయంలో క్రమం తప్పకుండా నీరు అందిస్తే కాయలు పగలకుండా నిగారింపుతో ఉంటాయి.'
-            : 'Maintain 25–30mm water application every 4–5 days during vegetative growth. Moisture stress during flowering causes bud abortion, while irregular watering during fruit enlargement leads to radial skin cracking.'}
+          {t("auto_te.maintain_25_30mm_water_app_ca7e9ea1e0", "Maintain 25–30mm water application every 4–5 days during vegetative growth. Moisture stress during flowering causes bud abortion, while irregular watering during fruit enlargement leads to radial skin cracking.")}
         </p>
       </div>
     </div>

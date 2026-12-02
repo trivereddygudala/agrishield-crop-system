@@ -4,6 +4,7 @@ import { Globe, Check, X, Sparkles, CheckCircle2, Star, CheckCircle } from 'luci
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../context/AuthContext';
 import { SUPPORTED_LANGUAGES, getLanguageByCode } from '../../data/languages';
+import { applyAppLanguage } from '../../utils/languageController';
 
 export default function LanguageSelectModal({ isOpen, onClose }) {
   const { i18n, t } = useTranslation();
@@ -24,27 +25,13 @@ export default function LanguageSelectModal({ isOpen, onClose }) {
       setSelectedCode(clean);
       setJustSwitched(clean);
 
-      // 1. Immediately apply across i18n
-      await i18n.changeLanguage(clean);
-
-      // 2. Persist in local storage
-      localStorage.setItem('i18nextLng', clean);
-
-      // 3. Silently sync to user account profile in background if logged in
-      if (user && updateProfile) {
-        updateProfile({ preferred_language: clean }).catch((err) => {
-          console.warn("Background language profile sync skipped:", err);
-        });
-      }
-
-      // 4. Dispatch custom event for global UI observers
-      window.dispatchEvent(new CustomEvent('agrishield-language-changed', { detail: { language: clean } }));
+      await applyAppLanguage(clean, { user, updateProfile, markExplicit: true, syncPool: true });
 
       // Brief animation feedback before close
       setTimeout(() => {
         setJustSwitched(null);
         onClose?.();
-      }, 500);
+      }, 400);
     } catch (err) {
       console.error("Language switch error:", err);
     }

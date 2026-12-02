@@ -63,7 +63,7 @@ const ToastItem = ({ toast, onDismiss }) => {
               className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-extrabold text-xs shadow-xs transition-transform active:scale-95 cursor-pointer"
             >
               <RotateCcw className="w-3.5 h-3.5" />
-              <span>UNDO (5s)</span>
+              <span>{toast.undoLabel || 'UNDO (5s)'}</span>
             </button>
           </div>
         )}
@@ -126,16 +126,22 @@ export const ToastProvider = ({ children }) => {
     error: (title, message, opts) => addToast({ type: 'error', title, message, duration: 6000, ...opts }),
     warning: (title, message, opts) => addToast({ type: 'warning', title, message, ...opts }),
     info: (title, message, opts) => addToast({ type: 'info', title, message, ...opts }),
-    undoable: (title, message, { onUndo, onCommit, duration = 5000 } = {}) =>
+    undoable: (title, message, { onUndo, onCommit, duration = 5000, undoLabel, undoneTitle, undoneMessage } = {}) =>
       addToast({
         type: 'warning',
         title,
         message: message || 'Tap Undo within 5 seconds to revert this action.',
         duration,
         isUndoable: true,
+        undoLabel,
         onUndo: () => {
           if (onUndo) onUndo();
-          addToast({ type: 'info', title: '↩️ Action Undone', message: 'Your changes were safely restored.', duration: 3000 });
+          addToast({
+            type: 'info',
+            title: undoneTitle || '↩️ Action Undone',
+            message: undoneMessage || 'Your changes were safely restored.',
+            duration: 3000,
+          });
         },
         onCommit,
       }),

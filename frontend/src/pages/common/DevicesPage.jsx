@@ -39,13 +39,13 @@ const DevicesPage = () => {
 
   const processDeviceTelemetry = (dev, telem) => {
     const isOnline = dev && dev.status === "online";
-    let lastSyncText = isTe ? "ఎప్పుడూ లేదు" : "Never";
+    let lastSyncText = t("auto_te.never_6e7b34fa59", "Never");
     if (dev && dev.seconds_since_seen !== undefined && dev.seconds_since_seen < 99999) {
-      if (dev.seconds_since_seen < 10) lastSyncText = isTe ? "ఇప్పుడే" : "Just now";
-      else if (dev.seconds_since_seen < 60) lastSyncText = isTe ? `${dev.seconds_since_seen} సెకన్ల క్రితం` : `${dev.seconds_since_seen}s ago`;
-      else lastSyncText = isTe ? `${Math.floor(dev.seconds_since_seen / 60)} నిమిషాల క్రితం` : `${Math.floor(dev.seconds_since_seen / 60)}m ago`;
+      if (dev.seconds_since_seen < 10) lastSyncText = t("auto_te.just_now_58038ee4a4", "Just now");
+      else if (dev.seconds_since_seen < 60) lastSyncText = t("auto_te.v0_s_ago_9d4b2277dd", { defaultValue: "{{v0}}s ago", v0: dev.seconds_since_seen });
+      else lastSyncText = t("auto_te.v0_m_ago_49aec8620e", { defaultValue: "{{v0}}m ago", v0: Math.floor(dev.seconds_since_seen / 60) });
     } else if (isOnline) {
-      lastSyncText = isTe ? "ఇప్పుడే" : "Just now";
+      lastSyncText = t("auto_te.just_now_58038ee4a4", "Just now");
     }
 
     const sdMounted = Boolean(telem.sd_card_status === "mounted");
@@ -59,8 +59,8 @@ const DevicesPage = () => {
     if (telem.rain_detected != null) validSensors++;
     if (sdMounted) validSensors++;
 
-    let healthStatus = isOnline ? (validSensors >= 6 ? (isTe ? "అన్నీ సక్రమం (7/7)" : "OPTIMAL (7/7)") : `${validSensors}/7 ACTIVE`) : (isTe ? "ఆఫ్‌లైన్" : "OFFLINE");
-    let healthSub = isOnline ? (isTe ? "పొలంలోని అన్ని సెన్సార్లు పనిచేస్తున్నాయి" : "All sensors nominal") : (isTe ? "సెన్సార్ డిస్‌కనెక్ట్ అయింది" : "Device disconnected");
+    let healthStatus = isOnline ? (validSensors >= 6 ? (t("auto_te.optimal_7_7_e9e7425883", "OPTIMAL (7/7)")) : `${validSensors}/7 ACTIVE`) : (t("auto_te.offline_7ed929f45b", "OFFLINE"));
+    let healthSub = isOnline ? (t("auto_te.all_sensors_nominal_8568643b00", "All sensors nominal")) : (t("auto_te.device_disconnected_4ffd4e3347", "Device disconnected"));
 
     const rawBattery = isOnline ? (telem.battery_percentage ?? telem.battery ?? dev.battery ?? 0) : 0;
     const roundedBattery = Math.round(Number(rawBattery) || 0);
@@ -86,7 +86,7 @@ const DevicesPage = () => {
         pendingRecords: isOnline ? (telem.sd_pending_records || 0) : 0,
         logFile: isOnline ? (telem.current_log_file || "/logs/2026/07") : "N/A"
       },
-      uptime: isOnline ? (telem.uptime_formatted || (telem.uptime_seconds ? `${Math.floor(telem.uptime_seconds / 3600)}h` : (isTe ? "ఆన్లైన్" : "Online"))) : (isTe ? "ఆఫ్‌లైన్" : "Offline"),
+      uptime: isOnline ? (telem.uptime_formatted || (telem.uptime_seconds ? `${Math.floor(telem.uptime_seconds / 3600)}h` : (t("auto_te.online_54f664c70c", "Online")))) : (t("auto_te.offline_8d9da4bc0e", "Offline")),
       memory: {
         used: isOnline && telem.free_heap_kb ? (320 - telem.free_heap_kb) : 0,
         total: 320
@@ -182,20 +182,20 @@ const DevicesPage = () => {
   const isOnline = deviceData.status === "online";
 
   const getSignalStrength = (rssi) => {
-    if (rssi > -60) return { label: isTe ? 'చాలా బాగుంది (బలమైన సిగ్నల్)' : 'Excellent (Strong)', color: 'text-emerald-500', bar: '100%' };
-    if (rssi > -75) return { label: isTe ? 'బాగుంది (నార్మల్ సిగ్నల్)' : 'Good Signal', color: 'text-emerald-400', bar: '75%' };
-    if (rssi > -85) return { label: isTe ? 'మధ్యస్థం (కొద్దిగా బలహీనం)' : 'Fair Signal', color: 'text-amber-500', bar: '50%' };
-    return { label: isTe ? 'సిగ్నల్ బలహీనంగా ఉంది' : 'Weak Signal', color: 'text-rose-500', bar: '25%' };
+    if (rssi > -60) return { label: t("auto_te.excellent_strong_83c7f2c10e", "Excellent (Strong)"), color: 'text-emerald-500', bar: '100%' };
+    if (rssi > -75) return { label: t("auto_te.good_signal_20c52cb8ba", "Good Signal"), color: 'text-emerald-400', bar: '75%' };
+    if (rssi > -85) return { label: t("auto_te.fair_signal_065d5fddf3", "Fair Signal"), color: 'text-amber-500', bar: '50%' };
+    return { label: t("auto_te.weak_signal_d11ff78bed", "Weak Signal"), color: 'text-rose-500', bar: '25%' };
   };
 
   const signal = getSignalStrength(deviceData.wifiStrength);
 
   const getBatteryEstimate = (pct) => {
     const b = Number(pct) || 0;
-    if (b >= 75) return isTe ? "సుమారు 14+ రోజులు వస్తుంది" : "~14+ days runtime";
-    if (b >= 45) return isTe ? "సుమారు 7-10 రోజులు వస్తుంది" : "~7-10 days runtime";
-    if (b >= 25) return isTe ? "సుమారు 3-4 రోజులు వస్తుంది" : "~3-4 days runtime";
-    return isTe ? "వెంటనే రీచార్జ్ చేయండి" : "Recharge soon";
+    if (b >= 75) return t("auto_te.14_days_runtime_54d6d78192", "~14+ days runtime");
+    if (b >= 45) return t("auto_te.7_10_days_runtime_d7ba58e595", "~7-10 days runtime");
+    if (b >= 25) return t("auto_te.3_4_days_runtime_c501b6383d", "~3-4 days runtime");
+    return t("auto_te.recharge_soon_7b1bf44e91", "Recharge soon");
   };
 
   return (
@@ -209,12 +209,10 @@ const DevicesPage = () => {
       <div className="flex flex-wrap items-start justify-between gap-4 pb-4 border-b border-slate-200/80 dark:border-white/10">
         <div>
           <h1 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight" style={{ fontFamily: 'var(--font-display)' }}>
-            {isTe ? "🌾 పొలం ఐవోటీ సెన్సార్లు & పరికరాలు" : t('devices_page.title', 'IoT Hardware & 7-Sensor Telemetry')}
+            {t('devices_page.title', 'IoT Hardware & 7-Sensor Telemetry')}
           </h1>
           <p className="text-xs sm:text-sm text-slate-500 dark:text-white/60 mt-1">
-            {isTe
-              ? "మీ పొలంలో అమర్చిన సెన్సార్ పరికరం నుండి నేల తేమ, ఉష్ణోగ్రత, బ్యాటరీ లైవ్ వివరాలు."
-              : t('devices_page.subtitle', 'Real-time status monitoring for ESP32 Field Transceiver Nodes & crop sensors.')}
+            {t('devices_page.subtitle', 'Real-time status monitoring for ESP32 Field Transceiver Nodes & crop sensors.')}
           </p>
         </div>
 
@@ -225,7 +223,7 @@ const DevicesPage = () => {
           leftIcon={<RefreshCw className="w-4 h-4" />}
           className="w-full sm:w-auto border border-slate-200 dark:border-white/10 font-bold"
         >
-          {isTe ? "తాజా సమాచారం చూడండి" : t('devices_page.poll_btn', 'Poll Hardware')}
+          {t('devices_page.poll_btn', 'Poll Hardware')}
         </Button>
       </div>
 
@@ -237,10 +235,10 @@ const DevicesPage = () => {
               <span className="text-2xl">⚙️</span>
               <div className="text-left">
                 <p className="text-xs font-bold text-slate-900 dark:text-white">
-                  {isTe ? "సెన్సార్ సెట్టింగ్స్" : t('devices_page.node_control', 'Node Control')}
+                  {t('devices_page.node_control', 'Node Control')}
                 </p>
                 <p className="text-[10px] text-slate-400 dark:text-white/40">
-                  {isTe ? "హెచ్చరికల పరిమితులు" : t('devices_page.node_control_sub', 'Node threshold configs')}
+                  {t('devices_page.node_control_sub', 'Node threshold configs')}
                 </p>
               </div>
             </div>
@@ -254,10 +252,10 @@ const DevicesPage = () => {
               <span className="text-2xl">📊</span>
               <div className="text-left">
                 <p className="text-xs font-bold text-slate-900 dark:text-white">
-                  {isTe ? "స్కాన్ల చరిత్ర" : t('devices_page.scan_history', 'Scan History')}
+                  {t('devices_page.scan_history', 'Scan History')}
                 </p>
                 <p className="text-[10px] text-slate-400 dark:text-white/40">
-                  {isTe ? "గత రికార్డులు & నివేదికలు" : t('devices_page.scan_history_sub', 'Aggregated historical logs')}
+                  {t('devices_page.scan_history_sub', 'Aggregated historical logs')}
                 </p>
               </div>
             </div>
@@ -271,10 +269,10 @@ const DevicesPage = () => {
               <span className="text-2xl">🌾</span>
               <div className="text-left">
                 <p className="text-xs font-bold text-slate-900 dark:text-white">
-                  {isTe ? "పొలం అనలిటిక్స్" : t('devices_page.analytics', 'Crop Analytics')}
+                  {t('devices_page.analytics', 'Crop Analytics')}
                 </p>
                 <p className="text-[10px] text-slate-400 dark:text-white/40">
-                  {isTe ? "నేల & వాతావరణ గ్రాఫ్‌లు" : t('devices_page.analytics_sub', 'Live telemetry stream charts')}
+                  {t('devices_page.analytics_sub', 'Live telemetry stream charts')}
                 </p>
               </div>
             </div>
@@ -296,16 +294,16 @@ const DevicesPage = () => {
               <div className="flex flex-wrap items-center gap-2">
                 <h2 className="text-base sm:text-xl font-black text-slate-900 dark:text-white truncate" style={{ fontFamily: 'var(--font-display)' }}>
                   {isOnline
-                    ? (isTe ? "🟢 పొలంలో సెన్సార్ పరికరం పనిచేస్తుంది" : "🟢 Field Sensor Node Active")
-                    : (isTe ? "🔴 సెన్సార్ ఆఫ్‌లైన్ / ఆగిపోయింది" : "🔴 Field Sensor Offline")}
+                    ? (t("auto_te.field_sensor_node_active_8e655b4c8e", "🟢 Field Sensor Node Active"))
+                    : (t("auto_te.field_sensor_offline_c30981b72b", "🔴 Field Sensor Offline"))}
                 </h2>
                 <Badge variant={isOnline ? "healthy" : "diseased"} className="text-[10px] uppercase font-black tracking-wide">
-                  {isOnline ? (isTe ? "లైవ్ ఆన్లైన్" : "ONLINE") : (isTe ? "ఆఫ్‌లైన్" : "OFFLINE")}
+                  {isOnline ? (t("auto_te.online_86d1debf3f", "ONLINE")) : (t("auto_te.offline_7ed929f45b", "OFFLINE"))}
                 </Badge>
               </div>
               <p className="text-xs text-slate-600 dark:text-white/60 mt-1">
                 {isOnline
-                  ? (isTe ? `పరికర ఐడీ: ${deviceData.name} • చివరి సింక్: ${deviceData.lastSync}` : `Node ID: ${deviceData.name} • Last sync: ${deviceData.lastSync}`)
+                  ? (t("auto_te.node_id_v0_last_sync_v1_47647ab4d7", { defaultValue: "Node ID: {{v0}} • Last sync: {{v1}}", v0: deviceData.name, v1: deviceData.lastSync }))
                   : (isTe ? "పరికరానికి బ్యాటరీ లేదా సిగ్నల్ చెక్ చేయండి • చివరి సింక్: " + deviceData.lastSync : `Awaiting sensor ping • Last sync: ${deviceData.lastSync}`)}
               </p>
             </div>
@@ -319,7 +317,7 @@ const DevicesPage = () => {
             <span className="text-slate-300 dark:text-white/20">•</span>
             <span className="flex items-center gap-1.5">
               <Clock className="w-4 h-4 text-slate-400" />
-              <span>{isTe ? `నడుస్తున్న సమయం: ${deviceData.uptime}` : `Uptime: ${deviceData.uptime}`}</span>
+              <span>{t("auto_te.uptime_v0_27be74779e", { defaultValue: "Uptime: {{v0}}", v0: deviceData.uptime })}</span>
             </span>
           </div>
         </div>
@@ -330,7 +328,7 @@ const DevicesPage = () => {
           {/* 1. Battery Runtime Card */}
           <div className="bg-slate-50/70 dark:bg-white/[0.02] p-4 rounded-2xl border border-slate-200/60 dark:border-white/5 space-y-2 flex flex-col justify-between">
             <div className="flex justify-between items-center text-xs font-bold text-slate-500 dark:text-white/50">
-              <span>{isTe ? "🔋 బ్యాటరీ ఛార్జ్" : "Battery Runtime"}</span>
+              <span>{t("auto_te.battery_runtime_226c1b4c82", "Battery Runtime")}</span>
               <Battery className="w-4 h-4 text-emerald-500" />
             </div>
             <div>
@@ -350,15 +348,15 @@ const DevicesPage = () => {
           >
             <div className="flex justify-between items-center text-xs font-bold text-slate-500 dark:text-white/50">
               <span className="group-hover:text-amber-500 transition-colors">
-                {isTe ? "💾 డేటా మెమరీ కార్డ్" : "MicroSD Storage"}
+                {t("auto_te.microsd_storage_d401c771f5", "MicroSD Storage")}
               </span>
               <HardDrive className="w-4 h-4 text-sky-500 group-hover:text-amber-500 transition-colors" />
             </div>
             <div>
               <p className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white mt-1 mb-1">
                 {deviceData.sdCard.status === "mounted"
-                  ? (isTe ? "భద్రంగా రికార్డ్ అవుతోంది" : "Recording Safe")
-                  : (isTe ? "కార్డ్ లేదు" : "Not Mounted")}
+                  ? (t("auto_te.recording_safe_5039c4ea12", "Recording Safe"))
+                  : (t("auto_te.not_mounted_cdc12c1599", "Not Mounted"))}
               </p>
               <Progress value={deviceData.sdCard.status === "mounted" && deviceData.sdCard.totalMb > 0
                 ? Math.round((deviceData.sdCard.usageMb / deviceData.sdCard.totalMb) * 100)
@@ -366,7 +364,7 @@ const DevicesPage = () => {
               <p className="text-[11px] font-semibold text-sky-600 dark:text-sky-400">
                 {deviceData.sdCard.status === "mounted"
                   ? `${(deviceData.sdCard.totalMb - deviceData.sdCard.usageMb).toLocaleString()} MB ఖాళీగా ఉంది`
-                  : (isTe ? "మెమరీ కార్డ్ తనిఖీ చేయండి" : "Check SD card slot")}
+                  : (t("auto_te.check_sd_card_slot_6d6d80c174", "Check SD card slot"))}
               </p>
             </div>
           </Link>
@@ -374,12 +372,12 @@ const DevicesPage = () => {
           {/* 3. Signal & Connection Range */}
           <div className="bg-slate-50/70 dark:bg-white/[0.02] p-4 rounded-2xl border border-slate-200/60 dark:border-white/5 space-y-2 flex flex-col justify-between">
             <div className="flex justify-between items-center text-xs font-bold text-slate-500 dark:text-white/50">
-              <span>{isTe ? "📶 సిగ్నల్ నాణ్యత" : "WiFi / Field Signal"}</span>
+              <span>{t("auto_te.wifi_field_signal_4f19bdbc3c", "WiFi / Field Signal")}</span>
               <Wifi className="w-4 h-4 text-sky-500" />
             </div>
             <div>
               <p className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white mt-1 mb-1">
-                {isOnline ? (isTe ? "సిగ్నల్ బాగుంది" : "Connected") : (isTe ? "కనెక్షన్ లేదు" : "Disconnected")}
+                {isOnline ? (t("auto_te.connected_2ec0d16e4c", "Connected")) : (t("auto_te.disconnected_ef70e46fd3", "Disconnected"))}
               </p>
               <div className="w-full bg-slate-200 dark:bg-white/10 rounded-full h-2 mb-2 overflow-hidden">
                 <div
@@ -388,7 +386,7 @@ const DevicesPage = () => {
                 />
               </div>
               <p className="text-[11px] font-semibold text-slate-500 dark:text-white/50">
-                {isOnline ? `${deviceData.wifiStrength} dBm (${signal.label})` : (isTe ? "సిగ్నల్ రేంజ్ తనిఖీ చేయండి" : "Out of range")}
+                {isOnline ? `${deviceData.wifiStrength} dBm (${signal.label})` : (t("auto_te.out_of_range_63811b168d", "Out of range"))}
               </p>
             </div>
           </div>
@@ -396,18 +394,18 @@ const DevicesPage = () => {
           {/* 4. Active Sensor Count */}
           <div className="bg-slate-50/70 dark:bg-white/[0.02] p-4 rounded-2xl border border-slate-200/60 dark:border-white/5 space-y-2 flex flex-col justify-between">
             <div className="flex justify-between items-center text-xs font-bold text-slate-500 dark:text-white/50">
-              <span>{isTe ? "🌾 సెన్సార్ల పనితీరు" : "Active Field Sensors"}</span>
+              <span>{t("auto_te.active_field_sensors_111ebdcd7f", "Active Field Sensors")}</span>
               <CheckCircle2 className="w-4 h-4 text-emerald-500" />
             </div>
             <div>
               <p className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white mt-1 mb-1">
-                {isOnline ? (isTe ? "7/7 సిద్ధంగా ఉన్నాయి" : "7/7 Active") : (isTe ? "0/7 ఆఫ్‌లైన్" : "0/7 Offline")}
+                {isOnline ? (t("auto_te.7_7_active_ab8659dd21", "7/7 Active")) : (t("auto_te.0_7_offline_0e1c7372ec", "0/7 Offline"))}
               </p>
               <div className="w-full bg-slate-200 dark:bg-white/10 rounded-full h-2 mb-2 overflow-hidden">
                 <div className="h-full bg-emerald-500" style={{ width: isOnline ? '100%' : '0%' }} />
               </div>
               <p className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
-                {isOnline ? (isTe ? "మొక్కలకు పూర్తి రక్షణగా ఉన్నాయి" : "Continuous live crop monitoring") : (isTe ? "డేటా వేచి ఉంది" : "Awaiting sensor handshake")}
+                {isOnline ? (t("auto_te.continuous_live_crop_monit_ca1fbbe4f4", "Continuous live crop monitoring")) : (t("auto_te.awaiting_sensor_handshake_08b8b0f9c6", "Awaiting sensor handshake"))}
               </p>
             </div>
           </div>
@@ -418,15 +416,15 @@ const DevicesPage = () => {
           <div className="flex items-center justify-between flex-wrap gap-2">
             <div>
               <h3 className="text-xs font-black uppercase tracking-wider text-emerald-400">
-                {isTe ? "🌱 7 పొలం సెన్సార్ల లైవ్ రీడింగ్స్ (Live Field Sensor Status)" : "🌱 Live Field Sensor Status"}
+                {t("auto_te.live_field_sensor_status_e146212ac7", "🌱 Live Field Sensor Status")}
               </h3>
               <p className="text-[11px] text-white/50 mt-0.5">
-                {isTe ? "మీ పంట వద్ద అమర్చిన అన్ని సెన్సార్ల ప్రస్తుత పరిస్థితి" : "Real-time readings from installed crop health sensors"}
+                {t("auto_te.real_time_readings_from_in_057ae09c1b", "Real-time readings from installed crop health sensors")}
               </p>
             </div>
             <span className="text-[11px] font-extrabold text-emerald-400 flex items-center gap-1.5 bg-emerald-500/10 px-2.5 py-1 rounded-full border border-emerald-500/20">
               <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
-              {isOnline ? (isTe ? "లైవ్ డేటా అందుతోంది" : "Live Streaming") : (isTe ? "ఆఫ్‌లైన్" : "Offline")}
+              {isOnline ? (t("auto_te.live_streaming_b85a5907a6", "Live Streaming")) : (t("auto_te.offline_8d9da4bc0e", "Offline"))}
             </span>
           </div>
 
@@ -437,11 +435,11 @@ const DevicesPage = () => {
                 <span className="text-base">🌡️</span>
                 <span className={`w-2 h-2 rounded-full ${deviceData.temperature != null ? "bg-emerald-400 animate-pulse" : "bg-rose-500"}`} />
               </div>
-              <p className="text-xs font-bold text-white/90">{isTe ? "గాలి ఉష్ణోగ్రత" : "Air Temperature"}</p>
+              <p className="text-xs font-bold text-white/90">{t("auto_te.air_temperature_a3409b0a9b", "Air Temperature")}</p>
               <p className="text-lg font-black text-emerald-400">
                 {deviceData.temperature != null ? `${deviceData.temperature}°C` : "--"}
               </p>
-              <p className="text-[10px] text-white/40">{isTe ? "వాతావరణ ఉష్ణోగ్రత" : "Ambient air temp"}</p>
+              <p className="text-[10px] text-white/40">{t("auto_te.ambient_air_temp_bde4da30a0", "Ambient air temp")}</p>
             </div>
 
             {/* 2. Soil Moisture */}
@@ -450,12 +448,12 @@ const DevicesPage = () => {
                 <span className="text-base">💧</span>
                 <span className={`w-2 h-2 rounded-full ${deviceData.soilMoisture != null ? "bg-emerald-400 animate-pulse" : "bg-rose-500"}`} />
               </div>
-              <p className="text-xs font-bold text-white/90">{isTe ? "నేల తేమ" : "Soil Moisture"}</p>
+              <p className="text-xs font-bold text-white/90">{t("auto_te.soil_moisture_0a4cde4c5e", "Soil Moisture")}</p>
               <p className="text-lg font-black text-emerald-400">
                 {deviceData.soilMoisture != null ? `${deviceData.soilMoisture}%` : "--"}
               </p>
               <p className="text-[10px] text-white/40">
-                {Number(deviceData.soilMoisture) < 30 ? (isTe ? "నీరు అవసరం" : "Needs water") : (isTe ? "నేలలో తేమ బాగుంది" : "Adequate moisture")}
+                {Number(deviceData.soilMoisture) < 30 ? (t("auto_te.needs_water_dca1cd9160", "Needs water")) : (t("auto_te.adequate_moisture_fab591e5fa", "Adequate moisture"))}
               </p>
             </div>
 
@@ -465,11 +463,11 @@ const DevicesPage = () => {
                 <span className="text-base">☀️</span>
                 <span className={`w-2 h-2 rounded-full ${deviceData.lightLux != null ? "bg-emerald-400 animate-pulse" : "bg-rose-500"}`} />
               </div>
-              <p className="text-xs font-bold text-white/90">{isTe ? "ఎండ తీవ్రత" : "Sunlight (Lux)"}</p>
+              <p className="text-xs font-bold text-white/90">{t("auto_te.sunlight_lux_1cca3314ae", "Sunlight (Lux)")}</p>
               <p className="text-lg font-black text-emerald-400">
                 {deviceData.lightLux != null ? `${deviceData.lightLux} Lx` : "--"}
               </p>
-              <p className="text-[10px] text-white/40">{isTe ? "సూర్యరశ్మి తీవ్రత" : "Sunlight intensity"}</p>
+              <p className="text-[10px] text-white/40">{t("auto_te.sunlight_intensity_18e3979905", "Sunlight intensity")}</p>
             </div>
 
             {/* 4. Rain Sensor */}
@@ -478,12 +476,12 @@ const DevicesPage = () => {
                 <span className="text-base">🌧️</span>
                 <span className={`w-2 h-2 rounded-full ${isOnline ? "bg-emerald-400 animate-pulse" : "bg-rose-500"}`} />
               </div>
-              <p className="text-xs font-bold text-white/90">{isTe ? "వర్షం పరిస్థితి" : "Rain Detection"}</p>
+              <p className="text-xs font-bold text-white/90">{t("auto_te.rain_detection_db640ae464", "Rain Detection")}</p>
               <p className="text-lg font-black text-emerald-400">
-                {deviceData.rainDetected ? (isTe ? "వర్షం పడుతోంది 🌧️" : "Raining 🌧️") : (isTe ? "వర్షం లేదు ☀️" : "Clear ☀️")}
+                {deviceData.rainDetected ? (t("auto_te.raining_8f9a05ed2f", "Raining 🌧️")) : (t("auto_te.clear_e8ebf6f5c9", "Clear ☀️"))}
               </p>
               <p className="text-[10px] text-white/40">
-                {deviceData.rainDetected ? (isTe ? "పిచికారీ చేయవద్దు" : "Hold spraying") : (isTe ? "పొడిగా ఉంది" : "Safe to spray")}
+                {deviceData.rainDetected ? (t("auto_te.hold_spraying_2bb07f6c74", "Hold spraying")) : (t("auto_te.safe_to_spray_11cea3ad3a", "Safe to spray"))}
               </p>
             </div>
 
@@ -493,11 +491,11 @@ const DevicesPage = () => {
                 <span className="text-base">💨</span>
                 <span className={`w-2 h-2 rounded-full ${deviceData.humidity != null ? "bg-emerald-400 animate-pulse" : "bg-rose-500"}`} />
               </div>
-              <p className="text-xs font-bold text-white/90">{isTe ? "గాలిలో తేమ" : "Air Humidity"}</p>
+              <p className="text-xs font-bold text-white/90">{t("auto_te.air_humidity_bd0a4d0d42", "Air Humidity")}</p>
               <p className="text-lg font-black text-emerald-400">
                 {deviceData.humidity != null ? `${deviceData.humidity}%` : "--"}
               </p>
-              <p className="text-[10px] text-white/40">{isTe ? "మంచు & గాలి తేమ" : "Relative humidity"}</p>
+              <p className="text-[10px] text-white/40">{t("auto_te.relative_humidity_2100fb6d1d", "Relative humidity")}</p>
             </div>
 
             {/* 6. Atmospheric Pressure */}
@@ -506,11 +504,11 @@ const DevicesPage = () => {
                 <span className="text-base">🧭</span>
                 <span className={`w-2 h-2 rounded-full ${deviceData.pressure != null ? "bg-emerald-400 animate-pulse" : "bg-rose-500"}`} />
               </div>
-              <p className="text-xs font-bold text-white/90">{isTe ? "వాతావరణ పీడనం" : "Barometer (Pressure)"}</p>
+              <p className="text-xs font-bold text-white/90">{t("auto_te.barometer_pressure_c708793f22", "Barometer (Pressure)")}</p>
               <p className="text-lg font-black text-emerald-400">
                 {deviceData.pressure != null ? `${deviceData.pressure} hPa` : "--"}
               </p>
-              <p className="text-[10px] text-white/40">{isTe ? "గాలి పీడనం స్థిరంగా ఉంది" : "Barometric reading"}</p>
+              <p className="text-[10px] text-white/40">{t("auto_te.barometric_reading_a1346d2f64", "Barometric reading")}</p>
             </div>
 
             {/* 7. Battery Voltage */}
@@ -519,11 +517,11 @@ const DevicesPage = () => {
                 <span className="text-base">⚡</span>
                 <span className={`w-2 h-2 rounded-full ${isOnline && deviceData.battery > 0 ? "bg-emerald-400 animate-pulse" : "bg-rose-500"}`} />
               </div>
-              <p className="text-xs font-bold text-white/90">{isTe ? "బ్యాటరీ వోల్టేజ్" : "Battery Voltage"}</p>
+              <p className="text-xs font-bold text-white/90">{t("auto_te.battery_voltage_05767909ca", "Battery Voltage")}</p>
               <p className="text-lg font-black text-emerald-400">
                 {isOnline && deviceData.battery > 0 ? `${deviceData.batteryVoltage} V` : "--"}
               </p>
-              <p className="text-[10px] text-white/40">{isTe ? "సోలార్ / లిథియం సెల్" : "Li-Ion power rail"}</p>
+              <p className="text-[10px] text-white/40">{t("auto_te.li_ion_power_rail_71edd0024b", "Li-Ion power rail")}</p>
             </div>
 
             {/* 8. MicroSD Storage */}
@@ -532,11 +530,11 @@ const DevicesPage = () => {
                 <span className="text-base">💾</span>
                 <span className={`w-2 h-2 rounded-full ${deviceData.sdCard.status === "mounted" ? "bg-emerald-400 animate-pulse" : "bg-rose-500"}`} />
               </div>
-              <p className="text-xs font-bold text-white/90">{isTe ? "ఆఫ్‌లైన్ మెమరీ" : "MicroSD Storage"}</p>
+              <p className="text-xs font-bold text-white/90">{t("auto_te.microsd_storage_d401c771f5", "MicroSD Storage")}</p>
               <p className="text-lg font-black text-emerald-400">
-                {deviceData.sdCard.status === "mounted" ? (isTe ? "ఆక్టివ్" : "MOUNTED") : "OFFLINE"}
+                {deviceData.sdCard.status === "mounted" ? (t("auto_te.mounted_483044c0a2", "MOUNTED")) : "OFFLINE"}
               </p>
-              <p className="text-[10px] text-white/40">{isTe ? "డేటా భద్రపరుస్తోంది" : "Continuous log buffer"}</p>
+              <p className="text-[10px] text-white/40">{t("auto_te.continuous_log_buffer_04cb262299", "Continuous log buffer")}</p>
             </div>
           </div>
         </div>
@@ -546,9 +544,9 @@ const DevicesPage = () => {
           <summary className="cursor-pointer font-bold text-xs text-amber-600 dark:text-amber-400 flex items-center justify-between select-none">
             <span className="flex items-center gap-2">
               <span>🛠️</span>
-              <span>{isTe ? "ఇంజనీరింగ్ & హార్డ్‌వేర్ పిన్స్ వివరాలు (Hardware Diagnostics & Pinouts)" : "Hardware Diagnostics & Pinout Specifications"}</span>
+              <span>{t("auto_te.hardware_diagnostics_pinou_1f5c23f510", "Hardware Diagnostics & Pinout Specifications")}</span>
             </span>
-            <span className="text-[10px] font-bold text-slate-400 dark:text-white/40">{isTe ? "క్లిక్ చేసి చూడండి ▼" : "Expand ▼"}</span>
+            <span className="text-[10px] font-bold text-slate-400 dark:text-white/40">{t("auto_te.expand_7a3c9bd5f7", "Expand ▼")}</span>
           </summary>
           <div className="mt-3 pt-3 border-t border-slate-200 dark:border-white/10 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 font-mono text-[11px]">
             <div>

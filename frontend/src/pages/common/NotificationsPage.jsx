@@ -38,6 +38,7 @@ import {
 import { requestFCMToken } from '../../services/firebase';
 import { recordCrossDeviceDeletion } from '../../services/crossDeviceSync';
 import { popDeviceNotification } from '../../utils/deviceNotification';
+import i18n from '../../i18n/config';
 
 // ── Dynamic Crop Extraction & Localization Helper ──
 
@@ -98,11 +99,11 @@ function extractCropInfo(item, isTe = false) {
   if (!item) {
     return {
       cropKey: 'crop',
-      cropName: isTe ? 'పంట' : 'Crop',
+      cropName: i18n.t("auto_te.crop_d388632d05", "Crop"),
       cropEmoji: '🌿',
       diseaseName: null,
-      threadTitle: isTe ? '🌿 పంట రక్షణ సలహా' : '🌿 Crop Health Advisory',
-      categoryLabel: isTe ? 'పంట సలహా' : 'Crop Advisory'
+      threadTitle: i18n.t("auto_te.crop_health_advisory_b0336163ef", "🌿 Crop Health Advisory"),
+      categoryLabel: i18n.t("auto_te.crop_advisory_c3105b7416", "Crop Advisory")
     };
   }
 
@@ -149,7 +150,7 @@ function extractCropInfo(item, isTe = false) {
       const diseaseName = isTe ? matchedDisease.te : matchedDisease.en;
       title = `${matchedCrop.emoji} ${cropName} • ${diseaseName}`;
     } else {
-      title = isTe ? `${matchedCrop.emoji} ${cropName} పంట సలహా` : `${matchedCrop.emoji} ${cropName} Crop Advisory`;
+      title = i18n.t("auto_te.v0_v1_crop_advisory_8e3145db7a", { defaultValue: "{{v0}} {{v1}} Crop Advisory", v0: matchedCrop.emoji, v1: cropName });
     }
     return {
       cropKey: matchedCrop.key,
@@ -157,17 +158,17 @@ function extractCropInfo(item, isTe = false) {
       cropEmoji: matchedCrop.emoji,
       diseaseName: matchedDisease ? (isTe ? matchedDisease.te : matchedDisease.en) : null,
       threadTitle: title,
-      categoryLabel: isTe ? `${cropName} సలహా` : `${cropName} Alert`
+      categoryLabel: i18n.t("auto_te.v0_alert_741e321054", { defaultValue: "{{v0}} Alert", v0: cropName })
     };
   }
 
   return {
     cropKey: 'crop',
-    cropName: isTe ? 'పంట' : 'Crop',
+    cropName: i18n.t("auto_te.crop_d388632d05", "Crop"),
     cropEmoji: '🌿',
     diseaseName: matchedDisease ? (isTe ? matchedDisease.te : matchedDisease.en) : null,
-    threadTitle: isTe ? '🌿 పంట రక్షణ సలహా' : '🌿 Crop Health Advisory',
-    categoryLabel: isTe ? 'పంట సలహా' : 'Crop Advisory'
+    threadTitle: i18n.t("auto_te.crop_health_advisory_b0336163ef", "🌿 Crop Health Advisory"),
+    categoryLabel: i18n.t("auto_te.crop_advisory_c3105b7416", "Crop Advisory")
   };
 }
 
@@ -185,7 +186,7 @@ export function getActionCTA(item, isTe = false) {
   // 1. Soil / Irrigation -> View Irrigation Advice
   if (cat.includes('soil') || cat.includes('irrigation') || title.includes('soil') || title.includes('irrigation')) {
     return {
-      label: isTe ? 'నీటి పారుదల సలహా చూడండి' : 'View Irrigation Advice',
+      label: i18n.t("auto_te.view_irrigation_advice_d1687d0ce0", "View Irrigation Advice"),
       url: cleanUrl || '/farm?tab=farm-intelligence'
     };
   }
@@ -204,7 +205,7 @@ export function getActionCTA(item, isTe = false) {
   // 3. Disease / Regional Outbreak -> Scan Crop Now
   if (cat.includes('disease') || cat.includes('outbreak') || title.includes('outbreak') || title.includes('disease')) {
     return {
-      label: isTe ? 'పంటను స్కాన్ చేయండి' : 'Scan Crop Now',
+      label: i18n.t("auto_te.scan_crop_now_95dd43178c", "Scan Crop Now"),
       url: cleanUrl || '/upload'
     };
   }
@@ -212,7 +213,7 @@ export function getActionCTA(item, isTe = false) {
   // 4. Battery / Device / Hardware -> Check Hardware
   if (cat.includes('battery') || cat.includes('device') || cat.includes('hardware') || cat.includes('node') || cat.includes('sensor')) {
     return {
-      label: isTe ? 'హార్డ్‌వేర్ తనిఖీ చేయండి' : 'Check Hardware',
+      label: i18n.t("auto_te.check_hardware_34aed9ee9f", "Check Hardware"),
       url: cleanUrl || '/devices'
     };
   }
@@ -222,7 +223,7 @@ export function getActionCTA(item, isTe = false) {
     const bookingTarget = item.booking_id || item.bookingId;
     const dest = cleanUrl || (bookingTarget ? `/equipment-booking?bookingId=${bookingTarget}` : '/equipment-booking');
     return {
-      label: isTe ? 'బుకింగ్ చూడండి' : 'View Booking',
+      label: i18n.t("auto_te.view_booking_35b6f1ca81", "View Booking"),
       url: dest
     };
   }
@@ -230,7 +231,7 @@ export function getActionCTA(item, isTe = false) {
   // 6. Inventory -> View Inventory
   if (cat.includes('inventory') || title.includes('inventory') || title.includes('stock')) {
     return {
-      label: isTe ? 'స్టాక్ వివరాలు చూడండి' : 'View Inventory',
+      label: i18n.t("auto_te.view_inventory_e5b843462b", "View Inventory"),
       url: cleanUrl || '/farm?tab=inventory'
     };
   }
@@ -239,7 +240,7 @@ export function getActionCTA(item, isTe = false) {
   if (['system', 'support', 'farmer_onboarding', 'provider_onboarding', 'farm_field', 'security'].includes(cat)) {
     if (cleanUrl) {
       return {
-        label: isTe ? 'వివరాలు చూడండి' : 'View Details',
+        label: i18n.t("auto_te.view_details_5d5cd268b8", "View Details"),
         url: cleanUrl
       };
     }
@@ -250,7 +251,7 @@ export function getActionCTA(item, isTe = false) {
   if (cat === 'broadcast') {
     if (cleanUrl) {
       return {
-        label: isTe ? 'వివరాలు చూడండి' : 'View Details',
+        label: i18n.t("auto_te.view_details_5d5cd268b8", "View Details"),
         url: cleanUrl
       };
     }
@@ -260,7 +261,7 @@ export function getActionCTA(item, isTe = false) {
   // 9. Any other notification that explicitly carries an action_url
   if (cleanUrl) {
     return {
-      label: isTe ? 'వివరాలు చూడండి' : 'View Details',
+      label: i18n.t("auto_te.view_details_5d5cd268b8", "View Details"),
       url: cleanUrl
     };
   }
@@ -355,9 +356,7 @@ function shareAlertToWhatsApp(item, isTe = false) {
   const title = item.title_te || item.title || 'AgriShield Farm Advisory';
   const msg = item.message_te || item.message || '';
   const severity = item.priority || 'Normal';
-  const text = isTe
-    ? `🚨 *అగ్రిషీల్డ్ వ్యవసాయ రక్షణ హెచ్చరిక* 🚨\n\n📌 *అంశం:* ${title}\n⚡ *తీవ్రత:* ${severity}\n📝 *వివరాలు:* ${msg}\n\n👉 *మరిన్ని వివరాలు, నివారణ మందులు & స్ప్రే మోతాదు కోసం AgriShield AI చూడండి:* ${window.location.origin}/notifications`
-    : `🚨 *AgriShield Farm Advisory Alert* 🚨\n\n📌 *Subject:* ${title}\n⚡ *Severity:* ${severity}\n📝 *Details:* ${msg}\n\n👉 *For immediate diagnosis, cure & spray recommendations, open AgriShield AI:* ${window.location.origin}/notifications`;
+  const text = i18n.t("auto_te.agrishield_farm_advisory_a_31614a46fb", { defaultValue: "🚨 *AgriShield Farm Advisory Alert* 🚨\n\n📌 *Subject:* {{v0}}\n⚡ *Severity:* {{v1}}\n📝 *Details:* {{v2}}\n\n👉 *For immediate diagnosis, cure & spray recommendations, open AgriShield AI:* {{v3}}/notifications", v0: title, v1: severity, v2: msg, v3: window.location.origin });
   window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
 }
 
@@ -428,19 +427,19 @@ function groupNotificationsByDate(items, isTe = false) {
     let icon;
 
     if (dayKey === todayKey) {
-      title = isTe ? 'ఈ రోజు' : 'Today';
+      title = i18n.t("auto_te.today_1dd1c5fb7f", "Today");
       icon = '⚡';
     } else if (dayKey === yesterdayKey) {
-      title = isTe ? 'నిన్న' : 'Yesterday';
+      title = i18n.t("auto_te.yesterday_ebfe9ce86e", "Yesterday");
       icon = '📅';
     } else if (dayKey === '0000-00-00') {
-      title = isTe ? 'గత సందేశాలు' : 'Earlier Messages';
+      title = i18n.t("auto_te.earlier_messages_4b5b76929b", "Earlier Messages");
       icon = '📁';
     } else {
       const d = bucket.date;
       if (d) {
         const isCurrentYear = dayKey.slice(0, 4) === todayKey.slice(0, 4);
-        title = d.toLocaleDateString(isTe ? 'te-IN' : 'en-IN', {
+        title = d.toLocaleDateString(i18n.t("auto_te.en_in_11bd9c4e3f", "en-IN"), {
           weekday: 'short',
           day: 'numeric',
           month: 'short',
@@ -637,10 +636,8 @@ export default function NotificationsPage() {
 
   // Direct trigger of real device notification via Service Worker (Drops down from mobile status bar / PC tray)
   const triggerNativeSystemAlert = async () => {
-    const alertTitle = isTe ? '🌾 అగ్రిషీల్డ్ లైవ్ హెచ్చరిక' : '🌾 AgriShield Real-Time Alert';
-    const alertBody = isTe
-      ? 'రియల్-టైమ్ పుష్ నోటిఫికేషన్‌లు మీ పరికరంలో విజయవంతంగా పనిచేస్తున్నాయి!'
-      : 'Real-time push notifications are working perfectly on this device!';
+    const alertTitle = t("auto_te.agrishield_real_time_alert_6122405a69", "🌾 AgriShield Real-Time Alert");
+    const alertBody = t("auto_te.real_time_push_notificatio_4f7366d790", "Real-time push notifications are working perfectly on this device!");
 
     let shown = false;
     try {
@@ -657,12 +654,12 @@ export default function NotificationsPage() {
     setTestingServer(true);
     try {
       const res = await API.post('/api/notifications/test');
-      setToastMsg(isTe ? 'సర్వర్ టెస్ట్ అలర్ట్ విజయవంతంగా పంపబడింది! 🚀' : 'Server push alert triggered successfully! 🚀');
-      setFcmStatus(isTe ? '✅ సర్వర్ నుండి టెస్ట్ పుష్ నోటిఫికేషన్ పంపబడింది!' : '✅ Server dispatched test push alert to all registered devices!');
+      setToastMsg(t("auto_te.server_push_alert_triggere_4664bf80c5", "Server push alert triggered successfully! 🚀"));
+      setFcmStatus(t("auto_te.server_dispatched_test_pus_4fe3fc6fd0", "✅ Server dispatched test push alert to all registered devices!"));
       setTimeout(() => fetchNotifications(false), 1200);
     } catch (err) {
       console.warn('Server push test notice:', err);
-      setToastMsg(isTe ? 'సర్వర్ అలర్ట్ ప్రాసెస్ చేయబడింది' : 'Server alert dispatched');
+      setToastMsg(t("auto_te.server_alert_dispatched_0bbdac2c7e", "Server alert dispatched"));
     } finally {
       setTestingServer(false);
     }
@@ -670,7 +667,7 @@ export default function NotificationsPage() {
 
   const handleTestFCM = async () => {
     setTestingFCM(true);
-    setFcmStatus(isTe ? 'పుష్ అనుమతి తనిఖీ చేస్తోంది...' : 'Requesting browser push notification permission...');
+    setFcmStatus(t("auto_te.requesting_browser_push_no_ebbf82e229", "Requesting browser push notification permission..."));
     try {
       // 1. Direct browser Notification permission check & request
       let perm = 'Notification' in window ? Notification.permission : 'default';
@@ -679,7 +676,7 @@ export default function NotificationsPage() {
       }
 
       if (perm !== 'granted') {
-        setFcmStatus(isTe ? '❌ దయచేసి మీ బ్రౌజర్ అడ్రస్ బార్‌లో "Allow Notifications" క్లిక్ చేయండి.' : '❌ Please click "Allow Notifications" in your browser address bar.');
+        setFcmStatus(t("auto_te.please_click_allow_notific_88c88a2814", "❌ Please click \"Allow Notifications\" in your browser address bar."));
         setTestingFCM(false);
         return;
       }
@@ -691,7 +688,7 @@ export default function NotificationsPage() {
       const res = await requestFCMToken();
       if (res && res.token) {
         setFcmToken(res.token);
-        setFcmStatus(isTe ? '✅ నోటిఫికేషన్ మీ స్క్రీన్‌పై వచ్చింది! పరికర టోకెన్ కింద సిద్ధంగా ఉంది.' : '✅ Notification dispatched! Your device token is ready below.');
+        setFcmStatus(t("auto_te.notification_dispatched_yo_e043fb9fb3", "✅ Notification dispatched! Your device token is ready below."));
         
         // Asynchronously sync device token with backend database
         try {
@@ -704,7 +701,7 @@ export default function NotificationsPage() {
       } else if (res && res.error) {
         setFcmStatus(`⚠️ ${res.error}`);
       } else {
-        setFcmStatus(isTe ? '✅ నోటిఫికేషన్ పంపబడింది! స్క్రీన్ పైభాగం లేదా నోటిఫికేషన్ బార్ చూడండి.' : '✅ Notification dispatched! Check your notification tray / screen.');
+        setFcmStatus(t("auto_te.notification_dispatched_ch_3944a90e2d", "✅ Notification dispatched! Check your notification tray / screen."));
       }
     } catch (err) {
       console.error('FCM test error:', err);
@@ -742,7 +739,7 @@ export default function NotificationsPage() {
       } catch (_) {}
       return next;
     });
-    setToastMsg(isTe ? 'హెచ్చరిక పరిష్కరించబడింది (Resolved) ✅' : 'Alert marked as resolved ✅');
+    setToastMsg(t("auto_te.alert_marked_as_resolved_4bafaccf73", "Alert marked as resolved ✅"));
   };
 
   // Phase 2: One-Tap Daily Audio Briefing
@@ -756,9 +753,7 @@ export default function NotificationsPage() {
       .slice(0, 5);
 
     if (unreadAlerts.length === 0) {
-      const msg = isTe
-        ? 'నమస్కారం! మీ ఇన్‌బాక్స్‌లో ప్రస్తుతం చదవని అత్యవసర హెచ్చరికలు ఏవీ లేవు. మీ పంటల మరియు పరికరాల స్థితి సాధారణంగా ఉంది.'
-        : 'Hello! You have no unread urgent alerts in your inbox right now. Your crops and machinery are in normal status.';
+      const msg = t("auto_te.hello_you_have_no_unread_u_95ebc2e332", "Hello! You have no unread urgent alerts in your inbox right now. Your crops and machinery are in normal status.");
       speak(msg, 'today_briefing', currentLang, 1.0);
       return;
     }
@@ -801,8 +796,8 @@ export default function NotificationsPage() {
       window.dispatchEvent(new Event('agrishield_bookings_updated'));
       fetchNotifications(true);
       setToastMsg(decision === 'accept'
-        ? (isTe ? 'బుకింగ్ ఆమోదించబడింది! ✅' : 'Booking Accepted! ✅')
-        : (isTe ? 'బుకింగ్ తిరస్కరించబడింది ❌' : 'Booking Declined ❌')
+        ? (t("auto_te.booking_accepted_eb81658d21", "Booking Accepted! ✅"))
+        : (t("auto_te.booking_declined_8323596b44", "Booking Declined ❌"))
       );
     } catch (err) {
       console.error('Failed to update booking status:', err);
@@ -975,7 +970,7 @@ export default function NotificationsPage() {
                   type: 'booking',
                   category: 'booking',
                   priority: 'High',
-                  title: isTe ? `🚜 కొత్త యంత్ర బుకింగ్ వచ్చింది (#${bId})` : `🚜 New Machinery Booking Received (#${bId})`,
+                  title: t("auto_te.new_machinery_booking_rece_c378d322fc", { defaultValue: "🚜 New Machinery Booking Received (#{{v0}})", v0: bId }),
                   title_te: `🚜 కొత్త యంత్ర బుకింగ్ వచ్చింది (#${bId})`,
                   message: isTe
                     ? `${b.farmerName || 'రైతు'} గారు మీ ${b.equipmentTitle || b.title || 'యంత్రం'} బుక్ చేసుకున్నారు (${b.acres || b.acreage || '2'} ఎకరాలు, ${b.village || 'పొలం'}). మొత్తం: ₹${b.totalCost || '800'}. ఫోన్: ${b.farmerPhone || b.phone || b.contactPhone || '9440182736'}.`
@@ -1036,8 +1031,8 @@ export default function NotificationsPage() {
                     farmerName: b.farmerName,
                     equipmentTitle: b.equipmentTitle || b.title || 'Machinery',
                     title: isRejected
-                      ? (isTe ? `❌ యంత్రం బుకింగ్ తిరస్కరించబడింది (#${bId})` : `❌ Machinery Booking Declined (#${bId})`)
-                      : (isTe ? `✅ యంత్రం బుకింగ్ ఆమోదించబడింది (#${bId})` : `✅ Machinery Booking Confirmed (#${bId})`),
+                      ? (t("auto_te.machinery_booking_declined_d1544aebbd", { defaultValue: "❌ Machinery Booking Declined (#{{v0}})", v0: bId }))
+                      : (t("auto_te.machinery_booking_confirme_8a0ddf5fae", { defaultValue: "✅ Machinery Booking Confirmed (#{{v0}})", v0: bId })),
                     title_te: isRejected
                       ? `❌ యంత్రం బుకింగ్ తిరస్కరించబడింది (#${bId})`
                       : `✅ యంత్రం బుకింగ్ ఆమోదించబడింది (#${bId})`,
@@ -1369,9 +1364,9 @@ export default function NotificationsPage() {
         setUnreadCount(prev => (prev > 0 ? prev - 1 : 0));
       }
       window.dispatchEvent(new CustomEvent('agrishield_notification_read', { detail: { id } }));
-      setToastMsg(isTe ? 'చదివినట్లు గుర్తించబడింది' : t('notifications_page.toast.marked_read', 'Marked as read.'));
+      setToastMsg(t('notifications_page.toast.marked_read', 'Marked as read.'));
     } catch {
-      setToastMsg(isTe ? 'గుర్తించడంలో విఫలమైంది' : t('notifications_page.toast.mark_read_failed', 'Failed to mark as read.'));
+      setToastMsg(t('notifications_page.toast.mark_read_failed', 'Failed to mark as read.'));
     }
   };
 
@@ -1416,7 +1411,7 @@ export default function NotificationsPage() {
       if (selectedMessage && (idsToDelete.includes(selectedMessage.notification_id) || idsToDelete.includes(selectedMessage.id) || idsToDelete.includes(selectedMessage.booking_id))) {
         setSelectedMessage(null);
       }
-      setToastMsg(isTe ? 'సందేశం తొలగించబడింది.' : t('notifications_page.toast.deleted', 'Notification deleted.'));
+      setToastMsg(t('notifications_page.toast.deleted', 'Notification deleted.'));
     } catch {
       setToastMsg(t('notifications_page.toast.delete_failed', 'Failed to delete notification.'));
     }
@@ -1476,9 +1471,9 @@ export default function NotificationsPage() {
         setUnreadCount(0);
       }
       window.dispatchEvent(new CustomEvent('agrishield_notifications_all_read'));
-      setToastMsg(isTe ? 'అన్ని సందేశాలు చదివినట్లు గుర్తించబడ్డాయి.' : t('notifications_page.toast.all_read', 'All messages marked as read.'));
+      setToastMsg(t('notifications_page.toast.all_read', 'All messages marked as read.'));
     } catch {
-      setToastMsg(isTe ? 'విఫలమైంది.' : t('notifications_page.toast.all_read_failed', 'Failed to mark all as read.'));
+      setToastMsg(t('notifications_page.toast.all_read_failed', 'Failed to mark all as read.'));
     }
   };
 
@@ -1510,7 +1505,7 @@ export default function NotificationsPage() {
   };
 
   const handleClear = async () => {
-    if (!window.confirm(isTe ? 'అన్ని సందేశాలు మరియు నోటిఫికేషన్‌లను ఖాళీ చేయాలా?' : t('notifications_page.confirm_clear', 'Clear all messages and notifications?'))) return;
+    if (!window.confirm(t('notifications_page.confirm_clear', 'Clear all messages and notifications?'))) return;
     try {
       // 1. Permanently blacklist all current notification IDs so background synthesis never resurrects them
       notifications.forEach(n => {
@@ -1527,7 +1522,7 @@ export default function NotificationsPage() {
       setTotal(0);
       setSelectedMessage(null);
       clearUserNotificationsStorage(user);
-      setToastMsg(isTe ? 'ఇన్‌బాక్స్ క్లియర్ చేయబడింది.' : t('notifications_page.toast.inbox_cleared', 'Inbox cleared.'));
+      setToastMsg(t('notifications_page.toast.inbox_cleared', 'Inbox cleared.'));
     } catch {
       setToastMsg(t('notifications_page.toast.clear_failed', 'Failed to clear notifications.'));
     }
@@ -1539,75 +1534,75 @@ export default function NotificationsPage() {
     const channelDefinitions = [
       {
         id: 'all',
-        title: isTe ? '📬 అన్ని సందేశాలు (పూర్తి ఫీడ్)' : '📬 All Messages (Unified Feed)',
-        subtitle: isTe ? 'రైతు సలహాలు, బుకింగ్‌లు & హెచ్చరికల పూర్తి జాబితా' : 'Complete stream of all crop advice, bookings & farm alerts',
-        shortName: isTe ? 'అన్నీ' : 'All Messages',
+        title: t("auto_te.all_messages_unified_feed_f3f11aaf12", "📬 All Messages (Unified Feed)"),
+        subtitle: t("auto_te.complete_stream_of_all_cro_7d5c4bdc97", "Complete stream of all crop advice, bookings & farm alerts"),
+        shortName: t("auto_te.all_messages_0dad6b1a5d", "All Messages"),
         icon: '📬',
         avatarBg: 'from-emerald-600 via-teal-600 to-emerald-700',
         badgeBg: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300',
         actionUrl: '/dashboard',
-        actionLabel: isTe ? 'డ్యాష్‌బోర్డ్ 🌾' : 'Dashboard 🌾',
-        emptyTip: isTe ? 'మీ ఇన్‌బాక్స్‌లో ప్రస్తుతానికి సందేశాలు ఏవీ లేవు.' : 'You have no notifications or messages in your inbox yet.'
+        actionLabel: t("auto_te.dashboard_d086103a27", "Dashboard 🌾"),
+        emptyTip: t("auto_te.you_have_no_notifications__9dabf71bf7", "You have no notifications or messages in your inbox yet.")
       },
       {
         id: 'doctor',
-        title: isTe ? '🌱 అగ్రిషీల్డ్ పంట డాక్టర్' : '🌱 AgriShield AI Doctor',
-        subtitle: isTe ? 'అధికారిక వ్యాధి నిర్ధారణ & ప్రిస్క్రిప్షన్' : 'Official Agronomic AI & Prescriptions',
-        shortName: isTe ? 'పంట డాక్టర్' : 'AI Doctor',
+        title: t("auto_te.agrishield_ai_doctor_7a31c62145", "🌱 AgriShield AI Doctor"),
+        subtitle: t("auto_te.official_agronomic_ai_pres_fb281c5456", "Official Agronomic AI & Prescriptions"),
+        shortName: t("auto_te.ai_doctor_d7ad58f0c6", "AI Doctor"),
         icon: '🩺',
         avatarBg: 'from-emerald-600 to-teal-700',
         badgeBg: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300',
         actionUrl: '/upload',
-        actionLabel: isTe ? 'ఆకు స్కాన్ చేయండి 📷' : 'Scan Leaf 📷',
-        emptyTip: isTe ? 'పంట ఆకు ఫోటో తీయండి. వెంటనే వ్యాధి పేరు మరియు మందుల సలహా ఇక్కడ కనిపిస్తుంది.' : 'Take a photo of any crop leaf to detect diseases and receive instant prescription advice.'
+        actionLabel: t("auto_te.scan_leaf_ca91f140b2", "Scan Leaf 📷"),
+        emptyTip: t("auto_te.take_a_photo_of_any_crop_l_36d0e7eff9", "Take a photo of any crop leaf to detect diseases and receive instant prescription advice.")
       },
       {
         id: 'equipment',
-        title: isTe ? '🚜 యంత్రాల సేవలు & బుకింగ్ హబ్' : '🚜 Machinery & Rental Hub',
-        subtitle: isTe ? 'ట్రాక్టర్, హార్వెస్టర్ & పరికరాల అద్దె సమాచారం' : 'Tractor, Harvester & Drone Rental Services',
-        shortName: isTe ? 'యంత్రాలు' : 'Machinery',
+        title: t("auto_te.machinery_rental_hub_de17fbf584", "🚜 Machinery & Rental Hub"),
+        subtitle: t("auto_te.tractor_harvester_drone_re_860cee0ae6", "Tractor, Harvester & Drone Rental Services"),
+        shortName: t("auto_te.machinery_ede53f937a", "Machinery"),
         icon: '🚜',
         avatarBg: 'from-sky-600 to-blue-700',
         badgeBg: 'bg-sky-100 text-sky-800 dark:bg-sky-950 dark:text-sky-300',
         actionUrl: '/equipment-booking',
-        actionLabel: isTe ? 'యంత్రం బుక్ చేయండి 🚜' : 'Book Machinery 🚜',
-        emptyTip: isTe ? 'మీ పొలానికి కావలసిన ట్రాక్టర్ లేదా హార్వెస్టర్ బుక్ చేయండి. ప్రొవైడర్ అప్‌డేట్‌లు ఇక్కడ వస్తాయి.' : 'Book tractors or harvesters for your farm. Provider confirmations will appear here.'
+        actionLabel: t("auto_te.book_machinery_abdd03230a", "Book Machinery 🚜"),
+        emptyTip: t("auto_te.book_tractors_or_harvester_0b541f9a53", "Book tractors or harvesters for your farm. Provider confirmations will appear here.")
       },
       {
         id: 'weather',
-        title: isTe ? '🌤️ వాతావరణం & మార్కెట్ ధరలు' : '🌤️ Weather & Mandi Rates',
-        subtitle: isTe ? 'వర్ష సూచన, పురుగు తెగుళ్ల ముప్పు & మార్కెట్ ధరలు' : 'Rain Forecasts, Pest Risks & Daily Mandi Rates',
-        shortName: isTe ? 'వాతావరణం' : 'Weather',
+        title: t("auto_te.weather_mandi_rates_d2c3f05bf1", "🌤️ Weather & Mandi Rates"),
+        subtitle: t("auto_te.rain_forecasts_pest_risks__1665a19f17", "Rain Forecasts, Pest Risks & Daily Mandi Rates"),
+        shortName: t("auto_te.weather_1441df6b1c", "Weather"),
         icon: '🌤️',
         avatarBg: 'from-amber-500 to-orange-600',
         badgeBg: 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300',
         actionUrl: '/market',
-        actionLabel: isTe ? 'మార్కెట్ ధరలు 🌾' : 'View Mandi Rates 🌾',
-        emptyTip: isTe ? 'మీ జిల్లా వాతావరణం మరియు మండి ధరల హెచ్చరికలు ఇక్కడ అందుతాయి.' : 'Local weather advisories and daily agricultural market prices will appear here.'
+        actionLabel: t("auto_te.view_mandi_rates_b64d673587", "View Mandi Rates 🌾"),
+        emptyTip: t("auto_te.local_weather_advisories_a_90064f4b53", "Local weather advisories and daily agricultural market prices will appear here.")
       },
       {
         id: 'iot',
-        title: isTe ? '📡 పొలం సెన్సార్లు & ఐఓటీ' : '📡 Farm IoT & Field Sensors',
-        subtitle: isTe ? 'నేల తేమ, బ్యాటరీ & పరికరాల సిగ్నల్ హెచ్చరికలు' : 'Soil Moisture, Battery & ESP32 Telemetry',
-        shortName: isTe ? 'సెన్సార్లు' : 'Farm IoT',
+        title: t("auto_te.farm_iot_field_sensors_1121cd3248", "📡 Farm IoT & Field Sensors"),
+        subtitle: t("auto_te.soil_moisture_battery_esp3_a526485324", "Soil Moisture, Battery & ESP32 Telemetry"),
+        shortName: t("auto_te.farm_iot_a70d3c69b7", "Farm IoT"),
         icon: '📡',
         avatarBg: 'from-indigo-600 to-purple-700',
         badgeBg: 'bg-indigo-100 text-indigo-800 dark:bg-indigo-950 dark:text-indigo-300',
         actionUrl: '/devices',
-        actionLabel: isTe ? 'సెన్సార్లు చూడండి 📡' : 'Inspect Devices 📡',
-        emptyTip: isTe ? 'పొలంలో ఉన్న ESP32 నోడ్లు మరియు నేల తేమ హెచ్చరికలు ఇక్కడ అందుతాయి.' : 'Real-time telemetry and battery alerts from your ESP32 field nodes will appear here.'
+        actionLabel: t("auto_te.inspect_devices_8bb5e95102", "Inspect Devices 📡"),
+        emptyTip: t("auto_te.real_time_telemetry_and_ba_37cf2d8245", "Real-time telemetry and battery alerts from your ESP32 field nodes will appear here.")
       },
       {
         id: 'broadcast',
-        title: isTe ? '📢 అధికారిక సలహాలు & నోటీసులు' : '📢 AgriShield Official Advisories',
-        subtitle: isTe ? 'వ్యవసాయ శాఖ హెచ్చరికలు & అత్యవసర ప్రకటనలు' : 'Government Advisories & Emergency Bulletins',
-        shortName: isTe ? 'అధికారికం' : 'Official',
+        title: t("auto_te.agrishield_official_adviso_f441afe09f", "📢 AgriShield Official Advisories"),
+        subtitle: t("auto_te.government_advisories_emer_7a60bc8ded", "Government Advisories & Emergency Bulletins"),
+        shortName: t("auto_te.official_0008feba81", "Official"),
         icon: '📢',
         avatarBg: 'from-rose-600 to-red-700',
         badgeBg: 'bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300',
         actionUrl: '/crop-advisory',
-        actionLabel: isTe ? 'సలహాలు చూడండి 📖' : 'View Advisories 📖',
-        emptyTip: isTe ? 'వ్యవసాయ అధికారుల అత్యవసర హెచ్చరికలు మరియు ప్రకటనలు ఇక్కడ వస్తాయి.' : 'Official government disease outbreak bulletins and advisories will be broadcast here.'
+        actionLabel: t("auto_te.view_advisories_9ff1c5f3e5", "View Advisories 📖"),
+        emptyTip: t("auto_te.official_government_diseas_cdb696e142", "Official government disease outbreak bulletins and advisories will be broadcast here.")
       }
     ];
 
@@ -1697,16 +1692,16 @@ export default function NotificationsPage() {
       const mId = m.notification_id || m.id;
       await handleMarkRead(mId);
     }
-    setToastMsg(isTe ? 'అన్ని సందేశాలు చదివినట్లు గుర్తించబడ్డాయి' : 'All channel messages marked as read');
+    setToastMsg(t("auto_te.all_channel_messages_marke_195cac453c", "All channel messages marked as read"));
   };
 
   const handleClearChannelMessages = async (channelId) => {
     const ch = channels.find(c => c.id === channelId);
     if (!ch || ch.messages.length === 0) return;
-    if (!window.confirm(isTe ? 'ఈ సంభాషణలోని అన్ని సందేశాలను తొలగించాలా?' : 'Delete all messages in this conversation?')) return;
+    if (!window.confirm(t("auto_te.delete_all_messages_in_thi_6a5f69e1d4", "Delete all messages in this conversation?"))) return;
     const ids = ch.messages.map(m => m.notification_id || m.id);
     await handleDelete(ids[0], null, ids);
-    setToastMsg(isTe ? 'సంభాషణ ఖాళీ చేయబడింది' : 'Conversation cleared');
+    setToastMsg(t("auto_te.conversation_cleared_1b6ee8356c", "Conversation cleared"));
   };
 
   const unreadCount = useMemo(() => notifications.filter(n => !n.read).length, [notifications]);
@@ -1793,35 +1788,35 @@ export default function NotificationsPage() {
     const resolvedCount = resolvedIds.size;
     if (isAdmin) {
       return [
-        { id: 'All', label: isTe ? 'అన్నీ' : 'All' },
-        { id: 'unread', label: isTe ? `చదవనివి (${unreadCount})` : `Unread (${unreadCount})`, isUnreadPill: true },
-        { id: 'farmers_fields', label: isTe ? '🌾 రైతులు & పొలాలు' : '🌾 Farmers & Fields' },
-        { id: 'providers_machinery', label: isTe ? '🚜 ప్రొవైడర్లు & యంత్రాలు' : '🚜 Providers & Machinery' },
-        { id: 'support_tickets', label: isTe ? '🆘 హెల్ప్‌డెస్క్ టిక్కెట్లు' : '🆘 Helpdesk Tickets' },
-        { id: 'system_security', label: isTe ? '🚨 సిస్టమ్ & సెక్యూరిటీ' : '🚨 System & Security' },
-        { id: 'broadcasts', label: isTe ? '📢 పంపిన బ్రాడ్‌కాస్ట్‌లు' : '📢 Broadcasts Sent' },
-        { id: 'resolved', label: isTe ? `✅ పరిష్కరించబడినవి (${resolvedCount})` : `✅ Resolved (${resolvedCount})` }
+        { id: 'All', label: t("auto_te.all_b1c94ca2fb", "All") },
+        { id: 'unread', label: t("auto_te.unread_v0_337169968b", { defaultValue: "Unread ({{v0}})", v0: unreadCount }), isUnreadPill: true },
+        { id: 'farmers_fields', label: t("auto_te.farmers_fields_5b73cc9ee0", "🌾 Farmers & Fields") },
+        { id: 'providers_machinery', label: t("auto_te.providers_machinery_db6c2da43c", "🚜 Providers & Machinery") },
+        { id: 'support_tickets', label: t("auto_te.helpdesk_tickets_73a4fa267b", "🆘 Helpdesk Tickets") },
+        { id: 'system_security', label: t("auto_te.system_security_feb85ea045", "🚨 System & Security") },
+        { id: 'broadcasts', label: t("auto_te.broadcasts_sent_d9bd7e1445", "📢 Broadcasts Sent") },
+        { id: 'resolved', label: t("auto_te.resolved_v0_a80c1327fb", { defaultValue: "✅ Resolved ({{v0}})", v0: resolvedCount }) }
       ];
     }
     if (isEquipmentProvider) {
       return [
-        { id: 'All', label: isTe ? 'అన్నీ' : 'All' },
-        { id: 'unread', label: isTe ? `చదవనివి (${unreadCount})` : `Unread (${unreadCount})`, isUnreadPill: true },
-        { id: 'provider', label: isTe ? '🚜 బుకింగ్‌లు & ఆర్డర్‌లు' : '🚜 Bookings & Orders' },
-        { id: 'broadcasts', label: isTe ? '📢 ప్రకటనలు' : '📢 Announcements' },
-        { id: 'support', label: isTe ? '🛡️ సిస్టమ్' : '🛡️ System' },
-        { id: 'resolved', label: isTe ? `✅ పరిష్కరించబడినవి (${resolvedCount})` : `✅ Resolved (${resolvedCount})` }
+        { id: 'All', label: t("auto_te.all_b1c94ca2fb", "All") },
+        { id: 'unread', label: t("auto_te.unread_v0_337169968b", { defaultValue: "Unread ({{v0}})", v0: unreadCount }), isUnreadPill: true },
+        { id: 'provider', label: t("auto_te.bookings_orders_24fbdea17e", "🚜 Bookings & Orders") },
+        { id: 'broadcasts', label: t("auto_te.announcements_a687136f0d", "📢 Announcements") },
+        { id: 'support', label: t("auto_te.system_ac7eb64441", "🛡️ System") },
+        { id: 'resolved', label: t("auto_te.resolved_v0_a80c1327fb", { defaultValue: "✅ Resolved ({{v0}})", v0: resolvedCount }) }
       ];
     }
     return [
-      { id: 'All', label: isTe ? '🌾 అన్నీ' : '🌾 All' },
-      { id: 'unread', label: isTe ? `🔔 చదవనివి (${unreadCount})` : `🔔 Unread (${unreadCount})`, isUnreadPill: true },
-      { id: 'crop_alerts', label: isTe ? '🚨 పంట తెగుళ్లు' : '🚨 Crop Health' },
-      { id: 'weather', label: isTe ? '🌦️ వాతావరణం & వర్షం' : '🌦️ Weather Advisory' },
-      { id: 'provider', label: isTe ? '🚜 యంత్రాలు & డ్రోన్లు' : '🚜 Machinery & Drones' },
-      { id: 'device_battery', label: isTe ? '📡 సెన్సార్లు & బ్యాటరీ' : '📡 Field Sensors' },
-      { id: 'broadcasts', label: isTe ? '📢 ప్రభుత్వ పథకాలు' : '📢 Govt & Advisory' },
-      { id: 'resolved', label: isTe ? `✅ పరిష్కరించబడినవి (${resolvedCount})` : `✅ Resolved (${resolvedCount})` }
+      { id: 'All', label: t("auto_te.all_011c527dd3", "🌾 All") },
+      { id: 'unread', label: t("auto_te.unread_v0_3958cd3f86", { defaultValue: "🔔 Unread ({{v0}})", v0: unreadCount }), isUnreadPill: true },
+      { id: 'crop_alerts', label: t("auto_te.crop_health_c895662251", "🚨 Crop Health") },
+      { id: 'weather', label: t("auto_te.weather_advisory_7156241dce", "🌦️ Weather Advisory") },
+      { id: 'provider', label: t("auto_te.machinery_drones_72da588487", "🚜 Machinery & Drones") },
+      { id: 'device_battery', label: t("auto_te.field_sensors_5f31a557c7", "📡 Field Sensors") },
+      { id: 'broadcasts', label: t("auto_te.govt_advisory_51b63652a4", "📢 Govt & Advisory") },
+      { id: 'resolved', label: t("auto_te.resolved_v0_a80c1327fb", { defaultValue: "✅ Resolved ({{v0}})", v0: resolvedCount }) }
     ];
   }, [isTe, unreadCount, isEquipmentProvider, isAdmin, resolvedIds]);
 
@@ -1843,24 +1838,24 @@ export default function NotificationsPage() {
     if (isFarmerOnboard) {
       return {
         type: 'farmer_onboarding',
-        senderTitle: item.farmerName ? `🌾 Farmer: ${item.farmerName}` : (isTe ? 'రైతు ఖాతా నమోదు' : 'Farmer Registration'),
+        senderTitle: item.farmerName ? `🌾 Farmer: ${item.farmerName}` : (t("auto_te.farmer_registration_3a89dc3eb6", "Farmer Registration")),
         verified: true,
         avatarBg: 'bg-emerald-600 text-white ring-2 ring-emerald-200 dark:ring-emerald-900 shadow-sm',
         badgeBg: 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800',
         Icon: Sprout,
-        categoryLabel: item.category === 'farm_field' ? (isTe ? 'కొత్త పొలం' : 'Farm Field') : (isTe ? 'రైతు నమోదు' : 'Farmer Onboard')
+        categoryLabel: item.category === 'farm_field' ? (t("auto_te.farm_field_c6c3fc17fb", "Farm Field")) : (t("auto_te.farmer_onboard_bfa47d63aa", "Farmer Onboard"))
       };
     }
 
     if (isProviderOnboard) {
       return {
         type: 'provider_onboarding',
-        senderTitle: item.providerName ? `🚜 Provider: ${item.providerName}` : (isTe ? 'పరికరాల హబ్' : 'Equipment Hub'),
+        senderTitle: item.providerName ? `🚜 Provider: ${item.providerName}` : (t("auto_te.equipment_hub_e262d63bc3", "Equipment Hub")),
         verified: true,
         avatarBg: 'bg-indigo-600 text-white ring-2 ring-indigo-200 dark:ring-indigo-900 shadow-sm',
         badgeBg: 'bg-indigo-50 text-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-300 border-indigo-200 dark:border-indigo-800',
         Icon: Truck,
-        categoryLabel: item.category === 'machinery_listing' ? (isTe ? 'కొత్త యంత్రం' : 'Machinery Listing') : (isTe ? 'ప్రొవైడర్ కేవైసీ' : 'Provider KYC')
+        categoryLabel: item.category === 'machinery_listing' ? (t("auto_te.machinery_listing_d3b14f153d", "Machinery Listing")) : (t("auto_te.provider_kyc_6fce686eb9", "Provider KYC"))
       };
     }
 
@@ -1872,7 +1867,7 @@ export default function NotificationsPage() {
         avatarBg: 'bg-rose-600 text-white ring-2 ring-rose-200 dark:ring-rose-900 shadow-sm',
         badgeBg: 'bg-rose-50 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300 border-rose-200 dark:border-rose-800',
         Icon: Radio,
-        categoryLabel: isTe ? 'బ్రాడ్‌కాస్ట్' : 'Broadcast Dispatch'
+        categoryLabel: t("auto_te.broadcast_dispatch_9cbcc577a2", "Broadcast Dispatch")
       };
     }
 
@@ -1884,12 +1879,12 @@ export default function NotificationsPage() {
         avatarBg: 'bg-purple-600 text-white ring-2 ring-purple-200 dark:ring-purple-900 shadow-sm',
         badgeBg: 'bg-purple-50 text-purple-800 dark:bg-purple-950/60 dark:text-purple-300 border-purple-200 dark:border-purple-800',
         Icon: ShieldAlert,
-        categoryLabel: isTe ? 'సెక్యూరిటీ' : 'Security Wall'
+        categoryLabel: t("auto_te.security_wall_fd862f391b", "Security Wall")
       };
     }
 
     if (isBooking) {
-      const pName = item.providerName || (isEquipmentProvider ? (item.farmerName || 'Farmer') : (isTe ? 'రమేష్ ఫార్మ్ సర్వీసెస్ (పసుపుగల్లు)' : 'Ramesh Farm Services (Pasupugallu)'));
+      const pName = item.providerName || (isEquipmentProvider ? (item.farmerName || 'Farmer') : (t("auto_te.ramesh_farm_services_pasup_bba1e908ff", "Ramesh Farm Services (Pasupugallu)")));
       return {
         type: 'provider',
         senderTitle: pName,
@@ -1897,7 +1892,7 @@ export default function NotificationsPage() {
         avatarBg: THREAD_THEMES.provider.avatarBg,
         badgeBg: THREAD_THEMES.provider.badgeBg,
         Icon: THREAD_THEMES.provider.Icon,
-        categoryLabel: isTe ? 'యంత్ర ప్రొవైడర్' : 'Machinery Provider'
+        categoryLabel: t("auto_te.machinery_provider_d58e75d162", "Machinery Provider")
       };
     }
     if (isDisease) {
@@ -1916,22 +1911,22 @@ export default function NotificationsPage() {
     if (isWeather) {
       return {
         type: 'weather',
-        senderTitle: isTe ? 'అగ్రిషీల్డ్ వాతావరణ నెట్‌వర్క్' : 'AgriShield Weather Station',
+        senderTitle: t("auto_te.agrishield_weather_station_85f84b1c31", "AgriShield Weather Station"),
         verified: true,
         avatarBg: THREAD_THEMES.weather.avatarBg,
         badgeBg: THREAD_THEMES.weather.badgeBg,
         Icon: THREAD_THEMES.weather.Icon,
-        categoryLabel: isTe ? 'వాతావరణం' : 'Weather Advisory'
+        categoryLabel: t("auto_te.weather_advisory_80544e284c", "Weather Advisory")
       };
     }
     return {
       type: 'support',
-      senderTitle: item.farmerName ? `🆘 Farmer: ${item.farmerName}` : (item.providerName ? `🆘 Provider: ${item.providerName}` : (isTe ? 'అగ్రిషీల్డ్ కిసాన్ హెల్ప్‌డెస్క్' : 'AgriShield Kisan Helpdesk')),
+      senderTitle: item.farmerName ? `🆘 Farmer: ${item.farmerName}` : (item.providerName ? `🆘 Provider: ${item.providerName}` : (t("auto_te.agrishield_kisan_helpdesk_f488e65a67", "AgriShield Kisan Helpdesk"))),
       verified: true,
       avatarBg: THREAD_THEMES.support.avatarBg,
       badgeBg: THREAD_THEMES.support.badgeBg,
       Icon: THREAD_THEMES.support.Icon,
-      categoryLabel: isTe ? 'సహాయ విభాగం' : 'Support & System'
+      categoryLabel: t("auto_te.support_system_bfd10476c8", "Support & System")
     };
   }, [isEquipmentProvider, isTe]);
 
@@ -1991,17 +1986,17 @@ export default function NotificationsPage() {
               <div className="flex items-center gap-1.5 mb-0.5">
                 <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
                 <span className="text-[10px] font-black uppercase text-emerald-600 dark:text-emerald-400 tracking-wider">
-                  {isTe ? 'కొత్త నోటిఫికేషన్ వచ్చింది' : 'New Notification Alert'}
+                  {t("auto_te.new_notification_alert_f48f71bdc6", "New Notification Alert")}
                 </span>
               </div>
               <h4 className="text-xs font-black text-slate-900 dark:text-white truncate">
-                {newAlertPopup.title || (isTe ? 'కొత్త సందేశం' : 'New Message')}
+                {newAlertPopup.title || (t("auto_te.new_message_41d323029e", "New Message"))}
               </h4>
               <p className="text-[11px] text-slate-600 dark:text-slate-300 truncate mt-0.5">
                 {newAlertPopup.message}
               </p>
               <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 mt-1.5 inline-flex items-center gap-1 group-hover:underline">
-                <span>{isTe ? 'సందేశం తెరవండి' : 'Tap to open conversation'}</span>
+                <span>{t("auto_te.tap_to_open_conversation_dd4191cc33", "Tap to open conversation")}</span>
                 <span>&rarr;</span>
               </span>
             </div>
@@ -2041,16 +2036,16 @@ export default function NotificationsPage() {
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
                   <h1 className="text-base sm:text-lg font-black tracking-tight text-slate-900 dark:text-white truncate">
-                    {isTe ? 'సందేశాలు' : 'Messages'}
+                    {t("auto_te.messages_41de6d6cfb", "Messages")}
                   </h1>
                   {unreadCount > 0 && (
                     <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30">
-                      {unreadCount} {isTe ? 'కొత్తవి' : 'new'}
+                      {unreadCount} {t("auto_te.new_22af645d18", "new")}
                     </span>
                   )}
                 </div>
                 <p className="text-[11px] text-slate-400 truncate">
-                  {isTe ? 'వ్యవసాయ రక్షణ సూచనలు & సలహాలు' : 'AgriShield Advisory Stream'}
+                  {t("auto_te.agrishield_advisory_stream_6c0a319b52", "AgriShield Advisory Stream")}
                 </p>
               </div>
             </div>
@@ -2066,7 +2061,7 @@ export default function NotificationsPage() {
                     ? 'bg-rose-500 text-white animate-pulse'
                     : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
                 }`}
-                title={isTe ? 'వాయిస్ సారాంశం వినండి' : "Daily audio briefing"}
+                title={t("auto_te.daily_audio_briefing_9e64028540", "Daily audio briefing")}
               >
                 {speakingId === 'today_briefing' ? <Square className="w-4 h-4 fill-current text-white" /> : <Volume2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />}
               </button>
@@ -2108,7 +2103,7 @@ export default function NotificationsPage() {
                         className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-emerald-50 dark:hover:bg-emerald-950/50 text-emerald-700 dark:text-emerald-400 text-left transition-all cursor-pointer"
                       >
                         <CheckCheck className="w-4 h-4" />
-                        <span>{isTe ? 'అన్నీ చదివినట్లు గుర్తించు' : 'Mark all as read'}</span>
+                        <span>{t("auto_te.mark_all_as_read_7542d62aac", "Mark all as read")}</span>
                       </button>
                     )}
 
@@ -2121,7 +2116,7 @@ export default function NotificationsPage() {
                       className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-left transition-all cursor-pointer"
                     >
                       <Settings className="w-4 h-4 text-slate-400" />
-                      <span>{isTe ? 'నోటిఫికేషన్ అమరికలు' : 'Notification Settings'}</span>
+                      <span>{t("auto_te.notification_settings_76d8f3c006", "Notification Settings")}</span>
                     </button>
 
                     {notifications.length > 0 && (
@@ -2134,7 +2129,7 @@ export default function NotificationsPage() {
                         className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-rose-50 dark:hover:bg-rose-950/50 text-rose-600 dark:text-rose-400 text-left transition-all cursor-pointer"
                       >
                         <Trash2 className="w-4 h-4" />
-                        <span>{isTe ? 'ఇన్‌బాక్స్ క్లియర్ చేయండి' : 'Clear all messages'}</span>
+                        <span>{t("auto_te.clear_all_messages_cedd9a7e03", "Clear all messages")}</span>
                       </button>
                     )}
                   </div>
@@ -2151,7 +2146,7 @@ export default function NotificationsPage() {
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder={isTe ? "సందేశాలు శోధించండి..." : "Search messages..."}
+                placeholder={t("auto_te.search_messages_1c10d7f0ce", "Search messages...")}
                 className="flex-1 bg-transparent text-xs font-semibold text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none"
                 autoFocus
               />
@@ -2208,7 +2203,7 @@ export default function NotificationsPage() {
             <div className="flex items-center justify-between gap-1 mb-1">
               <span className="text-[10px] font-black uppercase tracking-wider text-rose-700 dark:text-rose-300 flex items-center gap-1">
                 <span className="w-2 h-2 rounded-full bg-rose-600 animate-ping" />
-                <span>🚨 {isTe ? 'అత్యవసర హెచ్చరిక' : 'Critical Outbreak'}</span>
+                <span>🚨 {t("auto_te.critical_outbreak_597551e23d", "Critical Outbreak")}</span>
               </span>
               <span className="text-[10px] font-bold text-slate-400">
                 {formatGoogleMessagesTime(getNotificationTimestamp(emergencyAlert), isTe)}
@@ -2232,10 +2227,10 @@ export default function NotificationsPage() {
               </div>
               <div>
                 <h3 className="text-xs font-bold text-slate-700 dark:text-slate-300">
-                  {isTe ? 'సందేశాలు లేవు' : 'No messages found'}
+                  {t("auto_te.no_messages_found_14c1f38749", "No messages found")}
                 </h3>
                 <p className="text-[11px] text-slate-400 mt-1">
-                  {isTe ? 'ఈ కేటగిరీలో ప్రస్తుతం ఎటువంటి నోటిఫికేషన్‌లు లేవు.' : 'Check back later for agricultural updates and alerts.'}
+                  {t("auto_te.check_back_later_for_agric_1c66640c8d", "Check back later for agricultural updates and alerts.")}
                 </p>
               </div>
             </div>
@@ -2294,7 +2289,7 @@ export default function NotificationsPage() {
                       </h4>
                       {item.priority === 'Critical' && (
                         <span className="px-1.5 py-0.2 rounded-md bg-rose-500/15 text-rose-700 dark:text-rose-400 text-[9px] font-black uppercase shrink-0">
-                          {isTe ? 'అత్యవసరం' : 'Critical'}
+                          {t("auto_te.critical_278d01e5af", "Critical")}
                         </span>
                       )}
                     </div>
@@ -2339,21 +2334,19 @@ export default function NotificationsPage() {
             </div>
             <div className="max-w-md space-y-1.5">
               <h3 className="text-base font-black text-slate-900 dark:text-white">
-                {isTe ? 'అగ్రిషీల్డ్ సందేశాల కేంద్రం' : 'AgriShield Advisory Stream'}
+                {t("auto_te.agrishield_advisory_stream_6c0a319b52", "AgriShield Advisory Stream")}
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-                {isTe
-                  ? 'ఎడమవైపు ఉన్న సందేశాన్ని ఎంచుకోవడం ద్వారా పూర్తి ప్రిస్క్రిప్షన్, నివారణ సూచనలు మరియు చర్యలను చూడండి.'
-                  : 'Select an advisory from the left to read full prescription, diagnostic details, and actionable steps.'}
+                {t("auto_te.select_an_advisory_from_th_6a6dd3d3c1", "Select an advisory from the left to read full prescription, diagnostic details, and actionable steps.")}
               </p>
             </div>
             <div className="flex items-center gap-2 pt-2">
               <span className="px-3 py-1 rounded-full text-xs font-bold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300">
-                {notifications.length} {isTe ? 'మొత్తం హెచ్చరికలు' : 'Total Alerts'}
+                {notifications.length} {t("auto_te.total_alerts_84012e6b8c", "Total Alerts")}
               </span>
               {unreadCount > 0 && (
                 <span className="px-3 py-1 rounded-full text-xs font-black bg-emerald-500 text-white shadow-xs">
-                  {unreadCount} {isTe ? 'చదవనివి' : 'Unread'}
+                  {unreadCount} {t("auto_te.unread_53770fd374", "Unread")}
                 </span>
               )}
             </div>
@@ -2365,18 +2358,18 @@ export default function NotificationsPage() {
       <Dialog
         isOpen={settingsOpen}
         onClose={() => setSettingsOpen(false)}
-        title={isTe ? "🔔 నోటిఫికేషన్ ఛానెల్‌ల అమరికలు" : "🔔 Notification Settings & Channels"}
+        title={t("auto_te.notification_settings_chan_23c0baea5d", "🔔 Notification Settings & Channels")}
       >
         <div className="space-y-4 pt-1">
           <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">
-            {isTe ? "ఈ పరికరంలో మీరు స్వీకరించే హెచ్చరికలను అనుకూలీకరించండి:" : "Customize alerts and push warnings received on this device."}
+            {t("auto_te.customize_alerts_and_push__681fab5a0a", "Customize alerts and push warnings received on this device.")}
           </p>
 
           <div className="space-y-3 divide-y divide-slate-100 dark:divide-slate-800">
             <div className="flex items-center justify-between pt-2">
               <div className="pr-4">
-                <p className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">🚨 {isTe ? 'తెగులు & పురుగుల హెచ్చరికలు' : 'Disease & Pest Outbreak Alerts'}</p>
-                <p className="text-[11px] text-slate-500">{isTe ? 'పొలంలో తెగుళ్లు వ్యాపించినప్పుడు తక్షణ హెచ్చరిక.' : 'Warnings when neighboring farms detect fungal infections.'}</p>
+                <p className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">🚨 {t("auto_te.disease_pest_outbreak_aler_7c5c490b79", "Disease & Pest Outbreak Alerts")}</p>
+                <p className="text-[11px] text-slate-500">{t("auto_te.warnings_when_neighboring__86ea0a13b5", "Warnings when neighboring farms detect fungal infections.")}</p>
               </div>
               <Switch
                 checked={alertSettings.disease}
@@ -2386,8 +2379,8 @@ export default function NotificationsPage() {
 
             <div className="flex items-center justify-between pt-3">
               <div className="pr-4">
-                <p className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">🌧️ {isTe ? 'వర్షం & స్ప్రే సూచనలు' : 'Severe Rain & Spray Windows'}</p>
-                <p className="text-[11px] text-slate-500">{isTe ? 'వర్షానికి ముందు మందుల పిచికారీ నివారణ సూచన.' : 'Advisories before high wind or rainfall to avoid chemical wastage.'}</p>
+                <p className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">🌧️ {t("auto_te.severe_rain_spray_windows_3473df98d7", "Severe Rain & Spray Windows")}</p>
+                <p className="text-[11px] text-slate-500">{t("auto_te.advisories_before_high_win_f5f031d7d8", "Advisories before high wind or rainfall to avoid chemical wastage.")}</p>
               </div>
               <Switch
                 checked={alertSettings.weather}
@@ -2397,8 +2390,8 @@ export default function NotificationsPage() {
 
             <div className="flex items-center justify-between pt-3">
               <div className="pr-4">
-                <p className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">💧 {isTe ? 'నేల తేమ & నీటి పారుదల' : 'Soil Moisture & Irrigation Prompts'}</p>
-                <p className="text-[11px] text-slate-500">{isTe ? 'నీటి శాతం తగ్గినప్పుడు అలర్ట్.' : 'Alerts when soil water percentage drops below threshold.'}</p>
+                <p className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">💧 {t("auto_te.soil_moisture_irrigation_p_bbfaa759bb", "Soil Moisture & Irrigation Prompts")}</p>
+                <p className="text-[11px] text-slate-500">{t("auto_te.alerts_when_soil_water_per_7830c9b77e", "Alerts when soil water percentage drops below threshold.")}</p>
               </div>
               <Switch
                 checked={alertSettings.irrigation}
@@ -2408,8 +2401,8 @@ export default function NotificationsPage() {
 
             <div className="flex items-center justify-between pt-3">
               <div className="pr-4">
-                <p className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">🔋 {isTe ? 'పరికరాల బ్యాటరీ హెచ్చరిక' : 'Hardware Battery & Node Offline'}</p>
-                <p className="text-[11px] text-slate-500">{isTe ? 'బ్యాటరీ 20% కన్నా తక్కువ ఉన్నప్పుడు అలర్ట్.' : 'Alerts when ESP32 battery drops under 20%.'}</p>
+                <p className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">🔋 {t("auto_te.hardware_battery_node_offl_fe9472b469", "Hardware Battery & Node Offline")}</p>
+                <p className="text-[11px] text-slate-500">{t("auto_te.alerts_when_esp32_battery__07c4e793c5", "Alerts when ESP32 battery drops under 20%.")}</p>
               </div>
               <Switch
                 checked={alertSettings.battery}
@@ -2420,8 +2413,8 @@ export default function NotificationsPage() {
             {/* Phase 3: Quiet Hours */}
             <div className="flex items-center justify-between pt-3">
               <div className="pr-4">
-                <p className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">🌙 {isTe ? 'రాత్రి నిశ్శబ్ద సమయం (Quiet Hours)' : 'Night Quiet Hours (9 PM - 6 AM)'}</p>
-                <p className="text-[11px] text-slate-500">{isTe ? 'రాత్రి సమయంలో అత్యవసరం కాని సౌండ్‌లు మ్యూట్ చేయబడును.' : 'Mute non-critical sound chimes between 9:00 PM and 6:00 AM.'}</p>
+                <p className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">🌙 {t("auto_te.night_quiet_hours_9_pm_6_a_3c172a5938", "Night Quiet Hours (9 PM - 6 AM)")}</p>
+                <p className="text-[11px] text-slate-500">{t("auto_te.mute_non_critical_sound_ch_dc4efe2035", "Mute non-critical sound chimes between 9:00 PM and 6:00 AM.")}</p>
               </div>
               <Switch
                 checked={Boolean(alertSettings.quietHours)}
@@ -2431,8 +2424,8 @@ export default function NotificationsPage() {
 
             <div className="flex items-center justify-between pt-3">
               <div className="pr-4">
-                <p className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">🔊 {isTe ? 'నోటిఫికేషన్ సౌండ్' : 'Alert Sound Chime'}</p>
-                <p className="text-[11px] text-slate-500">{isTe ? 'అత్యవసర సందేశం వచ్చినప్పుడు శబ్దం వినిపించును.' : 'Play an audible chime on critical warnings.'}</p>
+                <p className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">🔊 {t("auto_te.alert_sound_chime_c731034108", "Alert Sound Chime")}</p>
+                <p className="text-[11px] text-slate-500">{t("auto_te.play_an_audible_chime_on_c_1f31399c10", "Play an audible chime on critical warnings.")}</p>
               </div>
               <Switch
                 checked={alertSettings.sound}
@@ -2447,10 +2440,10 @@ export default function NotificationsPage() {
                   <div>
                     <p className="text-xs sm:text-sm font-black text-emerald-900 dark:text-emerald-200 flex items-center gap-1.5">
                       <span>📲</span>
-                      <span>{isTe ? 'రియల్-టైమ్ వెబ్ పుష్ నోటిఫికేషన్‌లు (FCM)' : 'Real-Time Web Push Notifications (FCM)'}</span>
+                      <span>{t("auto_te.real_time_web_push_notific_c28241c4e3", "Real-Time Web Push Notifications (FCM)")}</span>
                     </p>
                     <p className="text-[11px] text-emerald-700 dark:text-emerald-400 mt-0.5">
-                      {isTe ? 'బ్రౌజర్ లేదా స్క్రీన్ మూసివేసినప్పటికీ తక్షణ హెచ్చరికలు అందుకోండి.' : 'Receive instant crop & weather warnings even when tab is closed.'}
+                      {t("auto_te.receive_instant_crop_weath_e38800ef98", "Receive instant crop & weather warnings even when tab is closed.")}
                     </p>
                   </div>
                 </div>
@@ -2464,7 +2457,7 @@ export default function NotificationsPage() {
                     className="bg-white dark:bg-slate-900 border-emerald-500/50 text-emerald-700 dark:text-emerald-300 font-extrabold text-xs cursor-pointer shadow-sm hover:bg-emerald-50"
                   >
                     <span>🔔</span>
-                    <span>{isTe ? 'టెస్ట్ పుష్ నోటిఫికేషన్ పంపండి' : 'Send Test Push Alert'}</span>
+                    <span>{t("auto_te.send_test_push_alert_11ec69e9c8", "Send Test Push Alert")}</span>
                   </Button>
 
                   <Button
@@ -2474,7 +2467,7 @@ export default function NotificationsPage() {
                     className="border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 font-bold text-xs cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800"
                   >
                     <span>⚡</span>
-                    <span>{isTe ? 'స్క్రీన్‌పై పాపప్ టెస్ట్' : 'Instant Screen Popup'}</span>
+                    <span>{t("auto_te.instant_screen_popup_c740d65288", "Instant Screen Popup")}</span>
                   </Button>
 
                   <Button
@@ -2485,7 +2478,7 @@ export default function NotificationsPage() {
                     className="bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs cursor-pointer shadow-sm border-none"
                   >
                     <span>🚀</span>
-                    <span>{isTe ? 'సర్వర్ నుండి లైవ్ అలర్ట్' : 'Trigger Server Alert'}</span>
+                    <span>{t("auto_te.trigger_server_alert_5d99535540", "Trigger Server Alert")}</span>
                   </Button>
                 </div>
 
@@ -2536,14 +2529,12 @@ export default function NotificationsPage() {
                   <details className="group text-xs text-slate-600 dark:text-slate-400">
                     <summary className="cursor-pointer font-bold text-[11px] text-emerald-700 dark:text-emerald-400 hover:underline list-none flex items-center gap-1">
                       <span>🔑</span>
-                      <span>{isTe ? 'వెబ్ పుష్ సర్టిఫికేట్ (VAPID Key) సెట్టింగ్స్ (ఐచ్ఛికం)' : 'Web Push Certificate / VAPID Key (Optional)'}</span>
+                      <span>{t("auto_te.web_push_certificate_vapid_6f137fe79f", "Web Push Certificate / VAPID Key (Optional)")}</span>
                       <ChevronDown className="w-3.5 h-3.5 transition-transform group-open:rotate-180" />
                     </summary>
                     <div className="mt-2 p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2">
                       <p className="text-[11px] text-slate-500">
-                        {isTe
-                          ? 'Firebase Console > Project Settings ⚙️ > Cloud Messaging > Web configuration నుండి మీ Web Push key pair ని ఇక్కడ పేస్ట్ చేయవచ్చు.'
-                          : 'You can paste your Web Push key pair from Firebase Console > Project Settings ⚙️ > Cloud Messaging > Web configuration.'}
+                        {t("auto_te.you_can_paste_your_web_pus_408e280c07", "You can paste your Web Push key pair from Firebase Console > Project Settings ⚙️ > Cloud Messaging > Web configuration.")}
                       </p>
                       <div className="flex gap-1.5">
                         <input
@@ -2562,7 +2553,7 @@ export default function NotificationsPage() {
                           onClick={() => handleTestFCM()}
                           className="px-2.5 py-1 text-[11px] font-bold bg-emerald-600 text-white rounded-lg hover:bg-emerald-500"
                         >
-                          {isTe ? 'సేవ్ & టెస్ట్' : 'Save & Test'}
+                          {t("auto_te.save_test_f1fa184f2d", "Save & Test")}
                         </button>
                       </div>
                     </div>
@@ -2574,7 +2565,7 @@ export default function NotificationsPage() {
 
           <div className="flex justify-end pt-3 border-t border-slate-200 dark:border-slate-800">
             <Button variant="primary" size="sm" onClick={() => setSettingsOpen(false)}>
-              {isTe ? 'పూర్తయింది' : 'Done'}
+              {t("auto_te.done_f92965e2c8", "Done")}
             </Button>
           </div>
         </div>

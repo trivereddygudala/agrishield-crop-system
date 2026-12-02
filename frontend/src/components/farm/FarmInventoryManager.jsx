@@ -121,7 +121,7 @@ export default function FarmInventoryManager({
       setSummary(sumRes.data || null);
     } catch (err) {
       console.warn('Inventory fetch failed, using local fallback state if offline:', err);
-      setErrorMsg(isTe ? 'ఇన్వెంటరీ డేటాను పొందడంలో విఫలమైంది.' : 'Could not fetch inventory from server.');
+      setErrorMsg(t("auto_te.could_not_fetch_inventory__90408d41dd", "Could not fetch inventory from server."));
     } finally {
       setLoading(false);
     }
@@ -147,7 +147,7 @@ export default function FarmInventoryManager({
         }));
         setShowAddModal(true);
         sessionStorage.removeItem('agrishield_inventory_prefill');
-        setSuccessToast(isTe ? 'స్కాన్ చేసిన మందు వివరాలు ఇన్వెంటరీ ఫారమ్‌లో పూరించబడ్డాయి. దయచేసి పరిమాణాన్ని నిర్ధారించండి.' : 'Prefilled scanned agrochemical details. Please confirm quantity to save.');
+        setSuccessToast(t("auto_te.prefilled_scanned_agrochem_061beb6595", "Prefilled scanned agrochemical details. Please confirm quantity to save."));
         setTimeout(() => setSuccessToast(''), 5000);
       }
     } catch (_) {}
@@ -177,12 +177,12 @@ export default function FarmInventoryManager({
   const handleAddItem = async (e) => {
     e.preventDefault();
     if (!formData.item_name.trim()) {
-      setErrorMsg(isTe ? 'దయచేసి వస్తువు పేరు నమోదు చేయండి.' : 'Please enter item name.');
+      setErrorMsg(t("auto_te.please_enter_item_name_7980e098df", "Please enter item name."));
       return;
     }
     const qty = parseFloat(formData.quantity);
     if (isNaN(qty) || qty < 0) {
-      setErrorMsg(isTe ? 'దయచేసి సరైన పరిమాణాన్ని నమోదు చేయండి.' : 'Please enter a valid quantity >= 0.');
+      setErrorMsg(t("auto_te.please_enter_a_valid_quant_5150946c51", "Please enter a valid quantity >= 0."));
       return;
     }
 
@@ -228,12 +228,12 @@ export default function FarmInventoryManager({
         notes: '',
         record_in_khata: false
       });
-      setSuccessToast(isTe ? 'వస్తువు ఇన్వెంటరీకి విజయవంతంగా జోడించబడింది!' : 'Material added to inventory successfully!');
+      setSuccessToast(t("auto_te.material_added_to_inventor_f1762d6d42", "Material added to inventory successfully!"));
       setTimeout(() => setSuccessToast(''), 4000);
       fetchInventory();
     } catch (err) {
       const msg = err.response?.data?.detail || err.message;
-      setErrorMsg(msg || (isTe ? 'జోడించడంలో విఫలమైంది.' : 'Failed to add inventory item.'));
+      setErrorMsg(msg || (t("auto_te.failed_to_add_inventory_it_025612ebe7", "Failed to add inventory item.")));
     } finally {
       setSubmitting(false);
     }
@@ -245,11 +245,11 @@ export default function FarmInventoryManager({
     if (!activeItem) return;
     const qtyUsed = parseFloat(useData.quantity_used);
     if (isNaN(qtyUsed) || qtyUsed <= 0) {
-      setErrorMsg(isTe ? 'ఉపయోగించిన పరిమాణం 0 కంటే ఎక్కువ ఉండాలి.' : 'Quantity used must be greater than zero.');
+      setErrorMsg(t("auto_te.quantity_used_must_be_grea_e538700545", "Quantity used must be greater than zero."));
       return;
     }
     if (qtyUsed > activeItem.quantity) {
-      setErrorMsg(isTe ? `స్టాక్‌లో ${activeItem.quantity} ${activeItem.unit} మాత్రమే ఉంది. అంతకంటే ఎక్కువ ఉపయోగించలేరు.` : `Cannot use more than current stock (${activeItem.quantity} ${activeItem.unit}).`);
+      setErrorMsg(t("auto_te.cannot_use_more_than_curre_834ac87dea", { defaultValue: "Cannot use more than current stock ({{v0}} {{v1}}).", v0: activeItem.quantity, v1: activeItem.unit }));
       return;
     }
 
@@ -271,12 +271,12 @@ export default function FarmInventoryManager({
         crop_name: cropName,
         notes: ''
       });
-      setSuccessToast(isTe ? 'స్టాక్ వాడకం విజయవంతంగా నమోదు చేయబడింది!' : 'Material usage logged successfully!');
+      setSuccessToast(t("auto_te.material_usage_logged_succ_7c7a80713d", "Material usage logged successfully!"));
       setTimeout(() => setSuccessToast(''), 4000);
       fetchInventory();
     } catch (err) {
       const msg = err.response?.data?.detail || err.message;
-      setErrorMsg(msg || (isTe ? 'వాడకం నమోదు చేయడం విఫలమైంది.' : 'Failed to log usage.'));
+      setErrorMsg(msg || (t("auto_te.failed_to_log_usage_fb1559bcfe", "Failed to log usage.")));
     } finally {
       setSubmitting(false);
     }
@@ -288,7 +288,7 @@ export default function FarmInventoryManager({
     if (!activeItem) return;
     const qty = parseFloat(restockData.quantity);
     if (isNaN(qty) || qty <= 0) {
-      setErrorMsg(isTe ? 'జోడించాల్సిన పరిమాణం 0 కంటే ఎక్కువ ఉండాలి.' : 'Restock quantity must be greater than zero.');
+      setErrorMsg(t("auto_te.restock_quantity_must_be_g_884b4dbf4d", "Restock quantity must be greater than zero."));
       return;
     }
 
@@ -316,12 +316,12 @@ export default function FarmInventoryManager({
         notes: '',
         record_in_khata: false
       });
-      setSuccessToast(isTe ? 'స్టాక్ విజయవంతంగా పెంచబడింది!' : 'Stock restocked successfully!');
+      setSuccessToast(t("auto_te.stock_restocked_successful_89d8f44dcb", "Stock restocked successfully!"));
       setTimeout(() => setSuccessToast(''), 4000);
       fetchInventory();
     } catch (err) {
       const msg = err.response?.data?.detail || err.message;
-      setErrorMsg(msg || (isTe ? 'రీస్టాక్ విఫలమైంది.' : 'Failed to restock item.'));
+      setErrorMsg(msg || (t("auto_te.failed_to_restock_item_ff938da3d7", "Failed to restock item.")));
     } finally {
       setSubmitting(false);
     }
@@ -329,31 +329,31 @@ export default function FarmInventoryManager({
 
   // Handle Archive
   const handleArchive = async (item) => {
-    if (!window.confirm(isTe ? `"${item.item_name}" ను ఆర్కైవ్ చేయాలనుకుంటున్నారా? పూర్వ చరిత్ర భద్రపరచబడుతుంది.` : `Archive "${item.item_name}"? Historical usage remains preserved.`)) {
+    if (!window.confirm(t("auto_te.archive_v0_historical_usag_0e009573be", { defaultValue: "Archive \"{{v0}}\"? Historical usage remains preserved.", v0: item.item_name }))) {
       return;
     }
     try {
       await API.delete(`/api/farms/${farmId}/inventory/${item.id}`);
-      setSuccessToast(isTe ? 'వస్తువు ఆర్కైవ్ చేయబడింది.' : 'Item archived successfully.');
+      setSuccessToast(t("auto_te.item_archived_successfully_257452db6c", "Item archived successfully."));
       setTimeout(() => setSuccessToast(''), 3000);
       fetchInventory();
     } catch (err) {
-      setErrorMsg(isTe ? 'ఆర్కైవ్ చేయడం విఫలమైంది.' : 'Failed to archive item.');
+      setErrorMsg(t("auto_te.failed_to_archive_item_ce92183b31", "Failed to archive item."));
     }
   };
 
   const getStatusBadge = (status) => {
     switch (status) {
       case 'out_of_stock':
-        return <Badge variant="outline" className="bg-slate-500/10 text-slate-400 border-slate-500/20">{isTe ? 'స్టాక్ అయిపోయింది' : 'Out of Stock'}</Badge>;
+        return <Badge variant="outline" className="bg-slate-500/10 text-slate-400 border-slate-500/20">{t("auto_te.out_of_stock_e990b6285e", "Out of Stock")}</Badge>;
       case 'expired':
-        return <Badge variant="outline" className="bg-rose-500/10 text-rose-400 border-rose-500/20">{isTe ? 'గడువు ముగిసింది' : 'Expired'}</Badge>;
+        return <Badge variant="outline" className="bg-rose-500/10 text-rose-400 border-rose-500/20">{t("auto_te.expired_24fe48030f", "Expired")}</Badge>;
       case 'expiring_soon':
-        return <Badge variant="outline" className="bg-amber-500/10 text-amber-400 border-amber-500/20">{isTe ? 'త్వరలో గడువు' : 'Expiring Soon'}</Badge>;
+        return <Badge variant="outline" className="bg-amber-500/10 text-amber-400 border-amber-500/20">{t("auto_te.expiring_soon_89e39e9f60", "Expiring Soon")}</Badge>;
       case 'low_stock':
-        return <Badge variant="outline" className="bg-orange-500/10 text-orange-400 border-orange-500/20">{isTe ? 'తక్కువ నిల్వ' : 'Low Stock'}</Badge>;
+        return <Badge variant="outline" className="bg-orange-500/10 text-orange-400 border-orange-500/20">{t("auto_te.low_stock_011b75e510", "Low Stock")}</Badge>;
       default:
-        return <Badge variant="outline" className="bg-emerald-500/10 text-emerald-400 border-emerald-500/20">{isTe ? 'లభ్యత ఉంది' : 'In Stock'}</Badge>;
+        return <Badge variant="outline" className="bg-emerald-500/10 text-emerald-400 border-emerald-500/20">{t("auto_te.in_stock_69d08bd5f8", "In Stock")}</Badge>;
     }
   };
 
@@ -372,11 +372,11 @@ export default function FarmInventoryManager({
               <Package className="w-5 h-5" />
             </span>
             <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white">
-              {isTe ? 'వ్యవసాయ స్టాక్ & ఇన్వెంటరీ మేనేజర్' : 'Smart Farm Inventory Manager'}
+              {t("auto_te.smart_farm_inventory_manag_7b36c8b234", "Smart Farm Inventory Manager")}
             </h2>
           </div>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-            {isTe ? `${farmName} కొరకు విత్తనాలు, ఎరువులు, స్ప్రేలు & పనిముట్ల ప్రత్యక్ష నిల్వ` : `Physical material stock, low-stock alerts & Khata link for ${farmName}`}
+            {t("auto_te.physical_material_stock_lo_ed82400c89", { defaultValue: "Physical material stock, low-stock alerts & Khata link for {{v0}}", v0: farmName })}
           </p>
         </div>
 
@@ -389,7 +389,7 @@ export default function FarmInventoryManager({
             className="border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white cursor-pointer bg-white dark:bg-transparent"
           >
             <RefreshCw className={`w-3.5 h-3.5 mr-1.5 ${loading ? 'animate-spin' : ''}`} />
-            <span>{isTe ? 'రిఫ్రెష్' : 'Refresh'}</span>
+            <span>{t("auto_te.refresh_63a6a88c06", "Refresh")}</span>
           </Button>
 
           <Button
@@ -399,7 +399,7 @@ export default function FarmInventoryManager({
             className="bg-emerald-600 hover:bg-emerald-500 text-white font-bold cursor-pointer shadow-md shadow-emerald-600/30"
           >
             <Plus className="w-4 h-4 mr-1" />
-            <span>{isTe ? '+ కొత్త స్టాక్ జోడించండి' : '+ Add Material'}</span>
+            <span>{t("auto_te.add_material_83ccac56e0", "+ Add Material")}</span>
           </Button>
         </div>
       </div>
@@ -427,56 +427,56 @@ export default function FarmInventoryManager({
         {/* Total Items */}
         <div className="p-4 rounded-2xl bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 shadow-xs">
           <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 text-xs font-bold mb-1">
-            <span>{isTe ? 'మొత్తం వస్తువులు' : 'Total Items'}</span>
+            <span>{t("auto_te.total_items_bc906a7564", "Total Items")}</span>
             <Package className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
           </div>
           <div className="text-2xl font-black text-slate-900 dark:text-white">
             {summary ? summary.total_items : items.length}
           </div>
           <div className="text-[10px] text-slate-400 mt-1">
-            {isTe ? 'యాక్టివ్ స్టాక్ ఐటమ్స్' : 'Active stock entries'}
+            {t("auto_te.active_stock_entries_50e80c28f0", "Active stock entries")}
           </div>
         </div>
 
         {/* Low Stock Warning */}
         <div className="p-4 rounded-2xl bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 shadow-xs">
           <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 text-xs font-bold mb-1">
-            <span>{isTe ? 'తక్కువ నిల్వ' : 'Low Stock'}</span>
+            <span>{t("auto_te.low_stock_011b75e510", "Low Stock")}</span>
             <AlertTriangle className="w-4 h-4 text-amber-500 dark:text-amber-400" />
           </div>
           <div className="text-2xl font-black text-amber-600 dark:text-amber-400">
             {summary ? summary.low_stock_count : items.filter(i => i.status === 'low_stock').length}
           </div>
           <div className="text-[10px] text-slate-400 mt-1">
-            {isTe ? 'రీ-ఆర్డర్ పరిమితి వద్ద' : 'Items at or below minimum'}
+            {t("auto_te.items_at_or_below_minimum_5ee30542d2", "Items at or below minimum")}
           </div>
         </div>
 
         {/* Expired / Expiring */}
         <div className="p-4 rounded-2xl bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 shadow-xs">
           <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 text-xs font-bold mb-1">
-            <span>{isTe ? 'గడువు హెచ్చరికలు' : 'Expiry Alerts'}</span>
+            <span>{t("auto_te.expiry_alerts_f55dbb3493", "Expiry Alerts")}</span>
             <Clock className="w-4 h-4 text-rose-500 dark:text-rose-400" />
           </div>
           <div className="text-2xl font-black text-rose-600 dark:text-rose-400">
             {(summary?.expired_count || 0) + (summary?.expiring_soon_count || 0)}
           </div>
           <div className="text-[10px] text-slate-400 mt-1">
-            {summary?.expired_count || 0} {isTe ? 'ముగిసింది' : 'expired'}, {summary?.expiring_soon_count || 0} {isTe ? 'త్వరలో' : 'soon'}
+            {summary?.expired_count || 0} {t("auto_te.expired_c4bfb2a0ba", "expired")}, {summary?.expiring_soon_count || 0} {t("auto_te.soon_cd9bd96e12", "soon")}
           </div>
         </div>
 
         {/* Total Stock Value */}
         <div className="p-4 rounded-2xl bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 shadow-xs">
           <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 text-xs font-bold mb-1">
-            <span>{isTe ? 'నిల్వ విలువ' : 'Remaining Stock Value'}</span>
+            <span>{t("auto_te.remaining_stock_value_81cd577ce0", "Remaining Stock Value")}</span>
             <DollarSign className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
           </div>
           <div className="text-2xl font-black text-emerald-600 dark:text-emerald-400">
             {formatINR(summary ? summary.total_stock_value : 0)}
           </div>
           <div className="text-[10px] text-slate-400 mt-1">
-            {isTe ? 'మిగిలిన నిల్వ కొనుగోలు విలువ' : 'Remaining stock basis'}
+            {t("auto_te.remaining_stock_basis_56ef43913a", "Remaining stock basis")}
           </div>
         </div>
       </div>
@@ -486,7 +486,7 @@ export default function FarmInventoryManager({
         <div className="flex items-center justify-between">
           <span className="text-xs font-black uppercase text-emerald-800 dark:text-emerald-400 tracking-wider flex items-center gap-1.5">
             <Sparkles className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-            <span>{isTe ? 'సీజనల్ వ్యవసాయ పెట్టుబడి అంచనా & నిల్వ ప్రణాళిక' : 'Seasonal Input Requirement Estimator'}</span>
+            <span>{t("auto_te.seasonal_input_requirement_948ef66971", "Seasonal Input Requirement Estimator")}</span>
           </span>
           <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">
             ICAR Benchmark
@@ -494,30 +494,30 @@ export default function FarmInventoryManager({
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
           <div className="p-3 rounded-xl bg-white dark:bg-slate-900/70 border border-emerald-500/15 space-y-1">
-            <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 block">{isTe ? 'విత్తనాలు / నారు అవసరం' : 'Recommended Seed Stock'}</span>
+            <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 block">{t("auto_te.recommended_seed_stock_a3f5be4a13", "Recommended Seed Stock")}</span>
             <strong className="text-slate-800 dark:text-slate-100 font-black text-sm block">
-              {isTe ? 'సర్టిఫైడ్ హైబ్రిడ్ ప్యాకెట్లు' : 'Certified Hybrid Seeds'}
+              {t("auto_te.certified_hybrid_seeds_fe058c59b7", "Certified Hybrid Seeds")}
             </strong>
             <p className="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium">
-              {isTe ? 'విత్తే ముందు ట్రైకోడెర్మా విరిడేతో విత్తన శుద్ధి చేయాలి.' : 'Ensure bio-fungicide seed treatment before nursery sowing.'}
+              {t("auto_te.ensure_bio_fungicide_seed__e110e6bd73", "Ensure bio-fungicide seed treatment before nursery sowing.")}
             </p>
           </div>
           <div className="p-3 rounded-xl bg-white dark:bg-slate-900/70 border border-emerald-500/15 space-y-1">
-            <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 block">{isTe ? 'ఎరువుల బస్తాల నిల్వ' : 'Basal Fertilizer Reserve'}</span>
+            <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 block">{t("auto_te.basal_fertilizer_reserve_be00263a7c", "Basal Fertilizer Reserve")}</span>
             <strong className="text-slate-800 dark:text-slate-100 font-black text-sm block">
-              {isTe ? 'యూరియా, DAP & MOP బస్తాలు' : 'Urea, DAP & MOP Stocks'}
+              {t("auto_te.urea_dap_mop_stocks_635750f569", "Urea, DAP & MOP Stocks")}
             </strong>
             <p className="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium">
-              {isTe ? 'దుక్కి ఎరువులను డ్యాంప్ లేని చెక్క పలకలపై భద్రపరచాలి.' : 'Store dry on wooden pallets away from ground dampness.'}
+              {t("auto_te.store_dry_on_wooden_pallet_0d071c49a8", "Store dry on wooden pallets away from ground dampness.")}
             </p>
           </div>
           <div className="p-3 rounded-xl bg-white dark:bg-slate-900/70 border border-emerald-500/15 space-y-1">
-            <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 block">{isTe ? 'రక్షణ & బయో-స్ప్రేలు' : 'Crop Protection Buffer'}</span>
+            <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 block">{t("auto_te.crop_protection_buffer_55f7cd7433", "Crop Protection Buffer")}</span>
             <strong className="text-slate-800 dark:text-slate-100 font-black text-sm block">
-              {isTe ? 'వేపనూనె 10,000 ppm & స్ప్రేలు' : 'Neem Oil & Contact Sprays'}
+              {t("auto_te.neem_oil_contact_sprays_2f25310b54", "Neem Oil & Contact Sprays")}
             </strong>
             <p className="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium">
-              {isTe ? 'పురుగు దాడి ప్రారంభంలోనే పిచికారీ చేయడానికి సిద్ధంగా ఉంచండి.' : 'Keep 1 preventative spray bottle ready for early infestation.'}
+              {t("auto_te.keep_1_preventative_spray__9de42eb00d", "Keep 1 preventative spray bottle ready for early infestation.")}
             </p>
           </div>
         </div>
@@ -529,10 +529,10 @@ export default function FarmInventoryManager({
           <ShieldAlert className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0" />
           <div className="space-y-0.5">
             <strong className="text-amber-900 dark:text-amber-300 font-bold block">
-              {isTe ? 'పురుగు మందుల సురక్షిత నిల్వ & ఖాళీ డబ్బాల నియంత్రణ' : 'Agrochemical Safe Storage & Triple-Rinse Protocol'}
+              {t("auto_te.agrochemical_safe_storage__aa244c371c", "Agrochemical Safe Storage & Triple-Rinse Protocol")}
             </strong>
             <p className="text-[11px] text-slate-600 dark:text-slate-300">
-              {isTe ? 'మందులను పశువుల మేత, ఆహార ధాన్యాలకు దూరంగా తాళం వేసిన పెట్టెలో ఉంచండి. వాడిన సీసాలను 3 సార్లు కడిగి పంప్ ట్యాంకులో వేసి, డబ్బాను రంధ్రం చేసి పూడ్చండి.' : 'Store chemicals locked away from livestock feed and grain. Triple-rinse empty pesticide containers into the spray tank, puncture, and bury safely.'}
+              {t("auto_te.store_chemicals_locked_awa_5dfa0cd4f5", "Store chemicals locked away from livestock feed and grain. Triple-rinse empty pesticide containers into the spray tank, puncture, and bury safely.")}
             </p>
           </div>
         </div>
@@ -546,7 +546,7 @@ export default function FarmInventoryManager({
             <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
             <input
               type="text"
-              placeholder={isTe ? "మందు లేదా విత్తనం పేరును వెతకండి..." : "Search material, chemical, or brand..."}
+              placeholder={t("auto_te.search_material_chemical_o_a612a32270", "Search material, chemical, or brand...")}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full pl-9 pr-3 py-2 bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:border-emerald-500/50"
@@ -555,18 +555,18 @@ export default function FarmInventoryManager({
 
           {/* Status Filter */}
           <div className="flex items-center gap-2 w-full sm:w-auto">
-            <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider shrink-0">{isTe ? 'స్థితి:' : 'Status:'}</span>
+            <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider shrink-0">{t("auto_te.status_24a23d7871", "Status:")}</span>
             <select
               value={selectedStatus}
               onChange={(e) => setSelectedStatus(e.target.value)}
               className="px-3 py-2 bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl text-xs text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500/50 cursor-pointer"
             >
-              <option value="all">{isTe ? 'అన్ని స్థితులు' : 'All Statuses'}</option>
-              <option value="in_stock">{isTe ? 'లభ్యత ఉంది' : 'In Stock'}</option>
-              <option value="low_stock">{isTe ? 'తక్కువ నిల్వ' : 'Low Stock'}</option>
-              <option value="expiring_soon">{isTe ? 'త్వరలో గడువు' : 'Expiring Soon (<30d)'}</option>
-              <option value="expired">{isTe ? 'గడువు ముగిసింది' : 'Expired'}</option>
-              <option value="out_of_stock">{isTe ? 'స్టాక్ అయిపోయింది' : 'Out of Stock'}</option>
+              <option value="all">{t("auto_te.all_statuses_a775fc840b", "All Statuses")}</option>
+              <option value="in_stock">{t("auto_te.in_stock_69d08bd5f8", "In Stock")}</option>
+              <option value="low_stock">{t("auto_te.low_stock_011b75e510", "Low Stock")}</option>
+              <option value="expiring_soon">{t("auto_te.expiring_soon_30d_708f35e5b6", "Expiring Soon (<30d)")}</option>
+              <option value="expired">{t("auto_te.expired_24fe48030f", "Expired")}</option>
+              <option value="out_of_stock">{t("auto_te.out_of_stock_e990b6285e", "Out of Stock")}</option>
             </select>
           </div>
         </div>
@@ -582,7 +582,7 @@ export default function FarmInventoryManager({
                 : 'bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
-            {isTe ? 'అన్ని కేటగిరీలు' : 'All Materials'} ({items.length})
+            {t("auto_te.all_materials_887a803197", "All Materials")} ({items.length})
           </button>
           {INVENTORY_CATEGORIES.map(cat => {
             const count = items.filter(i => i.category === cat.id).length;
@@ -611,16 +611,16 @@ export default function FarmInventoryManager({
       {loading ? (
         <div className="p-12 text-center text-slate-400 text-xs">
           <RefreshCw className="w-6 h-6 animate-spin mx-auto mb-2 text-emerald-400" />
-          <span>{isTe ? 'ఇన్వెంటరీ లోడ్ అవుతోంది...' : 'Loading farm inventory...'}</span>
+          <span>{t("auto_te.loading_farm_inventory_c48d84d88e", "Loading farm inventory...")}</span>
         </div>
       ) : filteredItems.length === 0 ? (
         <div className="p-12 rounded-3xl bg-slate-50 dark:bg-slate-900/40 border border-slate-200 dark:border-slate-800 text-center space-y-3">
           <Package className="w-10 h-10 mx-auto text-slate-400 dark:text-slate-600" />
           <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-            {isTe ? 'ఎటువంటి స్టాక్ ఐటమ్స్ కనుగొనబడలేదు' : 'No inventory items found'}
+            {t("auto_te.no_inventory_items_found_a847232b73", "No inventory items found")}
           </h3>
           <p className="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto">
-            {isTe ? 'మీ పొలం కోసం కొత్త విత్తనాలు, ఎరువులు లేదా రసాయనాల స్టాక్‌ను నమోదు చేయండి.' : 'Record your farm inputs, seeds, fertilizers, or scan bottles to keep track of physical stock.'}
+            {t("auto_te.record_your_farm_inputs_se_afb30dca4a", "Record your farm inputs, seeds, fertilizers, or scan bottles to keep track of physical stock.")}
           </p>
           <Button
             variant="primary"
@@ -629,7 +629,7 @@ export default function FarmInventoryManager({
             className="bg-emerald-600 hover:bg-emerald-500 text-white font-bold cursor-pointer"
           >
             <Plus className="w-3.5 h-3.5 mr-1" />
-            <span>{isTe ? 'మొదటి వస్తువును జోడించండి' : 'Add First Material'}</span>
+            <span>{t("auto_te.add_first_material_f3bc5ee02e", "Add First Material")}</span>
           </Button>
         </div>
       ) : (
@@ -672,7 +672,7 @@ export default function FarmInventoryManager({
                   <div className="mt-3 p-3 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800/80 flex items-center justify-between">
                     <div>
                       <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">
-                        {isTe ? 'లభ్యమైన పరిమాణం' : 'Available Stock'}
+                        {t("auto_te.available_stock_e525c3b945", "Available Stock")}
                       </span>
                       <div className="flex items-baseline gap-1 mt-0.5">
                         <span className={`text-xl font-black ${isZero ? 'text-slate-400' : 'text-emerald-600 dark:text-emerald-400'}`}>
@@ -687,7 +687,7 @@ export default function FarmInventoryManager({
                     {item.remaining_stock_value !== null && item.remaining_stock_value > 0 && (
                       <div className="text-right">
                         <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">
-                          {isTe ? 'విలువ' : 'Stock Value'}
+                          {t("auto_te.stock_value_de6f0a4a98", "Stock Value")}
                         </span>
                         <span className="text-xs font-black text-slate-800 dark:text-slate-200 mt-0.5 block">
                           {formatINR(item.remaining_stock_value)}
@@ -705,7 +705,7 @@ export default function FarmInventoryManager({
                   {hasMin && (
                     <div className="mt-2 space-y-1">
                       <div className="flex items-center justify-between text-[10px] text-slate-500">
-                        <span>{isTe ? 'కనీస నిల్వ:' : 'Min Threshold:'} {minQty} {item.unit}</span>
+                        <span>{t("auto_te.min_threshold_63b3a89e28", "Min Threshold:")} {minQty} {item.unit}</span>
                         <span>{progress}%</span>
                       </div>
                       <div className="w-full h-1.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
@@ -723,14 +723,14 @@ export default function FarmInventoryManager({
                   <div className="mt-3 space-y-1 text-[11px] text-slate-500 dark:text-slate-400 border-t border-slate-100 dark:border-slate-800/60 pt-2">
                     {item.active_ingredient && (
                       <div className="flex items-center gap-1 text-[10px] text-amber-600 dark:text-amber-400/90 truncate">
-                        <span className="font-semibold text-slate-500">{isTe ? 'రసాయనం:' : 'Active:'}</span>
+                        <span className="font-semibold text-slate-500">{t("auto_te.active_3d091e856c", "Active:")}</span>
                         <span className="truncate">{item.active_ingredient}</span>
                       </div>
                     )}
                     {item.expiry_date && (
                       <div className="flex items-center gap-1 text-[10px]">
                         <Calendar className="w-3 h-3 text-slate-400" />
-                        <span className="text-slate-500">{isTe ? 'గడువు:' : 'Expiry:'}</span>
+                        <span className="text-slate-500">{t("auto_te.expiry_6ae13d44aa", "Expiry:")}</span>
                         <span className={item.status === 'expired' ? 'text-rose-600 dark:text-rose-400 font-bold' : item.status === 'expiring_soon' ? 'text-amber-600 dark:text-amber-400 font-bold' : 'text-slate-700 dark:text-slate-300'}>
                           {item.expiry_date}
                         </span>
@@ -738,7 +738,7 @@ export default function FarmInventoryManager({
                     )}
                     {item.vendor && (
                       <div className="text-[10px] text-slate-500 flex items-center justify-between gap-1">
-                        <span className="truncate">{isTe ? 'డీలర్:' : 'Vendor:'} {item.vendor}</span>
+                        <span className="truncate">{t("auto_te.vendor_6e848e0444", "Vendor:")} {item.vendor}</span>
                         <a
                           href="tel:18001801551"
                           className="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 font-bold flex items-center gap-1 hover:underline shrink-0"
@@ -760,7 +760,7 @@ export default function FarmInventoryManager({
                     {item.khata_tx_id && (
                       <div className="flex items-center gap-1 text-[10px] text-blue-600 dark:text-blue-400 font-bold">
                         <CheckCircle2 className="w-3 h-3" />
-                        <span>{isTe ? 'ఖాతాలో నమోదు చేయబడింది' : 'Recorded in Farm Khata'}</span>
+                        <span>{t("auto_te.recorded_in_farm_khata_d8c2d53f45", "Recorded in Farm Khata")}</span>
                       </div>
                     )}
                   </div>
@@ -781,7 +781,7 @@ export default function FarmInventoryManager({
                       className="px-2.5 py-1 text-xs font-bold border-emerald-500/30 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/10 cursor-pointer"
                     >
                       <Minus className="w-3 h-3 mr-1" />
-                      <span>{isTe ? 'వాడుక' : 'Use'}</span>
+                      <span>{t("auto_te.use_ad8783089f", "Use")}</span>
                     </Button>
 
                     <Button
@@ -795,14 +795,14 @@ export default function FarmInventoryManager({
                       className="px-2.5 py-1 text-xs font-bold border-blue-500/30 text-blue-600 dark:text-blue-400 hover:bg-blue-500/10 cursor-pointer"
                     >
                       <Plus className="w-3 h-3 mr-1" />
-                      <span>{isTe ? 'స్టాక్ +' : '+ Add'}</span>
+                      <span>{t("auto_te.add_111e7bf6f4", "+ Add")}</span>
                     </Button>
                   </div>
 
                   <div className="flex items-center gap-1">
                     <button
                       type="button"
-                      title={isTe ? 'వాడకం చరిత్ర' : 'Usage History'}
+                      title={t("auto_te.usage_history_554bcf7de9", "Usage History")}
                       onClick={() => {
                         setActiveItem(item);
                         setShowHistoryModal(true);
@@ -813,7 +813,7 @@ export default function FarmInventoryManager({
                     </button>
                     <button
                       type="button"
-                      title={isTe ? 'ఆర్కైవ్' : 'Archive Item'}
+                      title={t("auto_te.archive_item_112c84f740", "Archive Item")}
                       onClick={() => handleArchive(item)}
                       className="p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 cursor-pointer"
                     >
@@ -835,7 +835,7 @@ export default function FarmInventoryManager({
               <div className="flex items-center gap-2">
                 <span className="p-2 rounded-xl bg-emerald-500/20 text-emerald-400"><Plus className="w-4 h-4" /></span>
                 <h3 className="font-bold text-white text-base">
-                  {isTe ? 'కొత్త స్టాక్ / సామగ్రిని జోడించండి' : 'Add New Farm Material'}
+                  {t("auto_te.add_new_farm_material_b4cdc4926a", "Add New Farm Material")}
                 </h3>
               </div>
               <button onClick={() => setShowAddModal(false)} className="p-1.5 rounded-xl text-slate-400 hover:text-white cursor-pointer"><X className="w-4 h-4" /></button>
@@ -845,7 +845,7 @@ export default function FarmInventoryManager({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="sm:col-span-2">
                   <label className="text-xs font-bold text-slate-300 block mb-1">
-                    {isTe ? 'వస్తువు పేరు *' : 'Material / Product Name *'}
+                    {t("auto_te.material_product_name_a6393d36ae", "Material / Product Name *")}
                   </label>
                   <input
                     type="text"
@@ -859,7 +859,7 @@ export default function FarmInventoryManager({
 
                 <div>
                   <label className="text-xs font-bold text-slate-300 block mb-1">
-                    {isTe ? 'కేటగిరీ *' : 'Category *'}
+                    {t("auto_te.category_39fe0ae62d", "Category *")}
                   </label>
                   <select
                     value={formData.category}
@@ -874,7 +874,7 @@ export default function FarmInventoryManager({
 
                 <div>
                   <label className="text-xs font-bold text-slate-300 block mb-1">
-                    {isTe ? 'కొలత ప్రమాణం (యూనిట్) *' : 'Unit *'}
+                    {t("auto_te.unit_866d692a3f", "Unit *")}
                   </label>
                   <select
                     value={formData.unit}
@@ -889,7 +889,7 @@ export default function FarmInventoryManager({
 
                 <div>
                   <label className="text-xs font-bold text-slate-300 block mb-1">
-                    {isTe ? 'ప్రారంభ పరిమాణం *' : 'Initial Quantity *'}
+                    {t("auto_te.initial_quantity_8fc5a5531a", "Initial Quantity *")}
                   </label>
                   <input
                     type="number"
@@ -905,7 +905,7 @@ export default function FarmInventoryManager({
 
                 <div>
                   <label className="text-xs font-bold text-slate-300 block mb-1">
-                    {isTe ? 'కనీస నిల్వ హెచ్చరిక పరిమితి' : 'Minimum Stock Alert (Reorder)'}
+                    {t("auto_te.minimum_stock_alert_reorde_80fe45769c", "Minimum Stock Alert (Reorder)")}
                   </label>
                   <input
                     type="number"
@@ -920,7 +920,7 @@ export default function FarmInventoryManager({
 
                 <div>
                   <label className="text-xs font-bold text-slate-300 block mb-1">
-                    {isTe ? 'బ్రాండ్ / కంపెనీ' : 'Brand / Company'}
+                    {t("auto_te.brand_company_c4be7b4568", "Brand / Company")}
                   </label>
                   <input
                     type="text"
@@ -933,7 +933,7 @@ export default function FarmInventoryManager({
 
                 <div>
                   <label className="text-xs font-bold text-slate-300 block mb-1">
-                    {isTe ? 'యాక్టివ్ రసాయనం' : 'Active Ingredient'}
+                    {t("auto_te.active_ingredient_60eef6572f", "Active Ingredient")}
                   </label>
                   <input
                     type="text"
@@ -946,7 +946,7 @@ export default function FarmInventoryManager({
 
                 <div>
                   <label className="text-xs font-bold text-slate-300 block mb-1">
-                    {isTe ? 'కొనుగోలు తేదీ' : 'Purchase Date'}
+                    {t("auto_te.purchase_date_286798f285", "Purchase Date")}
                   </label>
                   <input
                     type="date"
@@ -958,7 +958,7 @@ export default function FarmInventoryManager({
 
                 <div>
                   <label className="text-xs font-bold text-slate-300 block mb-1">
-                    {isTe ? 'గడువు తేదీ (ఎక్స్‌పైరీ)' : 'Expiry Date'}
+                    {t("auto_te.expiry_date_5abc7a3ac0", "Expiry Date")}
                   </label>
                   <input
                     type="date"
@@ -970,7 +970,7 @@ export default function FarmInventoryManager({
 
                 <div>
                   <label className="text-xs font-bold text-slate-300 block mb-1">
-                    {isTe ? 'మొత్తం కొనుగోలు ఖర్చు (₹)' : 'Total Purchase Price (₹)'}
+                    {t("auto_te.total_purchase_price_89543e0e87", "Total Purchase Price (₹)")}
                   </label>
                   <input
                     type="number"
@@ -985,7 +985,7 @@ export default function FarmInventoryManager({
 
                 <div>
                   <label className="text-xs font-bold text-slate-300 block mb-1">
-                    {isTe ? 'డీలర్ / దుకాణదారు' : 'Vendor / Dealer'}
+                    {t("auto_te.vendor_dealer_5ef9ae0396", "Vendor / Dealer")}
                   </label>
                   <input
                     type="text"
@@ -1002,10 +1002,10 @@ export default function FarmInventoryManager({
                 <div className="p-3 rounded-xl bg-blue-500/10 border border-blue-500/30 flex items-center justify-between">
                   <div>
                     <span className="text-xs font-bold text-blue-300 block">
-                      {isTe ? 'డిజిటల్ పొలం ఖాతాలో ఖర్చుగా నమోదు చేయాలా?' : 'Record this purchase in Digital Farm Khata?'}
+                      {t("auto_te.record_this_purchase_in_di_46be44f65a", "Record this purchase in Digital Farm Khata?")}
                     </span>
                     <span className="text-[10px] text-blue-400/80">
-                      {isTe ? `₹${formData.purchase_price} ఖర్చు ఆటోమేటిక్‌గా ఖాతా లెడ్జర్‌కు జోడించబడుతుంది` : `Records ₹${formData.purchase_price} expense linked to this stock without duplicates`}
+                      {t("auto_te.records_v0_expense_linked__1939eb13f6", { defaultValue: "Records ₹{{v0}} expense linked to this stock without duplicates", v0: formData.purchase_price })}
                     </span>
                   </div>
                   <input
@@ -1019,10 +1019,10 @@ export default function FarmInventoryManager({
 
               <div className="flex justify-end gap-2 pt-3 border-t border-slate-800">
                 <Button variant="outline" size="sm" type="button" onClick={() => setShowAddModal(false)} className="cursor-pointer">
-                  {isTe ? 'రద్దు చేయి' : 'Cancel'}
+                  {t("auto_te.cancel_ea4788705e", "Cancel")}
                 </Button>
                 <Button variant="primary" size="sm" type="submit" isLoading={submitting} className="bg-emerald-600 hover:bg-emerald-500 text-white font-bold cursor-pointer">
-                  {isTe ? 'స్టాక్ సేవ్ చేయండి' : 'Save Stock'}
+                  {t("auto_te.save_stock_1f7261f070", "Save Stock")}
                 </Button>
               </div>
             </form>
@@ -1038,7 +1038,7 @@ export default function FarmInventoryManager({
               <div className="flex items-center gap-2">
                 <span className="p-2 rounded-xl bg-amber-500/20 text-amber-400"><Minus className="w-4 h-4" /></span>
                 <h3 className="font-bold text-white text-base">
-                  {isTe ? 'స్టాక్ వాడకాన్ని నమోదు చేయండి' : 'Record Material Usage'}
+                  {t("auto_te.record_material_usage_a6c5111c3f", "Record Material Usage")}
                 </h3>
               </div>
               <button onClick={() => setShowUseModal(false)} className="p-1.5 rounded-xl text-slate-400 hover:text-white cursor-pointer"><X className="w-4 h-4" /></button>
@@ -1048,7 +1048,7 @@ export default function FarmInventoryManager({
               <h4 className="text-xs font-black text-white">{activeItem.item_name}</h4>
               <p className="text-[11px] text-slate-400">{activeItem.brand}</p>
               <div className="flex items-baseline gap-1 mt-1">
-                <span className="text-xs text-slate-400 font-semibold">{isTe ? 'ప్రస్తుత నిల్వ:' : 'Current Stock:'}</span>
+                <span className="text-xs text-slate-400 font-semibold">{t("auto_te.current_stock_a1be148d40", "Current Stock:")}</span>
                 <span className="text-sm font-black text-emerald-400">{activeItem.quantity} {activeItem.unit}</span>
               </div>
             </div>
@@ -1056,7 +1056,7 @@ export default function FarmInventoryManager({
             <form onSubmit={handleUseStock} className="space-y-3">
               <div>
                 <label className="text-xs font-bold text-slate-300 block mb-1">
-                  {isTe ? `ఉపయోగించిన పరిమాణం (${activeItem.unit}) *` : `Quantity Used (${activeItem.unit}) *`}
+                  {t("auto_te.quantity_used_v0_6e01579aa5", { defaultValue: "Quantity Used ({{v0}}) *", v0: activeItem.unit })}
                 </label>
                 <input
                   type="number"
@@ -1073,7 +1073,7 @@ export default function FarmInventoryManager({
 
               <div>
                 <label className="text-xs font-bold text-slate-300 block mb-1">
-                  {isTe ? 'పని / ప్రయోజనం' : 'Activity / Purpose'}
+                  {t("auto_te.activity_purpose_7b6c6ff2db", "Activity / Purpose")}
                 </label>
                 <input
                   type="text"
@@ -1087,7 +1087,7 @@ export default function FarmInventoryManager({
               <div className="grid grid-cols-2 gap-2">
                 <div>
                   <label className="text-xs font-bold text-slate-300 block mb-1">
-                    {isTe ? 'పొలం / ఫీల్డ్' : 'Field'}
+                    {t("auto_te.field_6f16a5f8ff", "Field")}
                   </label>
                   <input
                     type="text"
@@ -1098,7 +1098,7 @@ export default function FarmInventoryManager({
                 </div>
                 <div>
                   <label className="text-xs font-bold text-slate-300 block mb-1">
-                    {isTe ? 'పంట' : 'Crop'}
+                    {t("auto_te.crop_d388632d05", "Crop")}
                   </label>
                   <input
                     type="text"
@@ -1111,7 +1111,7 @@ export default function FarmInventoryManager({
 
               <div>
                 <label className="text-xs font-bold text-slate-300 block mb-1">
-                  {isTe ? 'గమనికలు' : 'Notes'}
+                  {t("auto_te.notes_f4c6f851b0", "Notes")}
                 </label>
                 <textarea
                   rows="2"
@@ -1124,10 +1124,10 @@ export default function FarmInventoryManager({
 
               <div className="flex justify-end gap-2 pt-3 border-t border-slate-800">
                 <Button variant="outline" size="sm" type="button" onClick={() => setShowUseModal(false)} className="cursor-pointer">
-                  {isTe ? 'రద్దు చేయి' : 'Cancel'}
+                  {t("auto_te.cancel_ea4788705e", "Cancel")}
                 </Button>
                 <Button variant="primary" size="sm" type="submit" isLoading={submitting} className="bg-amber-600 hover:bg-amber-500 text-white font-bold cursor-pointer">
-                  {isTe ? 'వాడకాన్ని ధృవీకరించు' : 'Confirm Usage'}
+                  {t("auto_te.confirm_usage_b0b2d4bf7e", "Confirm Usage")}
                 </Button>
               </div>
             </form>
@@ -1143,7 +1143,7 @@ export default function FarmInventoryManager({
               <div className="flex items-center gap-2">
                 <span className="p-2 rounded-xl bg-blue-500/20 text-blue-400"><Plus className="w-4 h-4" /></span>
                 <h3 className="font-bold text-white text-base">
-                  {isTe ? 'స్టాక్ రీస్టాక్ / పరిమాణం పెంచండి' : 'Restock Material'}
+                  {t("auto_te.restock_material_d59085135f", "Restock Material")}
                 </h3>
               </div>
               <button onClick={() => setShowRestockModal(false)} className="p-1.5 rounded-xl text-slate-400 hover:text-white cursor-pointer"><X className="w-4 h-4" /></button>
@@ -1153,7 +1153,7 @@ export default function FarmInventoryManager({
               <h4 className="text-xs font-black text-white">{activeItem.item_name}</h4>
               <p className="text-[11px] text-slate-400">{activeItem.brand}</p>
               <div className="flex items-baseline gap-1 mt-1">
-                <span className="text-xs text-slate-400 font-semibold">{isTe ? 'ప్రస్తుత నిల్వ:' : 'Current Stock:'}</span>
+                <span className="text-xs text-slate-400 font-semibold">{t("auto_te.current_stock_a1be148d40", "Current Stock:")}</span>
                 <span className="text-sm font-black text-emerald-400">{activeItem.quantity} {activeItem.unit}</span>
               </div>
             </div>
@@ -1161,7 +1161,7 @@ export default function FarmInventoryManager({
             <form onSubmit={handleRestock} className="space-y-3">
               <div>
                 <label className="text-xs font-bold text-slate-300 block mb-1">
-                  {isTe ? `జోడించాల్సిన పరిమాణం (${activeItem.unit}) *` : `Quantity to Add (${activeItem.unit}) *`}
+                  {t("auto_te.quantity_to_add_v0_d78bf4f47c", { defaultValue: "Quantity to Add ({{v0}}) *", v0: activeItem.unit })}
                 </label>
                 <input
                   type="number"
@@ -1178,7 +1178,7 @@ export default function FarmInventoryManager({
               <div className="grid grid-cols-2 gap-2">
                 <div>
                   <label className="text-xs font-bold text-slate-300 block mb-1">
-                    {isTe ? 'కొనుగోలు ధర (₹)' : 'Purchase Price (₹)'}
+                    {t("auto_te.purchase_price_c4dc01a246", "Purchase Price (₹)")}
                   </label>
                   <input
                     type="number"
@@ -1192,7 +1192,7 @@ export default function FarmInventoryManager({
                 </div>
                 <div>
                   <label className="text-xs font-bold text-slate-300 block mb-1">
-                    {isTe ? 'కొనుగోలు తేదీ' : 'Purchase Date'}
+                    {t("auto_te.purchase_date_286798f285", "Purchase Date")}
                   </label>
                   <input
                     type="date"
@@ -1207,10 +1207,10 @@ export default function FarmInventoryManager({
                 <div className="p-3 rounded-xl bg-blue-500/10 border border-blue-500/30 flex items-center justify-between">
                   <div>
                     <span className="text-xs font-bold text-blue-300 block">
-                      {isTe ? 'ఖాతాలో నమోదు చేయాలా?' : 'Record in Farm Khata?'}
+                      {t("auto_te.record_in_farm_khata_78071eb3d5", "Record in Farm Khata?")}
                     </span>
                     <span className="text-[10px] text-blue-400/80">
-                      {isTe ? `₹${restockData.purchase_price} ఖర్చు ఖాతాలో ఆటోమేటిక్‌గా నమోదు అవుతుంది` : `Records ₹${restockData.purchase_price} restock expense in Khata`}
+                      {t("auto_te.records_v0_restock_expense_147f12da6e", { defaultValue: "Records ₹{{v0}} restock expense in Khata", v0: restockData.purchase_price })}
                     </span>
                   </div>
                   <input
@@ -1224,10 +1224,10 @@ export default function FarmInventoryManager({
 
               <div className="flex justify-end gap-2 pt-3 border-t border-slate-800">
                 <Button variant="outline" size="sm" type="button" onClick={() => setShowRestockModal(false)} className="cursor-pointer">
-                  {isTe ? 'రద్దు చేయి' : 'Cancel'}
+                  {t("auto_te.cancel_ea4788705e", "Cancel")}
                 </Button>
                 <Button variant="primary" size="sm" type="submit" isLoading={submitting} className="bg-blue-600 hover:bg-blue-500 text-white font-bold cursor-pointer">
-                  {isTe ? 'స్టాక్ పెంచు' : 'Add Stock'}
+                  {t("auto_te.add_stock_eaeb862536", "Add Stock")}
                 </Button>
               </div>
             </form>
@@ -1244,7 +1244,7 @@ export default function FarmInventoryManager({
                 <span className="p-2 rounded-xl bg-purple-500/20 text-purple-400"><Clock className="w-4 h-4" /></span>
                 <div>
                   <h3 className="font-bold text-white text-base leading-tight">
-                    {isTe ? 'వాడకం చరిత్ర' : 'Stock Usage History'}
+                    {t("auto_te.stock_usage_history_dd1583897a", "Stock Usage History")}
                   </h3>
                   <p className="text-xs text-slate-400">{activeItem.item_name}</p>
                 </div>
@@ -1255,7 +1255,7 @@ export default function FarmInventoryManager({
             <div className="overflow-y-auto space-y-2 flex-1 pr-1">
               {(!activeItem.usage_history || activeItem.usage_history.length === 0) ? (
                 <div className="p-8 text-center text-slate-500 text-xs">
-                  {isTe ? 'ఈ వస్తువుకు ఎటువంటి పూర్వ వాడకం నమోదు కాలేదు.' : 'No previous usage recorded for this item.'}
+                  {t("auto_te.no_previous_usage_recorded_b69174d7b9", "No previous usage recorded for this item.")}
                 </div>
               ) : (
                 [...activeItem.usage_history].reverse().map((entry, idx) => (
@@ -1281,7 +1281,7 @@ export default function FarmInventoryManager({
 
             <div className="pt-2 border-t border-slate-800 shrink-0 flex justify-end">
               <Button variant="outline" size="sm" onClick={() => setShowHistoryModal(false)} className="cursor-pointer">
-                {isTe ? 'మూసివేయి' : 'Close'}
+                {t("auto_te.close_d3d2e61733", "Close")}
               </Button>
             </div>
           </div>

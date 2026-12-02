@@ -10,6 +10,7 @@ import { scanHubResources } from './scanHubTranslations.js';
 import { providerHubResources } from './providerHubTranslations.js';
 import { toolsHubResources } from './toolsHubTranslations.js';
 import { adminHubResources } from './adminHubTranslations.js';
+import { complete8LangParityResources } from './complete8LangParity.js';
 
 // Deep merge helper so sub-objects and nested domains are never overwritten
 function deepMerge(target, source) {
@@ -53,7 +54,8 @@ const modularHubs = [
   scanHubResources,
   providerHubResources,
   toolsHubResources,
-  adminHubResources
+  adminHubResources,
+  complete8LangParityResources
 ];
 
 for (const hubResource of modularHubs) {

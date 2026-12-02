@@ -97,11 +97,11 @@ export default function HarvestSeasonManager({ farmId, farmName, cropName, farmS
       if (histRes.status === 'fulfilled') setSeasonHistory(histRes.value.data || []);
 
       if (activeRes.status === 'rejected' && harvRes.status === 'rejected') {
-        setErrorMsg(isTe ? 'సీజన్ డేటా లోడ్ చేయడంలో విఫలమైంది.' : 'Failed to load season data.');
+        setErrorMsg(t("auto_te.failed_to_load_season_data_7a59ce90cf", "Failed to load season data."));
       }
     } catch (err) {
       console.warn('Error loading season data:', err);
-      setErrorMsg(isTe ? 'సీజన్ డేటా లోడ్ చేయడంలో విఫలమైంది.' : 'Failed to load season data.');
+      setErrorMsg(t("auto_te.failed_to_load_season_data_7a59ce90cf", "Failed to load season data."));
     } finally {
       setLoading(false);
     }
@@ -115,7 +115,7 @@ export default function HarvestSeasonManager({ farmId, farmName, cropName, farmS
   const handleLogHarvest = async (e) => {
     e.preventDefault();
     if (!harvestForm.quantity || parseFloat(harvestForm.quantity) <= 0) {
-      setErrorMsg(isTe ? 'సరైన దిగుబడి పరిమాణం నమోదు చేయండి.' : 'Enter a valid positive quantity.');
+      setErrorMsg(t("auto_te.enter_a_valid_positive_qua_d7909ba866", "Enter a valid positive quantity."));
       return;
     }
     setSubmitting(true);
@@ -131,7 +131,7 @@ export default function HarvestSeasonManager({ farmId, farmName, cropName, farmS
         idempotency_key: `client-harv-${Date.now()}-${Math.random().toString(36).substr(2, 6)}`
       };
       await API.post(`/api/farms/${farmId}/harvests`, payload);
-      setSuccessMsg(isTe ? 'దిగుబడి రికార్డు విజయవంతంగా నమోదైంది!' : 'Harvest logged successfully!');
+      setSuccessMsg(t("auto_te.harvest_logged_successfull_1ffcd0ead5", "Harvest logged successfully!"));
       setShowHarvestModal(false);
       setHarvestForm({
         harvest_date: new Date().toISOString().split('T')[0],
@@ -155,11 +155,11 @@ export default function HarvestSeasonManager({ farmId, farmName, cropName, farmS
   const handleRecordSale = async (e) => {
     e.preventDefault();
     if (!saleForm.quantity_sold || parseFloat(saleForm.quantity_sold) <= 0) {
-      setErrorMsg(isTe ? 'సరైన అమ్మకం పరిమాణం నమోదు చేయండి.' : 'Enter a valid sold quantity.');
+      setErrorMsg(t("auto_te.enter_a_valid_sold_quantit_63c63f346a", "Enter a valid sold quantity."));
       return;
     }
     if (saleForm.price_per_unit === '' || parseFloat(saleForm.price_per_unit) < 0) {
-      setErrorMsg(isTe ? 'సరైన ధర నమోదు చేయండి.' : 'Enter a valid price.');
+      setErrorMsg(t("auto_te.enter_a_valid_price_09a6d23b63", "Enter a valid price."));
       return;
     }
     setSubmitting(true);
@@ -177,7 +177,7 @@ export default function HarvestSeasonManager({ farmId, farmName, cropName, farmS
         idempotency_key: `client-sale-${Date.now()}-${Math.random().toString(36).substr(2, 6)}`
       };
       await API.post(`/api/farms/${farmId}/sales`, payload);
-      setSuccessMsg(isTe ? 'అమ్మకం వివరాలు రికార్డయ్యాయి!' : 'Crop sale recorded successfully!');
+      setSuccessMsg(t("auto_te.crop_sale_recorded_success_20799c47d3", "Crop sale recorded successfully!"));
       setShowSaleModal(false);
       setSaleForm({
         sale_date: new Date().toISOString().split('T')[0],
@@ -209,7 +209,7 @@ export default function HarvestSeasonManager({ farmId, farmName, cropName, farmS
         season_end_date: closeForm.season_end_date,
         notes: closeForm.notes || null
       });
-      setSuccessMsg(isTe ? 'సీజన్ విజయవంతంగా ముగిసింది & ఆర్కైవ్ చేయబడింది!' : 'Season successfully closed & archived!');
+      setSuccessMsg(t("auto_te.season_successfully_closed_5a292473d8", "Season successfully closed & archived!"));
       setShowCloseModal(false);
       await fetchData();
       if (onSeasonChanged) onSeasonChanged();
@@ -225,12 +225,12 @@ export default function HarvestSeasonManager({ farmId, farmName, cropName, farmS
   const handleStartNewSeason = async (e) => {
     e.preventDefault();
     if (!newSeasonForm.crop_name.trim()) {
-      setErrorMsg(isTe ? 'పంట పేరు అవసరం.' : 'Crop name is required.');
+      setErrorMsg(t("auto_te.crop_name_is_required_ba7b15fd6e", "Crop name is required."));
       return;
     }
     const parsedArea = parseFloat(newSeasonForm.area);
     if (!parsedArea || isNaN(parsedArea) || parsedArea <= 0) {
-      setErrorMsg(isTe ? 'దయచేసి సరైన పొలం విస్తీర్ణం నమోదు చేయండి.' : 'Please enter a valid positive land area.');
+      setErrorMsg(t("auto_te.please_enter_a_valid_posit_3b403ef536", "Please enter a valid positive land area."));
       return;
     }
     setSubmitting(true);
@@ -245,7 +245,7 @@ export default function HarvestSeasonManager({ farmId, farmName, cropName, farmS
         season_name: newSeasonForm.season_name.trim() || undefined,
         close_previous_active: true
       });
-      setSuccessMsg(isTe ? 'కొత్త పంట సీజన్ విజయవంతంగా ప్రారంభమైంది!' : 'New crop season started successfully!');
+      setSuccessMsg(t("auto_te.new_crop_season_started_su_bce693946c", "New crop season started successfully!"));
       setShowNewSeasonModal(false);
       await fetchData();
       if (onSeasonChanged) onSeasonChanged();
@@ -281,7 +281,7 @@ export default function HarvestSeasonManager({ farmId, farmName, cropName, farmS
           <div className="space-y-1.5">
             <div className="flex items-center gap-2.5 flex-wrap">
               <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold tracking-wider uppercase bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
-                {activeSeason?.status === 'active' ? (isTe ? 'ప్రస్తుత చురుకైన సీజన్' : 'Active Season') : (isTe ? 'ముగిసిన సీజన్' : 'Closed')}
+                {activeSeason?.status === 'active' ? (t("auto_te.active_season_65371ee3b3", "Active Season")) : (t("auto_te.closed_03f4a47830", "Closed"))}
               </span>
               {activeSeason?.area && (
                 <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
@@ -294,7 +294,7 @@ export default function HarvestSeasonManager({ farmId, farmName, cropName, farmS
               {activeSeason?.season_name || `${cropName || 'Crop'} Season`}
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              {isTe ? 'నాటిన తేదీ:' : 'Planting Date:'} {activeSeason?.planting_date || 'N/A'} • {isTe ? 'పంట రకం:' : 'Crop:'} {activeSeason?.crop_name || cropName || 'General'}
+              {t("auto_te.planting_date_a7d7ba4f29", "Planting Date:")} {activeSeason?.planting_date || 'N/A'} • {t("auto_te.crop_55531dd0fa", "Crop:")} {activeSeason?.crop_name || cropName || 'General'}
             </p>
           </div>
 
@@ -306,7 +306,7 @@ export default function HarvestSeasonManager({ farmId, farmName, cropName, farmS
               className="px-3.5 py-2 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm flex items-center gap-1.5 transition-all cursor-pointer"
             >
               <Package className="w-4 h-4" />
-              {isTe ? 'దిగుబడి నమోదు' : 'Log Harvest'}
+              {t("auto_te.log_harvest_c8d593c60e", "Log Harvest")}
             </button>
             <button
               type="button"
@@ -314,7 +314,7 @@ export default function HarvestSeasonManager({ farmId, farmName, cropName, farmS
               className="px-3.5 py-2 rounded-2xl bg-slate-900 hover:bg-slate-800 dark:bg-slate-800 dark:hover:bg-slate-700 text-white text-xs font-bold shadow-sm flex items-center gap-1.5 transition-all cursor-pointer"
             >
               <DollarSign className="w-4 h-4" />
-              {isTe ? 'అమ్మకం నమోదు' : 'Record Sale'}
+              {t("auto_te.record_sale_7bc5c3c7a4", "Record Sale")}
             </button>
             {activeSeason?.status === 'active' && (
               <button
@@ -323,7 +323,7 @@ export default function HarvestSeasonManager({ farmId, farmName, cropName, farmS
                 className="px-3 py-2 rounded-2xl bg-amber-500/10 hover:bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer"
               >
                 <CheckCircle2 className="w-3.5 h-3.5" />
-                {isTe ? 'సీజన్ ముగించు' : 'Close Season'}
+                {t("auto_te.close_season_72d72a3c0b", "Close Season")}
               </button>
             )}
             <button
@@ -332,7 +332,7 @@ export default function HarvestSeasonManager({ farmId, farmName, cropName, farmS
               className="px-3 py-2 rounded-2xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" />
-              {isTe ? 'కొత్త సీజన్' : 'New Season'}
+              {t("auto_te.new_season_d098098ab6", "New Season")}
             </button>
           </div>
         </div>
@@ -343,17 +343,17 @@ export default function HarvestSeasonManager({ farmId, farmName, cropName, farmS
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <span className="text-xs font-black uppercase text-sky-800 dark:text-sky-300 tracking-wider flex items-center gap-1.5">
             <span>❄️</span>
-            <span>{isTe ? 'కోల్డ్ స్టోరేజ్ & నిల్వ సలహాలు' : 'Cold Storage & Crop Preservation'}</span>
+            <span>{t("auto_te.cold_storage_crop_preserva_3c4be791f7", "Cold Storage & Crop Preservation")}</span>
           </span>
           <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-700 dark:text-sky-300 w-fit">
-            {isTe ? 'మార్కెట్ భద్రత' : 'Safe Market Advice'}
+            {t("auto_te.safe_market_advice_cbaab7a72c", "Safe Market Advice")}
           </span>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
           <div className="p-2.5 rounded-xl bg-white/80 dark:bg-slate-900/60 border border-sky-500/20">
             <span className="text-[10px] text-slate-500 dark:text-slate-400 font-bold block">
-              {isTe ? 'అనుకూల నిల్వ ఉష్ణోగ్రత' : 'Optimal Storage Temp'}
+              {t("auto_te.optimal_storage_temp_bc828b3d5c", "Optimal Storage Temp")}
             </span>
             <strong className="text-slate-900 dark:text-slate-100 font-black">
               {cropName === 'Tomato' ? '10°C - 13°C (85-90% RH)' : cropName === 'Potato' ? '3°C - 4°C (95% RH)' : '15°C - 18°C (Dry Storage)'}
@@ -361,7 +361,7 @@ export default function HarvestSeasonManager({ farmId, farmName, cropName, farmS
           </div>
           <div className="p-2.5 rounded-xl bg-white/80 dark:bg-slate-900/60 border border-sky-500/20">
             <span className="text-[10px] text-slate-500 dark:text-slate-400 font-bold block">
-              {isTe ? 'దిగుబడి రక్షణ సమయం' : 'Storage Shelf Extension'}
+              {t("auto_te.storage_shelf_extension_bc8d268d6b", "Storage Shelf Extension")}
             </span>
             <strong className="text-emerald-600 dark:text-emerald-400 font-black">
               {cropName === 'Tomato' ? 'Up to 21 Days (3x Normal)' : 'Up to 6 Months in Cold Chain'}
@@ -369,13 +369,13 @@ export default function HarvestSeasonManager({ farmId, farmName, cropName, farmS
           </div>
           <div className="p-2.5 rounded-xl bg-white/80 dark:bg-slate-900/60 border border-sky-500/20 flex flex-col justify-between">
             <span className="text-[10px] text-slate-500 dark:text-slate-400 font-bold block">
-              {isTe ? 'కోత యంత్రాలు & రవాణా' : 'Harvest Equipment Rental'}
+              {t("auto_te.harvest_equipment_rental_8f4c88e2cd", "Harvest Equipment Rental")}
             </span>
             <a
               href="/equipment-booking?category=harvester"
               className="mt-1 inline-flex items-center gap-1 text-[11px] font-black text-emerald-600 dark:text-emerald-400 hover:underline"
             >
-              <span>🚜 {isTe ? 'హార్వెస్టర్ బుక్ చేయండి' : 'Book Harvester Machinery'}</span>
+              <span>🚜 {t("auto_te.book_harvester_machinery_c079f9c226", "Book Harvester Machinery")}</span>
               <span>→</span>
             </a>
           </div>
@@ -393,7 +393,7 @@ export default function HarvestSeasonManager({ farmId, farmName, cropName, farmS
               : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
           }`}
         >
-          📊 {isTe ? 'సీజన్ సారాంశం' : 'Season Summary'}
+          📊 {t("auto_te.season_summary_e4728cfd96", "Season Summary")}
         </button>
         <button
           type="button"
@@ -404,7 +404,7 @@ export default function HarvestSeasonManager({ farmId, farmName, cropName, farmS
               : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
           }`}
         >
-          🌾 {isTe ? 'కోత రికార్డులు' : 'Harvest Pickings'} ({harvests.length})
+          🌾 {t("auto_te.harvest_pickings_6d925441a6", "Harvest Pickings")} ({harvests.length})
         </button>
         <button
           type="button"
@@ -415,7 +415,7 @@ export default function HarvestSeasonManager({ farmId, farmName, cropName, farmS
               : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
           }`}
         >
-          💰 {isTe ? 'అమ్మకాల లెక్క' : 'Crop Sales'} ({sales.length})
+          💰 {t("auto_te.crop_sales_b5639c46ff", "Crop Sales")} ({sales.length})
         </button>
         <button
           type="button"
@@ -426,7 +426,7 @@ export default function HarvestSeasonManager({ farmId, farmName, cropName, farmS
               : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
           }`}
         >
-          🏪 {isTe ? 'మార్కెట్ ధరలు & అమ్మకాలు' : 'Mandi Prices & Sales'}
+          🏪 {t("auto_te.mandi_prices_sales_c6339b9000", "Mandi Prices & Sales")}
         </button>
         <button
           type="button"
@@ -437,7 +437,7 @@ export default function HarvestSeasonManager({ farmId, farmName, cropName, farmS
               : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
           }`}
         >
-          📜 {isTe ? 'గత సీజన్ల రికార్డు' : 'Past Seasons'} ({seasonHistory.length})
+          📜 {t("auto_te.past_seasons_8618db1573", "Past Seasons")} ({seasonHistory.length})
         </button>
       </div>
 
@@ -448,9 +448,9 @@ export default function HarvestSeasonManager({ farmId, farmName, cropName, farmS
             {/* Metric 1: Total Harvest */}
             <div className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-1">
               <div className="flex items-center justify-between">
-                <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400">{isTe ? 'మొత్తం దిగుబడి' : 'Total Harvest'}</span>
+                <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400">{t("auto_te.total_harvest_fc590adc46", "Total Harvest")}</span>
                 <span className={`text-[10px] font-mono px-2 py-0.5 rounded-full ${scorecard?.harvest_status === 'actual' ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400' : 'bg-slate-100 dark:bg-slate-800 text-slate-500'}`}>
-                  {scorecard?.harvest_status === 'actual' ? (isTe ? 'వాస్తవ' : 'Actual') : (isTe ? 'అందుబాటులో లేదు' : 'Not available')}
+                  {scorecard?.harvest_status === 'actual' ? (t("auto_te.actual_d57ceb4533", "Actual")) : (t("auto_te.not_available_2d25c72c1b", "Not available"))}
                 </span>
               </div>
               <p className="text-lg sm:text-2xl font-black text-slate-900 dark:text-slate-100">
@@ -459,16 +459,16 @@ export default function HarvestSeasonManager({ farmId, farmName, cropName, farmS
                   : (scorecard?.total_harvest_quantity ? `${scorecard.total_harvest_quantity}` : '—')}
               </p>
               <p className="text-[10px] text-slate-400">
-                {scorecard?.total_pickings_count || 0} {isTe ? 'దఫాలుగా కోత' : 'pickings recorded'}
+                {scorecard?.total_pickings_count || 0} {t("auto_te.pickings_recorded_6eb370e43b", "pickings recorded")}
               </p>
             </div>
 
             {/* Metric 2: Yield per Acre */}
             <div className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-1">
               <div className="flex items-center justify-between">
-                <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400">{isTe ? 'ఎకరాకు దిగుబడి' : 'Yield / Acre'}</span>
+                <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400">{t("auto_te.yield_acre_079b04114e", "Yield / Acre")}</span>
                 <span className={`text-[10px] font-mono px-2 py-0.5 rounded-full ${scorecard?.yield_status === 'actual' ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400' : 'bg-slate-100 dark:bg-slate-800 text-slate-500'}`}>
-                  {scorecard?.yield_status === 'actual' ? (isTe ? 'వాస్తవ' : 'Actual') : (isTe ? 'అందుబాటులో లేదు' : 'Not available')}
+                  {scorecard?.yield_status === 'actual' ? (t("auto_te.actual_d57ceb4533", "Actual")) : (t("auto_te.not_available_2d25c72c1b", "Not available"))}
                 </span>
               </div>
               <p className="text-lg sm:text-2xl font-black text-emerald-600 dark:text-emerald-400">
@@ -478,17 +478,17 @@ export default function HarvestSeasonManager({ farmId, farmName, cropName, farmS
               </p>
               <p className="text-[10px] text-slate-400">
                 {scorecard?.historical_area
-                  ? `${scorecard.historical_area} ${scorecard?.area_unit || 'acres'} ${isTe ? 'పొలం విస్తీర్ణం' : 'historical area'}`
-                  : (isTe ? 'విస్తీర్ణం అందుబాటులో లేదు' : 'Area not available')}
+                  ? `${scorecard.historical_area} ${scorecard?.area_unit || 'acres'} ${t("auto_te.historical_area_cbe01a276f", "historical area")}`
+                  : (t("auto_te.area_not_available_34f698a8c8", "Area not available"))}
               </p>
             </div>
 
             {/* Metric 3: Actual Sales Income */}
             <div className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-1">
               <div className="flex items-center justify-between">
-                <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400">{isTe ? 'అమ్మకాల ఆదాయం' : 'Actual Sales'}</span>
+                <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400">{t("auto_te.actual_sales_94431b2733", "Actual Sales")}</span>
                 <span className={`text-[10px] font-mono px-2 py-0.5 rounded-full ${scorecard?.revenue_status === 'actual' ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400' : 'bg-slate-100 dark:bg-slate-800 text-slate-500'}`}>
-                  {scorecard?.revenue_status === 'actual' ? (isTe ? 'వాస్తవ' : 'Actual') : (isTe ? 'అందుబాటులో లేదు' : 'Not available')}
+                  {scorecard?.revenue_status === 'actual' ? (t("auto_te.actual_d57ceb4533", "Actual")) : (t("auto_te.not_available_2d25c72c1b", "Not available"))}
                 </span>
               </div>
               <p className="text-lg sm:text-2xl font-black text-slate-900 dark:text-slate-100">
@@ -497,16 +497,16 @@ export default function HarvestSeasonManager({ farmId, farmName, cropName, farmS
                   : '—'}
               </p>
               <p className="text-[10px] text-slate-400">
-                {sales.length} {isTe ? 'అమ్మకాలు రికార్డయ్యాయి' : 'recorded sale batches'}
+                {sales.length} {t("auto_te.recorded_sale_batches_f587567fe9", "recorded sale batches")}
               </p>
             </div>
 
             {/* Metric 4: Actual Cultivation Expenses */}
             <div className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-1">
               <div className="flex items-center justify-between">
-                <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400">{isTe ? 'సాగు ఖర్చులు' : 'Actual Expenses'}</span>
+                <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400">{t("auto_te.actual_expenses_7a64bd64b7", "Actual Expenses")}</span>
                 <span className={`text-[10px] font-mono px-2 py-0.5 rounded-full ${scorecard?.expense_status === 'actual' ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400' : 'bg-slate-100 dark:bg-slate-800 text-slate-500'}`}>
-                  {scorecard?.expense_status === 'actual' ? (isTe ? 'ఖాతా నుంచి' : 'From Khata') : (isTe ? 'అందుబాటులో లేదు' : 'Not available')}
+                  {scorecard?.expense_status === 'actual' ? (t("auto_te.from_khata_4b856b6ed2", "From Khata")) : (t("auto_te.not_available_2d25c72c1b", "Not available"))}
                 </span>
               </div>
               <p className="text-lg sm:text-2xl font-black text-rose-600 dark:text-rose-400">
@@ -515,7 +515,7 @@ export default function HarvestSeasonManager({ farmId, farmName, cropName, farmS
                   : '—'}
               </p>
               <p className="text-[10px] text-slate-400">
-                {isTe ? 'డిజిటల్ ఖాతా ఖర్చులు' : 'Actual expenses from Khata'}
+                {t("auto_te.actual_expenses_from_khata_45f44ec11a", "Actual expenses from Khata")}
               </p>
             </div>
           </div>
@@ -525,12 +525,12 @@ export default function HarvestSeasonManager({ farmId, farmName, cropName, farmS
             {/* Net Profit */}
             <div className="p-4 rounded-2xl bg-gradient-to-br from-white to-emerald-50/30 dark:from-slate-900 dark:to-emerald-950/20 border border-slate-200/80 dark:border-slate-800 shadow-sm">
               <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block mb-1">
-                {isTe ? 'నికర లాభం / నష్టం' : 'Net Profit / Loss'}
+                {t("auto_te.net_profit_loss_c962169a31", "Net Profit / Loss")}
               </span>
               <p className={`text-xl font-black ${(scorecard?.net_profit || 0) >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
                 {scorecard?.net_profit !== null && scorecard?.net_profit !== undefined
                   ? `₹${scorecard.net_profit.toLocaleString('en-IN')}`
-                  : (isTe ? 'అందుబాటులో లేదు' : 'Not available')}
+                  : (t("auto_te.not_available_2d25c72c1b", "Not available"))}
               </p>
               <span className="text-[10px] text-slate-400">Sales − Cultivation Cost</span>
             </div>
@@ -538,12 +538,12 @@ export default function HarvestSeasonManager({ farmId, farmName, cropName, farmS
             {/* Profit per Acre */}
             <div className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm">
               <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block mb-1">
-                {isTe ? 'ఎకరాకు నికర లాభం' : 'Profit / Acre'}
+                {t("auto_te.profit_acre_fd934ef15b", "Profit / Acre")}
               </span>
               <p className="text-xl font-black text-slate-900 dark:text-slate-100">
                 {scorecard?.profit_per_acre !== null && scorecard?.profit_per_acre !== undefined
                   ? `₹${scorecard.profit_per_acre.toLocaleString('en-IN')}/ac`
-                  : (isTe ? 'అందుబాటులో లేదు' : 'Not available')}
+                  : (t("auto_te.not_available_2d25c72c1b", "Not available"))}
               </p>
               <span className="text-[10px] text-slate-400">Net Profit ÷ Season Area</span>
             </div>
@@ -551,12 +551,12 @@ export default function HarvestSeasonManager({ farmId, farmName, cropName, farmS
             {/* Cost per Quintal */}
             <div className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm">
               <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block mb-1">
-                {isTe ? 'క్వింటాల్‌కు ఉత్పత్తి ఖర్చు' : 'Cost / Quintal'}
+                {t("auto_te.cost_quintal_0816d3b3f3", "Cost / Quintal")}
               </span>
               <p className="text-xl font-black text-slate-900 dark:text-slate-100">
                 {scorecard?.cost_per_quintal !== null && scorecard?.cost_per_quintal !== undefined
                   ? `₹${scorecard.cost_per_quintal.toLocaleString('en-IN')}/Qtl`
-                  : (isTe ? 'అందుబాటులో లేదు' : 'Not available')}
+                  : (t("auto_te.not_available_2d25c72c1b", "Not available"))}
               </p>
               <span className="text-[10px] text-slate-400">Total Cost ÷ Total Quintals</span>
             </div>
@@ -564,12 +564,12 @@ export default function HarvestSeasonManager({ farmId, farmName, cropName, farmS
             {/* Actual ROI */}
             <div className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm">
               <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block mb-1">
-                {isTe ? 'పెట్టుబడిపై రాబడి (ROI)' : 'Return on Investment'}
+                {t("auto_te.return_on_investment_14eba9573c", "Return on Investment")}
               </span>
               <p className="text-xl font-black text-indigo-600 dark:text-indigo-400">
                 {scorecard?.actual_roi_percentage !== null && scorecard?.actual_roi_percentage !== undefined
                   ? `${scorecard.actual_roi_percentage}%`
-                  : (isTe ? 'అందుబాటులో లేదు' : 'Not available')}
+                  : (t("auto_te.not_available_2d25c72c1b", "Not available"))}
               </p>
               <span className="text-[10px] text-slate-400">(Net Profit ÷ Cost) × 100</span>
             </div>
@@ -582,7 +582,7 @@ export default function HarvestSeasonManager({ farmId, farmName, cropName, farmS
         <div className="space-y-3">
           <div className="flex items-center justify-between">
             <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-100">
-              {isTe ? 'నమోదైన దిగుబడి దఫాలు' : 'Recorded Harvest Batches'}
+              {t("auto_te.recorded_harvest_batches_0d7a32135b", "Recorded Harvest Batches")}
             </h3>
             <button
               type="button"
@@ -590,7 +590,7 @@ export default function HarvestSeasonManager({ farmId, farmName, cropName, farmS
               className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1 shadow-sm cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" />
-              {isTe ? '+ కొత్త కోత నమోదు' : '+ Log Harvest'}
+              {t("auto_te.log_harvest_c6b95956c8", "+ Log Harvest")}
             </button>
           </div>
 
@@ -598,7 +598,7 @@ export default function HarvestSeasonManager({ farmId, farmName, cropName, farmS
             <div className="p-8 text-center rounded-2xl bg-slate-50 dark:bg-slate-900/50 border border-slate-200/80 dark:border-slate-800 space-y-2">
               <Package className="w-8 h-8 text-slate-400 mx-auto" />
               <p className="text-xs text-slate-500">
-                {isTe ? 'ఈ సీజన్‌లో ఇంకా ఎటువంటి దిగుబడులు నమోదు కాలేదు.' : 'No harvest pickings recorded for this season yet.'}
+                {t("auto_te.no_harvest_pickings_record_ba2a3a052d", "No harvest pickings recorded for this season yet.")}
               </p>
             </div>
           ) : (
@@ -607,7 +607,7 @@ export default function HarvestSeasonManager({ farmId, farmName, cropName, farmS
                 <div key={h.harvest_id || idx} className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-2">
                   <div className="flex items-center justify-between">
                     <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
-                      {isTe ? `దఫా #${h.picking_number || idx + 1}` : `Picking #${h.picking_number || idx + 1}`}
+                      {t("auto_te.picking_v0_03cb010b7c", { defaultValue: "Picking #{{v0}}", v0: h.picking_number || idx + 1 })}
                     </span>
                     <span className="text-xs text-slate-400">{h.harvest_date}</span>
                   </div>
@@ -637,7 +637,7 @@ export default function HarvestSeasonManager({ farmId, farmName, cropName, farmS
         <div className="space-y-3">
           <div className="flex items-center justify-between">
             <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-100">
-              {isTe ? 'పంట అమ్మకాల రికార్డులు' : 'Recorded Crop Sales'}
+              {t("auto_te.recorded_crop_sales_3bf69fdbe9", "Recorded Crop Sales")}
             </h3>
             <button
               type="button"
@@ -645,7 +645,7 @@ export default function HarvestSeasonManager({ farmId, farmName, cropName, farmS
               className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1 shadow-sm cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" />
-              {isTe ? '+ కొత్త అమ్మకం నమోదు' : '+ Record Sale'}
+              {t("auto_te.record_sale_4fe8f5c22d", "+ Record Sale")}
             </button>
           </div>
 
@@ -653,7 +653,7 @@ export default function HarvestSeasonManager({ farmId, farmName, cropName, farmS
             <div className="p-8 text-center rounded-2xl bg-slate-50 dark:bg-slate-900/50 border border-slate-200/80 dark:border-slate-800 space-y-2">
               <DollarSign className="w-8 h-8 text-slate-400 mx-auto" />
               <p className="text-xs text-slate-500">
-                {isTe ? 'ఈ సీజన్‌లో ఇంకా ఎటువంటి అమ్మకాలు నమోదు కాలేదు.' : 'No crop sales recorded for this season yet.'}
+                {t("auto_te.no_crop_sales_recorded_for_20e4e10b42", "No crop sales recorded for this season yet.")}
               </p>
             </div>
           ) : (
@@ -675,7 +675,7 @@ export default function HarvestSeasonManager({ farmId, farmName, cropName, farmS
                     </div>
                     {s.record_in_khata && (
                       <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20">
-                        {isTe ? 'ఖాతాలో ఉంది' : 'In Khata'}
+                        {t("auto_te.in_khata_fc020017f9", "In Khata")}
                       </span>
                     )}
                   </div>
@@ -690,14 +690,14 @@ export default function HarvestSeasonManager({ farmId, farmName, cropName, farmS
       {activeTab === 'history' && (
         <div className="space-y-3">
           <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-100">
-            {isTe ? 'గత పంట సీజన్ల ఆర్కైవ్' : 'Archived Historical Crop Seasons'}
+            {t("auto_te.archived_historical_crop_s_a8a00b79df", "Archived Historical Crop Seasons")}
           </h3>
 
           {seasonHistory.length === 0 ? (
             <div className="p-8 text-center rounded-2xl bg-slate-50 dark:bg-slate-900/50 border border-slate-200/80 dark:border-slate-800 space-y-2">
               <Archive className="w-8 h-8 text-slate-400 mx-auto" />
               <p className="text-xs text-slate-500">
-                {isTe ? 'గతంలో ముగిసిన సీజన్లు లేవు.' : 'No archived past seasons yet.'}
+                {t("auto_te.no_archived_past_seasons_y_96810f3466", "No archived past seasons yet.")}
               </p>
             </div>
           ) : (
@@ -719,13 +719,13 @@ export default function HarvestSeasonManager({ farmId, farmName, cropName, farmS
                   <div className="flex items-center gap-4 text-xs">
                     {s.scorecard?.yield_per_acre_quintal && (
                       <div>
-                        <span className="text-[10px] text-slate-400 block">{isTe ? 'దిగుబడి' : 'Yield'}</span>
+                        <span className="text-[10px] text-slate-400 block">{t("auto_te.yield_9734548719", "Yield")}</span>
                         <span className="font-bold text-slate-900 dark:text-slate-100">{s.scorecard.yield_per_acre_quintal} Qtl/ac</span>
                       </div>
                     )}
                     {s.scorecard?.net_profit !== undefined && s.scorecard?.net_profit !== null && (
                       <div>
-                        <span className="text-[10px] text-slate-400 block">{isTe ? 'లాభం' : 'Net Profit'}</span>
+                        <span className="text-[10px] text-slate-400 block">{t("auto_te.net_profit_43d729c7b8", "Net Profit")}</span>
                         <span className={`font-bold ${(s.scorecard.net_profit || 0) >= 0 ? 'text-emerald-600' : 'text-rose-600'}`}>
                           ₹{s.scorecard.net_profit.toLocaleString('en-IN')}
                         </span>
@@ -763,7 +763,7 @@ export default function HarvestSeasonManager({ farmId, farmName, cropName, farmS
             <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
               <h3 className="text-base font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
                 <Package className="w-5 h-5 text-emerald-600" />
-                {isTe ? 'పంట కోత / దిగుబడి నమోదు' : 'Log Harvest Output'}
+                {t("auto_te.log_harvest_output_6faee0536e", "Log Harvest Output")}
               </h3>
               <button type="button" onClick={() => setShowHarvestModal(false)} className="p-1 rounded-full text-slate-400 hover:text-slate-600"><X className="w-5 h-5" /></button>
             </div>
@@ -771,7 +771,7 @@ export default function HarvestSeasonManager({ farmId, farmName, cropName, farmS
             <form onSubmit={handleLogHarvest} className="space-y-4">
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="text-xs font-semibold text-slate-600 dark:text-slate-300 block mb-1">{isTe ? 'కోత తేదీ' : 'Harvest Date'}</label>
+                  <label className="text-xs font-semibold text-slate-600 dark:text-slate-300 block mb-1">{t("auto_te.harvest_date_b1e0c0e6d5", "Harvest Date")}</label>
                   <input
                     type="date"
                     required
@@ -781,7 +781,7 @@ export default function HarvestSeasonManager({ farmId, farmName, cropName, farmS
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-semibold text-slate-600 dark:text-slate-300 block mb-1">{isTe ? 'దఫా నంబర్' : 'Picking Number'}</label>
+                  <label className="text-xs font-semibold text-slate-600 dark:text-slate-300 block mb-1">{t("auto_te.picking_number_88e17f1256", "Picking Number")}</label>
                   <input
                     type="number"
                     min="1"
@@ -795,7 +795,7 @@ export default function HarvestSeasonManager({ farmId, farmName, cropName, farmS
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="text-xs font-semibold text-slate-600 dark:text-slate-300 block mb-1">{isTe ? 'దిగుబడి పరిమాణం' : 'Quantity'}</label>
+                  <label className="text-xs font-semibold text-slate-600 dark:text-slate-300 block mb-1">{t("auto_te.quantity_694e8d1f2e", "Quantity")}</label>
                   <input
                     type="number"
                     step="any"
@@ -808,7 +808,7 @@ export default function HarvestSeasonManager({ farmId, farmName, cropName, farmS
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-semibold text-slate-600 dark:text-slate-300 block mb-1">{isTe ? 'కొలత యూనిట్' : 'Unit'}</label>
+                  <label className="text-xs font-semibold text-slate-600 dark:text-slate-300 block mb-1">{t("auto_te.unit_19c562a36a", "Unit")}</label>
                   <select
                     value={harvestForm.unit}
                     onChange={(e) => setHarvestForm({ ...harvestForm, unit: e.target.value })}
@@ -824,7 +824,7 @@ export default function HarvestSeasonManager({ farmId, farmName, cropName, farmS
               </div>
 
               <div>
-                <label className="text-xs font-semibold text-slate-600 dark:text-slate-300 block mb-1">{isTe ? 'నాణ్యత గ్రేడ్' : 'Quality Grade'}</label>
+                <label className="text-xs font-semibold text-slate-600 dark:text-slate-300 block mb-1">{t("auto_te.quality_grade_5fcf1a864a", "Quality Grade")}</label>
                 <select
                   value={harvestForm.grade}
                   onChange={(e) => setHarvestForm({ ...harvestForm, grade: e.target.value })}
@@ -837,7 +837,7 @@ export default function HarvestSeasonManager({ farmId, farmName, cropName, farmS
               </div>
 
               <div>
-                <label className="text-xs font-semibold text-slate-600 dark:text-slate-300 block mb-1">{isTe ? 'గమనికలు (ఐచ్ఛికం)' : 'Notes (Optional)'}</label>
+                <label className="text-xs font-semibold text-slate-600 dark:text-slate-300 block mb-1">{t("auto_te.notes_optional_d5ca44aa6d", "Notes (Optional)")}</label>
                 <input
                   type="text"
                   placeholder="e.g. First picking, good fruit shine"
@@ -849,10 +849,10 @@ export default function HarvestSeasonManager({ farmId, farmName, cropName, farmS
 
               <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
                 <button type="button" onClick={() => setShowHarvestModal(false)} className="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
-                  {isTe ? 'రద్దు' : 'Cancel'}
+                  {t("auto_te.cancel_ea4788705e", "Cancel")}
                 </button>
                 <button type="submit" disabled={submitting} className="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-md cursor-pointer disabled:opacity-50">
-                  {submitting ? '...' : (isTe ? 'దిగుబడి భద్రపరచు' : 'Save Harvest')}
+                  {submitting ? '...' : (t("auto_te.save_harvest_03297ebe74", "Save Harvest"))}
                 </button>
               </div>
             </form>
@@ -867,14 +867,14 @@ export default function HarvestSeasonManager({ farmId, farmName, cropName, farmS
             <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
               <h3 className="text-base font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
                 <DollarSign className="w-5 h-5 text-emerald-600" />
-                {isTe ? 'పంట అమ్మకం నమోదు' : 'Record Crop Sale'}
+                {t("auto_te.record_crop_sale_e2ca6947d7", "Record Crop Sale")}
               </h3>
               <button type="button" onClick={() => setShowSaleModal(false)} className="p-1 rounded-full text-slate-400 hover:text-slate-600"><X className="w-5 h-5" /></button>
             </div>
 
             <form onSubmit={handleRecordSale} className="space-y-4">
               <div>
-                <label className="text-xs font-semibold text-slate-600 dark:text-slate-300 block mb-1">{isTe ? 'అమ్మకం తేదీ' : 'Sale Date'}</label>
+                <label className="text-xs font-semibold text-slate-600 dark:text-slate-300 block mb-1">{t("auto_te.sale_date_741d3ccd09", "Sale Date")}</label>
                 <input
                   type="date"
                   required
@@ -886,7 +886,7 @@ export default function HarvestSeasonManager({ farmId, farmName, cropName, farmS
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="text-xs font-semibold text-slate-600 dark:text-slate-300 block mb-1">{isTe ? 'అమ్మిన పరిమాణం' : 'Quantity Sold'}</label>
+                  <label className="text-xs font-semibold text-slate-600 dark:text-slate-300 block mb-1">{t("auto_te.quantity_sold_970dad8ac1", "Quantity Sold")}</label>
                   <input
                     type="number"
                     step="any"
@@ -899,7 +899,7 @@ export default function HarvestSeasonManager({ farmId, farmName, cropName, farmS
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-semibold text-slate-600 dark:text-slate-300 block mb-1">{isTe ? 'యూనిట్' : 'Unit'}</label>
+                  <label className="text-xs font-semibold text-slate-600 dark:text-slate-300 block mb-1">{t("auto_te.unit_19c562a36a", "Unit")}</label>
                   <select
                     value={saleForm.unit}
                     onChange={(e) => setSaleForm({ ...saleForm, unit: e.target.value })}
@@ -916,7 +916,7 @@ export default function HarvestSeasonManager({ farmId, farmName, cropName, farmS
 
               <div>
                 <label className="text-xs font-semibold text-slate-600 dark:text-slate-300 block mb-1">
-                  {isTe ? 'యూనిట్ ధర (₹)' : 'Price Per Unit (₹)'}
+                  {t("auto_te.price_per_unit_21b3cebd38", "Price Per Unit (₹)")}
                 </label>
                 <input
                   type="number"
@@ -930,14 +930,14 @@ export default function HarvestSeasonManager({ farmId, farmName, cropName, farmS
                 />
                 {saleForm.quantity_sold && saleForm.price_per_unit && (
                   <p className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 mt-1">
-                    {isTe ? 'మొత్తం అమ్మకం విలువ:' : 'Total Value:'} ₹{(parseFloat(saleForm.quantity_sold) * parseFloat(saleForm.price_per_unit)).toLocaleString('en-IN')}
+                    {t("auto_te.total_value_14730199b6", "Total Value:")} ₹{(parseFloat(saleForm.quantity_sold) * parseFloat(saleForm.price_per_unit)).toLocaleString('en-IN')}
                   </p>
                 )}
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="text-xs font-semibold text-slate-600 dark:text-slate-300 block mb-1">{isTe ? 'కొనుగోలుదారుడు / వ్యాపారి' : 'Buyer / Trader'}</label>
+                  <label className="text-xs font-semibold text-slate-600 dark:text-slate-300 block mb-1">{t("auto_te.buyer_trader_34e6e95973", "Buyer / Trader")}</label>
                   <input
                     type="text"
                     placeholder="e.g. Ramesh Trader"
@@ -947,7 +947,7 @@ export default function HarvestSeasonManager({ farmId, farmName, cropName, farmS
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-semibold text-slate-600 dark:text-slate-300 block mb-1">{isTe ? 'మార్కెట్ / మండి' : 'APMC Mandi'}</label>
+                  <label className="text-xs font-semibold text-slate-600 dark:text-slate-300 block mb-1">{t("auto_te.apmc_mandi_ba83ccd587", "APMC Mandi")}</label>
                   <input
                     type="text"
                     placeholder="e.g. Guntur APMC"
@@ -962,10 +962,10 @@ export default function HarvestSeasonManager({ farmId, farmName, cropName, farmS
               <div className="p-3 rounded-2xl bg-indigo-50/50 dark:bg-indigo-950/20 border border-indigo-200/80 dark:border-indigo-800/60 flex items-center justify-between">
                 <div>
                   <span className="text-xs font-bold text-slate-900 dark:text-slate-100 block">
-                    {isTe ? 'డిజిటల్ ఖాతాలో ఆదాయంగా జోడించాలా?' : 'Add to Farm Khata Income?'}
+                    {t("auto_te.add_to_farm_khata_income_83744961c8", "Add to Farm Khata Income?")}
                   </span>
                   <span className="text-[10px] text-slate-500 dark:text-slate-400">
-                    {isTe ? 'ఆటోమేటిక్‌గా ఖాతాలో లాభం లెక్కింపుకు కలుస్తుంది' : 'Automatically logs this sale under Farm Khata income'}
+                    {t("auto_te.automatically_logs_this_sa_0570e082f0", "Automatically logs this sale under Farm Khata income")}
                   </span>
                 </div>
                 <input
@@ -978,10 +978,10 @@ export default function HarvestSeasonManager({ farmId, farmName, cropName, farmS
 
               <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
                 <button type="button" onClick={() => setShowSaleModal(false)} className="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
-                  {isTe ? 'రద్దు' : 'Cancel'}
+                  {t("auto_te.cancel_ea4788705e", "Cancel")}
                 </button>
                 <button type="submit" disabled={submitting} className="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-md cursor-pointer disabled:opacity-50">
-                  {submitting ? '...' : (isTe ? 'అమ్మకం భద్రపరచు' : 'Save Sale')}
+                  {submitting ? '...' : (t("auto_te.save_sale_56bde6542e", "Save Sale"))}
                 </button>
               </div>
             </form>
@@ -996,20 +996,18 @@ export default function HarvestSeasonManager({ farmId, farmName, cropName, farmS
             <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
               <h3 className="text-base font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
                 <CheckCircle2 className="w-5 h-5 text-amber-500" />
-                {isTe ? 'పంట సీజన్ ముగించు' : 'Close Current Season'}
+                {t("auto_te.close_current_season_e2a4a9fa0b", "Close Current Season")}
               </h3>
               <button type="button" onClick={() => setShowCloseModal(false)} className="p-1 rounded-full text-slate-400 hover:text-slate-600"><X className="w-5 h-5" /></button>
             </div>
 
             <p className="text-xs text-slate-600 dark:text-slate-300">
-              {isTe
-                ? 'సీజన్ ముగిసిన తర్వాత అన్ని దిగుబడులు, ఖర్చులు మరియు లాభం స్కోర్‌కార్డ్ చరిత్రలో శాశ్వతంగా భద్రపరచబడతాయి.'
-                : 'Closing the season will calculate the final Performance Scorecard and safely archive all harvest, sale, and Khata records in your history.'}
+              {t("auto_te.closing_the_season_will_ca_158e11ff09", "Closing the season will calculate the final Performance Scorecard and safely archive all harvest, sale, and Khata records in your history.")}
             </p>
 
             <form onSubmit={handleCloseSeason} className="space-y-4">
               <div>
-                <label className="text-xs font-semibold text-slate-600 dark:text-slate-300 block mb-1">{isTe ? 'సీజన్ ముగింపు తేదీ' : 'Season End Date'}</label>
+                <label className="text-xs font-semibold text-slate-600 dark:text-slate-300 block mb-1">{t("auto_te.season_end_date_68d3701ae5", "Season End Date")}</label>
                 <input
                   type="date"
                   required
@@ -1020,7 +1018,7 @@ export default function HarvestSeasonManager({ farmId, farmName, cropName, farmS
               </div>
 
               <div>
-                <label className="text-xs font-semibold text-slate-600 dark:text-slate-300 block mb-1">{isTe ? 'సీజన్ ముగింపు గమనికలు' : 'Season Conclusion Notes'}</label>
+                <label className="text-xs font-semibold text-slate-600 dark:text-slate-300 block mb-1">{t("auto_te.season_conclusion_notes_ddd3908f03", "Season Conclusion Notes")}</label>
                 <input
                   type="text"
                   placeholder="e.g. Excellent yield, minimal pest damage"
@@ -1032,10 +1030,10 @@ export default function HarvestSeasonManager({ farmId, farmName, cropName, farmS
 
               <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
                 <button type="button" onClick={() => setShowCloseModal(false)} className="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
-                  {isTe ? 'రద్దు' : 'Cancel'}
+                  {t("auto_te.cancel_ea4788705e", "Cancel")}
                 </button>
                 <button type="submit" disabled={submitting} className="px-5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shadow-md cursor-pointer disabled:opacity-50">
-                  {submitting ? '...' : (isTe ? 'సీజన్ ముగించి ఆర్కైవ్ చేయి' : 'Complete & Archive Season')}
+                  {submitting ? '...' : (t("auto_te.complete_archive_season_c550d40da5", "Complete & Archive Season"))}
                 </button>
               </div>
             </form>
@@ -1050,14 +1048,14 @@ export default function HarvestSeasonManager({ farmId, farmName, cropName, farmS
             <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
               <h3 className="text-base font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
                 <Plus className="w-5 h-5 text-emerald-600" />
-                {isTe ? 'కొత్త పంట సీజన్ ప్రారంభం' : 'Start New Crop Season'}
+                {t("auto_te.start_new_crop_season_e737ffb9bc", "Start New Crop Season")}
               </h3>
               <button type="button" onClick={() => setShowNewSeasonModal(false)} className="p-1 rounded-full text-slate-400 hover:text-slate-600"><X className="w-5 h-5" /></button>
             </div>
 
             <form onSubmit={handleStartNewSeason} className="space-y-4">
               <div>
-                <label className="text-xs font-semibold text-slate-600 dark:text-slate-300 block mb-1">{isTe ? 'పంట పేరు' : 'Crop Name'}</label>
+                <label className="text-xs font-semibold text-slate-600 dark:text-slate-300 block mb-1">{t("auto_te.crop_name_c42c5e3f9c", "Crop Name")}</label>
                 <input
                   type="text"
                   required
@@ -1070,7 +1068,7 @@ export default function HarvestSeasonManager({ farmId, farmName, cropName, farmS
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="text-xs font-semibold text-slate-600 dark:text-slate-300 block mb-1">{isTe ? 'పంట రకం / వెరైటీ' : 'Variety'}</label>
+                  <label className="text-xs font-semibold text-slate-600 dark:text-slate-300 block mb-1">{t("auto_te.variety_d0fa71ad6b", "Variety")}</label>
                   <input
                     type="text"
                     placeholder="e.g. US 440, Sona Masoori"
@@ -1080,7 +1078,7 @@ export default function HarvestSeasonManager({ farmId, farmName, cropName, farmS
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-semibold text-slate-600 dark:text-slate-300 block mb-1">{isTe ? 'విస్తీర్ణం (ఎకరాలు)' : 'Area (Acres)'}</label>
+                  <label className="text-xs font-semibold text-slate-600 dark:text-slate-300 block mb-1">{t("auto_te.area_acres_709957f475", "Area (Acres)")}</label>
                   <input
                     type="number"
                     step="any"
@@ -1094,7 +1092,7 @@ export default function HarvestSeasonManager({ farmId, farmName, cropName, farmS
               </div>
 
               <div>
-                <label className="text-xs font-semibold text-slate-600 dark:text-slate-300 block mb-1">{isTe ? 'నాటిన తేదీ' : 'Planting Date'}</label>
+                <label className="text-xs font-semibold text-slate-600 dark:text-slate-300 block mb-1">{t("auto_te.planting_date_700314eab4", "Planting Date")}</label>
                 <input
                   type="date"
                   value={newSeasonForm.planting_date}
@@ -1104,7 +1102,7 @@ export default function HarvestSeasonManager({ farmId, farmName, cropName, farmS
               </div>
 
               <div>
-                <label className="text-xs font-semibold text-slate-600 dark:text-slate-300 block mb-1">{isTe ? 'సీజన్ పేరు (ఐచ్ఛికం)' : 'Season Name (Optional)'}</label>
+                <label className="text-xs font-semibold text-slate-600 dark:text-slate-300 block mb-1">{t("auto_te.season_name_optional_a472f1df85", "Season Name (Optional)")}</label>
                 <input
                   type="text"
                   placeholder="e.g. Rabi 2026-27"
@@ -1116,10 +1114,10 @@ export default function HarvestSeasonManager({ farmId, farmName, cropName, farmS
 
               <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
                 <button type="button" onClick={() => setShowNewSeasonModal(false)} className="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
-                  {isTe ? 'రద్దు' : 'Cancel'}
+                  {t("auto_te.cancel_ea4788705e", "Cancel")}
                 </button>
                 <button type="submit" disabled={submitting} className="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-md cursor-pointer disabled:opacity-50">
-                  {submitting ? '...' : (isTe ? 'సీజన్ ప్రారంభించు' : 'Launch New Season')}
+                  {submitting ? '...' : (t("auto_te.launch_new_season_1d5af117e2", "Launch New Season"))}
                 </button>
               </div>
             </form>

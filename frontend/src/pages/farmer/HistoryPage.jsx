@@ -119,7 +119,7 @@ const HistoryPage = () => {
         farmerName: user?.name || activeFarm?.farm_name || 'AgriShield Farmer',
         language: i18n?.language || 'en'
       });
-      setToastMsg(isTe ? 'ప్రిస్క్రిప్షన్ PDF డౌన్‌లోడ్ ప్రారంభమైంది' : 'Prescription PDF download initiated.');
+      setToastMsg(t("auto_te.prescription_pdf_download__11888c9d67", "Prescription PDF download initiated."));
     } catch (err) {
       console.error('PDF export error:', err);
       setToastMsg('Failed to download PDF prescription.');
@@ -503,7 +503,7 @@ const HistoryPage = () => {
           className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 hover:border-emerald-300 dark:hover:border-emerald-700 hover:text-emerald-700 dark:hover:text-emerald-300 text-xs sm:text-sm font-bold shadow-xs transition-all active:scale-95 group cursor-pointer"
         >
           <ArrowLeft className="w-4 h-4 transition-transform group-hover:-translate-x-1" />
-          <span>{isTe ? '← పొలం పేజీకి తిరిగి వెళ్ళు' : '← Back to Field'}</span>
+          <span>{t("auto_te.back_to_field_6bf6806ffc", "← Back to Field")}</span>
         </button>
       </div>
 

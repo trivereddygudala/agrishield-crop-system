@@ -30,7 +30,7 @@ export default function FieldAreaCalculatorPage() {
   const [surveyTool, setSurveyTool] = useState('satellite');
 
   // General Land Survey State
-  const [plotName, setPlotName] = useState(() => isTe ? 'భూమి సర్వే' : 'Land / Plot Survey');
+  const [plotName, setPlotName] = useState(() => t("auto_te.land_plot_survey_85c13bb151", "Land / Plot Survey"));
   const [boundaryPins, setBoundaryPins] = useState([]);
   const [copied, setCopied] = useState(false);
 
@@ -290,7 +290,7 @@ export default function FieldAreaCalculatorPage() {
   // Clear all pins
   const handleResetSurvey = () => {
     if (boundaryPins.length === 0) return;
-    if (window.confirm(isTe ? 'అన్ని పిన్స్‌ను తొలగించి కొత్త సర్వే ప్రారంభించాలా?' : 'Clear all pins and start fresh survey?')) {
+    if (window.confirm(t("auto_te.clear_all_pins_and_start_f_e81d3df8eb", "Clear all pins and start fresh survey?"))) {
       setBoundaryPins([]);
     }
   };
@@ -310,7 +310,7 @@ export default function FieldAreaCalculatorPage() {
 
   const handleExportKML = () => {
     if (boundaryPins.length < 3) {
-      alert(isTe ? 'KML ఎగుమతి చేయడానికి కనీసం 3 బౌండరీ పిన్స్ అవసరం.' : 'At least 3 boundary pins are required to export KML.');
+      alert(t("auto_te.at_least_3_boundary_pins_a_5733a8a134", "At least 3 boundary pins are required to export KML."));
       return;
     }
     exportToKML({
@@ -322,7 +322,7 @@ export default function FieldAreaCalculatorPage() {
 
   const handleExportGeoJSON = () => {
     if (boundaryPins.length < 3) {
-      alert(isTe ? 'GeoJSON ఎగుమతి చేయడానికి కనీసం 3 బౌండరీ పిన్స్ అవసరం.' : 'At least 3 boundary pins are required to export GeoJSON.');
+      alert(t("auto_te.at_least_3_boundary_pins_a_ec827d705a", "At least 3 boundary pins are required to export GeoJSON."));
       return;
     }
     exportToGeoJSON({
@@ -444,10 +444,10 @@ export default function FieldAreaCalculatorPage() {
                   <Layers className="w-5 h-5 text-emerald-600" />
                   <div>
                     <h3 className="text-sm font-black text-slate-900 dark:text-white">
-                      {plotName} - {isTe ? 'సర్వే విస్తీర్ణ కొలతలు' : 'Certified Land Survey'}
+                      {plotName} - {t("auto_te.certified_land_survey_a005277300", "Certified Land Survey")}
                     </h3>
                     <p className="text-[11px] text-slate-500">
-                      WGS-84 Geodetic Datum • {boundaryPins.length} {isTe ? 'కార్నర్ రాళ్లు' : 'Pins'}
+                      WGS-84 Geodetic Datum • {boundaryPins.length} {t("auto_te.pins_8725e78936", "Pins")}
                     </p>
                   </div>
                 </div>
@@ -467,22 +467,22 @@ export default function FieldAreaCalculatorPage() {
                 <div className="p-4 rounded-2xl bg-gradient-to-br from-emerald-500/15 via-teal-500/10 to-emerald-500/5 border border-emerald-500/30 flex items-center justify-between">
                   <div>
                     <span className="text-[10px] font-black uppercase tracking-wider text-emerald-800 dark:text-emerald-300">
-                      {isTe ? 'ప్రస్తుత విస్తీర్ణం' : 'Total Field Area'}
+                      {t("auto_te.total_field_area_912226c8fd", "Total Field Area")}
                     </span>
                     <div className="flex items-baseline gap-2 mt-0.5">
                       <span className="text-2xl sm:text-3xl font-black text-emerald-700 dark:text-emerald-400">
                         {activeAreaData.acres}
                       </span>
                       <span className="text-sm font-bold text-emerald-800 dark:text-emerald-300">
-                        {isTe ? 'ఎకరాలు' : 'Acres'}
+                        {t("auto_te.acres_038e8e8687", "Acres")}
                       </span>
                       <span className="text-xs font-bold text-teal-600 dark:text-teal-400">
-                        ({activeAreaData.cents} {isTe ? 'సెంట్లు' : 'Cents'})
+                        ({activeAreaData.cents} {t("auto_te.cents_3bf1d07807", "Cents")})
                       </span>
                     </div>
                   </div>
                   <div className="text-right">
-                    <span className="text-[10px] font-bold text-slate-400 uppercase">{isTe ? 'చుట్టుకొలత' : 'Perimeter'}</span>
+                    <span className="text-[10px] font-bold text-slate-400 uppercase">{t("auto_te.perimeter_90180637c5", "Perimeter")}</span>
                     <p className="text-sm font-black text-slate-900 dark:text-white">
                       {activeAreaData.perimeterMeters} m
                     </p>
@@ -494,7 +494,7 @@ export default function FieldAreaCalculatorPage() {
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
                     <span className="text-[11px] font-black uppercase tracking-wider text-slate-600 dark:text-slate-400">
-                      {isTe ? '8 ప్రామాణిక యూనిట్లలో విస్తీర్ణం' : 'Land Area in 8 Standard Units'}
+                      {t("auto_te.land_area_in_8_standard_un_5b75092c33", "Land Area in 8 Standard Units")}
                     </span>
                     <button
                       type="button"
@@ -502,25 +502,25 @@ export default function FieldAreaCalculatorPage() {
                       className="flex items-center gap-1 text-[11px] font-bold text-emerald-600 hover:text-emerald-700 dark:text-emerald-400 cursor-pointer"
                     >
                       {copied ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
-                      <span>{copied ? (isTe ? 'కాపీ అయింది!' : 'Copied!') : (isTe ? 'కాపీ' : 'Copy')}</span>
+                      <span>{copied ? (t("auto_te.copied_6d6db52799", "Copied!")) : (t("auto_te.copy_5fb63579fc", "Copy"))}</span>
                     </button>
                   </div>
 
                   <div className="grid grid-cols-4 gap-2">
                     <div className="p-2 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-center">
-                      <p className="text-[9px] font-bold text-slate-400 uppercase">{isTe ? 'ఎకరాలు' : 'Acres'}</p>
+                      <p className="text-[9px] font-bold text-slate-400 uppercase">{t("auto_te.acres_038e8e8687", "Acres")}</p>
                       <p className="text-xs font-black text-emerald-600 dark:text-emerald-400">{activeAreaData.acres}</p>
                     </div>
                     <div className="p-2 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-center">
-                      <p className="text-[9px] font-bold text-slate-400 uppercase">{isTe ? 'గుంటలు' : 'Gunthas'}</p>
+                      <p className="text-[9px] font-bold text-slate-400 uppercase">{t("auto_te.gunthas_bb3e4c569d", "Gunthas")}</p>
                       <p className="text-xs font-black text-teal-600 dark:text-teal-400">{activeAreaData.gunthas}</p>
                     </div>
                     <div className="p-2 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-center">
-                      <p className="text-[9px] font-bold text-slate-400 uppercase">{isTe ? 'సెంట్లు' : 'Cents'}</p>
+                      <p className="text-[9px] font-bold text-slate-400 uppercase">{t("auto_te.cents_3bf1d07807", "Cents")}</p>
                       <p className="text-xs font-black text-sky-600 dark:text-sky-400">{activeAreaData.cents}</p>
                     </div>
                     <div className="p-2 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-center">
-                      <p className="text-[9px] font-bold text-slate-400 uppercase">{isTe ? 'గజాలు' : 'Sq.Yds'}</p>
+                      <p className="text-[9px] font-bold text-slate-400 uppercase">{t("auto_te.sq_yds_d7abc6b715", "Sq.Yds")}</p>
                       <p className="text-xs font-black text-indigo-600 dark:text-indigo-400">{activeAreaData.gajam}</p>
                     </div>
                     <div className="p-2 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-center">
@@ -546,7 +546,7 @@ export default function FieldAreaCalculatorPage() {
                 {sideSegments.length > 0 && (
                   <div className="space-y-1.5 pt-2 border-t border-slate-100 dark:border-slate-800">
                     <span className="text-[11px] font-bold text-slate-500">
-                      {isTe ? 'ప్రతి సరిహద్దు పొడవు:' : 'Border Fence Segments:'}
+                      {t("auto_te.border_fence_segments_e2da1fa9e8", "Border Fence Segments:")}
                     </span>
                     <div className="grid grid-cols-2 gap-1.5 max-h-36 overflow-y-auto pr-1">
                       {sideSegments.map((seg, idx) => (
@@ -568,7 +568,7 @@ export default function FieldAreaCalculatorPage() {
                       className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs font-black bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900 shadow-sm transition-all cursor-pointer active:scale-95"
                     >
                       <FileText className="w-4 h-4 text-emerald-400 dark:text-emerald-600" />
-                      <span>{isTe ? 'సర్వే డీడ్ (PDF)' : 'Survey Deed (PDF)'}</span>
+                      <span>{t("auto_te.survey_deed_pdf_0bd7618131", "Survey Deed (PDF)")}</span>
                     </button>
 
                     <button
@@ -613,15 +613,15 @@ export default function FieldAreaCalculatorPage() {
                         <span className="text-base">🛰️</span>
                         <div className="text-left">
                           <p className="font-black leading-tight">
-                            {isTe ? 'శాటిలైట్ కెనోపీ & మట్టి తేమ రాడార్' : 'Sentinel-2 NDVI & Moisture Radar'}
+                            {t("auto_te.sentinel_2_ndvi_moisture_r_0a11503fac", "Sentinel-2 NDVI & Moisture Radar")}
                           </p>
                           <p className="text-[10px] text-emerald-100 font-medium">
-                            {isTe ? '10మీ మల్టీస్పెక్ట్రల్ కెనోపీ ఆరోగ్యం' : '10m Multispectral Canopy Vigor Scan'}
+                            {t("auto_te.10m_multispectral_canopy_v_3ca3b6659b", "10m Multispectral Canopy Vigor Scan")}
                           </p>
                         </div>
                       </div>
                       <span className="px-2 py-1 rounded-lg bg-black/25 text-[10px] font-black uppercase tracking-wider">
-                        {isTe ? 'రిపోర్ట్' : 'Inspect'} →
+                        {t("auto_te.inspect_35a9dbe6b7", "Inspect")} →
                       </span>
                     </button>
                   )}
@@ -636,7 +636,7 @@ export default function FieldAreaCalculatorPage() {
                       className="w-full flex items-center justify-center gap-1.5 py-2 rounded-xl text-xs font-bold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 border border-rose-200 dark:border-rose-900/50 transition-colors cursor-pointer mt-1"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
-                      <span>{isTe ? 'అన్ని పిన్స్ తొలగించు' : 'Clear All Pins'}</span>
+                      <span>{t("auto_te.clear_all_pins_33c2c1b992", "Clear All Pins")}</span>
                     </button>
                   )}
                 </div>
@@ -676,7 +676,7 @@ export default function FieldAreaCalculatorPage() {
           className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-black bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 transition-all cursor-pointer active:scale-95 shadow-xs"
         >
           <MapPin className="w-4 h-4 text-emerald-600" />
-          <span>{isTe ? '← శాటిలైట్ మ్యాప్‌కు వెళ్ళు' : '← Back to Satellite Map'}</span>
+          <span>{t("auto_te.back_to_satellite_map_477ee42684", "← Back to Satellite Map")}</span>
         </button>
 
         <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
@@ -687,10 +687,10 @@ export default function FieldAreaCalculatorPage() {
       {/* Title */}
       <div className="space-y-1">
         <h1 className="text-xl font-black text-slate-900 dark:text-white">
-          {isTe ? '📐 టేపు & గొలుసు కొలతల కాలిక్యులేటర్' : '📐 Tape & Chain Dimension Calculator'}
+          {t("auto_te.tape_chain_dimension_calcu_ddd4fc7005", "📐 Tape & Chain Dimension Calculator")}
         </h1>
         <p className="text-xs text-slate-500">
-          {isTe ? 'భౌతిక సరిహద్దు కొలతలను నమోదు చేసి ఖచ్చితమైన విస్తీర్ణం లెక్కించండి' : 'Enter physical fence dimensions to calculate exact revenue acreage'}
+          {t("auto_te.enter_physical_fence_dimen_c3271a7f22", "Enter physical fence dimensions to calculate exact revenue acreage")}
         </p>
       </div>
 
@@ -700,7 +700,7 @@ export default function FieldAreaCalculatorPage() {
         {/* Shape Select */}
         <div className="space-y-1.5">
           <label className="text-xs font-black text-slate-700 dark:text-slate-300">
-            {isTe ? '1. పొలం ఆకారం ఎంచుకోండి:' : '1. Select Field Shape:'}
+            {t("auto_te.1_select_field_shape_88ca16e4d7", "1. Select Field Shape:")}
           </label>
           <div className="flex items-center gap-1.5">
             <button
@@ -711,7 +711,7 @@ export default function FieldAreaCalculatorPage() {
               }`}
             >
               <Square className="w-3.5 h-3.5" />
-              <span>{isTe ? 'చతురస్రం' : 'Rectangle'}</span>
+              <span>{t("auto_te.rectangle_ce9291906a", "Rectangle")}</span>
             </button>
             <button
               type="button"
@@ -721,7 +721,7 @@ export default function FieldAreaCalculatorPage() {
               }`}
             >
               <Layers className="w-3.5 h-3.5" />
-              <span>{isTe ? '4 భుజాల పొలం' : '4-Sided'}</span>
+              <span>{t("auto_te.4_sided_cd8bed52d5", "4-Sided")}</span>
             </button>
             <button
               type="button"
@@ -731,14 +731,14 @@ export default function FieldAreaCalculatorPage() {
               }`}
             >
               <Triangle className="w-3.5 h-3.5" />
-              <span>{isTe ? 'త్రిభుజం' : 'Triangle'}</span>
+              <span>{t("auto_te.triangle_5e5500cb2b", "Triangle")}</span>
             </button>
           </div>
         </div>
 
         {/* Unit Select */}
         <div className="flex items-center justify-between text-xs font-bold pt-2 border-t border-slate-100 dark:border-slate-800">
-          <span className="text-slate-500">{isTe ? 'కొలత యూనిట్:' : 'Measurement Unit:'}</span>
+          <span className="text-slate-500">{t("auto_te.measurement_unit_e5cf9e5886", "Measurement Unit:")}</span>
           <div className="flex items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl">
             {['feet', 'meters', 'yards', 'links'].map((u) => (
               <button
@@ -867,22 +867,22 @@ export default function FieldAreaCalculatorPage() {
       <div className="p-4 rounded-2xl bg-gradient-to-br from-emerald-500/15 via-teal-500/10 to-emerald-500/5 border border-emerald-500/30 flex items-center justify-between">
         <div>
           <span className="text-[10px] font-black uppercase tracking-wider text-emerald-800 dark:text-emerald-300">
-            {isTe ? 'లెక్కించిన విస్తీర్ణం' : 'Calculated Area'}
+            {t("auto_te.calculated_area_54140aac04", "Calculated Area")}
           </span>
           <div className="flex items-baseline gap-2 mt-0.5">
             <span className="text-2xl sm:text-3xl font-black text-emerald-700 dark:text-emerald-400">
               {activeAreaData.acres}
             </span>
             <span className="text-sm font-bold text-emerald-800 dark:text-emerald-300">
-              {isTe ? 'ఎకరాలు' : 'Acres'}
+              {t("auto_te.acres_038e8e8687", "Acres")}
             </span>
             <span className="text-xs font-bold text-teal-600 dark:text-teal-400">
-              ({activeAreaData.cents} {isTe ? 'సెంట్లు' : 'Cents'})
+              ({activeAreaData.cents} {t("auto_te.cents_3bf1d07807", "Cents")})
             </span>
           </div>
         </div>
         <div className="text-right">
-          <span className="text-[10px] font-bold text-slate-400 uppercase">{isTe ? 'చుట్టుకొలత' : 'Perimeter'}</span>
+          <span className="text-[10px] font-bold text-slate-400 uppercase">{t("auto_te.perimeter_90180637c5", "Perimeter")}</span>
           <p className="text-sm font-black text-slate-900 dark:text-white">
             {activeAreaData.perimeterMeters} m
           </p>
@@ -894,7 +894,7 @@ export default function FieldAreaCalculatorPage() {
       <div className="space-y-2">
         <div className="flex items-center justify-between">
           <span className="text-[11px] font-black uppercase tracking-wider text-slate-600 dark:text-slate-400">
-            {isTe ? '8 ప్రామాణిక యూనిట్లలో విస్తీర్ణం' : 'Land Area in 8 Standard Units'}
+            {t("auto_te.land_area_in_8_standard_un_5b75092c33", "Land Area in 8 Standard Units")}
           </span>
           <button
             type="button"
@@ -902,25 +902,25 @@ export default function FieldAreaCalculatorPage() {
             className="flex items-center gap-1 text-[11px] font-bold text-emerald-600 hover:text-emerald-700 dark:text-emerald-400 cursor-pointer"
           >
             {copied ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
-            <span>{copied ? (isTe ? 'కాపీ అయింది!' : 'Copied!') : (isTe ? 'కాపీ' : 'Copy')}</span>
+            <span>{copied ? (t("auto_te.copied_6d6db52799", "Copied!")) : (t("auto_te.copy_5fb63579fc", "Copy"))}</span>
           </button>
         </div>
 
         <div className="grid grid-cols-4 gap-2">
           <div className="p-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-center">
-            <p className="text-[9px] font-bold text-slate-400 uppercase">{isTe ? 'ఎకరాలు' : 'Acres'}</p>
+            <p className="text-[9px] font-bold text-slate-400 uppercase">{t("auto_te.acres_038e8e8687", "Acres")}</p>
             <p className="text-xs font-black text-emerald-600 dark:text-emerald-400">{activeAreaData.acres}</p>
           </div>
           <div className="p-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-center">
-            <p className="text-[9px] font-bold text-slate-400 uppercase">{isTe ? 'గుంటలు' : 'Gunthas'}</p>
+            <p className="text-[9px] font-bold text-slate-400 uppercase">{t("auto_te.gunthas_bb3e4c569d", "Gunthas")}</p>
             <p className="text-xs font-black text-teal-600 dark:text-teal-400">{activeAreaData.gunthas}</p>
           </div>
           <div className="p-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-center">
-            <p className="text-[9px] font-bold text-slate-400 uppercase">{isTe ? 'సెంట్లు' : 'Cents'}</p>
+            <p className="text-[9px] font-bold text-slate-400 uppercase">{t("auto_te.cents_3bf1d07807", "Cents")}</p>
             <p className="text-xs font-black text-sky-600 dark:text-sky-400">{activeAreaData.cents}</p>
           </div>
           <div className="p-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-center">
-            <p className="text-[9px] font-bold text-slate-400 uppercase">{isTe ? 'గజాలు' : 'Sq.Yds'}</p>
+            <p className="text-[9px] font-bold text-slate-400 uppercase">{t("auto_te.sq_yds_d7abc6b715", "Sq.Yds")}</p>
             <p className="text-xs font-black text-indigo-600 dark:text-indigo-400">{activeAreaData.gajam}</p>
           </div>
           <div className="p-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-center">
@@ -950,7 +950,7 @@ export default function FieldAreaCalculatorPage() {
           className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs font-black bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900 shadow-sm transition-all cursor-pointer active:scale-95"
         >
           <FileText className="w-4 h-4 text-emerald-400 dark:text-emerald-600" />
-          <span>{isTe ? 'సర్వే పత్రం (PDF)' : 'Survey Deed (PDF)'}</span>
+          <span>{t("auto_te.survey_deed_pdf_0bd7618131", "Survey Deed (PDF)")}</span>
         </button>
 
         <button

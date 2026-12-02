@@ -1083,108 +1083,108 @@ const PlantIdResults = ({ liveResult, data, previewUrl, onScanAnother, onCheckDi
     // 1. Parthenium Weed (Parthenium hysterophorus / కాంగ్రెస్ గడ్డి)
     if (fullSpec.includes('parthenium') || fullSpec.includes('కాంగ్రెస్') || fullSpec.includes('hysterophorus')) {
       return [
-        { id: 'par_01', image_url: '/samples/botanical/parthenium_01.jpg', stage: isTe ? 'ఆకు స్వరూపం (Leaf Rosette)' : 'Basal Leaf Rosette' },
-        { id: 'par_02', image_url: '/samples/botanical/parthenium_02.jpg', stage: isTe ? 'పుష్పించే దశ (Flowering Heads)' : 'Flowering Heads' },
-        { id: 'par_03', image_url: '/samples/botanical/parthenium_03.jpg', stage: isTe ? 'పూర్తి కలుపు పొద (Full Weed Shrub)' : 'Full Weed Shrub' }
+        { id: 'par_01', image_url: '/samples/botanical/parthenium_01.jpg', stage: t("auto_te.basal_leaf_rosette_f3e3616d0e", "Basal Leaf Rosette") },
+        { id: 'par_02', image_url: '/samples/botanical/parthenium_02.jpg', stage: t("auto_te.flowering_heads_68fa010139", "Flowering Heads") },
+        { id: 'par_03', image_url: '/samples/botanical/parthenium_03.jpg', stage: t("auto_te.full_weed_shrub_81ab78b035", "Full Weed Shrub") }
       ];
     }
 
     // 2. Lantana Weed (Lantana camara / ఉన్ని మొక్క)
     if (fullSpec.includes('lantana') || fullSpec.includes('ఉన్ని') || fullSpec.includes('camara')) {
       return [
-        { id: 'lan_01', image_url: '/samples/botanical/lantana_01.jpg', stage: isTe ? 'ఆకు అంచుల అమరిక (Serrated Foliage)' : 'Serrated Foliage' },
-        { id: 'lan_02', image_url: '/samples/botanical/lantana_02.jpg', stage: isTe ? 'పూత గుత్తి (Flower Cluster)' : 'Flower Cluster' },
-        { id: 'lan_03', image_url: '/samples/botanical/lantana_03.jpg', stage: isTe ? 'కలుపు పొద స్వరూపం (Full Shrub Habit)' : 'Full Shrub Habit' }
+        { id: 'lan_01', image_url: '/samples/botanical/lantana_01.jpg', stage: t("auto_te.serrated_foliage_b7af69751e", "Serrated Foliage") },
+        { id: 'lan_02', image_url: '/samples/botanical/lantana_02.jpg', stage: t("auto_te.flower_cluster_29d4c05606", "Flower Cluster") },
+        { id: 'lan_03', image_url: '/samples/botanical/lantana_03.jpg', stage: t("auto_te.full_shrub_habit_c9d30b038f", "Full Shrub Habit") }
       ];
     }
 
     // 3. Grasses / Sedges (Cyperus rotundus / Cynodon dactylon / తుంగ / గరిక / Wild Grass)
     if (fullSpec.includes('grass') || fullSpec.includes('గడ్డి') || fullSpec.includes('cyperus') || fullSpec.includes('cynodon') || fullSpec.includes('తుంగ') || fullSpec.includes('గరిక') || fullSpec.includes('sedge')) {
       return [
-        { id: 'grs_01', image_url: '/samples/botanical/wild_grass_01.png', stage: isTe ? 'మొక్కల మొలక (Grass Seedling)' : 'Grass Seedling' },
-        { id: 'grs_02', image_url: '/samples/botanical/wild_grass_02.png', stage: isTe ? 'గడ్డి ఆకు పొడవు (Blade Elongation)' : 'Blade Elongation' },
-        { id: 'grs_03', image_url: '/samples/botanical/wild_grass_03.png', stage: isTe ? 'తుంగ గడ్డి దుబ్బు (Sedge Tiller Cluster)' : 'Sedge Tiller Cluster' }
+        { id: 'grs_01', image_url: '/samples/botanical/wild_grass_01.png', stage: t("auto_te.grass_seedling_41f7906e76", "Grass Seedling") },
+        { id: 'grs_02', image_url: '/samples/botanical/wild_grass_02.png', stage: t("auto_te.blade_elongation_12ce297a39", "Blade Elongation") },
+        { id: 'grs_03', image_url: '/samples/botanical/wild_grass_03.png', stage: t("auto_te.sedge_tiller_cluster_7e152377c4", "Sedge Tiller Cluster") }
       ];
     }
 
     // 4. Tomato (Solanum lycopersicum / టమాటా)
     if (fullSpec.includes('tomato') || fullSpec.includes('టమాటా') || fullSpec.includes('టమోటా') || fullSpec.includes('lycopersicum')) {
       return [
-        { id: 'tom_01', image_url: '/samples/botanical/tomato_plant.jpg', stage: isTe ? 'ఆరోగ్యకరమైన ఆకు (Foliar Anatomy)' : 'Foliar Anatomy' },
-        { id: 'tom_02', image_url: '/samples/dataset/tomato/tomato_healthy_leaf_01.jpg', stage: isTe ? 'పూత గుత్తి దశ (Flowering Cluster)' : 'Flowering Cluster' },
-        { id: 'tom_03', image_url: '/samples/dataset/tomato/tomato_healthy_leaf_02.jpg', stage: isTe ? 'మొక్క పందిరి (Canopy Habit)' : 'Canopy Habit' }
+        { id: 'tom_01', image_url: '/samples/botanical/tomato_plant.jpg', stage: t("auto_te.foliar_anatomy_675a71f5eb", "Foliar Anatomy") },
+        { id: 'tom_02', image_url: '/samples/dataset/tomato/tomato_healthy_leaf_01.jpg', stage: t("auto_te.flowering_cluster_507a586548", "Flowering Cluster") },
+        { id: 'tom_03', image_url: '/samples/dataset/tomato/tomato_healthy_leaf_02.jpg', stage: t("auto_te.canopy_habit_ffdc4d2539", "Canopy Habit") }
       ];
     }
 
     // 5. Chilli / Pepper (Capsicum / మిరప)
     if (fullSpec.includes('chilli') || fullSpec.includes('chili') || fullSpec.includes('pepper') || fullSpec.includes('capsicum') || fullSpec.includes('మిరప')) {
       return [
-        { id: 'chi_01', image_url: '/samples/dataset/chilli/chilli_healthy_foliage_01.jpg', stage: isTe ? 'మిరప ఆకు అమరిక (Leaf Blade Anatomy)' : 'Leaf Blade Anatomy' },
-        { id: 'chi_02', image_url: '/samples/chilli_healthy.jpg', stage: isTe ? 'పూత మరియు కణుపులు (Flowering & Nodes)' : 'Flowering & Nodes' },
-        { id: 'chi_03', image_url: '/samples/dataset/chilli/chilli_healthy_foliage_02.jpg', stage: isTe ? 'మొక్క సమగ్ర పందిరి (Full Plant Canopy)' : 'Full Plant Canopy' }
+        { id: 'chi_01', image_url: '/samples/dataset/chilli/chilli_healthy_foliage_01.jpg', stage: t("auto_te.leaf_blade_anatomy_47c3c6fd47", "Leaf Blade Anatomy") },
+        { id: 'chi_02', image_url: '/samples/chilli_healthy.jpg', stage: t("auto_te.flowering_nodes_974f00c788", "Flowering & Nodes") },
+        { id: 'chi_03', image_url: '/samples/dataset/chilli/chilli_healthy_foliage_02.jpg', stage: t("auto_te.full_plant_canopy_536e115a70", "Full Plant Canopy") }
       ];
     }
 
     // 6. Corn / Maize (Zea mays / మొక్కజొన్న)
     if (fullSpec.includes('corn') || fullSpec.includes('maize') || fullSpec.includes('మొక్కజొన్న') || fullSpec.includes('mays')) {
       return [
-        { id: 'crn_01', image_url: '/samples/dataset/corn/corn_healthy_corn_leaf_01.jpg', stage: isTe ? 'ఆకు నిర్మాణం (Leaf Blade)' : 'Leaf Blade' },
-        { id: 'crn_02', image_url: '/samples/dataset/corn/corn_healthy_corn_leaf_02.jpg', stage: isTe ? 'కంకి & జుట్టు దశ (Tassel & Ear)' : 'Tassel & Ear Stage' },
-        { id: 'crn_03', image_url: '/samples/dataset/corn/corn_healthy_corn_leaf_03.jpg', stage: isTe ? 'మొక్క కాండం (Stem Architecture)' : 'Stem Architecture' }
+        { id: 'crn_01', image_url: '/samples/dataset/corn/corn_healthy_corn_leaf_01.jpg', stage: t("auto_te.leaf_blade_680429e61b", "Leaf Blade") },
+        { id: 'crn_02', image_url: '/samples/dataset/corn/corn_healthy_corn_leaf_02.jpg', stage: t("auto_te.tassel_ear_stage_b8c6157dbf", "Tassel & Ear Stage") },
+        { id: 'crn_03', image_url: '/samples/dataset/corn/corn_healthy_corn_leaf_03.jpg', stage: t("auto_te.stem_architecture_7d1ed743a3", "Stem Architecture") }
       ];
     }
 
     // 7. Cotton (Gossypium / పత్తి)
     if (fullSpec.includes('cotton') || fullSpec.includes('పత్తి') || fullSpec.includes('gossypium')) {
       return [
-        { id: 'cot_01', image_url: '/samples/botanical/cotton_01.jpg', stage: isTe ? 'ఆకు స్వరూపం (Palmate Leaf Blade)' : 'Palmate Leaf Blade' },
-        { id: 'cot_02', image_url: '/samples/botanical/cotton_02.jpg', stage: isTe ? 'పూత పిందె దశ (Square & Flower Bract)' : 'Square & Flower Bract' },
-        { id: 'cot_03', image_url: '/samples/botanical/cotton_03.jpg', stage: isTe ? 'పత్తి మొక్క రూపం (Full Canopy Habit)' : 'Full Canopy Habit' }
+        { id: 'cot_01', image_url: '/samples/botanical/cotton_01.jpg', stage: t("auto_te.palmate_leaf_blade_cb9791041d", "Palmate Leaf Blade") },
+        { id: 'cot_02', image_url: '/samples/botanical/cotton_02.jpg', stage: t("auto_te.square_flower_bract_3f04409e7c", "Square & Flower Bract") },
+        { id: 'cot_03', image_url: '/samples/botanical/cotton_03.jpg', stage: t("auto_te.full_canopy_habit_84958db21c", "Full Canopy Habit") }
       ];
     }
 
     // 8. Citrus / Lemon (Citrus limon / నిమ్మ)
     if (fullSpec.includes('citrus') || fullSpec.includes('lemon') || fullSpec.includes('నిమ్మ') || fullSpec.includes('limon')) {
       return [
-        { id: 'cit_01', image_url: '/samples/botanical/citrus_01.jpg', stage: isTe ? 'నిమ్మ ఆకు స్వరూపం (Citrus Foliage)' : 'Citrus Foliage' },
-        { id: 'cit_02', image_url: '/samples/botanical/citrus_02.jpg', stage: isTe ? 'ఆకు నూనె గ్రంథులు (Oil Glands & Veins)' : 'Oil Glands & Veins' },
-        { id: 'cit_03', image_url: '/samples/botanical/citrus_03.jpg', stage: isTe ? 'చెట్టు కొమ్మ ఆకృతి (Tree Canopy Branch)' : 'Tree Canopy Branch' }
+        { id: 'cit_01', image_url: '/samples/botanical/citrus_01.jpg', stage: t("auto_te.citrus_foliage_b8aa74475a", "Citrus Foliage") },
+        { id: 'cit_02', image_url: '/samples/botanical/citrus_02.jpg', stage: t("auto_te.oil_glands_veins_ec34519ca7", "Oil Glands & Veins") },
+        { id: 'cit_03', image_url: '/samples/botanical/citrus_03.jpg', stage: t("auto_te.tree_canopy_branch_26ad68f234", "Tree Canopy Branch") }
       ];
     }
 
     // 9. Potato (Solanum tuberosum / బంగాళాదుంప)
     if (fullSpec.includes('potato') || fullSpec.includes('బంగాళాదుంప') || fullSpec.includes('tuberosum')) {
       return [
-        { id: 'pot_01', image_url: '/samples/dataset/potato/potato_healthy_leaf_01.jpg', stage: isTe ? 'ఆకు నిర్మాణం (Compound Foliage)' : 'Compound Foliage' },
-        { id: 'pot_02', image_url: '/samples/dataset/potato/potato_healthy_leaf_02.jpg', stage: isTe ? 'మొక్క పందిరి (Canopy Architecture)' : 'Canopy Architecture' },
-        { id: 'pot_03', image_url: '/samples/dataset/potato/potato_healthy_leaf_03.jpg', stage: isTe ? 'దుంప మొక్క రూపం (Tuberous Shrub Form)' : 'Tuberous Shrub Form' }
+        { id: 'pot_01', image_url: '/samples/dataset/potato/potato_healthy_leaf_01.jpg', stage: t("auto_te.compound_foliage_c5880bfb75", "Compound Foliage") },
+        { id: 'pot_02', image_url: '/samples/dataset/potato/potato_healthy_leaf_02.jpg', stage: t("auto_te.canopy_architecture_235733f44e", "Canopy Architecture") },
+        { id: 'pot_03', image_url: '/samples/dataset/potato/potato_healthy_leaf_03.jpg', stage: t("auto_te.tuberous_shrub_form_d075752daa", "Tuberous Shrub Form") }
       ];
     }
 
     // 10. Banana (Musa / అరటి)
     if (fullSpec.includes('banana') || fullSpec.includes('అరటి') || fullSpec.includes('musa')) {
       return [
-        { id: 'ban_01', image_url: '/samples/dataset/banana/banana_healthy_banana_leaf_01.jpg', stage: isTe ? 'అరటి ఆకు నిర్మాణం (Giant Leaf Blade)' : 'Giant Leaf Blade' },
-        { id: 'ban_02', image_url: '/samples/dataset/banana/banana_healthy_banana_leaf_02.jpg', stage: isTe ? 'మట్ట అమరిక (Pseudostem Foliage)' : 'Pseudostem Foliage' },
-        { id: 'ban_03', image_url: '/samples/dataset/banana/banana_healthy_banana_leaf_03.jpg', stage: isTe ? 'చెట్టు సమగ్ర రూపం (Banana Specimen Form)' : 'Banana Specimen Form' }
+        { id: 'ban_01', image_url: '/samples/dataset/banana/banana_healthy_banana_leaf_01.jpg', stage: t("auto_te.giant_leaf_blade_68c99543aa", "Giant Leaf Blade") },
+        { id: 'ban_02', image_url: '/samples/dataset/banana/banana_healthy_banana_leaf_02.jpg', stage: t("auto_te.pseudostem_foliage_60404519c1", "Pseudostem Foliage") },
+        { id: 'ban_03', image_url: '/samples/dataset/banana/banana_healthy_banana_leaf_03.jpg', stage: t("auto_te.banana_specimen_form_4866832954", "Banana Specimen Form") }
       ];
     }
 
     // 11. Sugarcane (Saccharum / చెరకు)
     if (fullSpec.includes('sugarcane') || fullSpec.includes('చెరకు') || fullSpec.includes('saccharum')) {
       return [
-        { id: 'sug_01', image_url: '/samples/dataset/sugarcane/sugarcane_healthy_sugarcane_foliage_01.jpg', stage: isTe ? 'ఆకు ఈనె అమరిక (Ribbed Foliage)' : 'Ribbed Foliage' },
-        { id: 'sug_02', image_url: '/samples/dataset/sugarcane/sugarcane_healthy_sugarcane_foliage_02.jpg', stage: isTe ? 'గెడ ఆకృతి (Cane Stalk Foliage)' : 'Cane Stalk Foliage' },
-        { id: 'sug_03', image_url: '/samples/dataset/sugarcane/sugarcane_healthy_sugarcane_foliage_03.jpg', stage: isTe ? 'చెరకు దుబ్బు (Stool Canopy Form)' : 'Stool Canopy Form' }
+        { id: 'sug_01', image_url: '/samples/dataset/sugarcane/sugarcane_healthy_sugarcane_foliage_01.jpg', stage: t("auto_te.ribbed_foliage_ea3f83d8ca", "Ribbed Foliage") },
+        { id: 'sug_02', image_url: '/samples/dataset/sugarcane/sugarcane_healthy_sugarcane_foliage_02.jpg', stage: t("auto_te.cane_stalk_foliage_98b9b42203", "Cane Stalk Foliage") },
+        { id: 'sug_03', image_url: '/samples/dataset/sugarcane/sugarcane_healthy_sugarcane_foliage_03.jpg', stage: t("auto_te.stool_canopy_form_61fc56aa11", "Stool Canopy Form") }
       ];
     }
 
     // 12. Generic Weed fallback (If marked as weed)
     if (info.isWeed || catLow.includes('weed') || nameLow.includes('కలుపు')) {
       return [
-        { id: 'gen_weed_01', image_url: '/samples/botanical/parthenium_01.jpg', stage: isTe ? 'కలుపు ఆకు లక్షణం (Weed Leaf Rosette)' : 'Weed Leaf Rosette' },
-        { id: 'gen_weed_02', image_url: '/samples/botanical/parthenium_02.jpg', stage: isTe ? 'పుష్పించే దశ (Flowering Stage)' : 'Flowering Stage' },
-        { id: 'gen_weed_03', image_url: '/samples/botanical/parthenium_03.jpg', stage: isTe ? 'కలుపు సమగ్ర రూపం (Full Weed Habit)' : 'Full Weed Habit' }
+        { id: 'gen_weed_01', image_url: '/samples/botanical/parthenium_01.jpg', stage: t("auto_te.weed_leaf_rosette_89426c6310", "Weed Leaf Rosette") },
+        { id: 'gen_weed_02', image_url: '/samples/botanical/parthenium_02.jpg', stage: t("auto_te.flowering_stage_aa332f78bd", "Flowering Stage") },
+        { id: 'gen_weed_03', image_url: '/samples/botanical/parthenium_03.jpg', stage: t("auto_te.full_weed_habit_e143ec6471", "Full Weed Habit") }
       ];
     }
 
@@ -1193,9 +1193,9 @@ const PlantIdResults = ({ liveResult, data, previewUrl, onScanAnother, onCheckDi
       ? info.referenceImage
       : '/samples/botanical/tomato_plant.jpg';
     return [
-      { id: 'uni_01', image_url: primary, stage: isTe ? 'ఆకు స్వరూపం (Leaf Blade Anatomy)' : 'Leaf Blade Anatomy' },
-      { id: 'uni_02', image_url: '/samples/dataset/tomato/tomato_healthy_leaf_01.jpg', stage: isTe ? 'పూత దశ (Flowering Stage)' : 'Flowering Stage' },
-      { id: 'uni_03', image_url: '/samples/dataset/tomato/tomato_healthy_leaf_02.jpg', stage: isTe ? 'మొక్క సమగ్ర రూపం (Full Plant Canopy)' : 'Full Plant Canopy' }
+      { id: 'uni_01', image_url: primary, stage: t("auto_te.leaf_blade_anatomy_47c3c6fd47", "Leaf Blade Anatomy") },
+      { id: 'uni_02', image_url: '/samples/dataset/tomato/tomato_healthy_leaf_01.jpg', stage: t("auto_te.flowering_stage_aa332f78bd", "Flowering Stage") },
+      { id: 'uni_03', image_url: '/samples/dataset/tomato/tomato_healthy_leaf_02.jpg', stage: t("auto_te.full_plant_canopy_536e115a70", "Full Plant Canopy") }
     ];
   }, [info, activeLang]);
 

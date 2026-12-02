@@ -16,13 +16,17 @@ import {
   Layers
 } from 'lucide-react';
 import { Button, Badge } from '../ui/index';
+import { applyAppLanguage } from '../../utils/languageController';
 
 const LANGUAGES = [
   { code: 'te', name: 'తెలుగు', region: 'ఆంధ్రప్రదేశ్ & తెలంగాణ', flag: '🌾', acceptLabel: 'అంగీకరించి కొనసాగించండి' },
   { code: 'hi', name: 'हिन्दी', region: 'भारत (National)', flag: '🇮🇳', acceptLabel: 'स्वीकार करें और आगे बढ़ें' },
   { code: 'en', name: 'English', region: 'India (Default)', flag: '🌐', acceptLabel: 'Accept & Continue' },
   { code: 'ta', name: 'தமிழ்', region: 'தமிழ்நாடு', flag: '🌴', acceptLabel: 'ஏற்றுக்கொண்டு தொடரவும்' },
-  { code: 'kn', name: 'ಕನ್ನಡ', region: 'ಕರ್ನಾಟಕ', flag: '🌿', acceptLabel: 'ಒಪ್ಪಿಕೊಂಡು ಮುಂದುವರಿಯಿರಿ' }
+  { code: 'kn', name: 'ಕನ್ನಡ', region: 'ಕರ್ನಾಟಕ', flag: '🌿', acceptLabel: 'ಒಪ್ಪಿಕೊಂಡು ಮುಂದುವರಿಯಿರಿ' },
+  { code: 'ml', name: 'മലയാളം', region: 'കേരളം', flag: '🥥', acceptLabel: 'അംഗീകരിച്ച് തുടരുക' },
+  { code: 'mr', name: 'मराठी', region: 'महाराष्ट्र', flag: '🌾', acceptLabel: 'स्वीकारा आणि पुढे चला' },
+  { code: 'or', name: 'ଓଡ଼ିଆ', region: 'ଓଡ଼ିଶା', flag: '🌾', acceptLabel: 'ସମ୍ମତ ହୁଅନ୍ତୁ ଏବଂ ଆଗକୁ ବଢ଼ନ୍ତୁ' }
 ];
 
 const TUTORIAL_SLIDES = [
@@ -74,7 +78,7 @@ const TUTORIAL_SLIDES = [
 ];
 
 const FarmerWelcomeModal = () => {
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
   const [stage, setStage] = useState('language'); // 'language' | 'tutorial'
   const [selectedLang, setSelectedLang] = useState('te');
@@ -87,7 +91,7 @@ const FarmerWelcomeModal = () => {
     if (!completed) {
       setIsOpen(true);
       const current = (i18n.language || 'te').split('-')[0];
-      setSelectedLang(['te', 'hi', 'en', 'ta', 'kn'].includes(current) ? current : 'te');
+      setSelectedLang(['te', 'hi', 'en', 'ta', 'kn', 'ml', 'mr', 'or'].includes(current) ? current : 'te');
     }
 
     const handleOpenTutorial = () => {
@@ -102,12 +106,11 @@ const FarmerWelcomeModal = () => {
 
   const handleLanguageSelect = (code) => {
     setSelectedLang(code);
-    i18n.changeLanguage(code);
-    localStorage.setItem('i18nextLng', code);
+    applyAppLanguage(code, { markExplicit: true, syncPool: true });
   };
 
   const handleAcceptLanguage = () => {
-    i18n.changeLanguage(selectedLang);
+    applyAppLanguage(selectedLang, { markExplicit: true, syncPool: true });
     setStage('tutorial');
   };
 
@@ -212,7 +215,7 @@ const FarmerWelcomeModal = () => {
                 onClick={handleFinishOnboarding}
                 className="text-xs font-bold text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors cursor-pointer"
               >
-                {isTe ? 'దాటవేయి (Skip)' : 'Skip Guide'}
+                {t("auto_te.skip_guide_3f44aaf825", "Skip Guide")}
               </button>
             </div>
 
@@ -273,7 +276,7 @@ const FarmerWelcomeModal = () => {
                   leftIcon={<ChevronLeft className="w-4 h-4" />}
                   className="w-1/3 text-xs font-bold"
                 >
-                  {isTe ? 'వెనుకకు' : 'Back'}
+                  {t("auto_te.back_0557fa923d", "Back")}
                 </Button>
               )}
 
@@ -285,7 +288,7 @@ const FarmerWelcomeModal = () => {
                   rightIcon={<ChevronRight className="w-4 h-4" />}
                   className="flex-1 py-2.5 text-xs sm:text-sm font-black shadow-md shadow-emerald-600/20"
                 >
-                  {isTe ? 'తదుపరి (Next)' : 'Next Step'}
+                  {t("auto_te.next_step_2bb4cbbf4c", "Next Step")}
                 </Button>
               ) : (
                 <Button
@@ -295,7 +298,7 @@ const FarmerWelcomeModal = () => {
                   rightIcon={<Sparkles className="w-4 h-4" />}
                   className="flex-1 py-2.5 text-xs sm:text-sm font-black shadow-lg shadow-emerald-600/25 bg-gradient-to-r from-emerald-600 to-teal-600"
                 >
-                  {isTe ? 'ప్రారంభించండి (Start Scanning)' : 'Get Started Now'}
+                  {t("auto_te.get_started_now_dada3e66c2", "Get Started Now")}
                 </Button>
               )}
             </div>

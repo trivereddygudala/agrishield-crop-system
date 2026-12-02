@@ -113,9 +113,9 @@ const FieldIntelligenceWidget = ({ farmId, lat, lon }) => {
   const isSprayActive = isWindRainSafe && (currentHour >= 6 && currentHour <= 11 || currentHour >= 16 && currentHour <= 18);
 
   const forecast = data?.forecast && data.forecast.length > 0 ? data.forecast.slice(0, 3) : [
-    { date: isTe ? 'ఈ రోజు' : 'Today', temp_max: 34, temp_min: 24, rain_probability: 0 },
-    { date: isTe ? 'రేపు' : 'Tomorrow', temp_max: 35, temp_min: 25, rain_probability: 10 },
-    { date: isTe ? 'ఎల్లుండి' : 'Day After', temp_max: 33, temp_min: 24, rain_probability: 20 },
+    { date: t("auto_te.today_1dd1c5fb7f", "Today"), temp_max: 34, temp_min: 24, rain_probability: 0 },
+    { date: t("auto_te.tomorrow_ff9eb8bd8c", "Tomorrow"), temp_max: 35, temp_min: 25, rain_probability: 10 },
+    { date: t("auto_te.day_after_5f53ceb539", "Day After"), temp_max: 33, temp_min: 24, rain_probability: 20 },
   ];
 
   const locationDisplay = activeFarm?.village
@@ -126,55 +126,55 @@ const FieldIntelligenceWidget = ({ farmId, lat, lon }) => {
   const weatherTheme = isRain ? {
     period: 'rain',
     iconText: '🌧️',
-    title: isTe ? 'వర్షపు వాతావరణం' : isHi ? 'बारिश का मौसम' : 'Rainy Weather',
-    desc: isTe ? 'పొలంలో వర్షపు జల్లులు పడే అవకాశం ఉంది' : 'Precipitation expected in field area',
+    title: t("auto_te.rainy_weather_ad906a5a27", "Rainy Weather"),
+    desc: t("auto_te.precipitation_expected_in__074167ccbe", "Precipitation expected in field area"),
     cardBorder: 'border-sky-500/40 dark:border-sky-500/50',
     ambientGlow: 'bg-sky-500/15',
     bannerBg: 'bg-gradient-to-r from-sky-950 via-blue-950 to-slate-900 border-sky-400/40 text-sky-100',
     badgeVariant: 'warning',
-    badgeText: isTe ? 'వర్షపు సూచన' : 'Rain Radar'
+    badgeText: t("auto_te.rain_radar_a60d4197d5", "Rain Radar")
   } : isNight ? {
     period: 'night',
     iconText: isCloudy ? '☁️' : '🌙',
     title: isCloudy 
-      ? (isTe ? 'మేఘావృత రాత్రి' : 'Cloudy Night') 
-      : (isTe ? 'శాంతమైన రాత్రి' : 'Clear Night Sky'),
-    desc: isTe ? 'చల్లని మరియు ప్రశాంతమైన రాత్రి' : 'Cool & calm night',
+      ? (t("auto_te.cloudy_night_d4a74d4119", "Cloudy Night")) 
+      : (t("auto_te.clear_night_sky_9d41979420", "Clear Night Sky")),
+    desc: t("auto_te.cool_calm_night_74f32cc665", "Cool & calm night"),
     cardBorder: 'border-emerald-500/40 dark:border-emerald-500/50',
     ambientGlow: 'bg-emerald-600/15',
     bannerBg: 'bg-gradient-to-r from-slate-950 via-slate-900 to-emerald-950 border-emerald-500/40 text-emerald-100',
     badgeVariant: 'healthy',
-    badgeText: isTe ? 'రాత్రి సమయం' : 'Night Mode'
+    badgeText: t("auto_te.night_mode_b24ad9bc2d", "Night Mode")
   } : isDawn ? {
     period: 'dawn',
     iconText: '🌅',
-    title: isTe ? 'ఉదయపు వాతావరణం' : 'Fresh Morning Dawn',
-    desc: isTe ? 'చల్లని ఉదయపు గాలి' : 'Crisp morning air',
+    title: t("auto_te.fresh_morning_dawn_f56b5d34f6", "Fresh Morning Dawn"),
+    desc: t("auto_te.crisp_morning_air_cb33b949c3", "Crisp morning air"),
     cardBorder: 'border-amber-500/40 dark:border-amber-500/50',
     ambientGlow: 'bg-amber-500/15',
     bannerBg: 'bg-gradient-to-r from-amber-950 via-orange-950 to-slate-900 border-amber-400/50 text-amber-100',
     badgeVariant: 'warning',
-    badgeText: isTe ? 'ఉదయపు సమయం' : 'Morning Dawn'
+    badgeText: t("auto_te.morning_dawn_71d3de3374", "Morning Dawn")
   } : isDusk ? {
     period: 'dusk',
     iconText: '🌇',
-    title: isTe ? 'సాయంత్రపు వాతావరణం' : 'Pleasant Evening Twilight',
-    desc: isTe ? 'సాయంత్రపు చల్లని గాలి' : 'Cool evening breeze',
+    title: t("auto_te.pleasant_evening_twilight_0bf33a7a1b", "Pleasant Evening Twilight"),
+    desc: t("auto_te.cool_evening_breeze_39cdd26a6f", "Cool evening breeze"),
     cardBorder: 'border-orange-500/40 dark:border-orange-500/50',
     ambientGlow: 'bg-orange-500/15',
     bannerBg: 'bg-gradient-to-r from-orange-950 via-rose-950 to-slate-900 border-orange-400/50 text-orange-100',
     badgeVariant: 'warning',
-    badgeText: isTe ? 'సాయంత్రపు సమయం' : 'Evening Dusk'
+    badgeText: t("auto_te.evening_dusk_0a710acd82", "Evening Dusk")
   } : {
     period: 'day',
     iconText: isCloudy ? '⛅' : '☀️',
-    title: isCloudy ? (isTe ? 'తేలికపాటి మేఘాలు' : 'Partly Cloudy') : (isTe ? 'తేట ఎండ' : 'Bright Sunshine'),
-    desc: isTe ? 'పంటల ఎదుగుదలకు మంచి ఎండ' : 'Good sunlight for crop growth',
+    title: isCloudy ? (t("auto_te.partly_cloudy_aa333f460a", "Partly Cloudy")) : (t("auto_te.bright_sunshine_f07e97b531", "Bright Sunshine")),
+    desc: t("auto_te.good_sunlight_for_crop_gro_4faf6676bf", "Good sunlight for crop growth"),
     cardBorder: 'border-amber-400/40 dark:border-amber-500/40',
     ambientGlow: 'bg-amber-400/15',
     bannerBg: 'bg-gradient-to-r from-amber-50 via-yellow-50 to-emerald-50/50 dark:from-slate-900 dark:via-slate-900/90 dark:to-slate-850 border-amber-300 dark:border-slate-800 text-slate-900 dark:text-white',
     badgeVariant: 'healthy',
-    badgeText: isTe ? 'పగటి ఎండ' : 'Day Sunshine'
+    badgeText: t("auto_te.day_sunshine_04cbb4b0ba", "Day Sunshine")
   };
 
   if (loading && !data) {
@@ -222,7 +222,7 @@ const FieldIntelligenceWidget = ({ farmId, lat, lon }) => {
             <div>
               <div className="flex items-center gap-2">
                 <h3 className="text-base sm:text-lg font-black text-slate-900 dark:text-white">
-                  {isTe ? 'పొలం వాతావరణం' : 'Farm Weather'}
+                  {t("auto_te.farm_weather_4d2516b6bf", "Farm Weather")}
                 </h3>
                 <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-indigo-100 text-indigo-800 dark:bg-indigo-950/80 dark:text-indigo-300 border border-indigo-300/80 dark:border-indigo-700">
                   {weatherTheme.badgeText}
@@ -232,7 +232,7 @@ const FieldIntelligenceWidget = ({ farmId, lat, lon }) => {
                 <MapPin className={`w-3.5 h-3.5 shrink-0 ${useLiveGps ? 'text-emerald-500 animate-bounce' : 'text-sky-500'}`} />
                 <span className={useLiveGps ? 'text-emerald-700 dark:text-emerald-300 font-black' : ''}>
                   {useLiveGps
-                    ? `${data?.location || (isTe ? 'మొబైల్ లైవ్ జీపీఎస్' : 'Current Mobile Location')} (${liveGpsCoords?.lat}°, ${liveGpsCoords?.lon}°)`
+                    ? `${data?.location || (t("auto_te.current_mobile_location_de339b8443", "Current Mobile Location"))} (${liveGpsCoords?.lat}°, ${liveGpsCoords?.lon}°)`
                     : locationDisplay}
                 </span>
               </p>
@@ -250,13 +250,13 @@ const FieldIntelligenceWidget = ({ farmId, lat, lon }) => {
                   ? 'bg-gradient-to-r from-emerald-600 to-teal-600 text-white border-emerald-400 shadow-md shadow-emerald-500/30'
                   : 'bg-slate-100 dark:bg-slate-800 border-slate-200/90 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:text-emerald-600 dark:hover:text-emerald-400 hover:border-emerald-500/40'
               }`}
-              title={useLiveGps ? (isTe ? 'నమోదైన పొలం స్థానానికి మారండి' : 'Switch back to Registered Farm') : (isTe ? 'మొబైల్ లైవ్ జీపీఎస్‌కు మారండి' : 'Switch to Live Mobile GPS')}
+              title={useLiveGps ? (t("auto_te.switch_back_to_registered__b8ff41336c", "Switch back to Registered Farm")) : (t("auto_te.switch_to_live_mobile_gps_70a91b15b0", "Switch to Live Mobile GPS"))}
             >
               <Navigation className={`w-3.5 h-3.5 ${useLiveGps ? 'fill-current animate-pulse' : ''} ${gpsLoading ? 'animate-spin' : ''}`} />
               <span>
                 {gpsLoading
-                  ? (isTe ? 'గుర్తిస్తోంది...' : 'Locating...') 
-                  : (useLiveGps ? (isTe ? 'లైవ్ జీపీఎస్' : 'Live GPS') : (isTe ? 'ఫోన్ జీపీఎస్' : 'Phone GPS'))}
+                  ? (t("auto_te.locating_f35dd3e42c", "Locating...")) 
+                  : (useLiveGps ? (t("auto_te.live_gps_9f5474548e", "Live GPS")) : (t("auto_te.phone_gps_7263501039", "Phone GPS")))}
               </span>
             </button>
 
@@ -266,7 +266,7 @@ const FieldIntelligenceWidget = ({ farmId, lat, lon }) => {
               onClick={() => fetchWeather(true)}
               disabled={refreshing || gpsLoading}
               className="p-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 hover:text-sky-500 transition-colors cursor-pointer"
-              title={isTe ? 'వాతావరణాన్ని రీఫ్రెష్ చేయండి' : 'Refresh Weather'}
+              title={t("auto_te.refresh_weather_2633a0ae92", "Refresh Weather")}
             >
               <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin' : ''}`} />
             </button>
@@ -321,49 +321,49 @@ const FieldIntelligenceWidget = ({ farmId, lat, lon }) => {
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 relative z-10">
           <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800 text-center">
             <span className="text-[10px] font-black text-slate-500 dark:text-slate-400 uppercase tracking-wider block">
-              {isTe ? 'గాలిలో తేమ' : 'Humidity'}
+              {t("auto_te.humidity_ddab800b54", "Humidity")}
             </span>
             <span className="text-sm font-black text-slate-900 dark:text-white mt-0.5 block">
               💧 {current.humidity}%
             </span>
             <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 block mt-0.5">
-              {current.humidity > 80 ? (isTe ? 'రాత్రి మంచు/తేమ' : 'High / Dew') : (isTe ? 'సరైన తేమ' : 'Optimal')}
+              {current.humidity > 80 ? (t("auto_te.high_dew_a5e420512c", "High / Dew")) : (t("auto_te.optimal_cb61fef1e5", "Optimal"))}
             </span>
           </div>
 
           <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800 text-center">
             <span className="text-[10px] font-black text-slate-500 dark:text-slate-400 uppercase tracking-wider block">
-              {isTe ? 'వర్ష సూచన' : 'Rain Chance'}
+              {t("auto_te.rain_chance_916a2c8496", "Rain Chance")}
             </span>
             <span className="text-sm font-black text-slate-900 dark:text-white mt-0.5 block">
               🌧️ {current.rain_probability}%
             </span>
             <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 block mt-0.5">
-              {current.rain_probability <= 20 ? (isTe ? 'వర్షం లేదు (సురక్షితం)' : 'No Rain (Safe)') : (isTe ? 'వర్షపు అవకాశం' : 'Rain Risk')}
+              {current.rain_probability <= 20 ? (t("auto_te.no_rain_safe_172d3ba12f", "No Rain (Safe)")) : (t("auto_te.rain_risk_2ea408ec08", "Rain Risk"))}
             </span>
           </div>
 
           <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800 text-center">
             <span className="text-[10px] font-black text-slate-500 dark:text-slate-400 uppercase tracking-wider block">
-              {isTe ? 'గాలి వేగం' : 'Wind Speed'}
+              {t("auto_te.wind_speed_81201b0a9e", "Wind Speed")}
             </span>
             <span className="text-sm font-black text-slate-900 dark:text-white mt-0.5 block">
               💨 {current.wind_speed} km/h
             </span>
             <span className="text-[10px] font-bold text-sky-600 dark:text-sky-400 block mt-0.5">
-              {current.wind_speed <= 10 ? (isTe ? 'నెమ్మదైన గాలి' : 'Gentle Breeze') : (isTe ? 'వేగవంతమైన గాలి' : 'Moderate Wind')}
+              {current.wind_speed <= 10 ? (t("auto_te.gentle_breeze_2398ca6145", "Gentle Breeze")) : (t("auto_te.moderate_wind_d0facc9670", "Moderate Wind"))}
             </span>
           </div>
 
           <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800 text-center">
             <span className="text-[10px] font-black text-slate-500 dark:text-slate-400 uppercase tracking-wider block">
-              {isNight ? (isTe ? 'రాత్రి చల్లదనం' : 'Night Air') : (isTe ? 'ఎండ తీవ్రత' : 'Sun / UV')}
+              {isNight ? (t("auto_te.night_air_bd8ab92520", "Night Air")) : (t("auto_te.sun_uv_ca67e897ac", "Sun / UV"))}
             </span>
             <span className="text-sm font-black text-slate-900 dark:text-white mt-0.5 block">
               {isNight ? '🌙 Cool' : '☀️ 6 / 10'}
             </span>
             <span className="text-[10px] font-bold text-amber-600 dark:text-amber-400 block mt-0.5">
-              {isNight ? (isTe ? 'చల్లని రాత్రి' : 'Pleasant') : (isTe ? 'సాధారణ ఎండ' : 'Normal')}
+              {isNight ? (t("auto_te.pleasant_0ddb84200a", "Pleasant")) : (t("auto_te.normal_960b44c579", "Normal"))}
             </span>
           </div>
         </div>
@@ -371,7 +371,7 @@ const FieldIntelligenceWidget = ({ farmId, lat, lon }) => {
         {/* 3-Day Farmer Rain Forecast */}
         <div className="relative z-10">
           <span className="text-xs font-black text-slate-700 dark:text-slate-300 block mb-2">
-            📅 {isTe ? '3 రోజుల వర్ష సూచన:' : '3-Day Rain Forecast:'}
+            📅 {t("auto_te.3_day_rain_forecast_c1120c1db8", "3-Day Rain Forecast:")}
           </span>
           <div className="grid grid-cols-3 gap-2">
             {forecast.map((f, idx) => (
@@ -379,7 +379,7 @@ const FieldIntelligenceWidget = ({ farmId, lat, lon }) => {
                 <span className="text-[11px] font-bold text-slate-600 dark:text-slate-400 block">{f.date}</span>
                 <span className="text-xs font-black text-slate-900 dark:text-white block">{f.temp_max}° / {f.temp_min}°</span>
                 <span className={`text-[10px] font-extrabold block ${f.rain_probability > 30 ? 'text-amber-600 dark:text-amber-400' : 'text-emerald-600 dark:text-emerald-400'}`}>
-                  {f.rain_probability}% {isTe ? 'వర్షం' : 'Rain'}
+                  {f.rain_probability}% {t("auto_te.rain_de4eda51f4", "Rain")}
                 </span>
               </div>
             ))}
@@ -402,7 +402,7 @@ const FieldIntelligenceWidget = ({ farmId, lat, lon }) => {
             </div>
             <div>
               <h3 className="text-base sm:text-lg font-black text-slate-900 dark:text-white">
-                {isTe ? 'మందుల పిచికారీ సమయం' : 'Crop Spraying Window'}
+                {t("auto_te.crop_spraying_window_e868c3ebff", "Crop Spraying Window")}
               </h3>
             </div>
           </div>
@@ -416,10 +416,10 @@ const FieldIntelligenceWidget = ({ farmId, lat, lon }) => {
           }`}>
             <span className={`w-2 h-2 rounded-full ${isNight ? 'bg-emerald-400 animate-pulse' : isSprayActive ? 'bg-emerald-500 animate-ping' : 'bg-amber-500'}`} />
             <span>
-              {isNight ? (isTe ? '⏱️ రేపు ఉదయం 7:30 AM' : '⏱️ Tomorrow 7:30 AM') :
-               currentHour < 12 ? (isTe ? '⏱️ ఉదయం 8:00 – 11:30 AM' : '⏱️ 8:00 AM – 11:30 AM') :
-               currentHour < 17 ? (isTe ? '⏱️ సాయంత్రం 4:00 – 6:30 PM' : '⏱️ 4:00 PM – 6:30 PM') :
-               (isTe ? '⏱️ రేపు ఉదయం' : '⏱️ Tomorrow Morning')}
+              {isNight ? (t("auto_te.tomorrow_7_30_am_9152dd32e1", "⏱️ Tomorrow 7:30 AM")) :
+               currentHour < 12 ? (t("auto_te.8_00_am_11_30_am_3ac35e4296", "⏱️ 8:00 AM – 11:30 AM")) :
+               currentHour < 17 ? (t("auto_te.4_00_pm_6_30_pm_f9fa42f8ec", "⏱️ 4:00 PM – 6:30 PM")) :
+               (t("auto_te.tomorrow_morning_f77838dbdd", "⏱️ Tomorrow Morning"))}
             </span>
           </div>
         </div>
@@ -455,10 +455,10 @@ const FieldIntelligenceWidget = ({ farmId, lat, lon }) => {
                   : 'text-amber-950 dark:text-white'
               }`}>
                 {isNight
-                  ? (isTe ? '🌙 రాత్రి వేళ స్ప్రే చేయవద్దు' : '🌙 Do Not Spray at Night')
+                  ? (t("auto_te.do_not_spray_at_night_f2de353750", "🌙 Do Not Spray at Night"))
                   : isSprayActive
-                  ? (isTe ? '✅ ఇప్పుడు స్ప్రే చేయడానికి అనుకూలం' : '✅ Safe to Spray Right Now')
-                  : (isTe ? '⚠️ ఎండ తీవ్రత ఎక్కువ — ఆగండి' : '⚠️ Pause Spraying (Midday Heat)')}
+                  ? (t("auto_te.safe_to_spray_right_now_e8390b0bce", "✅ Safe to Spray Right Now"))
+                  : (t("auto_te.pause_spraying_midday_heat_b6be711c6a", "⚠️ Pause Spraying (Midday Heat)"))}
               </h4>
               <p className={`text-xs font-semibold mt-1 leading-relaxed ${
                 isNight
@@ -468,10 +468,10 @@ const FieldIntelligenceWidget = ({ farmId, lat, lon }) => {
                   : 'text-amber-900 dark:text-amber-300'
               }`}>
                 {isNight
-                  ? (isTe ? 'రాత్రి పడే మంచు వల్ల మందు కారిపోతుంది. రేపు ఉదయం 7:30 AM కి స్ప్రే చేయండి.' : 'Heavy night dew washes spray away. Safe window reopens tomorrow at 7:30 AM.')
+                  ? (t("auto_te.heavy_night_dew_washes_spr_40b3815889", "Heavy night dew washes spray away. Safe window reopens tomorrow at 7:30 AM."))
                   : isSprayActive
-                  ? (isTe ? 'గాలి వేగం తక్కువగా ఉంది. మందు చక్కగా ఆకులపై నిలుస్తుంది.' : 'Gentle breeze and cool temperature ensure maximum chemical absorption.')
-                  : (isTe ? 'తీవ్రమైన ఎండ వల్ల మందు ఆవిరైపోతుంది. సాయంత్రం 4:00 PM కి స్ప్రే చేయండి.' : 'Midday heat evaporates spray and burns leaves. Resume at 4:00 PM.')}
+                  ? (t("auto_te.gentle_breeze_and_cool_tem_c0f0273118", "Gentle breeze and cool temperature ensure maximum chemical absorption."))
+                  : (t("auto_te.midday_heat_evaporates_spr_61b38a51fe", "Midday heat evaporates spray and burns leaves. Resume at 4:00 PM."))}
               </p>
             </div>
           </div>
@@ -486,10 +486,10 @@ const FieldIntelligenceWidget = ({ farmId, lat, lon }) => {
                 <span className="text-xl shrink-0">🌿</span>
                 <div className="min-w-0">
                   <span className="text-xs font-black text-slate-900 dark:text-white block">
-                    {isTe ? 'ఆకులు మూసుకుంటాయి' : 'Leaves Closed'}
+                    {t("auto_te.leaves_closed_ab58ac37e4", "Leaves Closed")}
                   </span>
                   <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 block truncate">
-                    {isTe ? 'మందు లోపలికి ఇంకదు' : "Medicine won't absorb"}
+                    {t("auto_te.medicine_won_t_absorb_5e053fbb8f", "Medicine won't absorb")}
                   </span>
                 </div>
               </div>
@@ -499,10 +499,10 @@ const FieldIntelligenceWidget = ({ farmId, lat, lon }) => {
                 <span className="text-xl shrink-0">💧</span>
                 <div className="min-w-0">
                   <span className="text-xs font-black text-slate-900 dark:text-white block">
-                    {isTe ? 'రాత్రి మంచు' : 'Heavy Night Dew'}
+                    {t("auto_te.heavy_night_dew_e3b707ee30", "Heavy Night Dew")}
                   </span>
                   <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 block truncate">
-                    {isTe ? 'మందు కారిపోతుంది' : 'Washes spray off'}
+                    {t("auto_te.washes_spray_off_e1f7460ba0", "Washes spray off")}
                   </span>
                 </div>
               </div>
@@ -512,10 +512,10 @@ const FieldIntelligenceWidget = ({ farmId, lat, lon }) => {
                 <span className="text-xl shrink-0">⏰</span>
                 <div className="min-w-0">
                   <span className="text-xs font-black text-emerald-950 dark:text-emerald-200 block">
-                    {isTe ? 'ఉత్తమ సమయం' : 'Best Time'}
+                    {t("auto_te.best_time_7c11266129", "Best Time")}
                   </span>
                   <span className="text-[11px] font-bold text-emerald-700 dark:text-emerald-400 block truncate">
-                    {isTe ? 'రేపు ఉదయం 7:30 AM' : 'Tomorrow 7:30 AM'}
+                    {t("auto_te.tomorrow_7_30_am_cb46774014", "Tomorrow 7:30 AM")}
                   </span>
                 </div>
               </div>
@@ -527,10 +527,10 @@ const FieldIntelligenceWidget = ({ farmId, lat, lon }) => {
                 <span className="text-xl shrink-0">💨</span>
                 <div className="min-w-0">
                   <span className="text-xs font-black text-slate-900 dark:text-white block">
-                    {isTe ? `నెమ్మదైన గాలి (${current.wind_speed} km/h)` : `Gentle Wind (${current.wind_speed} km/h)`}
+                    {t("auto_te.gentle_wind_v0_km_h_22419c94ce", { defaultValue: "Gentle Wind ({{v0}} km/h)", v0: current.wind_speed })}
                   </span>
                   <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 block truncate">
-                    {isTe ? 'మందు పక్కకు కొట్టుకుపోదు' : "Won't drift away"}
+                    {t("auto_te.won_t_drift_away_dcddd61287", "Won't drift away")}
                   </span>
                 </div>
               </div>
@@ -540,10 +540,10 @@ const FieldIntelligenceWidget = ({ farmId, lat, lon }) => {
                 <span className="text-xl shrink-0">🌧️</span>
                 <div className="min-w-0">
                   <span className="text-xs font-black text-slate-900 dark:text-white block">
-                    {isTe ? `వర్షం లేదు (${current.rain_probability}%)` : `Zero Rain (${current.rain_probability}%)`}
+                    {t("auto_te.zero_rain_v0_8462d512d7", { defaultValue: "Zero Rain ({{v0}}%)", v0: current.rain_probability })}
                   </span>
                   <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 block truncate">
-                    {isTe ? 'మందు కరిగిపోదు' : "Won't wash off"}
+                    {t("auto_te.won_t_wash_off_a6e6bfff7e", "Won't wash off")}
                   </span>
                 </div>
               </div>
@@ -553,10 +553,10 @@ const FieldIntelligenceWidget = ({ farmId, lat, lon }) => {
                 <span className="text-xl shrink-0">🌿</span>
                 <div className="min-w-0">
                   <span className="text-xs font-black text-emerald-950 dark:text-emerald-200 block">
-                    {isTe ? 'ఆకులు ఆరి ఉన్నాయి' : 'Dry Crop Foliage'}
+                    {t("auto_te.dry_crop_foliage_248659e86a", "Dry Crop Foliage")}
                   </span>
                   <span className="text-[11px] font-bold text-emerald-700 dark:text-emerald-400 block truncate">
-                    {isTe ? '100% మందు గ్రహిస్తాయి' : '100% absorption'}
+                    {t("auto_te.100_absorption_13e55f9c3f", "100% absorption")}
                   </span>
                 </div>
               </div>
@@ -568,10 +568,10 @@ const FieldIntelligenceWidget = ({ farmId, lat, lon }) => {
                 <span className="text-xl shrink-0">☀️</span>
                 <div className="min-w-0">
                   <span className="text-xs font-black text-slate-900 dark:text-white block">
-                    {isTe ? 'ఎండ తీవ్రత' : 'Midday Sun'}
+                    {t("auto_te.midday_sun_147713bf5e", "Midday Sun")}
                   </span>
                   <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 block truncate">
-                    {isTe ? 'మందు ఆవిరైపోతుంది' : 'Chemical evaporates'}
+                    {t("auto_te.chemical_evaporates_ff8acbb95b", "Chemical evaporates")}
                   </span>
                 </div>
               </div>
@@ -581,10 +581,10 @@ const FieldIntelligenceWidget = ({ farmId, lat, lon }) => {
                 <span className="text-xl shrink-0">🍂</span>
                 <div className="min-w-0">
                   <span className="text-xs font-black text-slate-900 dark:text-white block">
-                    {isTe ? 'ఆకుల రక్షణ' : 'Crop Safety'}
+                    {t("auto_te.crop_safety_b530a2524c", "Crop Safety")}
                   </span>
                   <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 block truncate">
-                    {isTe ? 'ఆకులు మాడిపోకుండా' : 'Prevents leaf burn'}
+                    {t("auto_te.prevents_leaf_burn_0086de9f9f", "Prevents leaf burn")}
                   </span>
                 </div>
               </div>
@@ -594,10 +594,10 @@ const FieldIntelligenceWidget = ({ farmId, lat, lon }) => {
                 <span className="text-xl shrink-0">⏰</span>
                 <div className="min-w-0">
                   <span className="text-xs font-black text-amber-950 dark:text-amber-200 block">
-                    {isTe ? 'తదుపరి సమయం' : 'Next Window'}
+                    {t("auto_te.next_window_e2138f7201", "Next Window")}
                   </span>
                   <span className="text-[11px] font-bold text-amber-800 dark:text-amber-400 block truncate">
-                    {isTe ? 'సాయంత్రం 4:00 PM' : 'Today 4:00 PM'}
+                    {t("auto_te.today_4_00_pm_a97c2788dd", "Today 4:00 PM")}
                   </span>
                 </div>
               </div>
@@ -610,10 +610,10 @@ const FieldIntelligenceWidget = ({ farmId, lat, lon }) => {
           <span className="text-lg shrink-0">💡</span>
           <span className="truncate">
             {isNight
-              ? (isTe ? 'రైతు సలహా: రేపు ఉదయం 7:30 AM కి స్ప్రే చేస్తే మందు ఆదా అవుతుంది మరియు పంటకు పూర్తి రక్షణ లభిస్తుంది.' : 'Farmer Tip: Morning spraying clears dew and gives maximum crop protection with less chemical.')
+              ? (t("auto_te.farmer_tip_morning_sprayin_e40d77160c", "Farmer Tip: Morning spraying clears dew and gives maximum crop protection with less chemical."))
               : isSprayActive
-              ? (isTe ? 'రైతు సలహా: ఎండ ముదరక ముందే (11:30 AM లోపు) పిచికారీ పూర్తి చేయండి.' : 'Farmer Tip: Complete your spraying before 11:30 AM to avoid midday heat evaporation.')
-              : (isTe ? 'రైతు సలహా: సాయంత్రం 4:00 PM తర్వాత చల్లబడిన వేళ పిచికారీ చేయడం ఉత్తమం.' : 'Farmer Tip: Evening spray after 4:00 PM prevents leaf burn and chemical loss.')}
+              ? (t("auto_te.farmer_tip_complete_your_s_d38423e000", "Farmer Tip: Complete your spraying before 11:30 AM to avoid midday heat evaporation."))
+              : (t("auto_te.farmer_tip_evening_spray_a_865e31ac3b", "Farmer Tip: Evening spray after 4:00 PM prevents leaf burn and chemical loss."))}
           </span>
         </div>
       </Card>

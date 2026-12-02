@@ -121,7 +121,7 @@ export default function YieldProfitEstimator({ initialCrop = "", initialAcres = 
               <span className="text-[10px] text-white/40">ICAR & APMC Benchmark</span>
             </div>
             <h2 className="text-lg sm:text-xl font-black text-white mt-0.5" style={{ fontFamily: 'var(--font-display)' }}>
-              {isTe ? 'పంట దిగుబడి & లాభాల అంచనా కాలిక్యులేటర్' : 'Crop Yield & Harvest Profit Estimator'}
+              {t("auto_te.crop_yield_harvest_profit__f1a55f143e", "Crop Yield & Harvest Profit Estimator")}
             </h2>
           </div>
         </div>
@@ -131,7 +131,7 @@ export default function YieldProfitEstimator({ initialCrop = "", initialAcres = 
           className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-lg shadow-emerald-600/20 transition-all cursor-pointer active:scale-95"
         >
           <Share2 className="w-3.5 h-3.5" />
-          <span>{isTe ? 'WhatsApp లో పంచుకోండి' : 'Share on WhatsApp'}</span>
+          <span>{t("auto_te.share_on_whatsapp_41a45dc6f7", "Share on WhatsApp")}</span>
         </button>
       </div>
 
@@ -140,7 +140,7 @@ export default function YieldProfitEstimator({ initialCrop = "", initialAcres = 
         {/* 1. Crop Selector */}
         <div className="space-y-1.5">
           <label className="text-xs font-bold text-slate-300">
-            {isTe ? 'పంటను ఎంచుకోండి:' : 'Select Target Crop:'}
+            {t("auto_te.select_target_crop_1898811fc4", "Select Target Crop:")}
           </label>
           <select
             value={selectedCropKey}
@@ -158,7 +158,7 @@ export default function YieldProfitEstimator({ initialCrop = "", initialAcres = 
         {/* 2. Acreage Input */}
         <div className="space-y-1.5">
           <label className="text-xs font-bold text-slate-300">
-            {isTe ? 'పొలం విస్తీర్ణం (ఎకరాలు):' : 'Cultivated Area (Acres):'}
+            {t("auto_te.cultivated_area_acres_65023eeb1c", "Cultivated Area (Acres):")}
           </label>
           <input
             type="number"
@@ -174,7 +174,7 @@ export default function YieldProfitEstimator({ initialCrop = "", initialAcres = 
         {/* 3. Management / Health Quality */}
         <div className="space-y-1.5">
           <label className="text-xs font-bold text-slate-300">
-            {isTe ? 'పంట సంరక్షణ నాణ్యత:' : 'Farm Practice & Health:'}
+            {t("auto_te.farm_practice_health_6b0c78583f", "Farm Practice & Health:")}
           </label>
           <select
             value={managementQuality}
@@ -190,7 +190,7 @@ export default function YieldProfitEstimator({ initialCrop = "", initialAcres = 
         {/* 4. Irrigation System */}
         <div className="space-y-1.5">
           <label className="text-xs font-bold text-slate-300">
-            {isTe ? 'నీటి పారుదల పద్ధతి:' : 'Irrigation Method:'}
+            {t("auto_te.irrigation_method_0929607324", "Irrigation Method:")}
           </label>
           <select
             value={irrigationType}
@@ -210,7 +210,7 @@ export default function YieldProfitEstimator({ initialCrop = "", initialAcres = 
         {/* Card 1: Estimated Yield */}
         <div className="p-4 rounded-2xl bg-white/[0.03] border border-emerald-500/25 space-y-1 relative overflow-hidden">
           <span className="text-[10px] font-bold text-white/50 uppercase tracking-widest">
-            {isTe ? 'మొత్తం అంచనా దిగుబడి' : 'Total Expected Yield'}
+            {t("auto_te.total_expected_yield_7fdd97b7cd", "Total Expected Yield")}
           </span>
           <div className="flex items-baseline gap-2">
             <span className="text-3xl font-black text-white">{calculations.totalYieldQuintals}</span>
@@ -224,7 +224,7 @@ export default function YieldProfitEstimator({ initialCrop = "", initialAcres = 
         {/* Card 2: Gross Revenue */}
         <div className="p-4 rounded-2xl bg-white/[0.03] border border-sky-500/25 space-y-1 relative overflow-hidden">
           <span className="text-[10px] font-bold text-white/50 uppercase tracking-widest">
-            {isTe ? 'అంచనా స్థూల రాబడి' : 'Gross Mandi Revenue'}
+            {t("auto_te.gross_mandi_revenue_b41120a847", "Gross Mandi Revenue")}
           </span>
           <div className="flex items-baseline gap-1">
             <span className="text-xs text-sky-400 font-bold">₹</span>
@@ -238,7 +238,7 @@ export default function YieldProfitEstimator({ initialCrop = "", initialAcres = 
         {/* Card 3: Cultivation Expenses */}
         <div className="p-4 rounded-2xl bg-white/[0.03] border border-amber-500/25 space-y-1 relative overflow-hidden">
           <span className="text-[10px] font-bold text-white/50 uppercase tracking-widest">
-            {isTe ? 'మొత్తం సాగు ఖర్చు' : 'Total Input Expenses'}
+            {t("auto_te.total_input_expenses_73ea95ac57", "Total Input Expenses")}
           </span>
           <div className="flex items-baseline gap-1">
             <span className="text-xs text-amber-400 font-bold">₹</span>
@@ -255,7 +255,7 @@ export default function YieldProfitEstimator({ initialCrop = "", initialAcres = 
         }`}>
           <div className="flex items-center justify-between">
             <span className="text-[10px] font-black uppercase tracking-widest text-emerald-400">
-              {isTe ? 'నికర లాభం' : 'Net Projected Profit'}
+              {t("auto_te.net_projected_profit_5e87e6b911", "Net Projected Profit")}
             </span>
             <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300">
               ROI: {calculations.roiPercentage}%

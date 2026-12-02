@@ -60,10 +60,8 @@ export default function SprayWeatherRadarCard({
         rating: 'low',
         color: 'text-sky-500 dark:text-sky-400',
         bg: 'bg-sky-500/10 border-sky-500/30',
-        badge: isTe ? 'తక్కువ ఆవిరి (ఫంగస్ ప్రమాదం)' : 'Low Evaporation (Fungal Risk)',
-        advice: isTe 
-          ? 'నీటి బిందువులు చాలా సేపు ఆకుపై ఉంటాయి. ఫంగల్ వ్యాధులు వ్యాపించే అవకాశం ఉంది.' 
-          : 'Droplets do not evaporate easily. Risk of fungal spread or chemical leaf runoff.'
+        badge: t("auto_te.low_evaporation_fungal_ris_275f5aeffc", "Low Evaporation (Fungal Risk)"),
+        advice: t("auto_te.droplets_do_not_evaporate__aa84f17d4b", "Droplets do not evaporate easily. Risk of fungal spread or chemical leaf runoff.")
       };
     }
     if (deltaT >= 2.0 && deltaT <= 8.0) {
@@ -71,10 +69,8 @@ export default function SprayWeatherRadarCard({
         rating: 'ideal',
         color: 'text-emerald-500 dark:text-emerald-400',
         bg: 'bg-emerald-500/10 border-emerald-500/30',
-        badge: isTe ? 'అనుకూల సమయం (ఉత్తమ శోషణ)' : 'Ideal Spray Window (Optimal)',
-        advice: isTe 
-          ? 'మందు ఆకులలోకి సమర్థవంతంగా చేరుతుంది. గరిష్ట రక్షణ లభిస్తుంది.' 
-          : 'Pesticide droplets survive and bond optimally with leaf cuticles for maximum efficacy.'
+        badge: t("auto_te.ideal_spray_window_optimal_428bcc6723", "Ideal Spray Window (Optimal)"),
+        advice: t("auto_te.pesticide_droplets_survive_5d36676768", "Pesticide droplets survive and bond optimally with leaf cuticles for maximum efficacy.")
       };
     }
     if (deltaT > 8.0 && deltaT <= 10.0) {
@@ -82,20 +78,16 @@ export default function SprayWeatherRadarCard({
         rating: 'marginal',
         color: 'text-amber-500 dark:text-amber-400',
         bg: 'bg-amber-500/10 border-amber-500/30',
-        badge: isTe ? 'జాగ్రత్త (వేగవంతమైన ఆవిరి)' : 'Marginal (High Evaporation)',
-        advice: isTe 
-          ? 'ఉష్ణోగ్రత పెరుగుతోంది. మందు బిందువులు త్వరగా ఆవిరవుతాయి. ముతక నాజిల్‌ను వాడండి.' 
-          : 'Droplets dry quickly in heat. Use coarser nozzles to prevent spray drift.'
+        badge: t("auto_te.marginal_high_evaporation_80447fe813", "Marginal (High Evaporation)"),
+        advice: t("auto_te.droplets_dry_quickly_in_he_c3bde4fd32", "Droplets dry quickly in heat. Use coarser nozzles to prevent spray drift.")
       };
     }
     return {
       rating: 'lockout',
       color: 'text-rose-500 dark:text-rose-400',
       bg: 'bg-rose-500/10 border-rose-500/30',
-      badge: isTe ? 'మందు కొట్టకూడదు (లాక్‌అవుట్)' : 'Spray Lockout (Do Not Spray)',
-      advice: isTe 
-        ? 'అధిక వేడి కారణంగా మందు బిందువులు ఆకును చేరకముందే ఆవిరవుతాయి. ఆకులు మాడిపోయే ప్రమాదం ఉంది.' 
-        : 'Severe evaporation risk. Droplets evaporate mid-air, scorching leaf tissue (phytotoxicity).'
+      badge: t("auto_te.spray_lockout_do_not_spray_f0f070313a", "Spray Lockout (Do Not Spray)"),
+      advice: t("auto_te.severe_evaporation_risk_dr_acc195380d", "Severe evaporation risk. Droplets evaporate mid-air, scorching leaf tissue (phytotoxicity).")
     };
   }, [deltaT, isTe]);
 
@@ -105,23 +97,23 @@ export default function SprayWeatherRadarCard({
       return {
         rating: 'calm',
         color: 'text-amber-500',
-        label: isTe ? 'చాలా ప్రశాంతం (ఇన్‌వర్షన్ ప్రమాదం)' : 'Too Calm (Inversion Risk)',
-        advice: isTe ? 'గాలి లేకపోవడం వల్ల మందు పొగలా పైనే నిలబడుతుంది.' : 'Calm air may trap fine chemical mist near ground level.'
+        label: t("auto_te.too_calm_inversion_risk_614321b6fb", "Too Calm (Inversion Risk)"),
+        advice: t("auto_te.calm_air_may_trap_fine_che_fa898ed808", "Calm air may trap fine chemical mist near ground level.")
       };
     }
     if (windSpeed <= 15) {
       return {
         rating: 'ideal',
         color: 'text-emerald-500',
-        label: isTe ? 'అనుకూల గాలి వేగం' : 'Ideal Spray Wind',
-        advice: isTe ? 'మందు పంటపై సమానంగా పడుతుంది.' : 'Uniform canopy penetration without excessive drift.'
+        label: t("auto_te.ideal_spray_wind_c852226030", "Ideal Spray Wind"),
+        advice: t("auto_te.uniform_canopy_penetration_8b0172caf2", "Uniform canopy penetration without excessive drift.")
       };
     }
     return {
       rating: 'high',
       color: 'text-rose-500',
-      label: isTe ? 'తీవ్రమైన గాలి (మందు కొట్టవద్దు)' : 'High Drift Risk (Lockout)',
-      advice: isTe ? 'మందు గాలికి పక్క పొలంలోకి లేదా మీ ముఖంపై కొట్టుకుపోతుంది.' : 'Chemical will blow away to non-target areas or operator.'
+      label: t("auto_te.high_drift_risk_lockout_4bde0f1bb4", "High Drift Risk (Lockout)"),
+      advice: t("auto_te.chemical_will_blow_away_to_a8b1e57a59", "Chemical will blow away to non-target areas or operator.")
     };
   }, [windSpeed, isTe]);
 
@@ -130,13 +122,13 @@ export default function SprayWeatherRadarCard({
     if (rainProbability > 35) {
       return {
         rating: 'danger',
-        label: isTe ? 'వర్షం ముప్పు (మందు కొట్టుకుపోతుంది)' : 'High Rain Washout Risk',
+        label: t("auto_te.high_rain_washout_risk_74d370ccb2", "High Rain Washout Risk"),
         color: 'text-rose-500'
       };
     }
     return {
       rating: 'safe',
-      label: isTe ? 'వర్ష రహితం (మందు ఆకుకు పట్టుకుంటుంది)' : 'Rain-Fast Safe (>4h Dry)',
+      label: t("auto_te.rain_fast_safe_4h_dry_7a2f14c213", "Rain-Fast Safe (>4h Dry)"),
       color: 'text-emerald-500'
     };
   }, [rainProbability, isTe]);
@@ -199,14 +191,14 @@ export default function SprayWeatherRadarCard({
           <div>
             <div className="flex items-center gap-2">
               <h3 className="text-sm sm:text-base font-black text-slate-900 dark:text-white">
-                {isTe ? 'స్ప్రే వాతావరణ రాడార్' : 'Spray-Weather Radar'}
+                {t("auto_te.spray_weather_radar_c5b4ad3a02", "Spray-Weather Radar")}
               </h3>
               <span className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-full border ${deltaTStatus.bg} ${deltaTStatus.color}`}>
-                {deltaTStatus.rating === 'ideal' ? (isTe ? 'అనుకూలం' : 'Ideal') : (isTe ? 'హెచ్చరిక' : 'Caution')}
+                {deltaTStatus.rating === 'ideal' ? (t("auto_te.ideal_22b7c2abfb", "Ideal")) : (t("auto_te.caution_764a2caff0", "Caution"))}
               </span>
             </div>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-              {locationName} • {isTe ? 'డెల్టా-T & గాలి వేగం విశ్లేషణ' : 'Delta-T & Foliar Spray Efficacy'}
+              {locationName} • {t("auto_te.delta_t_foliar_spray_effic_cd9bc88c1d", "Delta-T & Foliar Spray Efficacy")}
             </p>
           </div>
         </div>
@@ -215,10 +207,10 @@ export default function SprayWeatherRadarCard({
           type="button"
           onClick={handleWhatsAppShare}
           className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs cursor-pointer active:scale-95 transition-all shrink-0"
-          title={isTe ? 'వాట్సాప్‌లో కూలీలకు పంపండి' : 'Share Spray Advisory on WhatsApp'}
+          title={t("auto_te.share_spray_advisory_on_wh_93eca95777", "Share Spray Advisory on WhatsApp")}
         >
           <Share2 className="w-3.5 h-3.5" />
-          <span className="hidden sm:inline">{isTe ? 'షేర్' : 'Share'}</span>
+          <span className="hidden sm:inline">{t("auto_te.share_5a95a425f7", "Share")}</span>
         </button>
       </div>
 
@@ -260,7 +252,7 @@ export default function SprayWeatherRadarCard({
           <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800">
             <div className="flex items-center justify-center gap-1 text-slate-400 mb-1">
               <Wind className="w-3.5 h-3.5" />
-              <span className="text-[10px] font-bold uppercase">{isTe ? 'గాలి వేగం' : 'Wind Drift'}</span>
+              <span className="text-[10px] font-bold uppercase">{t("auto_te.wind_drift_7ef8ba72bf", "Wind Drift")}</span>
             </div>
             <div className="flex items-center justify-center gap-1">
               <p className="text-base sm:text-lg font-black text-slate-900 dark:text-white">
@@ -281,13 +273,13 @@ export default function SprayWeatherRadarCard({
           <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800">
             <div className="flex items-center justify-center gap-1 text-slate-400 mb-1">
               <Sun className="w-3.5 h-3.5" />
-              <span className="text-[10px] font-bold uppercase">{isTe ? 'ఉష్ణోగ్రత' : 'Temp / RH'}</span>
+              <span className="text-[10px] font-bold uppercase">{t("auto_te.temp_rh_cba3259fe0", "Temp / RH")}</span>
             </div>
             <p className="text-base sm:text-lg font-black text-slate-900 dark:text-white">
               {temperature}°C <span className="text-xs font-normal text-slate-500">/ {humidity}%</span>
             </p>
             <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 block mt-0.5">
-              {humidity > 70 ? (isTe ? 'అధిక తేమ' : 'High Humidity') : (isTe ? 'అనుకూల తేమ' : 'Normal')}
+              {humidity > 70 ? (t("auto_te.high_humidity_21ad4421c9", "High Humidity")) : (t("auto_te.normal_960b44c579", "Normal"))}
             </span>
           </div>
 
@@ -295,7 +287,7 @@ export default function SprayWeatherRadarCard({
           <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800">
             <div className="flex items-center justify-center gap-1 text-slate-400 mb-1">
               <CloudRain className="w-3.5 h-3.5" />
-              <span className="text-[10px] font-bold uppercase">{isTe ? 'వర్ష ప్రమాదం' : 'Rain Washout'}</span>
+              <span className="text-[10px] font-bold uppercase">{t("auto_te.rain_washout_8c1f1d0d8c", "Rain Washout")}</span>
             </div>
             <p className="text-base sm:text-lg font-black text-slate-900 dark:text-white">
               {rainProbability}%
@@ -309,9 +301,9 @@ export default function SprayWeatherRadarCard({
         {/* 12-Hour Timeline Visual Bar */}
         <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-100 dark:border-slate-800">
           <div className="flex items-center justify-between text-xs font-bold text-slate-600 dark:text-slate-400 mb-2">
-            <span>{isTe ? '12 గంటల స్ప్రే విండో సమయాలు' : "Today's 12-Hour Spray Timeline"}</span>
+            <span>{t("auto_te.today_s_12_hour_spray_time_5bb116b408", "Today's 12-Hour Spray Timeline")}</span>
             <span className="text-[11px] text-emerald-600 dark:text-emerald-400 font-black">
-              🟢 {isTe ? 'ఉత్తమం' : 'Safe'} | 🟡 {isTe ? 'జాగ్రత్త' : 'Caution'} | 🔴 {isTe ? 'వద్దు' : 'Lockout'}
+              🟢 {t("auto_te.safe_c6eea0560c", "Safe")} | 🟡 {t("auto_te.caution_764a2caff0", "Caution")} | 🔴 {t("auto_te.lockout_4eb40edcfb", "Lockout")}
             </span>
           </div>
 
@@ -344,7 +336,7 @@ export default function SprayWeatherRadarCard({
         >
           <span className="flex items-center gap-1">
             <Info className="w-3.5 h-3.5 text-emerald-600" />
-            {isTe ? 'డెల్టా-T సూత్రం ఎలా పనిచేస్తుంది?' : 'How does Delta-T protect your harvest?'}
+            {t("auto_te.how_does_delta_t_protect_y_9814597010", "How does Delta-T protect your harvest?")}
           </span>
           {expanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
         </button>

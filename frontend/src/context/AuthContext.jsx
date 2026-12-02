@@ -70,8 +70,11 @@ export const AuthProvider = ({ children }) => {
             setToken(savedToken);
             setUser(parsedUser);
             
-            if (parsedUser.preferred_language) {
-              try { i18n.changeLanguage(parsedUser.preferred_language); } catch (_) {}
+            // Respect an explicit local browser language override before falling back to stored user profile
+            const explicitLang = localStorage.getItem('agrishield_lang_explicit');
+            const targetLang = explicitLang || parsedUser.preferred_language;
+            if (targetLang) {
+              try { i18n.changeLanguage(targetLang); } catch (_) {}
             }
             if (parsedUser.farmer_mode) {
               document.body.classList.add('farmer-mode');
@@ -93,7 +96,8 @@ export const AuthProvider = ({ children }) => {
             if (res.data) {
               setUser(res.data);
               localStorage.setItem('user', JSON.stringify(res.data));
-              if (res.data.preferred_language) {
+              const explicitLang = localStorage.getItem('agrishield_lang_explicit');
+              if (!explicitLang && res.data.preferred_language) {
                 i18n.changeLanguage(res.data.preferred_language);
               }
             }
@@ -143,7 +147,10 @@ export const AuthProvider = ({ children }) => {
       setToken(access_token);
       setUser(userData);
       
-      if (userData.preferred_language) {
+      const explicitLang = localStorage.getItem('agrishield_lang_explicit');
+      if (explicitLang) {
+        i18n.changeLanguage(explicitLang);
+      } else if (userData.preferred_language) {
         i18n.changeLanguage(userData.preferred_language);
       }
 
@@ -183,7 +190,10 @@ export const AuthProvider = ({ children }) => {
       setToken(access_token);
       setUser(userData);
 
-      if (userData.preferred_language) {
+      const explicitLang = localStorage.getItem('agrishield_lang_explicit');
+      if (explicitLang) {
+        i18n.changeLanguage(explicitLang);
+      } else if (userData.preferred_language) {
         i18n.changeLanguage(userData.preferred_language);
       }
 
@@ -237,7 +247,10 @@ export const AuthProvider = ({ children }) => {
       setToken(access_token);
       setUser(userData);
 
-      if (userData.preferred_language) {
+      const explicitLang = localStorage.getItem('agrishield_lang_explicit');
+      if (explicitLang) {
+        i18n.changeLanguage(explicitLang);
+      } else if (userData.preferred_language) {
         i18n.changeLanguage(userData.preferred_language);
       }
 

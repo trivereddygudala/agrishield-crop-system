@@ -87,7 +87,7 @@ export default function FarmerBiometricModal({
                 <div className="flex items-center justify-between text-[11px] text-slate-300">
                   <span className="flex items-center gap-1.5 font-bold text-emerald-400">
                     <KeyRound className="w-3.5 h-3.5" />
-                    {isTe ? "డిజిటల్ కీ ఫార్మాట్:" : "Digital Key ID:"}
+                    {t("auto_te.digital_key_id_4d855afd1d", "Digital Key ID:")}
                   </span>
                   <span className="font-mono bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded font-black text-[10px]">
                     SHA-256
@@ -97,9 +97,7 @@ export default function FarmerBiometricModal({
                   {successData.digital_key || `BIO-SHA256-${(successData.biometric_hash || '78AF902C').slice(0, 12).toUpperCase()}`}
                 </div>
                 <p className="text-[10px] text-slate-400">
-                  {isTe
-                    ? "ఈ డిజిటల్ కీ మీ గూగుల్ అకౌంట్ మరియు అగ్రిషీల్డ్ సర్వర్‌లో సురక్షితంగా ఉంటుంది. ఇతర పరికరాల్లో కూడా పని చేస్తుంది."
-                    : "This digital passkey syncs with Google & AgriShield cloud, allowing 1-tap sign-in across your devices."}
+                  {t("auto_te.this_digital_passkey_syncs_a61a2b9bc0", "This digital passkey syncs with Google & AgriShield cloud, allowing 1-tap sign-in across your devices.")}
                 </p>
               </div>
 
@@ -108,7 +106,7 @@ export default function FarmerBiometricModal({
                 onClick={onSuccessDone || onClose}
                 className="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-black text-sm shadow-[0_0_20px_rgba(16,185,129,0.3)] active:scale-98 transition-all"
               >
-                {isTe ? "పూర్తయింది (Continue)" : "Done & Ready for 1-Tap Sign-In"}
+                {t("auto_te.done_ready_for_1_tap_sign__aaa64fb81a", "Done & Ready for 1-Tap Sign-In")}
               </button>
             </div>
           ) : (
@@ -119,18 +117,16 @@ export default function FarmerBiometricModal({
               <div className="text-center">
                 <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-[11px] font-black uppercase tracking-wider mb-2">
                   <Sparkles className="w-3 h-3" />
-                  {isTe ? "రైతు బయోమెట్రిక్ గైడ్" : "Farmer Biometric Guide"}
+                  {t("auto_te.farmer_biometric_guide_bf8c7fa95b", "Farmer Biometric Guide")}
                 </div>
                 <h3 className="text-xl font-black text-white">
                   {mode === 'login'
-                    ? (isTe ? "ఖాతా వేలిముద్రతో లాగిన్" : "Sign In with Biometrics")
-                    : (isTe ? "వేలిముద్ర లేదా ఫేస్ ఐడీ నమోదు" : "Register Fingerprint / Face ID")}
+                    ? (t("auto_te.sign_in_with_biometrics_d7aa563d7a", "Sign In with Biometrics"))
+                    : (t("auto_te.register_fingerprint_face__a5e983f94e", "Register Fingerprint / Face ID"))}
                 </h3>
                 <p className="text-xs text-slate-400 mt-1">
                   {accountName ? `${accountName} • ` : ''}
-                  {isTe 
-                    ? "పాస్‌వర్డ్ అవసరం లేకుండా 1-ట్యాప్‌తో వేగంగా లాగిన్ అవ్వండి"
-                    : "Instant 1-tap account access with hardware fingerprint or Face ID"}
+                  {t("auto_te.instant_1_tap_account_acce_155844a723", "Instant 1-tap account access with hardware fingerprint or Face ID")}
                 </p>
               </div>
 
@@ -173,8 +169,8 @@ export default function FarmerBiometricModal({
                 <div className="text-center mt-2">
                   <p className="text-xs font-black text-emerald-400">
                     {isScanning
-                      ? (isTe ? "సెన్సార్ పరిశీలిస్తోంది..." : "Waiting for Sensor Touch...")
-                      : (isTe ? "సెన్సార్ తాకడానికి సిద్ధం" : "Ready to Scan")}
+                      ? (t("auto_te.waiting_for_sensor_touch_56796f1c62", "Waiting for Sensor Touch..."))
+                      : (t("auto_te.ready_to_scan_122badf47e", "Ready to Scan"))}
                   </p>
                 </div>
               </div>
@@ -182,7 +178,7 @@ export default function FarmerBiometricModal({
               {/* ── FARMER STEP-BY-STEP EXPLANATION ── */}
               <div className="bg-white/[0.03] border border-white/10 rounded-2xl p-3.5 space-y-2.5 text-left">
                 <p className="text-[11px] font-black uppercase text-slate-400 tracking-wider">
-                  {isTe ? "ఇది ఎలా పని చేస్తుంది? (సులభమైన 2 దశలు)" : "How It Works (2 Simple Steps):"}
+                  {t("auto_te.how_it_works_2_simple_step_555d1d455f", "How It Works (2 Simple Steps):")}
                 </p>
 
                 {/* Step 1 */}
@@ -192,12 +188,10 @@ export default function FarmerBiometricModal({
                   </span>
                   <div className="leading-snug">
                     <p className="font-bold text-white">
-                      {isTe ? "గూగుల్ బాక్స్ వచ్చినప్పుడు 'Continue' నొక్కండి" : "Google Popup: Tap 'Continue'"}
+                      {t("auto_te.google_popup_tap_continue_44ab41b528", "Google Popup: Tap 'Continue'")}
                     </p>
                     <p className="text-[10px] text-slate-400 mt-0.5">
-                      {isTe
-                        ? "ఫోన్ కింద గూగుల్ బాక్స్ కనిపించినప్పుడు నీలం రంగు [Continue] బటన్ నొక్కండి."
-                        : "When Google displays 'Create a passkey', tap the blue 'Continue' button."}
+                      {t("auto_te.when_google_displays_creat_967724f2ae", "When Google displays 'Create a passkey', tap the blue 'Continue' button.")}
                     </p>
                   </div>
                 </div>
@@ -209,12 +203,10 @@ export default function FarmerBiometricModal({
                   </span>
                   <div className="leading-snug">
                     <p className="font-bold text-white">
-                      {isTe ? "మీ ఫోన్ వేలిముద్ర సెన్సార్‌పై వేలిని తాకండి" : "Touch Your Fingerprint Sensor"}
+                      {t("auto_te.touch_your_fingerprint_sen_e5114e78a4", "Touch Your Fingerprint Sensor")}
                     </p>
                     <p className="text-[10px] text-slate-400 mt-0.5">
-                      {isTe
-                        ? "ఫోన్ వెనుక లేదా స్క్రీన్‌పై ఉన్న ఫింగర్‌ప్రింట్ సెన్సార్‌పై మీ వేలిని ఉంచండి. అది వెంటనే స్కాన్ అవుతుంది!"
-                        : "Place your thumb or finger on your phone's fingerprint reader."}
+                      {t("auto_te.place_your_thumb_or_finger_642fb33659", "Place your thumb or finger on your phone's fingerprint reader.")}
                     </p>
                   </div>
                 </div>
@@ -242,15 +234,15 @@ export default function FarmerBiometricModal({
                 {isScanning ? (
                   <>
                     <ScanFace className="w-5 h-5 animate-spin" />
-                    <span>{isTe ? "స్కాన్ కోసం వేచి ఉంది..." : "Waiting for Fingerprint Touch..."}</span>
+                    <span>{t("auto_te.waiting_for_fingerprint_to_f678e38df1", "Waiting for Fingerprint Touch...")}</span>
                   </>
                 ) : (
                   <>
                     <Fingerprint className="w-5 h-5" />
                     <span>
                       {mode === 'login'
-                        ? (isTe ? "వేలిముద్రతో లాగిన్ అవ్వండి" : "Touch Sensor to Sign In")
-                        : (isTe ? "సెన్సార్ తాకి వేలిముద్ర నమోదు చేయండి" : "Start Fingerprint Scan")}
+                        ? (t("auto_te.touch_sensor_to_sign_in_58ac081cef", "Touch Sensor to Sign In"))
+                        : (t("auto_te.start_fingerprint_scan_9029302a66", "Start Fingerprint Scan"))}
                     </span>
                   </>
                 )}
@@ -260,9 +252,7 @@ export default function FarmerBiometricModal({
               <div className="flex items-center justify-center gap-1.5 text-[10px] text-slate-400 text-center">
                 <ShieldCheck className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
                 <span>
-                  {isTe
-                    ? "మీ వేలిముద్ర ఎల్లప్పుడూ మీ ఫోన్‌లో సురక్షితంగా ఉంటుంది • అగ్రిషీల్డ్ ఎన్‌క్రిప్టెడ్ డిజిటల్ కీని మాత్రమే నిల్వ చేస్తుంది."
-                    : "Encrypted SHA-256 Digital Hash • Hardware TPM Secure Enclave"}
+                  {t("auto_te.encrypted_sha_256_digital__18773a42ab", "Encrypted SHA-256 Digital Hash • Hardware TPM Secure Enclave")}
                 </span>
               </div>
             </div>
