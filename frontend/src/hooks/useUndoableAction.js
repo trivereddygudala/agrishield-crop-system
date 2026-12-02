@@ -1,4 +1,5 @@
 import { useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useToast } from '../components/ui/toast';
 
 /**
@@ -19,6 +20,7 @@ import { useToast } from '../components/ui/toast';
  */
 export function useUndoableAction() {
   const toast = useToast();
+  const { t } = useTranslation();
 
   const executeWithUndo = useCallback(({
     title,
@@ -27,6 +29,9 @@ export function useUndoableAction() {
     onUndo,
     onCommit,
     duration = 5000,
+    undoLabel,
+    undoneTitle,
+    undoneMessage,
   }) => {
     // 1. Immediately run optimistic update
     if (onOptimistic) {
@@ -43,12 +48,15 @@ export function useUndoableAction() {
         onUndo,
         onCommit,
         duration,
+        undoLabel: undoLabel || t('common.undo_5s', 'UNDO (5s)'),
+        undoneTitle: undoneTitle || `↩️ ${t('common.action_undone', 'Action Undone')}`,
+        undoneMessage: undoneMessage || t('common.changes_restored', 'Your changes were safely restored.'),
       });
     } else {
       // Fallback if toast context not mounted: commit immediately
       if (onCommit) onCommit();
     }
-  }, [toast]);
+  }, [toast, t]);
 
   return { executeWithUndo };
 }

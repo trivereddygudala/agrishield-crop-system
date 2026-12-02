@@ -1,5 +1,5 @@
 import { getLocalizedField } from '../../utils/localizationHelper';
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -48,6 +48,7 @@ import GoogleMessageReader from '../../components/common/GoogleMessageReader';
 import axios from 'axios';
 import { useFarm } from '../../context/FarmContext';
 import { useAuth } from '../../context/AuthContext';
+import { useUndoableAction } from '../../hooks/useUndoableAction';
 import API, { CANONICAL_MAIN_BACKEND } from '../../services/api';
 import { getUserNotificationCache, setUserNotificationCache } from '../../utils/notificationStorage';
 import {
@@ -164,6 +165,8 @@ export default function EquipmentBookingPage() {
   const navigate = useNavigate();
   const { activeFarm } = useFarm();
   const { user } = useAuth();
+  const { executeWithUndo } = useUndoableAction();
+  const pendingUndoBookingIdsRef = useRef(new Set());
 
   // Active top-level mode / tab
   const [activeTab, setActiveTab] = useState('browse'); // 'browse' | 'bookings' | 'chc-info'
@@ -328,10 +331,11 @@ export default function EquipmentBookingPage() {
 
         if (isMounted && res.data?.bookings && Array.isArray(res.data.bookings)) {
           const deletedIds = getDeletedBookingIds();
+          const pendingIds = pendingUndoBookingIdsRef.current;
           const remoteBookings = res.data.bookings.filter(b => {
             if (!b) return false;
             const key = String(b.id || b.bookingId || '');
-            if (deletedIds.has(key)) return false;
+            if (deletedIds.has(key) || pendingIds.has(key)) return false;
             if (key === 'BK-78210' || key.startsWith('BK-TEST-')) return false;
             return true;
           });
@@ -343,12 +347,12 @@ export default function EquipmentBookingPage() {
 
           setMyBookings(prev => {
             // Merge remote bookings with local bookings.
-            // NEVER wipe local bookings after 45 seconds unless explicitly blacklisted in deletedIds!
+            // Preserve local pending-undo entries over remote server state during the 5s grace window.
             const localPreserved = prev.filter(l => {
               const k = String(l?.id || l?.bookingId || l?._id || '');
               return k && !deletedIds.has(k) && !k.startsWith('BK-TEST-');
             });
-            const finalMerged = deduplicateBookings([...remoteBookings, ...localPreserved], deletedIds);
+            const finalMerged = deduplicateBookings([...localPreserved, ...remoteBookings], deletedIds);
             try {
               localStorage.setItem('agrishield_equipment_bookings', JSON.stringify(finalMerged));
             } catch (e) {}
@@ -737,8 +741,8 @@ export default function EquipmentBookingPage() {
     });
   }, [cleanMyBookings, bookingStatusFilter]);
 
-  // Cancel Booking Handler
-  const handleCancelBooking = async () => {
+  // Cancel Booking Handler (with 5-Second Undoable Optimistic Window)
+  const handleCancelBooking = () => {
     if (!cancelModalBooking) return;
     const bookingId = cancelModalBooking.id || cancelModalBooking.bookingId;
     if (!bookingId) return;
@@ -749,87 +753,145 @@ export default function EquipmentBookingPage() {
       finalReason = customCancelReason.trim();
     }
 
-    setIsProcessingAction(true);
-
-    // 1. Optimistic Local State Update with authoritative cancellation timestamp
+    const bookingSnapshot = myBookings.find(b => (b.id || b.bookingId) === bookingId) || cancelModalBooking;
+    const bIdStr = String(bookingId);
     const cancelTime = new Date().toISOString();
-    setMyBookings((prev) => {
-      const updated = prev.map((b) => {
-        const bKey = b.id || b.bookingId;
-        if (bKey === bookingId) {
-          return {
-            ...b,
-            status: 'cancelled',
-            cancelReason: finalReason,
-            cancelledAt: cancelTime,
-            updatedAt: cancelTime
-          };
-        }
-        return b;
-      });
-      try {
-        localStorage.setItem('agrishield_equipment_bookings', JSON.stringify(updated));
-      } catch (e) {}
-      return updated;
-    });
 
-    // 2. Send remote PATCH to canonical backend with Idempotency-Key
-    try {
-      const idempotencyKey = `idemp_cancel_${bookingId}_${Date.now()}`;
-      await API.patch(`/api/v1/equipment/bookings/${bookingId}/status`, {
-        status: 'cancelled',
-        cancelReason: finalReason
-      }, {
-        headers: { 'Idempotency-Key': idempotencyKey }
-      });
-    } catch (err) {
-      console.warn('Backend sync warning on cancellation:', err);
-    } finally {
-      setIsProcessingAction(false);
-      setCancelModalBooking(null);
-      setCustomCancelReason('');
-      window.dispatchEvent(new CustomEvent('agrishield_bookings_updated'));
-      showToast(t('equipment_hub.booking_cancelled_success', 'Booking cancelled successfully'), 'info');
-    }
+    executeWithUndo({
+      title: t('equipment_hub.undo_booking_cancelled_title', 'Booking Cancelled'),
+      message: t(
+        'equipment_hub.undo_booking_cancelled_desc',
+        'Booking #{{id}} was cancelled. Tap Undo within 5 seconds to keep it.',
+        { id: bIdStr }
+      ),
+      onOptimistic: () => {
+        pendingUndoBookingIdsRef.current.add(bIdStr);
+        setMyBookings((prev) => {
+          const updated = prev.map((b) => {
+            const bKey = b.id || b.bookingId;
+            if (bKey === bookingId) {
+              return {
+                ...b,
+                status: 'cancelled',
+                cancelReason: finalReason,
+                cancelledAt: cancelTime,
+                updatedAt: cancelTime
+              };
+            }
+            return b;
+          });
+          try {
+            localStorage.setItem('agrishield_equipment_bookings', JSON.stringify(updated));
+          } catch (e) {}
+          return updated;
+        });
+        setCancelModalBooking(null);
+        setCustomCancelReason('');
+      },
+      onUndo: () => {
+        pendingUndoBookingIdsRef.current.delete(bIdStr);
+        setMyBookings((prev) => {
+          const restored = prev.map((b) => ((b.id || b.bookingId) === bookingId ? bookingSnapshot : b));
+          try {
+            localStorage.setItem('agrishield_equipment_bookings', JSON.stringify(restored));
+          } catch (e) {}
+          return restored;
+        });
+        window.dispatchEvent(new CustomEvent('agrishield_bookings_updated'));
+      },
+      onCommit: async () => {
+        try {
+          const idempotencyKey = `idemp_cancel_${bookingId}_${Date.now()}`;
+          await API.patch(`/api/v1/equipment/bookings/${bookingId}/status`, {
+            status: 'cancelled',
+            cancelReason: finalReason
+          }, {
+            headers: { 'Idempotency-Key': idempotencyKey }
+          });
+        } catch (err) {
+          console.warn('Backend sync warning on cancellation:', err);
+        } finally {
+          pendingUndoBookingIdsRef.current.delete(bIdStr);
+          window.dispatchEvent(new CustomEvent('agrishield_bookings_updated'));
+        }
+      }
+    });
   };
 
-  // Delete Voucher Handler
-  const handleDeleteBooking = async () => {
+  // Delete Voucher Handler (with 5-Second Undoable Optimistic Window)
+  const handleDeleteBooking = () => {
     if (!deleteModalBooking) return;
     const bookingId = deleteModalBooking.id || deleteModalBooking.bookingId;
     if (!bookingId) return;
 
-    setIsProcessingAction(true);
+    const bIdStr = String(bookingId);
+    const deletedIndex = myBookings.findIndex(b => (b.id || b.bookingId) === bookingId);
+    const deletedSnapshot = deletedIndex >= 0 ? myBookings[deletedIndex] : deleteModalBooking;
 
-    // 1. Immediately blacklist booking ID in localStorage and server tombstones so other phones receive it
-    saveDeletedBookingId(bookingId);
-    recordCrossDeviceDeletion('booking', bookingId, 'Farmer deleted booking');
-
-    // 2. Optimistic Local State Removal
-    setMyBookings((prev) => {
-      const updated = prev.filter((b) => (b.id !== bookingId && b.bookingId !== bookingId));
-      try {
-        localStorage.setItem('agrishield_equipment_bookings', JSON.stringify(updated));
-      } catch (e) {}
-      return updated;
-    });
-
-    // 3. Send remote DELETE to canonical backend
-    try {
-      await API.delete(`/api/v1/equipment/bookings/${bookingId}`);
-    } catch (err) {
-      const detail = err?.response?.data?.detail;
-      if (err?.response?.status === 400) {
-        showToast(detail || 'Active bookings cannot be deleted. Cancel first.', 'error');
-      } else {
-        console.warn('Backend sync warning on deletion:', err);
+    executeWithUndo({
+      title: t('equipment_hub.undo_voucher_deleted_title', 'Voucher Deleted'),
+      message: t(
+        'equipment_hub.undo_voucher_deleted_desc',
+        'Booking voucher #{{id}} deleted. Tap Undo within 5 seconds to restore it.',
+        { id: bIdStr }
+      ),
+      onOptimistic: () => {
+        pendingUndoBookingIdsRef.current.add(bIdStr);
+        setMyBookings((prev) => {
+          const updated = prev.filter((b) => (b.id !== bookingId && b.bookingId !== bookingId));
+          try {
+            localStorage.setItem('agrishield_equipment_bookings', JSON.stringify(updated));
+          } catch (e) {}
+          return updated;
+        });
+        setDeleteModalBooking(null);
+      },
+      onUndo: () => {
+        pendingUndoBookingIdsRef.current.delete(bIdStr);
+        setMyBookings((prev) => {
+          if (prev.some((b) => (b.id || b.bookingId) === bookingId)) return prev;
+          const restored = [...prev];
+          const insertAt = deletedIndex >= 0 && deletedIndex <= restored.length ? deletedIndex : 0;
+          restored.splice(insertAt, 0, deletedSnapshot);
+          try {
+            localStorage.setItem('agrishield_equipment_bookings', JSON.stringify(restored));
+          } catch (e) {}
+          return restored;
+        });
+        window.dispatchEvent(new CustomEvent('agrishield_bookings_updated'));
+      },
+      onCommit: async () => {
+        let blockedActive = false;
+        try {
+          await API.delete(`/api/v1/equipment/bookings/${bookingId}`);
+        } catch (err) {
+          const detail = err?.response?.data?.detail;
+          if (err?.response?.status === 400) {
+            blockedActive = true;
+            setMyBookings((prev) => {
+              if (prev.some((b) => (b.id || b.bookingId) === bookingId)) return prev;
+              const restored = [...prev];
+              const insertAt = deletedIndex >= 0 && deletedIndex <= restored.length ? deletedIndex : 0;
+              restored.splice(insertAt, 0, deletedSnapshot);
+              try {
+                localStorage.setItem('agrishield_equipment_bookings', JSON.stringify(restored));
+              } catch (e) {}
+              return restored;
+            });
+            showToast(detail || 'Active bookings cannot be deleted. Cancel first.', 'error');
+          } else {
+            console.warn('Backend sync warning on deletion:', err);
+          }
+        } finally {
+          pendingUndoBookingIdsRef.current.delete(bIdStr);
+          if (!blockedActive) {
+            saveDeletedBookingId(bookingId);
+            recordCrossDeviceDeletion('booking', bookingId, 'Farmer deleted booking');
+          }
+          window.dispatchEvent(new CustomEvent('agrishield_bookings_updated'));
+        }
       }
-    } finally {
-      setIsProcessingAction(false);
-      setDeleteModalBooking(null);
-      window.dispatchEvent(new CustomEvent('agrishield_bookings_updated'));
-      showToast(t('equipment_hub.voucher_deleted_success', 'Voucher deleted permanently'), 'success');
-    }
+    });
   };
 
   // Quick 1-Tap Re-Book

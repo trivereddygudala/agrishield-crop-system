@@ -67,6 +67,7 @@ import API from '../../services/api';
 import { getUserNotificationCache, setUserNotificationCache } from '../../utils/notificationStorage';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../components/ui/toast';
+import { useUndoableAction } from '../../hooks/useUndoableAction';
 import { Button } from '../../components/ui/index';
 import GoogleMessageReader from '../../components/common/GoogleMessageReader';
 import { normalizeLanguage } from '../../utils/localizationHelper';
@@ -205,6 +206,9 @@ export default function ProviderDashboardPage() {
   const navigate = useNavigate();
   const { user } = useAuth();
   const toast = useToast();
+  const { executeWithUndo } = useUndoableAction();
+  const pendingUndoBookingIdsRef = React.useRef(new Set());
+  const pendingUndoMachineIdsRef = React.useRef(new Set());
   const userLocation = useMemo(() => parseUserLocation(user), [user]);
 
   // Active Provider View Tab & URL synchronization
@@ -969,7 +973,9 @@ export default function ProviderDashboardPage() {
 
       if (Array.isArray(fleetItems)) {
         const deletedEquipIds = getDeletedEquipmentIds();
-        const cleanCatalog = deduplicateEquipment(fleetItems, deletedEquipIds);
+        const pendingMachineIds = pendingUndoMachineIdsRef.current;
+        const filteredRemoteFleet = fleetItems.filter(m => m && !pendingMachineIds.has(String(m.id || '')));
+        const cleanCatalog = deduplicateEquipment(filteredRemoteFleet, deletedEquipIds);
         setFleetList(cleanCatalog);
         setFleetError(null);
         try {
@@ -1065,7 +1071,40 @@ export default function ProviderDashboardPage() {
   const [cancelReasonText, setCancelReasonText] = useState('');
   const [isCancellingBooking, setIsCancellingBooking] = useState(false);
 
-  const confirmDeleteBooking = async () => {
+  const persistBookingsStorage = useCallback((updatedBookings) => {
+    try {
+      localStorage.setItem('agrishield_equipment_bookings', JSON.stringify(updatedBookings));
+    } catch (e) { }
+  }, []);
+
+  const persistFleetStorage = useCallback((updatedFleet, dispatchEvent = false) => {
+    try {
+      const uid = user?.id || user?._id;
+      const serialized = JSON.stringify(updatedFleet);
+      localStorage.setItem(getProviderFleetStorageKey(uid), serialized);
+      localStorage.setItem('agrishield_provider_fleet_inventory', serialized);
+      localStorage.setItem('agrishield_custom_equipment_listings', serialized);
+      localStorage.setItem('agrishield_farmer_catalog_cache', serialized);
+      localStorage.setItem('agrishield_equipment_catalog_synced', 'true');
+      if (dispatchEvent) {
+        window.dispatchEvent(new Event('agrishield_equipment_updated'));
+      }
+    } catch (e) { }
+  }, [user?.id, user?._id]);
+
+  const restoreDeletedBookingSnapshot = useCallback((targetId, deletedIndex, deletedSnapshot) => {
+    setBookingsList(prev => {
+      if (prev.some(b => b && (b.id === targetId || b.bookingId === targetId))) return prev;
+      const restored = [...prev];
+      const insertAt = deletedIndex >= 0 && deletedIndex <= restored.length ? deletedIndex : 0;
+      restored.splice(insertAt, 0, deletedSnapshot);
+      persistBookingsStorage(restored);
+      return restored;
+    });
+    window.dispatchEvent(new Event('agrishield_bookings_updated'));
+  }, [persistBookingsStorage]);
+
+  const confirmDeleteBooking = () => {
     if (!deleteModalBooking) return;
     const targetId = deleteModalBooking.id || deleteModalBooking.bookingId;
     if (!targetId) return;
@@ -1081,41 +1120,181 @@ export default function ProviderDashboardPage() {
       return;
     }
 
-    setIsDeletingBooking(true);
-    try {
-      const idempotencyKey = `idemp_del_${targetId}_${Date.now()}`;
-      await API.delete(`/api/v1/equipment/bookings/${targetId}`, {
-        headers: { 'Idempotency-Key': idempotencyKey }
-      });
+    const targetIdStr = String(targetId);
+    const deletedIndex = bookingsList.findIndex(b => b && (b.id === targetId || b.bookingId === targetId));
+    const deletedSnapshot = deletedIndex >= 0 ? bookingsList[deletedIndex] : deleteModalBooking;
 
-      // 1. Only blacklist and sync tombstone on confirmed backend success
-      saveDeletedBookingId(targetId);
-      recordCrossDeviceDeletion('booking', targetId, 'Provider deleted booking');
-
-      // 2. Remove from local state and localStorage
-      setBookingsList(prev => {
-        const updated = prev.filter(b => b && b.id !== targetId && b.bookingId !== targetId);
+    executeWithUndo({
+      title: t('provider_hub.undo_order_deleted_title', 'Booking Order Deleted'),
+      message: t(
+        'provider_hub.undo_order_deleted_desc',
+        'Booking #{{id}} removed. Tap Undo within 5 seconds to restore it.',
+        { id: targetIdStr }
+      ),
+      onOptimistic: () => {
+        pendingUndoBookingIdsRef.current.add(targetIdStr);
+        setBookingsList(prev => {
+          const updated = prev.filter(b => b && b.id !== targetId && b.bookingId !== targetId);
+          persistBookingsStorage(updated);
+          return updated;
+        });
+        setDeleteModalBooking(null);
+      },
+      onUndo: () => {
+        pendingUndoBookingIdsRef.current.delete(targetIdStr);
+        restoreDeletedBookingSnapshot(targetId, deletedIndex, deletedSnapshot);
+      },
+      onCommit: async () => {
+        setIsDeletingBooking(true);
         try {
-          localStorage.setItem('agrishield_equipment_bookings', JSON.stringify(updated));
-        } catch (e) { }
-        return updated;
-      });
+          const idempotencyKey = `idemp_del_${targetId}_${Date.now()}`;
+          await API.delete(`/api/v1/equipment/bookings/${targetId}`, {
+            headers: { 'Idempotency-Key': idempotencyKey }
+          });
 
-      window.dispatchEvent(new Event('agrishield_bookings_updated'));
-      toast.success(
-        t('provider_hub.order_deleted', 'Order Deleted'),
-        t('provider_hub.order_deleted_desc', 'Booking order #{{id}} permanently removed from your dashboard.', { id: targetId })
-      );
-    } catch (err) {
-      const detail = err?.response?.data?.detail;
+          // Only blacklist and sync tombstone on confirmed backend success
+          saveDeletedBookingId(targetId);
+          recordCrossDeviceDeletion('booking', targetId, 'Provider deleted booking');
+          window.dispatchEvent(new Event('agrishield_bookings_updated'));
+        } catch (err) {
+          restoreDeletedBookingSnapshot(targetId, deletedIndex, deletedSnapshot);
+          const detail = err?.response?.data?.detail;
+          toast.error(
+            t('provider_hub.deletion_failed', 'Deletion Failed'),
+            detail || (err?.response?.status === 400 ? t('provider_hub.cannot_delete_active_desc', 'Active or completed bookings cannot be deleted.') : 'Could not delete booking from server.')
+          );
+        } finally {
+          pendingUndoBookingIdsRef.current.delete(targetIdStr);
+          setIsDeletingBooking(false);
+        }
+      }
+    });
+  };
+
+  const handleCancelBookingWithUndo = (targetBooking, reason = '') => {
+    if (!targetBooking) return;
+    const bookingId = targetBooking.id || targetBooking.bookingId;
+    if (!bookingId) return;
+
+    const currStatus = String(targetBooking.status || 'pending').toLowerCase();
+    if (['rejected', 'cancelled', 'completed'].includes(currStatus)) {
       toast.error(
-        t('provider_hub.deletion_failed', 'Deletion Failed'),
-        detail || (err?.response?.status === 400 ? t('provider_hub.cannot_delete_active_desc', 'Active or completed bookings cannot be deleted.') : 'Could not delete booking from server.')
+        t('provider_hub.terminal_order', 'Terminal Order'),
+        t('provider_hub.cannot_modify_terminal', 'Cannot modify status of a {{status}} booking.', { status: currStatus })
       );
-    } finally {
-      setIsDeletingBooking(false);
-      setDeleteModalBooking(null);
+      setCancelModalBooking(null);
+      return;
     }
+
+    const bIdStr = String(bookingId);
+    const originalBooking = bookingsList.find(b => b && (b.id === bookingId || b.bookingId === bookingId)) || targetBooking;
+    const originalFleet = [...fleetList];
+    const targetEquipId = originalBooking.equipmentId || originalBooking.machineId;
+    const targetEquipTitle = originalBooking.equipmentTitle || originalBooking.title;
+    const bookingDate = originalBooking.bookingDate || originalBooking.date || 'Scheduled Slot';
+    const cleanReason = reason && reason.trim() ? reason.trim() : '';
+
+    executeWithUndo({
+      title: t('provider_hub.undo_booking_cancelled_title', 'Booking Cancelled'),
+      message: t(
+        'provider_hub.undo_booking_cancelled_desc',
+        'Booking #{{id}} cancelled. Tap Undo within 5 seconds to keep it active.',
+        { id: bIdStr }
+      ),
+      onOptimistic: () => {
+        pendingUndoBookingIdsRef.current.add(bIdStr);
+        const updatedAt = new Date().toISOString();
+        setBookingsList(prev => {
+          const updated = prev.map(b => {
+            const bKey = b && (b.id || b.bookingId);
+            if (bKey === bookingId) {
+              return { ...b, status: 'cancelled', cancelReason: cleanReason || b.cancelReason, updatedAt };
+            }
+            return b;
+          });
+          persistBookingsStorage(updated);
+          return updated;
+        });
+        setFleetList(prev => {
+          const synced = prev.map(m => {
+            if ((targetEquipId && m.id === targetEquipId) || (targetEquipTitle && m.title === targetEquipTitle)) {
+              return { ...m, available: true };
+            }
+            return m;
+          });
+          persistFleetStorage(synced, true);
+          return synced;
+        });
+        setCancelModalBooking(null);
+      },
+      onUndo: () => {
+        pendingUndoBookingIdsRef.current.delete(bIdStr);
+        setBookingsList(prev => {
+          const restored = prev.map(b => ((b && (b.id === bookingId || b.bookingId === bookingId)) ? originalBooking : b));
+          persistBookingsStorage(restored);
+          return restored;
+        });
+        setFleetList(originalFleet);
+        persistFleetStorage(originalFleet, true);
+        window.dispatchEvent(new Event('agrishield_bookings_updated'));
+      },
+      onCommit: async () => {
+        setUpdatingBookingId(bookingId);
+        const payload = {
+          status: 'cancelled',
+          updatedAt: new Date().toISOString(),
+        };
+        if (cleanReason) {
+          payload.reason = cleanReason;
+          payload.cancelReason = cleanReason;
+        }
+        try {
+          const idempotencyKey = `idemp_status_${bookingId}_cancelled_${Date.now()}`;
+          await API.patch(`/api/v1/equipment/bookings/${bookingId}/status`, payload, {
+            headers: { 'Idempotency-Key': idempotencyKey }
+          });
+
+          const equipTitle = targetEquipTitle || 'Machinery';
+          const notifObj = {
+            notification_id: `notif-stat-${bookingId}-${Date.now()}`,
+            id: `notif-stat-${bookingId}`,
+            type: 'booking_status',
+            category: 'booking',
+            priority: 'HIGH',
+            role: 'farmer',
+            target_role: 'farmer',
+            title: `⚠️ ${t('provider_hub.notif_cancelled_title', 'Machinery Booking Cancelled')} (#${bookingId})`,
+            title_te: `⚠️ ${t('provider_hub.notif_cancelled_title', 'Machinery Booking Cancelled')} (#${bookingId})`,
+            message: `${t('provider_hub.notif_cancelled_msg', 'The equipment provider has cancelled booking.')} (${equipTitle}) ${cleanReason ? '- ' + cleanReason : ''}`,
+            message_te: `${t('provider_hub.notif_cancelled_msg', 'The equipment provider has cancelled booking.')} (${equipTitle}) ${cleanReason ? '- ' + cleanReason : ''}`,
+            booking_id: bookingId,
+            bookingId: bookingId,
+            read: false,
+            created_at: new Date().toISOString(),
+            timestamp: new Date().toISOString(),
+            bookingDate
+          };
+          try {
+            const userNotifs = getUserNotificationCache(user);
+            setUserNotificationCache(user, [notifObj, ...userNotifs.filter(n => n.id !== notifObj.id)]);
+          } catch (e) { }
+          window.dispatchEvent(new CustomEvent('agrishield_new_notification', { detail: notifObj }));
+          window.dispatchEvent(new Event('agrishield_bookings_updated'));
+        } catch (err) {
+          setBookingsList(prev => {
+            const restored = prev.map(b => ((b && (b.id === bookingId || b.bookingId === bookingId)) ? originalBooking : b));
+            persistBookingsStorage(restored);
+            return restored;
+          });
+          setFleetList(originalFleet);
+          persistFleetStorage(originalFleet, true);
+          toast.error(t('provider_hub.update_failed', 'Update Failed'), err?.response?.data?.detail || err.message);
+        } finally {
+          pendingUndoBookingIdsRef.current.delete(bIdStr);
+          setUpdatingBookingId(null);
+        }
+      }
+    });
   };
 
   // In-App Direct Chat Active Conversation for Provider
@@ -1193,10 +1372,11 @@ export default function ProviderDashboardPage() {
         }
 
         if (res.data?.bookings && Array.isArray(res.data.bookings)) {
+          const pendingBookingIds = pendingUndoBookingIdsRef.current;
           const remote = res.data.bookings.filter(b => {
             if (!b) return false;
             const key = String(b.id || b.bookingId || '');
-            return !key.startsWith('BK-TEST-') && !deletedIds.has(key);
+            return !key.startsWith('BK-TEST-') && !deletedIds.has(key) && !pendingBookingIds.has(key);
           });
 
           // Merge remote bookings with local bookings.
@@ -1206,7 +1386,7 @@ export default function ProviderDashboardPage() {
             return k && !deletedIds.has(k) && !k.startsWith('BK-TEST-');
           });
 
-          const merged = deduplicateBookings([...remote, ...localPreserved], deletedIds);
+          const merged = deduplicateBookings([...localPreserved, ...remote], deletedIds);
           setBookingsList(merged);
           setBookingsError(null);
           try {
@@ -1482,50 +1662,67 @@ export default function ProviderDashboardPage() {
   const [deleteModalMachine, setDeleteModalMachine] = useState(null);
   const [isDeletingMachine, setIsDeletingMachine] = useState(false);
 
-  const confirmDeleteMachine = async () => {
+  const restoreDeletedMachineSnapshot = useCallback((targetId, deletedIndex, deletedSnapshot) => {
+    setFleetList(prev => {
+      if (prev.some(m => m && m.id === targetId)) return prev;
+      const restored = [...prev];
+      const insertAt = deletedIndex >= 0 && deletedIndex <= restored.length ? deletedIndex : 0;
+      restored.splice(insertAt, 0, deletedSnapshot);
+      persistFleetStorage(restored, true);
+      return restored;
+    });
+  }, [persistFleetStorage]);
+
+  const confirmDeleteMachine = () => {
     if (!deleteModalMachine) return;
     const targetId = deleteModalMachine.id;
     const targetTitle = deleteModalMachine.title || 'Farm Machinery';
     if (!targetId) return;
 
-    setIsDeletingMachine(true);
+    const targetIdStr = String(targetId);
+    const deletedIndex = fleetList.findIndex(m => m.id === targetId);
+    const deletedSnapshot = deletedIndex >= 0 ? fleetList[deletedIndex] : deleteModalMachine;
 
-    try {
-      // 1. Dispatch DELETE to backend API first
-      await API.delete(`/api/v1/equipment/catalog/${targetId}`);
-
-      // 2. Blacklist machinery ID & title only after server confirmation
-      saveDeletedEquipmentId(targetId, targetTitle);
-      recordCrossDeviceDeletion('equipment', targetId, 'Provider deleted machinery');
-
-      // 3. Remove from local state and storage
-      const updated = fleetList.filter(m => m.id !== targetId);
-      setFleetList(updated);
-      try {
-        const uid = user?.id || user?._id;
-        localStorage.setItem(getProviderFleetStorageKey(uid), JSON.stringify(updated));
-        localStorage.setItem('agrishield_provider_fleet_inventory', JSON.stringify(updated));
-        localStorage.setItem('agrishield_custom_equipment_listings', JSON.stringify(updated));
-        localStorage.setItem('agrishield_farmer_catalog_cache', JSON.stringify(updated));
-        localStorage.setItem('agrishield_equipment_catalog_synced', 'true');
-        window.dispatchEvent(new Event('agrishield_equipment_updated'));
-      } catch (e) { }
-
-      toast.success(
-        t('provider_hub.machinery_removed', 'Machinery Removed'),
-        t('provider_hub.machinery_removed_desc', '{{title}} was permanently deleted from your fleet.', { title: targetTitle })
-      );
-    } catch (err) {
-      console.warn('Backend DELETE machinery warning:', err);
-      // FIX 9: Preserve machinery on failure and show user-visible error
-      toast.error(
-        t('provider_hub.deletion_failed', 'Deletion Failed'),
-        t('provider_hub.machine_delete_failed', 'Failed to delete machinery from server.')
-      );
-    } finally {
-      setIsDeletingMachine(false);
-      setDeleteModalMachine(null);
-    }
+    executeWithUndo({
+      title: t('provider_hub.undo_machine_deleted_title', 'Machinery Deleted'),
+      message: t(
+        'provider_hub.undo_machine_deleted_desc',
+        '{{title}} removed from fleet. Tap Undo within 5 seconds to restore it.',
+        { title: targetTitle }
+      ),
+      onOptimistic: () => {
+        pendingUndoMachineIdsRef.current.add(targetIdStr);
+        setFleetList(prev => {
+          const updated = prev.filter(m => m.id !== targetId);
+          persistFleetStorage(updated, true);
+          return updated;
+        });
+        setDeleteModalMachine(null);
+      },
+      onUndo: () => {
+        pendingUndoMachineIdsRef.current.delete(targetIdStr);
+        restoreDeletedMachineSnapshot(targetId, deletedIndex, deletedSnapshot);
+      },
+      onCommit: async () => {
+        setIsDeletingMachine(true);
+        try {
+          await API.delete(`/api/v1/equipment/catalog/${targetId}`);
+          saveDeletedEquipmentId(targetId, targetTitle);
+          recordCrossDeviceDeletion('equipment', targetId, 'Provider deleted machinery');
+          window.dispatchEvent(new Event('agrishield_equipment_updated'));
+        } catch (err) {
+          console.warn('Backend DELETE machinery warning:', err);
+          restoreDeletedMachineSnapshot(targetId, deletedIndex, deletedSnapshot);
+          toast.error(
+            t('provider_hub.deletion_failed', 'Deletion Failed'),
+            t('provider_hub.machine_delete_failed', 'Failed to delete machinery from server.')
+          );
+        } finally {
+          pendingUndoMachineIdsRef.current.delete(targetIdStr);
+          setIsDeletingMachine(false);
+        }
+      }
+    });
   };
 
   const handleDeleteMachine = (machineOrId) => {
@@ -5459,11 +5656,9 @@ export default function ProviderDashboardPage() {
               <button
                 type="button"
                 disabled={updatingBookingId === (cancelModalBooking.id || cancelModalBooking.bookingId)}
-                onClick={async () => {
+                onClick={() => {
                   const reason = cancelReasonText.trim() ? `${cancelReasonCategory}: ${cancelReasonText.trim()}` : cancelReasonCategory;
-                  const bId = cancelModalBooking.id || cancelModalBooking.bookingId;
-                  setCancelModalBooking(null);
-                  await handleUpdateBookingStatus(bId, 'cancelled', reason);
+                  handleCancelBookingWithUndo(cancelModalBooking, reason);
                 }}
                 className={`px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-black flex items-center gap-1.5 shadow-sm shadow-rose-600/30 transition-all active:scale-95 cursor-pointer ${updatingBookingId === (cancelModalBooking.id || cancelModalBooking.bookingId) ? 'opacity-50 cursor-not-allowed' : ''
                   }`}

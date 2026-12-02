@@ -1484,10 +1484,17 @@ export const complete8LangParityResources = {
     "common": {
       "acres": "Acres",
       "phone": "Driver Phone",
-      "refresh": "Refresh"
+      "refresh": "Refresh",
+      "undo_5s": "UNDO (5s)",
+      "action_undone": "Action Undone",
+      "changes_restored": "Your changes were safely restored."
     },
     "equipment_hub": {
-      "booking_confirmed_success": "Booking confirmed successfully! Machinery operator notified."
+      "booking_confirmed_success": "Booking confirmed successfully! Machinery operator notified.",
+      "undo_booking_cancelled_title": "Booking Cancelled",
+      "undo_booking_cancelled_desc": "Booking #{{id}} was cancelled. Tap Undo within 5 seconds to keep it.",
+      "undo_voucher_deleted_title": "Voucher Deleted",
+      "undo_voucher_deleted_desc": "Booking voucher #{{id}} deleted. Tap Undo within 5 seconds to restore it."
     },
     "export": {
       "download_btn": "Download Official File",
@@ -1651,7 +1658,13 @@ export const complete8LangParityResources = {
       "fleet_readiness": "Fleet Readiness",
       "operational_rate": "Available Now",
       "urgent_orders_sub": "Farmers are waiting for confirmation. Accept promptly to secure schedule slots.",
-      "verified_field_hours": "Direct Farmer Deliveries"
+      "verified_field_hours": "Direct Farmer Deliveries",
+      "undo_order_deleted_title": "Booking Order Deleted",
+      "undo_order_deleted_desc": "Booking #{{id}} removed. Tap Undo within 5 seconds to restore it.",
+      "undo_machine_deleted_title": "Machinery Deleted",
+      "undo_machine_deleted_desc": "{{title}} removed from fleet. Tap Undo within 5 seconds to restore it.",
+      "undo_booking_cancelled_title": "Booking Cancelled",
+      "undo_booking_cancelled_desc": "Booking #{{id}} cancelled. Tap Undo within 5 seconds to keep it active."
     },
     "result_page": {
       "forbidden": "Access forbidden: You cannot access another farmer's diagnosis record.",
@@ -3305,11 +3318,18 @@ export const complete8LangParityResources = {
     "common": {
       "acres": "ఎకరాలు",
       "phone": "డ్రైవర్ ఫోన్",
-      "refresh": "రిఫ్రెష్ చేయండి"
+      "refresh": "రిఫ్రెష్ చేయండి",
+      "undo_5s": "రద్దు చేయండి (5సె)",
+      "action_undone": "చర్య రద్దు చేయబడింది",
+      "changes_restored": "మీ మార్పులు సురక్షితంగా పునరుద్ధరించబడ్డాయి."
     },
     "equipment_hub": {
       "booking_confirmed_success": "బుకింగ్ విజయవంతంగా నిర్ధారించబడింది! మెషినరీ ఆపరేటర్‌కు తెలియజేశారు.",
-      "pay_upi_sub": "GPay / PhonePe"
+      "pay_upi_sub": "GPay / PhonePe",
+      "undo_booking_cancelled_title": "బుకింగ్ రద్దు చేయబడింది",
+      "undo_booking_cancelled_desc": "బుకింగ్ #{{id}} రద్దు చేయబడింది. దీన్ని ఉంచడానికి 5 సెకన్లలోపు రద్దు నొక్కండి.",
+      "undo_voucher_deleted_title": "వోచర్ తొలగించబడింది",
+      "undo_voucher_deleted_desc": "బుకింగ్ వోచర్ #{{id}} తొలగించబడింది. పునరుద్ధరించడానికి 5 సెకన్లలోపు రద్దు నొక్కండి."
     },
     "export": {
       "download_btn": "అధికారిక ఫైల్‌ను డౌన్‌లోడ్ చేయండి",
@@ -3474,7 +3494,13 @@ export const complete8LangParityResources = {
       "operational_rate": "ఇప్పుడు అందుబాటులో ఉంది",
       "settle_upi_sub": "PhonePe / GPay",
       "urgent_orders_sub": "ధ్రువీకరణ కోసం రైతులు ఎదురుచూస్తున్నారు. షెడ్యూల్ స్లాట్‌లను సురక్షితం చేయడానికి వెంటనే అంగీకరించండి.",
-      "verified_field_hours": "డైరెక్ట్ ఫార్మర్ డెలివరీలు"
+      "verified_field_hours": "డైరెక్ట్ ఫార్మర్ డెలివరీలు",
+      "undo_order_deleted_title": "బుకింగ్ ఆర్డర్ తొలగించబడింది",
+      "undo_order_deleted_desc": "బుకింగ్ #{{id}} తొలగించబడింది. పునరుద్ధరించడానికి 5 సెకన్లలోపు రద్దు నొక్కండి.",
+      "undo_machine_deleted_title": "యంత్రం తొలగించబడింది",
+      "undo_machine_deleted_desc": "{{title}} ఫ్లీట్ నుండి తొలగించబడింది. పునరుద్ధరించడానికి 5 సెకన్లలోపు రద్దు నొక్కండి.",
+      "undo_booking_cancelled_title": "బుకింగ్ రద్దు చేయబడింది",
+      "undo_booking_cancelled_desc": "బుకింగ్ #{{id}} రద్దు చేయబడింది. దీన్ని సక్రియంగా ఉంచడానికి 5 సెకన్లలోపు రద్దు నొక్కండి."
     },
     "result_page": {
       "forbidden": "యాక్సెస్ నిషేధించబడింది: మీరు మరొక రైతు నిర్ధారణ రికార్డును యాక్సెస్ చేయలేరు.",
@@ -5174,7 +5200,10 @@ export const complete8LangParityResources = {
       "confirm_logout": "क्या आप वाकई लॉग आउट करना चाहते हैं?",
       "new": "नया",
       "phone": "ड्राइवर का फ़ोन",
-      "refresh": "ताज़ा करें"
+      "refresh": "ताज़ा करें",
+      "undo_5s": "पूर्ववत करें (5से)",
+      "action_undone": "कार्रवाई पूर्ववत की गई",
+      "changes_restored": "आपके बदलाव सुरक्षित रूप से पुनर्स्थापित कर दिए गए हैं।"
     },
     "crop_advisory_page": {
       "badge": "एआई निर्देश",
@@ -5196,7 +5225,11 @@ export const complete8LangParityResources = {
     },
     "equipment_hub": {
       "booking_confirmed_success": "बुकिंग की सफलतापूर्वक पुष्टि हो गई! मशीनरी संचालक को सूचित किया गया।",
-      "pay_upi_sub": "जीपे/फ़ोनपे"
+      "pay_upi_sub": "जीपे/फ़ोनपे",
+      "undo_booking_cancelled_title": "बुकिंग रद्द की गई",
+      "undo_booking_cancelled_desc": "बुकिंग #{{id}} रद्द कर दी गई। इसे रखने के लिए 5 सेकंड के भीतर पूर्ववत पर टैप करें।",
+      "undo_voucher_deleted_title": "वाउचर हटाया गया",
+      "undo_voucher_deleted_desc": "बुकिंग वाउचर #{{id}} हटाया गया। पुनर्स्थापित करने के लिए 5 सेकंड में पूर्ववत पर टैप करें।"
     },
     "export": {
       "download_btn": "आधिकारिक फ़ाइल डाउनलोड करें",
@@ -5494,7 +5527,13 @@ export const complete8LangParityResources = {
       "operational_rate": "अभी उपलब्ध है",
       "settle_upi_sub": "फ़ोनपे/जीपे",
       "urgent_orders_sub": "किसान पुष्टि का इंतजार कर रहे हैं। शेड्यूल स्लॉट सुरक्षित करने के लिए तुरंत स्वीकार करें।",
-      "verified_field_hours": "प्रत्यक्ष किसान डिलीवरी"
+      "verified_field_hours": "प्रत्यक्ष किसान डिलीवरी",
+      "undo_order_deleted_title": "बुकिंग ऑर्डर हटाया गया",
+      "undo_order_deleted_desc": "बुकिंग #{{id}} हटाई गई। पुनर्स्थापित करने के लिए 5 सेकंड में पूर्ववत पर टैप करें।",
+      "undo_machine_deleted_title": "मशीनरी हटाई गई",
+      "undo_machine_deleted_desc": "{{title}} बेड़े से हटाया गया। पुनर्स्थापित करने के लिए 5 सेकंड में पूर्ववत पर टैप करें।",
+      "undo_booking_cancelled_title": "बुकिंग रद्द की गई",
+      "undo_booking_cancelled_desc": "बुकिंग #{{id}} रद्द की गई। इसे सक्रिय रखने के लिए 5 सेकंड में पूर्ववत पर टैप करें।"
     },
     "result_page": {
       "forbidden": "प्रवेश वर्जित: आप किसी अन्य किसान के निदान रिकॉर्ड तक नहीं पहुंच सकते।",
@@ -7306,7 +7345,10 @@ export const complete8LangParityResources = {
       "confirm_logout": "நிச்சயமாக வெளியேற விரும்புகிறீர்களா?",
       "new": "புதியது",
       "phone": "டிரைவர் போன்",
-      "refresh": "புதுப்பிக்கவும்"
+      "refresh": "புதுப்பிக்கவும்",
+      "undo_5s": "செயல்தவிர் (5வி)",
+      "action_undone": "செயல் தவிர்க்கப்பட்டது",
+      "changes_restored": "உங்கள் மாற்றங்கள் பாதுகாப்பாக மீட்டெடுக்கப்பட்டன."
     },
     "crop_advisory_page": {
       "badge": "AI உத்தரவு",
@@ -7345,7 +7387,11 @@ export const complete8LangParityResources = {
     },
     "equipment_hub": {
       "booking_confirmed_success": "முன்பதிவு வெற்றிகரமாக உறுதிசெய்யப்பட்டது! இயந்திர ஆபரேட்டருக்கு அறிவிக்கப்பட்டது.",
-      "pay_upi_sub": "GPay / PhonePe"
+      "pay_upi_sub": "GPay / PhonePe",
+      "undo_booking_cancelled_title": "முன்பதிவு ரத்து செய்யப்பட்டது",
+      "undo_booking_cancelled_desc": "முன்பதிவு #{{id}} ரத்து செய்யப்பட்டது. வைத்திருக்க 5 வினாடிகளில் செயல்தவிர் அழுத்தவும்.",
+      "undo_voucher_deleted_title": "வவுச்சர் நீக்கப்பட்டது",
+      "undo_voucher_deleted_desc": "முன்பதிவு வவுச்சர் #{{id}} நீக்கப்பட்டது. மீட்டெடுக்க 5 வினாடிகளில் செயல்தவிர் அழுத்தவும்."
     },
     "export": {
       "download_btn": "அதிகாரப்பூர்வ கோப்பைப் பதிவிறக்கவும்",
@@ -7845,7 +7891,13 @@ export const complete8LangParityResources = {
       "operational_rate": "இப்போது கிடைக்கிறது",
       "settle_upi_sub": "PhonePe / GPay",
       "urgent_orders_sub": "உறுதி செய்ய விவசாயிகள் காத்திருக்கின்றனர். பாதுகாப்பான அட்டவணை இடங்களுக்கு உடனடியாக ஏற்கவும்.",
-      "verified_field_hours": "நேரடி விவசாயி விநியோகம்"
+      "verified_field_hours": "நேரடி விவசாயி விநியோகம்",
+      "undo_order_deleted_title": "முன்பதிவு ஆர்டர் நீக்கப்பட்டது",
+      "undo_order_deleted_desc": "முன்பதிவு #{{id}} நீக்கப்பட்டது. மீட்டெடுக்க 5 வினாடிகளில் செயல்தவிர் அழுத்தவும்.",
+      "undo_machine_deleted_title": "இயந்திரம் நீக்கப்பட்டது",
+      "undo_machine_deleted_desc": "{{title}} தொகுப்பிலிருந்து நீக்கப்பட்டது. மீட்டெடுக்க 5 வினாடிகளில் செயல்தவிர் அழுத்தவும்.",
+      "undo_booking_cancelled_title": "முன்பதிவு ரத்து செய்யப்பட்டது",
+      "undo_booking_cancelled_desc": "முன்பதிவு #{{id}} ரத்து செய்யப்பட்டது. செயலில் வைத்திருக்க 5 வினாடிகளில் செயல்தவிர் அழுத்தவும்."
     },
     "result_page": {
       "forbidden": "அணுகல் தடைசெய்யப்பட்டுள்ளது: மற்றொரு விவசாயியின் நோயறிதல் பதிவை உங்களால் அணுக முடியாது.",
@@ -9701,7 +9753,10 @@ export const complete8LangParityResources = {
       "confirm_logout": "ನೀವು ಲಾಗ್ ಔಟ್ ಮಾಡಲು ಖಚಿತವಾಗಿ ಬಯಸುವಿರಾ?",
       "new": "ಹೊಸದು",
       "phone": "ಚಾಲಕ ಫೋನ್",
-      "refresh": "ರಿಫ್ರೆಶ್ ಮಾಡಿ"
+      "refresh": "ರಿಫ್ರೆಶ್ ಮಾಡಿ",
+      "undo_5s": "ರದ್ದುಮಾಡಿ (5ಸೆ)",
+      "action_undone": "ಕ್ರಿಯೆ ರದ್ದುಗೊಳಿಸಲಾಗಿದೆ",
+      "changes_restored": "ನಿಮ್ಮ ಬದಲಾವಣೆಗಳನ್ನು ಸುರಕ್ಷಿತವಾಗಿ ಮರುಸ್ಥಾಪಿಸಲಾಗಿದೆ."
     },
     "crop_advisory_page": {
       "badge": "AI ನಿರ್ದೇಶನ",
@@ -9815,7 +9870,11 @@ export const complete8LangParityResources = {
     },
     "equipment_hub": {
       "booking_confirmed_success": "ಬುಕಿಂಗ್ ಯಶಸ್ವಿಯಾಗಿ ದೃಢೀಕರಿಸಲ್ಪಟ್ಟಿದೆ! ಯಂತ್ರೋಪಕರಣಗಳ ನಿರ್ವಾಹಕರಿಗೆ ಸೂಚನೆ ನೀಡಲಾಗಿದೆ.",
-      "pay_upi_sub": "GPay / PhonePe"
+      "pay_upi_sub": "GPay / PhonePe",
+      "undo_booking_cancelled_title": "ಬುಕಿಂಗ್ ರದ್ದುಗೊಳಿಸಲಾಗಿದೆ",
+      "undo_booking_cancelled_desc": "ಬುಕಿಂಗ್ #{{id}} ರದ್ದುಗೊಳಿಸಲಾಗಿದೆ. ಇರಿಸಿಕೊಳ್ಳಲು 5 ಸೆಕೆಂಡುಗಳಲ್ಲಿ ರದ್ದುಮಾಡಿ ಒತ್ತಿರಿ.",
+      "undo_voucher_deleted_title": "ವೋಚರ್ ಅಳಿಸಲಾಗಿದೆ",
+      "undo_voucher_deleted_desc": "ಬುಕಿಂಗ್ ವೋಚರ್ #{{id}} ಅಳಿಸಲಾಗಿದೆ. ಮರುಸ್ಥಾಪಿಸಲು 5 ಸೆಕೆಂಡುಗಳಲ್ಲಿ ರದ್ದುಮಾಡಿ ಒತ್ತಿರಿ."
     },
     "export": {
       "download_btn": "ಅಧಿಕೃತ ಫೈಲ್ ಅನ್ನು ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ",
@@ -10315,7 +10374,13 @@ export const complete8LangParityResources = {
       "operational_rate": "ಈಗ ಲಭ್ಯವಿದೆ",
       "settle_upi_sub": "PhonePe / GPay",
       "urgent_orders_sub": "ದೃಢೀಕರಣಕ್ಕಾಗಿ ರೈತರು ಕಾಯುತ್ತಿದ್ದಾರೆ. ಶೆಡ್ಯೂಲ್ ಸ್ಲಾಟ್‌ಗಳನ್ನು ಸುರಕ್ಷಿತಗೊಳಿಸಲು ತಕ್ಷಣವೇ ಸ್ವೀಕರಿಸಿ.",
-      "verified_field_hours": "ನೇರ ರೈತ ವಿತರಣೆಗಳು"
+      "verified_field_hours": "ನೇರ ರೈತ ವಿತರಣೆಗಳು",
+      "undo_order_deleted_title": "ಬುಕಿಂಗ್ ಆದೇಶ ಅಳಿಸಲಾಗಿದೆ",
+      "undo_order_deleted_desc": "ಬುಕಿಂಗ್ #{{id}} ತೆಗೆದುಹಾಕಲಾಗಿದೆ. ಮರುಸ್ಥಾಪಿಸಲು 5 ಸೆಕೆಂಡುಗಳಲ್ಲಿ ರದ್ದುಮಾಡಿ ಒತ್ತಿರಿ.",
+      "undo_machine_deleted_title": "ಯಂತ್ರೋಪಕರಣ ಅಳಿಸಲಾಗಿದೆ",
+      "undo_machine_deleted_desc": "{{title}} ಪಡೆಯಿಂದ ತೆಗೆದುಹಾಕಲಾಗಿದೆ. ಮರುಸ್ಥಾಪಿಸಲು 5 ಸೆಕೆಂಡುಗಳಲ್ಲಿ ರದ್ದುಮಾಡಿ ಒತ್ತಿರಿ.",
+      "undo_booking_cancelled_title": "ಬುಕಿಂಗ್ ರದ್ದುಗೊಳಿಸಲಾಗಿದೆ",
+      "undo_booking_cancelled_desc": "ಬುಕಿಂಗ್ #{{id}} ರದ್ದುಗೊಳಿಸಲಾಗಿದೆ. ಸಕ್ರಿಯವಾಗಿರಿಸಲು 5 ಸೆಕೆಂಡುಗಳಲ್ಲಿ ರದ್ದುಮಾಡಿ ಒತ್ತಿರಿ."
     },
     "result_page": {
       "forbidden": "ಪ್ರವೇಶವನ್ನು ನಿಷೇಧಿಸಲಾಗಿದೆ: ನೀವು ಇನ್ನೊಬ್ಬ ರೈತರ ರೋಗನಿರ್ಣಯದ ದಾಖಲೆಯನ್ನು ಪ್ರವೇಶಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ.",
@@ -12193,7 +12258,10 @@ export const complete8LangParityResources = {
       "confirm_logout": "ലോഗ് ഔട്ട് ചെയ്യണമെന്ന് തീർച്ചയാണോ?",
       "new": "പുതിയത്",
       "phone": "ഡ്രൈവർ ഫോൺ",
-      "refresh": "പുതുക്കുക"
+      "refresh": "പുതുക്കുക",
+      "undo_5s": "പഴയപടിയാക്കുക (5സെ)",
+      "action_undone": "പ്രവർത്തനം പഴയപടിയാക്കി",
+      "changes_restored": "നിങ്ങളുടെ മാറ്റങ്ങൾ സുരക്ഷിതമായി പുനഃസ്ഥാപിച്ചു."
     },
     "crop_advisory_page": {
       "badge": "AI നിർദ്ദേശം",
@@ -12356,7 +12424,11 @@ export const complete8LangParityResources = {
       "khata_synced_success": "ഡിജിറ്റൽ ഫാം ഖാറ്റയിലേക്ക് വാടകച്ചെലവ് വിജയകരമായി ലോഗിൻ ചെയ്തു!",
       "pay_upi_sub": "GPay / PhonePe",
       "select_farm_prompt": "ദയവായി ആദ്യം ഒരു സജീവ ഫാം പ്രൊഫൈൽ തിരഞ്ഞെടുക്കുക.",
-      "voucher_deleted": "വൗച്ചർ ശാശ്വതമായി ഇല്ലാതാക്കി"
+      "voucher_deleted": "വൗച്ചർ ശാശ്വതമായി ഇല്ലാതാക്കി",
+      "undo_booking_cancelled_title": "ബുക്കിംഗ് റദ്ദാക്കി",
+      "undo_booking_cancelled_desc": "ബുക്കിംഗ് #{{id}} റദ്ദാക്കി. നിലനിർത്താൻ 5 സെക്കൻഡിനുള്ളിൽ പഴയപടിയാക്കുക ടാപ്പ് ചെയ്യുക.",
+      "undo_voucher_deleted_title": "വൗച്ചർ ഇല്ലാതാക്കി",
+      "undo_voucher_deleted_desc": "ബുക്കിംഗ് വൗച്ചർ #{{id}} ഇല്ലാതാക്കി. പുനഃസ്ഥാപിക്കാൻ 5 സെക്കൻഡിനുള്ളിൽ പഴയപടിയാക്കുക ടാപ്പ് ചെയ്യുക."
     },
     "export": {
       "download_btn": "ഔദ്യോഗിക ഫയൽ ഡൗൺലോഡ് ചെയ്യുക",
@@ -12962,7 +13034,13 @@ export const complete8LangParityResources = {
       "operational_rate": "ഇപ്പോൾ ലഭ്യമാണ്",
       "settle_upi_sub": "PhonePe / GPay",
       "urgent_orders_sub": "സ്ഥിരീകരണത്തിനായി കാത്തിരിക്കുകയാണ് കർഷകർ. ഷെഡ്യൂൾ സ്ലോട്ടുകൾ സുരക്ഷിതമാക്കാൻ ഉടനടി സ്വീകരിക്കുക.",
-      "verified_field_hours": "നേരിട്ടുള്ള കർഷക വിതരണങ്ങൾ"
+      "verified_field_hours": "നേരിട്ടുള്ള കർഷക വിതരണങ്ങൾ",
+      "undo_order_deleted_title": "ബുക്കിംഗ് ഓർഡർ ഇല്ലാതാക്കി",
+      "undo_order_deleted_desc": "ബുക്കിംഗ് #{{id}} നീക്കംചെയ്തു. പുനഃസ്ഥാപിക്കാൻ 5 സെക്കൻഡിനുള്ളിൽ പഴയപടിയാക്കുക ടാപ്പ് ചെയ്യുക.",
+      "undo_machine_deleted_title": "യന്ത്രസാമഗ്രി ഇല്ലാതാക്കി",
+      "undo_machine_deleted_desc": "{{title}} ഫ്ലീറ്റിൽ നിന്ന് നീക്കംചെയ്തു. പുനഃസ്ഥാപിക്കാൻ 5 സെക്കൻഡിനുള്ളിൽ പഴയപടിയാക്കുക ടാപ്പ് ചെയ്യുക.",
+      "undo_booking_cancelled_title": "ബുക്കിംഗ് റദ്ദാക്കി",
+      "undo_booking_cancelled_desc": "ബുക്കിംഗ് #{{id}} റദ്ദാക്കി. സജീവമായി നിലനിർത്താൻ 5 സെക്കൻഡിനുള്ളിൽ പഴയപടിയാക്കുക ടാപ്പ് ചെയ്യുക."
     },
     "result_page": {
       "forbidden": "പ്രവേശനം നിരോധിച്ചിരിക്കുന്നു: നിങ്ങൾക്ക് മറ്റൊരു കർഷകൻ്റെ രോഗനിർണയ റെക്കോർഡ് ആക്സസ് ചെയ്യാൻ കഴിയില്ല.",
@@ -14987,7 +15065,10 @@ export const complete8LangParityResources = {
       "not_specified": "निर्दिष्ट नाही",
       "phone": "ड्रायव्हर फोन",
       "refresh": "रिफ्रेश करा",
-      "remove": "काढा"
+      "remove": "काढा",
+      "undo_5s": "पूर्ववत करा (5से)",
+      "action_undone": "कृती पूर्ववत केली",
+      "changes_restored": "तुमचे बदल सुरक्षितपणे पूर्ववत केले गेले आहेत."
     },
     "crop_advisory_page": {
       "badge": "एआय निर्देश",
@@ -15226,7 +15307,11 @@ export const complete8LangParityResources = {
       "self_drive": "सेल्फ ड्राइव्ह उपलब्ध",
       "start_time": "प्रारंभ वेळ",
       "total_cost": "एकूण अंदाजे भाडे",
-      "voucher_deleted": "व्हाउचर कायमचे हटवले"
+      "voucher_deleted": "व्हाउचर कायमचे हटवले",
+      "undo_booking_cancelled_title": "बुकिंग रद्द केले",
+      "undo_booking_cancelled_desc": "बुकिंग #{{id}} रद्द केले आहे. ठेवण्यासाठी 5 सेकंदांत पूर्ववत वर टॅप करा.",
+      "undo_voucher_deleted_title": "व्हाउचर हटवले",
+      "undo_voucher_deleted_desc": "बुकिंग व्हाउचर #{{id}} हटवले. पुनर्संचयित करण्यासाठी 5 सेकंदांत पूर्ववत वर टॅप करा."
     },
     "export": {
       "download_btn": "अधिकृत फाइल डाउनलोड करा",
@@ -15726,7 +15811,13 @@ export const complete8LangParityResources = {
       "operational_rate": "आता उपलब्ध",
       "settle_upi_sub": "PhonePe / GPay",
       "urgent_orders_sub": "शेतकरी खात्रीच्या प्रतीक्षेत आहेत. शेड्यूल स्लॉट सुरक्षित करण्यासाठी त्वरित स्वीकारा.",
-      "verified_field_hours": "थेट शेतकरी वितरण"
+      "verified_field_hours": "थेट शेतकरी वितरण",
+      "undo_order_deleted_title": "बुकिंग ऑर्डर हटवली",
+      "undo_order_deleted_desc": "बुकिंग #{{id}} काढून टाकले. पुनर्संचयित करण्यासाठी 5 सेकंदांत पूर्ववत वर टॅप करा.",
+      "undo_machine_deleted_title": "यंत्रसामग्री हटवली",
+      "undo_machine_deleted_desc": "{{title}} ताफ्यातून काढले. पुनर्संचयित करण्यासाठी 5 सेकंदांत पूर्ववत वर टॅप करा.",
+      "undo_booking_cancelled_title": "बुकिंग रद्द केले",
+      "undo_booking_cancelled_desc": "बुकिंग #{{id}} रद्द केले. सक्रिय ठेवण्यासाठी 5 सेकंदांत पूर्ववत वर टॅप करा."
     },
     "result_page": {
       "forbidden": "प्रवेश निषिद्ध: तुम्ही दुसऱ्या शेतकऱ्याच्या निदान रेकॉर्डमध्ये प्रवेश करू शकत नाही.",
@@ -17698,7 +17789,10 @@ export const complete8LangParityResources = {
       "confirm_logout": "ଆପଣ ନିଶ୍ଚିତ କି ଆପଣ ଲଗ୍ ଆଉଟ୍ କରିବାକୁ ଚାହୁଁଛନ୍ତି?",
       "new": "ନୂତନ",
       "phone": "ଡ୍ରାଇଭର ଫୋନ୍ |",
-      "refresh": "ସତେଜ କରନ୍ତୁ |"
+      "refresh": "ସତେଜ କରନ୍ତୁ |",
+      "undo_5s": "ପୂର୍ବବତ୍ କରନ୍ତୁ (5ସେ)",
+      "action_undone": "କାର୍ଯ୍ୟ ପୂର୍ବବତ୍ ହେଲା",
+      "changes_restored": "ଆପଣଙ୍କର ପରିବର୍ତ୍ତନଗୁଡ଼ିକ ସୁରକ୍ଷିତ ଭାବରେ ପୁନରୁଦ୍ଧାର କରାଯାଇଛି।"
     },
     "crop_advisory_page": {
       "badge": "AI ନିର୍ଦ୍ଦେଶନାମା |",
@@ -17818,7 +17912,11 @@ export const complete8LangParityResources = {
     },
     "equipment_hub": {
       "booking_confirmed_success": "ବୁକିଂ ସଫଳତାର ସହିତ ନିଶ୍ଚିତ ହୋଇଛି! ଯନ୍ତ୍ର ଅପରେଟରଙ୍କୁ ସୂଚିତ କରାଯାଇଛି |",
-      "pay_upi_sub": "GPay / PhonePe |"
+      "pay_upi_sub": "GPay / PhonePe |",
+      "undo_booking_cancelled_title": "ବୁକିଂ ବାତିଲ୍ ହେଲା",
+      "undo_booking_cancelled_desc": "ବୁକିଂ #{{id}} ବାତିଲ୍ ହୋଇଛି। ରଖିବା ପାଇଁ 5 ସେକେଣ୍ଡ ମଧ୍ୟରେ ପୂର୍ବବତ୍ ଟ୍ୟାପ୍ କରନ୍ତୁ।",
+      "undo_voucher_deleted_title": "ଭାଉଚର୍ ବିଲୋପ ହେଲା",
+      "undo_voucher_deleted_desc": "ବୁକିଂ ଭାଉଚର୍ #{{id}} ବିଲୋପ ହେଲା। ପୁନରୁଦ୍ଧାର କରିବାକୁ 5 ସେକେଣ୍ଡ ମଧ୍ୟରେ ପୂର୍ବବତ୍ ଟ୍ୟାପ୍ କରନ୍ତୁ।"
     },
     "export": {
       "download_btn": "ଅଫିସିଆଲ୍ ଫାଇଲ୍ ଡାଉନଲୋଡ୍ କରନ୍ତୁ |",
@@ -18385,7 +18483,13 @@ export const complete8LangParityResources = {
       "operational_rate": "ବର୍ତ୍ତମାନ ଉପଲବ୍ଧ |",
       "settle_upi_sub": "PhonePe / GPay |",
       "urgent_orders_sub": "କୃଷକମାନେ ନିଶ୍ଚିତକରଣକୁ ଅପେକ୍ଷା କରିଛନ୍ତି। କାର୍ଯ୍ୟସୂଚୀ ସ୍ଲଟ୍ ସୁରକ୍ଷିତ କରିବାକୁ ତୁରନ୍ତ ଗ୍ରହଣ କରନ୍ତୁ |",
-      "verified_field_hours": "ପ୍ରତ୍ୟକ୍ଷ କୃଷକ ବିତରଣ |"
+      "verified_field_hours": "ପ୍ରତ୍ୟକ୍ଷ କୃଷକ ବିତରଣ |",
+      "undo_order_deleted_title": "ବୁକିଂ ଅର୍ଡର୍ ବିଲୋପ ହେଲା",
+      "undo_order_deleted_desc": "ବୁକିଂ #{{id}} ଅପସାରିତ ହେଲା। ପୁନରୁଦ୍ଧାର କରିବାକୁ 5 ସେକେଣ୍ଡ ମଧ୍ୟରେ ପୂର୍ବବତ୍ ଟ୍ୟାପ୍ କରନ୍ତୁ।",
+      "undo_machine_deleted_title": "ଯନ୍ତ୍ରପାତି ବିଲୋପ ହେଲା",
+      "undo_machine_deleted_desc": "{{title}} ଫ୍ଲିଟରୁ ଅପସାରିତ ହେଲା। ପୁନରୁଦ୍ଧାର କରିବାକୁ 5 ସେକେଣ୍ଡ ମଧ୍ୟରେ ପୂର୍ବବତ୍ ଟ୍ୟାପ୍ କରନ୍ତୁ।",
+      "undo_booking_cancelled_title": "ବୁକିଂ ବାତିଲ୍ ହେଲା",
+      "undo_booking_cancelled_desc": "ବୁକିଂ #{{id}} ବାତିଲ୍ ହେଲା। ସକ୍ରିୟ ରଖିବାକୁ 5 ସେକେଣ୍ଡ ମଧ୍ୟରେ ପୂର୍ବବତ୍ ଟ୍ୟାପ୍ କରନ୍ତୁ।"
     },
     "result_page": {
       "forbidden": "ପ୍ରବେଶ ନିଷେଧ: ଆପଣ ଅନ୍ୟ ଜଣେ କୃଷକଙ୍କ ନିରାକରଣ ରେକର୍ଡକୁ ପ୍ରବେଶ କରିପାରିବେ ନାହିଁ |",
