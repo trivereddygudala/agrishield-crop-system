@@ -12747,3 +12747,21 @@ etPocketProfit (fully resolved to 	otalNetPocketProfit).
 - **8-Language Translations & PWA Cache Bump:**
   - Added 7 `outbox.*` keys across all 8 languages (`en`, `te`, `hi`, `ta`, `kn`, `ml`, `mr`, `or`) in `frontend/src/i18n/complete8LangParity.js` (`3159/3159` UI key parity, `0` missing).
   - Bumped Service Worker caches in `frontend/public/sw.js` (`agrishield-v309-live`) and `frontend/public/firebase-messaging-sw.js` (`agrishield-static-v8`).
+
+## [2026-12-02 08:08:00] - Implement All 5 Phases of Industry-Grade Multi-Portal Upgrades (Zero-Commission Direct UPI/Cash Preserved)
+- **Zero-Commission Settlement Preserved:** Direct P2P UPI QR & Cash (`settlementUpiVerified`) kept 100% unchanged without Razorpay/PhonePe commission gateways.
+- **Phase 1 — Provider Cloud Ledgers (`backend/app/routers/provider/equipment.py`, `frontend/src/pages/provider/ProviderDashboardPage.jsx`):**
+  - Added MongoDB + disk-backed endpoints `GET /api/v1/equipment/provider/operations`, `PUT /api/v1/equipment/provider/operations`, and `PATCH /api/v1/equipment/provider/upi`.
+  - Hydrated and synced all 8 operational datasets (`duesMap`, `jobExpensesMap`, `breakdownRecordsMap`, `workPhotoProofMap`, `calendarBlocks`, `serviceHoursMap`, `providerUpiId`, and `kycStatus`) across devices via `syncProviderOperationsToCloud` + `offlineOutbox` (`queueMutation`).
+- **Phase 2 — Field OTP Verification, Booking Edit & Verified Farmer Reviews (`backend/app/routers/provider/equipment.py`, `EquipmentBookingPage.jsx`, `ProviderDashboardPage.jsx`):**
+  - Auto-generated 4-digit `startOtp` & `endOtp` on booking creation (`POST /bookings` and client offline modal); added `POST /bookings/{id}/verify-otp` (with explicit offline/no-signal bypass toggle), `PATCH /bookings/{id}` (edit date/slot/acres while pending), and `POST /bookings/{id}/review` (1–5 star verified reviews aggregating into `equipment_catalog`).
+- **Phase 3 — Real-Data Mock Cleanup, Direct Voice Input & 1-Click PDF/KCC Exports (`DigitalFarmKhata.jsx`, `DailyActivityDashboard.jsx`, `FieldBoundaryMap.jsx`, `EquipmentBookingPage.jsx`, `ProviderDashboardPage.jsx`):**
+  - Switched `DigitalFarmKhata.jsx` to clean `[]` live defaults with an optional "Load Sample Demo" button; removed silent fabricated metrics in `DailyActivityDashboard.jsx` in favor of a retryable error banner; migrated remaining `isTelugu` strings in `FieldBoundaryMap.jsx` to `useTranslation()`.
+  - Mounted `<VoiceInputButton />` directly inside Khata expense notes, Equipment search & review feedback, and Provider operator assignment, plus wired `exportEquipmentRentalVoucherPDF`, `exportFarmerKhataCSV` (`KCC Bank Sheet`), and `exportProviderFleetLedgerCSV` (`Export P&L CSV`).
+- **Phase 4 — Admin Provider KYC, QA Workbench & IoT Threshold Rules (`admin.py`, `AdminPage.jsx`, `QAWorkbenchPage.jsx`, `NodeControlPage.jsx`, `App.jsx`, `AppLayout.jsx`, `portalSearchIndex.js`):**
+  - Added `PATCH /api/admin/users/{id}/kyc` + KYC Verify toggle pill in `AdminPage.jsx` and live `✓ KYC Verified Hub` header badge in `ProviderDashboardPage.jsx`.
+  - Created dedicated `/qa` (`QAWorkbenchPage.jsx`) for `tester` & `admin` roles (IndexedDB Outbox inspector/flusher, ESP32 simulated battery alarm toggle, and cluster health latency probe).
+  - Added live farmer IF-THEN threshold alert rules (`agrishield_iot_threshold_rules`) in `NodeControlPage.jsx`.
+- **Phase 5 — Rural Mobile Bundle Splitting, Playwright E2E & GitHub CI (`vite.config.js`, `playwright.config.js`, `agrishield-portals.spec.js`, `.github/workflows/ci.yml`, `test_industry_upgrades.py`):**
+  - Split `vite.config.js` `manualChunks` (`i18n-core`, `i18n-parity`, `vendor-i18n`, `vendor-onnx`), reducing `index.js` entry bundle from `2,517.53 kB` (`1,052.70 kB` gzip) to `603.50 kB` (`153.70 kB` gzip) and `UploadImagePage.js` from `877.73 kB` to `504.26 kB` with 0 Vite chunk-size warnings.
+  - Added 72 new i18n keys across all 8 languages in `complete8LangParity.js` (`3232/3232`, `0` missing), bumped Service Worker caches (`agrishield-v310-live` & `agrishield-static-v9`), and added Playwright E2E + `.github/workflows/ci.yml` + `backend/tests/test_industry_upgrades.py`.

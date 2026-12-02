@@ -70,6 +70,8 @@ import { useToast } from '../../components/ui/toast';
 import { useUndoableAction } from '../../hooks/useUndoableAction';
 import { Button } from '../../components/ui/index';
 import GoogleMessageReader from '../../components/common/GoogleMessageReader';
+import VoiceInputButton from '../../components/common/VoiceInputButton';
+import { exportProviderFleetLedgerCSV } from '../../utils/exportReportingHub';
 import { normalizeLanguage } from '../../utils/localizationHelper';
 import { compressImageForUpload } from '../../utils/imageCompression';
 import {
@@ -242,6 +244,68 @@ export default function ProviderDashboardPage() {
   const [settlementAmount, setSettlementAmount] = useState(0);
   const [settlementAdvance, setSettlementAdvance] = useState(0);
   const [settlementUpiVerified, setSettlementUpiVerified] = useState(false);
+  const [settlementEndOtpInput, setSettlementEndOtpInput] = useState('');
+  const [settlementOtpBypass, setSettlementOtpBypass] = useState(false);
+
+  // Phase 2: On-Field Start / Completion 4-Digit OTP State
+  const [otpModalBooking, setOtpModalBooking] = useState(null);
+  const [otpInput, setOtpInput] = useState('');
+  const [otpBypassOffline, setOtpBypassOffline] = useState(false);
+  const [isVerifyingOtp, setIsVerifyingOtp] = useState(false);
+
+  const handleVerifyFieldOtp = async ({ booking, stage = 'start', otp = '', forceOfflineBypass = false }) => {
+    if (!booking) return false;
+    const bId = String(booking.id || booking.bookingId);
+    const endpoint = `/api/v1/equipment/bookings/${bId}/verify-otp`;
+    const payload = { stage, otp: String(otp || '').trim(), forceOfflineBypass: Boolean(forceOfflineBypass) };
+    const headers = { 'Idempotency-Key': `idemp_otp_${bId}_${stage}_${Date.now()}` };
+
+    const applyOtpLocally = () => {
+      const nowIso = new Date().toISOString();
+      const updates = stage === 'start'
+        ? { startOtpVerified: true, startedAt: nowIso, startOtpBypassed: forceOfflineBypass }
+        : { endOtpVerified: true, completedOtpAt: nowIso, endOtpBypassed: forceOfflineBypass };
+      setBookingsList(prev => {
+        const next = prev.map(b => (String(b.id || b.bookingId) === bId ? { ...b, ...updates } : b));
+        persistBookingsStorage(next);
+        return next;
+      });
+      window.dispatchEvent(new Event('agrishield_bookings_updated'));
+    };
+
+    if (isOfflineOrNetworkFailure()) {
+      if (!forceOfflineBypass && booking.startOtp && stage === 'start' && String(otp).trim() !== String(booking.startOtp).trim()) {
+        toast.error(t('provider_hub.invalid_otp_title', 'Invalid Field OTP'), t('provider_hub.invalid_otp_desc', 'Please enter the exact 4-digit OTP shown on the farmer voucher.'));
+        return false;
+      }
+      applyOtpLocally();
+      await queueMutation({ type: 'BOOKING_OTP', endpoint, method: 'POST', payload, headers }).catch(() => {});
+      toast.info(t('outbox.queued_title', 'Saved Offline'), t('outbox.queued_sync', 'Saved offline — will sync automatically when connected.'));
+      return true;
+    }
+
+    setIsVerifyingOtp(true);
+    try {
+      await API.post(endpoint, payload, { headers });
+      applyOtpLocally();
+      toast.success(
+        stage === 'start' ? t('provider_hub.start_otp_verified', 'Job Start Verified') : t('provider_hub.end_otp_verified', 'Completion OTP Verified'),
+        t('provider_hub.otp_verified_desc', 'Booking #{{id}} field presence verified.', { id: bId })
+      );
+      return true;
+    } catch (err) {
+      if (isOfflineOrNetworkFailure(err)) {
+        applyOtpLocally();
+        await queueMutation({ type: 'BOOKING_OTP', endpoint, method: 'POST', payload, headers }).catch(() => {});
+        toast.info(t('outbox.queued_title', 'Saved Offline'), t('outbox.queued_sync', 'Saved offline — will sync automatically when connected.'));
+        return true;
+      }
+      toast.error(t('provider_hub.invalid_otp_title', 'Invalid Field OTP'), err?.response?.data?.detail || t('provider_hub.invalid_otp_desc', 'Please check the 4-digit OTP on the farmer voucher.'));
+      return false;
+    } finally {
+      setIsVerifyingOtp(false);
+    }
+  };
 
   // Web Audio Smart Soundbox Chime (Zero External Dependencies)
   const playSmartSoundboxChime = useCallback((amount) => {
@@ -265,6 +329,36 @@ export default function ProviderDashboardPage() {
         osc.stop(ctx.currentTime + idx * 0.11 + 0.26);
       });
     } catch (_) {}
+  }, []);
+
+  // Phase 1: Cloud Sync Coordinator for Provider Operational Ledgers
+  const [providerKycStatus, setProviderKycStatus] = useState('unverified');
+  const syncProviderOperationsToCloud = useCallback(async (partialOps) => {
+    const endpoint = '/api/v1/equipment/provider/operations';
+    const headers = { 'Idempotency-Key': `idemp_ops_${Date.now()}_${Math.random().toString(36).slice(2, 6)}` };
+    if (isOfflineOrNetworkFailure()) {
+      await queueMutation({
+        type: 'PROVIDER_OPERATIONS',
+        endpoint,
+        method: 'PUT',
+        payload: partialOps,
+        headers,
+      }).catch(() => {});
+      return;
+    }
+    try {
+      await API.put(endpoint, partialOps, { headers });
+    } catch (err) {
+      if (isOfflineOrNetworkFailure(err)) {
+        await queueMutation({
+          type: 'PROVIDER_OPERATIONS',
+          endpoint,
+          method: 'PUT',
+          payload: partialOps,
+          headers,
+        }).catch(() => {});
+      }
+    }
   }, []);
 
   // ── 1. Rental Schedule Calendar State (7-Day & 30-Day Matrix) ──
@@ -294,6 +388,7 @@ export default function ProviderDashboardPage() {
       try {
         localStorage.setItem('agrishield_provider_calendar_blocks', JSON.stringify(updated));
       } catch (e) { }
+      syncProviderOperationsToCloud({ calendarBlocks: updated });
       return updated;
     });
     setSlotBlockModalData(null);
@@ -372,6 +467,7 @@ export default function ProviderDashboardPage() {
           try {
             localStorage.setItem('agrishield_provider_photo_proofs', JSON.stringify(updated));
           } catch (_) {}
+          syncProviderOperationsToCloud({ workPhotoProofMap: updated });
           return updated;
         });
         toast.success(t('provider_hub.photo_proof_title', 'Field Work Photo Verification Proof'), 'Photo saved with verified field timestamp.');
@@ -437,6 +533,7 @@ export default function ProviderDashboardPage() {
       try {
         localStorage.setItem('agrishield_provider_job_expenses', JSON.stringify(updated));
       } catch (err) { }
+      syncProviderOperationsToCloud({ jobExpensesMap: updated });
       return updated;
     });
 
@@ -472,11 +569,22 @@ export default function ProviderDashboardPage() {
     setSettlementAmount(cost);
     setSettlementAdvance(cost);
     setSettlementUpiVerified(false);
+    setSettlementEndOtpInput('');
+    setSettlementOtpBypass(false);
   };
 
   const handleConfirmJobSettlement = async (booking, mode, receivedAmount, advanceAmt) => {
     if (!booking) return;
     const bId = String(booking.id || booking.bookingId || booking._id || 'BK-1');
+    if (settlementEndOtpInput.trim() || settlementOtpBypass) {
+      const ok = await handleVerifyFieldOtp({
+        booking,
+        stage: 'end',
+        otp: settlementEndOtpInput.trim(),
+        forceOfflineBypass: settlementOtpBypass,
+      });
+      if (!ok) return;
+    }
     const totalCost = getBookingCost(booking);
     const recAmt = Number(receivedAmount) || totalCost;
     const advAmt = Number(advanceAmt) || 0;
@@ -509,6 +617,7 @@ export default function ProviderDashboardPage() {
       const next = { ...prev, [bId]: duesRecord };
       try { localStorage.setItem('agrishield_provider_booking_dues', JSON.stringify(next)); } catch (_) {}
       try { localStorage.setItem('agrishield_provider_dues', JSON.stringify(next)); } catch (_) {}
+      syncProviderOperationsToCloud({ duesMap: next });
       return next;
     });
 
@@ -641,6 +750,7 @@ export default function ProviderDashboardPage() {
       try {
         localStorage.setItem('agrishield_provider_booking_dues', JSON.stringify(updated));
       } catch (err) { }
+      syncProviderOperationsToCloud({ duesMap: updated });
       return updated;
     });
 
@@ -671,6 +781,7 @@ export default function ProviderDashboardPage() {
       try {
         localStorage.setItem('agrishield_provider_booking_dues', JSON.stringify(updated));
       } catch (err) { }
+      syncProviderOperationsToCloud({ duesMap: updated });
       return updated;
     });
 
@@ -713,10 +824,50 @@ export default function ProviderDashboardPage() {
       try {
         localStorage.setItem('agrishield_provider_service_hours', JSON.stringify(updated));
       } catch (e) { }
+      syncProviderOperationsToCloud({ serviceHoursMap: updated });
       return updated;
     });
     toast.success('Service Recorded', `${machineTitle} marked as serviced! Next 250hr cycle started.`);
   };
+
+  // Phase 1: Hydrate Provider Operational Ledgers from MongoDB across devices
+  useEffect(() => {
+    if (!user?.id && !user?._id) return;
+    let isMounted = true;
+    const hydrateOperations = async () => {
+      try {
+        const res = await API.get('/api/v1/equipment/provider/operations');
+        if (!isMounted || !res?.data) return;
+        const data = res.data;
+
+        if (data.kycStatus) setProviderKycStatus(data.kycStatus);
+        if (data.providerUpiId && !localStorage.getItem('agrishield_provider_upi_id')) {
+          setProviderUpiId(data.providerUpiId);
+          try { localStorage.setItem('agrishield_provider_upi_id', data.providerUpiId); } catch (_) {}
+        }
+
+        const mergeDict = (setter, lsKey, remoteMap) => {
+          if (!remoteMap || typeof remoteMap !== 'object' || Object.keys(remoteMap).length === 0) return;
+          setter(prev => {
+            const merged = { ...remoteMap, ...prev };
+            try { localStorage.setItem(lsKey, JSON.stringify(merged)); } catch (_) {}
+            return merged;
+          });
+        };
+
+        mergeDict(setDuesMap, 'agrishield_provider_booking_dues', data.duesMap);
+        mergeDict(setJobExpensesMap, 'agrishield_provider_job_expenses', data.jobExpensesMap);
+        mergeDict(setBreakdownRecordsMap, 'agrishield_provider_breakdowns', data.breakdownRecordsMap);
+        mergeDict(setWorkPhotoProofMap, 'agrishield_provider_photo_proofs', data.workPhotoProofMap);
+        mergeDict(setCalendarBlocks, 'agrishield_provider_calendar_blocks', data.calendarBlocks);
+        mergeDict(setServiceHoursMap, 'agrishield_provider_service_hours', data.serviceHoursMap);
+      } catch (err) {
+        console.debug('Provider operations hydration fallback to local storage:', err?.message);
+      }
+    };
+    hydrateOperations();
+    return () => { isMounted = false; };
+  }, [user?.id, user?._id]);
 
   // ── Dedicated Equipment Provider AI Copilot State ──
   const [copilotMessages, setCopilotMessages] = useState(() => {
@@ -2506,8 +2657,18 @@ export default function ProviderDashboardPage() {
                 <h1 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">
                   {providerDisplayName}
                 </h1>
-                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-400 border border-indigo-200 dark:border-indigo-800">
-                  {t('provider_hub.verified_provider', 'Verified Provider')}
+                <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider border ${
+                  providerKycStatus === 'verified'
+                    ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800'
+                    : providerKycStatus === 'pending'
+                    ? 'bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800'
+                    : 'bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-400 border-indigo-200 dark:border-indigo-800'
+                }`}>
+                  {providerKycStatus === 'verified'
+                    ? t('provider_hub.kyc_verified_hub', '✓ KYC Verified Hub')
+                    : providerKycStatus === 'pending'
+                    ? t('provider_hub.kyc_pending_review', 'KYC Pending Review')
+                    : t('provider_hub.verified_provider', 'Verified Provider')}
                 </span>
               </div>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 flex items-center gap-1.5">
@@ -3638,7 +3799,29 @@ export default function ProviderDashboardPage() {
                       )}
 
                       {isConfirmed && (
-                        <div className="grid grid-cols-2 gap-2">
+                        <div className="space-y-2">
+                          <div className="flex items-center justify-between gap-2 text-[11px]">
+                            {booking.startOtpVerified ? (
+                              <span className="px-2.5 py-1 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 font-black flex items-center gap-1">
+                                <ShieldCheck className="w-3.5 h-3.5" />
+                                <span>{t('provider_hub.field_start_verified_badge', 'Field Start OTP Verified ✓')}</span>
+                              </span>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setOtpModalBooking(booking);
+                                  setOtpInput('');
+                                  setOtpBypassOffline(false);
+                                }}
+                                className="px-3 py-1 rounded-xl bg-indigo-50 dark:bg-indigo-950/50 hover:bg-indigo-100 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 font-black flex items-center gap-1 cursor-pointer transition-all"
+                              >
+                                <ShieldCheck className="w-3.5 h-3.5" />
+                                <span>{t('provider_hub.verify_start_otp_btn', 'Verify Start OTP')}</span>
+                              </button>
+                            )}
+                          </div>
+                          <div className="grid grid-cols-2 gap-2">
                           <button
                             type="button"
                             disabled={updatingBookingId === (booking.id || booking.bookingId)}
@@ -3664,6 +3847,7 @@ export default function ProviderDashboardPage() {
                             <X className="w-4 h-4" />
                             <span>{t('provider_hub.cancel_booking', 'Cancel')}</span>
                           </button>
+                          </div>
                         </div>
                       )}
 
@@ -4106,10 +4290,43 @@ export default function ProviderDashboardPage() {
                   {t('provider_hub.earnings_desc', 'Direct payments received from farmers for completed machinery rentals')}
                 </p>
               </div>
-              <span className="px-3.5 py-1.5 rounded-2xl text-xs font-bold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 flex items-center gap-1.5 self-start sm:self-auto">
-                <ShieldCheck className="w-3.5 h-3.5" />
-                <span>0% Commission (Direct)</span>
-              </span>
+              <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const rows = (bookingsList || []).filter(Boolean).map(b => {
+                      const bid = String(b.id || b.bookingId);
+                      const exp = jobExpensesMap[bid] || {};
+                      const rev = getBookingCost(b);
+                      const hrs = Number(b.acres || 2) || 2;
+                      const totExp = Number(exp.totalExpenses || 0);
+                      return {
+                        id: bid,
+                        date: b.bookingDate || b.date || '',
+                        machine: b.equipmentTitle || b.title || 'Machinery',
+                        farmer: b.farmerName || 'Farmer',
+                        hours: hrs,
+                        rate: hrs > 0 ? Math.round(rev / hrs) : rev,
+                        gross: rev,
+                        dieselLiters: exp.dieselLiters || 0,
+                        dieselCost: exp.dieselCost || 0,
+                        driverWage: exp.driverWage || 0,
+                        netProfit: Math.max(0, rev - totExp),
+                        status: b.paymentMode || b.status || 'Direct',
+                      };
+                    });
+                    exportProviderFleetLedgerCSV({ bookings: rows, providerName: providerDisplayName });
+                  }}
+                  className="px-3 py-1.5 rounded-2xl text-xs font-black bg-indigo-600 hover:bg-indigo-500 text-white flex items-center gap-1.5 shadow-xs cursor-pointer transition-all"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  <span>{t('provider_hub.export_pnl_csv', 'Export P&L CSV')}</span>
+                </button>
+                <span className="px-3.5 py-1.5 rounded-2xl text-xs font-bold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 flex items-center gap-1.5">
+                  <ShieldCheck className="w-3.5 h-3.5" />
+                  <span>0% Commission (Direct)</span>
+                </span>
+              </div>
             </div>
 
             {/* 4 Studio Metric Stat Cards */}
@@ -4617,6 +4834,35 @@ export default function ProviderDashboardPage() {
                     </div>
                   </div>
                 )}
+
+                {/* Phase 2: Optional 4-Digit Completion OTP Verification (Zero-Commission Preserved) */}
+                <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 space-y-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[11px] font-black text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
+                      <ShieldCheck className="w-4 h-4 text-indigo-500" />
+                      <span>{t('provider_hub.field_end_otp_label', 'Field Completion OTP (Optional Proof)')}</span>
+                    </span>
+                    <input
+                      type="text"
+                      maxLength={4}
+                      inputMode="numeric"
+                      disabled={settlementOtpBypass}
+                      value={settlementEndOtpInput}
+                      onChange={(e) => setSettlementEndOtpInput(e.target.value.replace(/\D/g, '').slice(0, 4))}
+                      placeholder="4-digit OTP"
+                      className="w-28 px-2.5 py-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-center font-mono font-black text-xs"
+                    />
+                  </div>
+                  <label className="flex items-center gap-2 text-[10px] font-bold text-slate-500 dark:text-slate-400 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={settlementOtpBypass}
+                      onChange={(e) => setSettlementOtpBypass(e.target.checked)}
+                      className="rounded border-slate-300 text-indigo-600 w-3.5 h-3.5"
+                    />
+                    <span>{t('provider_hub.otp_offline_bypass_label', 'Farmer offline / zero-signal override')}</span>
+                  </label>
+                </div>
               </div>
 
               {/* Footer Actions */}
@@ -4829,8 +5075,10 @@ export default function ProviderDashboardPage() {
                               onClick={() => {
                                 if (isEditingUpi) {
                                   if (customUpiInput.trim()) {
-                                    setProviderUpiId(customUpiInput.trim());
-                                    try { localStorage.setItem('agrishield_provider_upi_id', customUpiInput.trim()); } catch (_) {}
+                                    const nextUpi = customUpiInput.trim();
+                                    setProviderUpiId(nextUpi);
+                                    try { localStorage.setItem('agrishield_provider_upi_id', nextUpi); } catch (_) {}
+                                    syncProviderOperationsToCloud({ providerUpiId: nextUpi });
                                   }
                                   setIsEditingUpi(false);
                                 } else {
@@ -5094,13 +5342,18 @@ export default function ProviderDashboardPage() {
                   <label className="text-[11px] font-black uppercase text-slate-700 dark:text-slate-300">
                     {t('provider_hub.assign_driver_label', 'Assigned Driver / Operator')}
                   </label>
-                  <input
-                    type="text"
-                    value={driverNameInput}
-                    onChange={(e) => setDriverNameInput(e.target.value)}
-                    placeholder={t('provider_hub.driver_name_placeholder', 'e.g. Rama Rao')}
-                    className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-xs font-bold"
-                  />
+                  <div className="relative">
+                    <input
+                      type="text"
+                      value={driverNameInput}
+                      onChange={(e) => setDriverNameInput(e.target.value)}
+                      placeholder={t('provider_hub.driver_name_placeholder', 'e.g. Rama Rao')}
+                      className="w-full px-3 py-2 pr-9 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-xs font-bold"
+                    />
+                    <div className="absolute right-1.5 top-1/2 -translate-y-1/2">
+                      <VoiceInputButton size="sm" onTranscript={(txt) => setDriverNameInput(txt)} />
+                    </div>
+                  </div>
                 </div>
                 <div className="space-y-1">
                   <label className="text-[11px] font-black uppercase text-slate-700 dark:text-slate-300">
@@ -5375,6 +5628,7 @@ export default function ProviderDashboardPage() {
                 setBreakdownRecordsMap(prev => {
                   const updated = { ...prev, [bId]: record };
                   try { localStorage.setItem('agrishield_provider_breakdowns', JSON.stringify(updated)); } catch (_) {}
+                  syncProviderOperationsToCloud({ breakdownRecordsMap: updated });
                   return updated;
                 });
                 toast.success(
@@ -6054,6 +6308,93 @@ export default function ProviderDashboardPage() {
                 )}
               </button>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* ── PHASE 2: VERIFY FIELD START OTP MODAL ── */}
+      {otpModalBooking && (
+        <div className="fixed inset-0 z-[110] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="w-full max-w-sm rounded-3xl bg-white dark:bg-[#0b131f] border border-slate-200 dark:border-slate-800 p-6 shadow-2xl space-y-4">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2.5">
+                <div className="w-10 h-10 rounded-2xl bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-800 flex items-center justify-center text-indigo-600 dark:text-indigo-400">
+                  <ShieldCheck className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="text-base font-black text-slate-900 dark:text-white">
+                    {t('provider_hub.verify_start_otp_title', 'Verify Field Start OTP')}
+                  </h3>
+                  <p className="text-xs text-slate-400">
+                    #{otpModalBooking.id || otpModalBooking.bookingId} • {otpModalBooking.farmerName || 'Farmer'}
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setOtpModalBooking(null)}
+                className="p-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                const ok = await handleVerifyFieldOtp({
+                  booking: otpModalBooking,
+                  stage: 'start',
+                  otp: otpInput,
+                  forceOfflineBypass: otpBypassOffline,
+                });
+                if (ok) setOtpModalBooking(null);
+              }}
+              className="space-y-3 text-xs"
+            >
+              <div>
+                <label className="font-bold text-slate-700 dark:text-slate-300 block mb-1">
+                  {t('provider_hub.enter_farmer_start_otp', 'Enter 4-digit Start OTP from Farmer Voucher')}
+                </label>
+                <input
+                  type="text"
+                  maxLength={4}
+                  inputMode="numeric"
+                  disabled={otpBypassOffline}
+                  value={otpInput}
+                  onChange={(e) => setOtpInput(e.target.value.replace(/\D/g, '').slice(0, 4))}
+                  placeholder="4-digit OTP"
+                  className="w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-center font-mono text-base font-black tracking-widest"
+                />
+              </div>
+
+              <label className="flex items-center gap-2 text-[11px] font-bold text-slate-500 dark:text-slate-400 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={otpBypassOffline}
+                  onChange={(e) => setOtpBypassOffline(e.target.checked)}
+                  className="rounded border-slate-300 text-indigo-600 w-3.5 h-3.5"
+                />
+                <span>{t('provider_hub.otp_offline_bypass_label', 'Farmer offline / zero-signal override')}</span>
+              </label>
+
+              <div className="flex items-center justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setOtpModalBooking(null)}
+                  className="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-800 font-bold text-slate-600 dark:text-slate-300 cursor-pointer"
+                >
+                  {t('common.cancel', 'Cancel')}
+                </button>
+                <button
+                  type="submit"
+                  disabled={isVerifyingOtp || (!otpBypassOffline && otpInput.length !== 4)}
+                  className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-black disabled:opacity-50 cursor-pointer"
+                >
+                  {isVerifyingOtp ? t('common.verifying', 'Verifying...') : t('provider_hub.confirm_start_otp_btn', 'Verify Start')}
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}

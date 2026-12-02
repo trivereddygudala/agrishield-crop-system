@@ -319,6 +319,25 @@ export default function AdminPage() {
     }
   };
 
+  const handleToggleProviderKyc = async (u) => {
+    const uid = u?.id || u?._id;
+    if (!uid) return;
+    const isCurrentlyVerified = u?.kyc_status === 'verified' || u?.provider_profile?.kyc_status === 'verified';
+    const nextStatus = isCurrentlyVerified ? 'pending' : 'verified';
+    try {
+      await API.patch(`/api/admin/users/${uid}/kyc`, { kyc_status: nextStatus });
+      setUsersList(prev => prev.map(item => ((item.id || item._id) === uid ? {
+        ...item,
+        kyc_status: nextStatus,
+        provider_profile: { ...(item.provider_profile || {}), kyc_status: nextStatus }
+      } : item)));
+      setSuccessMsg(nextStatus === 'verified' ? t('admin.kyc_approved_msg', 'Provider KYC marked Verified Hub.') : t('admin.kyc_revoked_msg', 'Provider KYC set to Pending.'));
+      setTimeout(() => setSuccessMsg(''), 3000);
+    } catch (err) {
+      setError(t('admin.kyc_update_failed', 'Failed to update provider KYC status.'));
+    }
+  };
+
   // 3. Broadcast Geo-Targeting & AI Vernacular Translation
   const [broadcastDistricts, setBroadcastDistricts] = useState(['All Zones']);
   const [broadcastTargetCrop, setBroadcastTargetCrop] = useState('all');
@@ -2469,6 +2488,28 @@ export default function AdminPage() {
                             >
                               <LogOut className="w-3.5 h-3.5" />
                             </button>
+
+                            {/* Provider KYC Verification Toggle */}
+                            {(u.role === 'equipment_provider' || u.role === 'provider') && (
+                              <button
+                                type="button"
+                                onClick={() => handleToggleProviderKyc(u)}
+                                title={
+                                  (u.kyc_status === 'verified' || u.provider_profile?.kyc_status === 'verified')
+                                    ? t('admin.kyc_verified_tooltip', 'KYC Verified Hub — Click to set Pending')
+                                    : t('admin.kyc_approve_tooltip', 'Approve Provider Hub KYC Verification')
+                                }
+                                className={`px-2 py-1 rounded-lg text-[10px] font-black border transition-all cursor-pointer ${
+                                  (u.kyc_status === 'verified' || u.provider_profile?.kyc_status === 'verified')
+                                    ? 'bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 border-emerald-300 dark:border-emerald-700'
+                                    : 'bg-amber-50 dark:bg-amber-950 text-amber-700 dark:text-amber-300 border-amber-300 dark:border-amber-700 hover:bg-amber-100'
+                                }`}
+                              >
+                                {(u.kyc_status === 'verified' || u.provider_profile?.kyc_status === 'verified')
+                                  ? t('admin.kyc_badge_verified', '✓ KYC')
+                                  : t('admin.kyc_badge_verify', 'Verify KYC')}
+                              </button>
+                            )}
 
                             {/* Role Select Dropdown */}
                             <select

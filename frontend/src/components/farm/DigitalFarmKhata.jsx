@@ -13,6 +13,8 @@ import { useTranslation } from 'react-i18next';
 import { formatINR } from '../../utils/cropEconomics';
 import { useToast } from '../ui/toast';
 import { queueMutation, isOfflineOrNetworkFailure } from '../../utils/offlineOutbox';
+import VoiceInputButton from '../common/VoiceInputButton';
+import { exportFarmerKhataCSV } from '../../utils/exportReportingHub';
 
 const EXPENSE_CATEGORIES = [
   { id: 'seeds', labelEn: 'Seeds & Nursery', labelTe: 'విత్తనాలు & నర్సరీ మొలకలు', icon: '🌱', color: 'text-emerald-400' },
@@ -57,7 +59,7 @@ export default function DigitalFarmKhata({
 
   const storageKey = useMemo(() => farmId ? `agrishield_khata_${farmId}` : `agrishield_khata_${farmName.replace(/\s+/g, '_')}`, [farmId, farmName]);
 
-  // Load transactions from localStorage or initial defaults
+  // Load transactions from localStorage (clean zero-mock baseline for real farms)
   const [transactions, setTransactions] = useState(() => {
     try {
       const saved = localStorage.getItem(storageKey);
@@ -65,8 +67,14 @@ export default function DigitalFarmKhata({
     } catch (e) {
       console.warn("Khata localStorage read error:", e);
     }
-    return [...INITIAL_EXPENSES, ...INITIAL_INCOME];
+    return [];
   });
+
+  const handleLoadSampleKhata = () => {
+    const sample = [...INITIAL_EXPENSES, ...INITIAL_INCOME];
+    setTransactions(sample);
+    try { localStorage.setItem(storageKey, JSON.stringify(sample)); } catch (_) {}
+  };
 
   const [analytics, setAnalytics] = useState(null);
   const [isLoadingAnalytics, setIsLoadingAnalytics] = useState(false);
@@ -464,7 +472,51 @@ export default function DigitalFarmKhata({
         </div>
 
         {/* Action Buttons */}
-        <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
+        <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto justify-end">
+          {transactions.length === 0 && (
+            <button
+              type="button"
+              onClick={handleLoadSampleKhata}
+              className="px-3 py-2 rounded-xl bg-amber-50 dark:bg-amber-950/40 hover:bg-amber-100 border border-amber-200 dark:border-amber-800 text-amber-700 dark:text-amber-300 font-bold text-xs flex items-center gap-1.5 transition-all cursor-pointer"
+            >
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>{t('khata.load_sample_demo', 'Load Sample Demo')}</span>
+            </button>
+          )}
+
+          <button
+            type="button"
+            onClick={() => {
+              let runningBal = 0;
+              const kccEntries = [...transactions].reverse().map((tx) => {
+                const amt = Number(tx.amount) || 0;
+                const inflow = tx.type === 'income' ? amt : 0;
+                const outflow = tx.type === 'income' ? 0 : amt;
+                runningBal += inflow - outflow;
+                return {
+                  id: String(tx.id || tx._id || ''),
+                  date: tx.date || '',
+                  category: tx.category || tx.type || 'general',
+                  desc: `${tx.description || ''}${tx.crop_name ? ` (${tx.crop_name})` : ''}`,
+                  inflow,
+                  outflow,
+                  balance: runningBal,
+                  ref: tx.vendor || tx.booking_id || (tx.payment_status || 'Recorded'),
+                };
+              });
+              exportFarmerKhataCSV({
+                farmerName: farmName,
+                season: `${cropName} Season`,
+                entries: kccEntries,
+              });
+            }}
+            className="px-3 py-2 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 hover:bg-indigo-100 border border-indigo-200 dark:border-indigo-800 text-indigo-700 dark:text-indigo-300 font-bold text-xs flex items-center gap-1.5 transition-all cursor-pointer"
+            title={t('khata.export_kcc_title', 'Export KCC Bank-Ready Passbook Ledger CSV')}
+          >
+            <FileText className="w-4 h-4" />
+            <span>{t('khata.export_kcc_btn', 'KCC Bank Sheet')}</span>
+          </button>
+
           <button
             type="button"
             onClick={handleExportCSV}
@@ -999,14 +1051,23 @@ export default function DigitalFarmKhata({
                   <label className="text-xs font-bold text-slate-700 dark:text-white/70 block mb-1.5">
                     {t("auto_te.description_b5a7adde1a", "Description")}
                   </label>
-                  <input
-                    type="text"
-                    required
-                    placeholder={txType === 'income' ? 'e.g. 50 Crates sold at Addanki Mandi' : 'e.g. 2 Bags DAP Fertilizer + Transport'}
-                    value={description}
-                    onChange={(e) => setDescription(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-white/[0.06] border border-slate-200 dark:border-white/15 text-slate-900 dark:text-white text-xs placeholder:text-slate-400 dark:placeholder:text-white/30 focus:border-emerald-500 focus:outline-none"
-                  />
+                  <div className="relative">
+                    <input
+                      type="text"
+                      required
+                      placeholder={txType === 'income' ? 'e.g. 50 Crates sold at Addanki Mandi' : 'e.g. 2 Bags DAP Fertilizer + Transport'}
+                      value={description}
+                      onChange={(e) => setDescription(e.target.value)}
+                      className="w-full px-3.5 py-2.5 pr-11 rounded-xl bg-slate-50 dark:bg-white/[0.06] border border-slate-200 dark:border-white/15 text-slate-900 dark:text-white text-xs placeholder:text-slate-400 dark:placeholder:text-white/30 focus:border-emerald-500 focus:outline-none"
+                    />
+                    <div className="absolute right-2 top-1/2 -translate-y-1/2">
+                      <VoiceInputButton
+                        size="sm"
+                        onTranscript={(txt) => setDescription(prev => prev ? `${prev} ${txt}` : txt)}
+                        title={t('voice.speak_expense', 'Speak expense or harvest note')}
+                      />
+                    </div>
+                  </div>
                 </div>
 
                 {/* Amount */}

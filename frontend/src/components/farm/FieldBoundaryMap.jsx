@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState, useCallback, useMemo } from 'react';
 import { createPortal } from 'react-dom';
+import { useTranslation } from 'react-i18next';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { 
@@ -186,6 +187,7 @@ export default function FieldBoundaryMap({
   initialUserLocation = null,
   initialGpsAccuracy = null
 }) {
+  const { t } = useTranslation();
   const mapContainerRef = useRef(null);
   const mapInstanceRef = useRef(null);
   const tileLayerRef = useRef(null);
@@ -2054,7 +2056,7 @@ export default function FieldBoundaryMap({
                   className="flex-1 py-2.5 px-3 rounded-xl text-xs font-black bg-sky-600 hover:bg-sky-500 text-white flex items-center justify-center gap-1.5 shadow-md active:scale-95 transition-all cursor-pointer"
                 >
                   <Footprints className="w-4 h-4" />
-                  <span>{isTelugu ? 'నడక డెమోని ప్రారంభించండి' : 'Simulate Walk Demo'}</span>
+                  <span>{t('field_map.simulate_walk_demo', 'Simulate Walk Demo')}</span>
                 </button>
 
                 <button
@@ -2062,7 +2064,7 @@ export default function FieldBoundaryMap({
                   onClick={() => setShowInsecureOriginModal(false)}
                   className="py-2.5 px-4 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-300 cursor-pointer text-center"
                 >
-                  {isTelugu ? 'సరే, అర్థమైంది' : 'Got it'}
+                  {t('common.got_it', 'Got it')}
                 </button>
               </div>
             </div>

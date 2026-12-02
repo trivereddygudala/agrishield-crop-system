@@ -41,10 +41,14 @@ import {
   AlertTriangle,
   CloudRain,
   Camera,
-  QrCode
+  QrCode,
+  Edit3,
+  Download
 } from 'lucide-react';
 import { Dialog, Button } from '../../components/ui/index';
 import GoogleMessageReader from '../../components/common/GoogleMessageReader';
+import VoiceInputButton from '../../components/common/VoiceInputButton';
+import { exportEquipmentRentalVoucherPDF } from '../../utils/exportReportingHub';
 import axios from 'axios';
 import { useFarm } from '../../context/FarmContext';
 import { useAuth } from '../../context/AuthContext';
@@ -694,6 +698,13 @@ export default function EquipmentBookingPage() {
   const [customCancelReason, setCustomCancelReason] = useState('');
   const [deleteModalBooking, setDeleteModalBooking] = useState(null);
   const [isProcessingAction, setIsProcessingAction] = useState(false);
+  const [editModalBooking, setEditModalBooking] = useState(null);
+  const [editBookingDate, setEditBookingDate] = useState('');
+  const [editTimeSlot, setEditTimeSlot] = useState('Early Morning (6 AM - 10 AM)');
+  const [editAcres, setEditAcres] = useState('2');
+  const [reviewModalBooking, setReviewModalBooking] = useState(null);
+  const [reviewRating, setReviewRating] = useState(5);
+  const [reviewComment, setReviewComment] = useState('');
   const [bookingToast, setBookingToast] = useState(null); // { message, type }
 
   const showToast = useCallback((message, type = 'success') => {
@@ -865,6 +876,123 @@ export default function EquipmentBookingPage() {
         }
       }
     });
+  };
+
+  // Modify Pending Booking Handler (Phase 2 — Edit Date/Slot/Acres without cancelling)
+  const handleSavePendingEdit = async (e) => {
+    e?.preventDefault();
+    if (!editModalBooking) return;
+    const bookingId = editModalBooking.id || editModalBooking.bookingId;
+    const parsedAcres = parseFloat(editAcres) || Number(editModalBooking.acres) || 1;
+    const oldAcres = Number(editModalBooking.acres || editModalBooking.acreage) || 1;
+    const unitRate = oldAcres > 0 ? Math.round((Number(editModalBooking.totalCost) || 800) / oldAcres) : 800;
+    const nextCost = Math.max(unitRate, Math.round(unitRate * parsedAcres));
+
+    const updates = {
+      bookingDate: editBookingDate,
+      date: editBookingDate,
+      timeSlot: editTimeSlot,
+      slot: editTimeSlot,
+      acres: parsedAcres,
+      acreage: parsedAcres,
+      totalCost: nextCost,
+      updatedAt: new Date().toISOString(),
+    };
+
+    const applyEditLocally = () => {
+      setMyBookings((prev) => {
+        const updated = prev.map((b) => ((b.id || b.bookingId) === bookingId ? { ...b, ...updates } : b));
+        try {
+          localStorage.setItem('agrishield_equipment_bookings', JSON.stringify(updated));
+        } catch (_) {}
+        return updated;
+      });
+      window.dispatchEvent(new CustomEvent('agrishield_bookings_updated'));
+      setEditModalBooking(null);
+    };
+
+    const endpoint = `/api/v1/equipment/bookings/${bookingId}`;
+    const headers = { 'Idempotency-Key': `idemp_edit_${bookingId}_${Date.now()}` };
+
+    if (isOfflineOrNetworkFailure()) {
+      applyEditLocally();
+      await queueMutation({ type: 'BOOKING_EDIT', endpoint, method: 'PATCH', payload: updates, headers }).catch(() => {});
+      showToast(t('outbox.queued_sync', 'Saved offline — will sync automatically when connected.'), 'info');
+      return;
+    }
+
+    setIsProcessingAction(true);
+    try {
+      await API.patch(endpoint, updates, { headers });
+      applyEditLocally();
+      showToast(t('equipment_hub.booking_updated_success', 'Booking details updated successfully.'), 'success');
+    } catch (err) {
+      if (isOfflineOrNetworkFailure(err)) {
+        applyEditLocally();
+        await queueMutation({ type: 'BOOKING_EDIT', endpoint, method: 'PATCH', payload: updates, headers }).catch(() => {});
+        showToast(t('outbox.queued_sync', 'Saved offline — will sync automatically when connected.'), 'info');
+      } else {
+        showToast(err?.response?.data?.detail || t('equipment_hub.booking_edit_failed', 'Could not update booking details.'), 'error');
+      }
+    } finally {
+      setIsProcessingAction(false);
+    }
+  };
+
+  // Verified Post-Completion Farmer Review Handler (Phase 2)
+  const handleSubmitReview = async (e) => {
+    e?.preventDefault();
+    if (!reviewModalBooking) return;
+    const bookingId = reviewModalBooking.id || reviewModalBooking.bookingId;
+    const reviewPayload = {
+      rating: Number(reviewRating) || 5,
+      comment: reviewComment.trim(),
+    };
+    const reviewRecord = {
+      ...reviewPayload,
+      farmerName: reviewModalBooking.farmerName || user?.name || 'Farmer',
+      reviewedAt: new Date().toISOString(),
+    };
+
+    const applyReviewLocally = () => {
+      setMyBookings((prev) => {
+        const updated = prev.map((b) => ((b.id || b.bookingId) === bookingId ? { ...b, farmerReview: reviewRecord } : b));
+        try {
+          localStorage.setItem('agrishield_equipment_bookings', JSON.stringify(updated));
+        } catch (_) {}
+        return updated;
+      });
+      window.dispatchEvent(new CustomEvent('agrishield_bookings_updated'));
+      setReviewModalBooking(null);
+      setReviewComment('');
+    };
+
+    const endpoint = `/api/v1/equipment/bookings/${bookingId}/review`;
+    const headers = { 'Idempotency-Key': `idemp_rev_${bookingId}` };
+
+    if (isOfflineOrNetworkFailure()) {
+      applyReviewLocally();
+      await queueMutation({ type: 'BOOKING_REVIEW', endpoint, method: 'POST', payload: reviewPayload, headers }).catch(() => {});
+      showToast(t('outbox.queued_sync', 'Saved offline — will sync automatically when connected.'), 'info');
+      return;
+    }
+
+    setIsProcessingAction(true);
+    try {
+      await API.post(endpoint, reviewPayload, { headers });
+      applyReviewLocally();
+      showToast(t('equipment_hub.review_submitted_success', 'Thank you! Your verified review has been saved.'), 'success');
+    } catch (err) {
+      if (isOfflineOrNetworkFailure(err)) {
+        applyReviewLocally();
+        await queueMutation({ type: 'BOOKING_REVIEW', endpoint, method: 'POST', payload: reviewPayload, headers }).catch(() => {});
+        showToast(t('outbox.queued_sync', 'Saved offline — will sync automatically when connected.'), 'info');
+      } else {
+        showToast(err?.response?.data?.detail || t('equipment_hub.review_submit_failed', 'Could not submit review.'), 'error');
+      }
+    } finally {
+      setIsProcessingAction(false);
+    }
   };
 
   // Delete Voucher Handler (with 5-Second Undoable Optimistic Window)
@@ -1144,8 +1272,15 @@ export default function EquipmentBookingPage() {
                 placeholder={t('equipment_hub.search_placeholder', 'Search tractors, drones, solar pumps...')}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-10 pr-3 py-2 text-xs sm:text-sm rounded-xl bg-slate-50 dark:bg-slate-800/80 border-0 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                className="w-full pl-10 pr-11 py-2 text-xs sm:text-sm rounded-xl bg-slate-50 dark:bg-slate-800/80 border-0 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500"
               />
+              <div className="absolute right-2 top-1/2 -translate-y-1/2">
+                <VoiceInputButton
+                  size="sm"
+                  onTranscript={(txt) => setSearchQuery(txt)}
+                  title={t('voice.search_equipment', 'Speak machinery or village name')}
+                />
+              </div>
             </div>
 
             <div className="flex items-center gap-2">
@@ -1779,6 +1914,28 @@ export default function EquipmentBookingPage() {
                           </div>
                         )}
 
+                        {/* Phase 2: Field Work 4-Digit Start & Complete OTP Badges */}
+                        {(isPending || isConfirmed) && (b.startOtp || b.endOtp) && (
+                          <div className="mt-2.5 p-2 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200/70 dark:border-indigo-900/60 flex items-center justify-between gap-2 text-[11px]">
+                            <div className="flex items-center gap-1.5 font-bold text-indigo-800 dark:text-indigo-200">
+                              <ShieldCheck className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400 shrink-0" />
+                              <span>{t('equipment_hub.field_work_otps', 'Field OTPs')}:</span>
+                            </div>
+                            <div className="flex items-center gap-2 font-mono font-black">
+                              {b.startOtp && (
+                                <span className={`px-2 py-0.5 rounded-lg border ${b.startOtpVerified ? 'bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 border-emerald-300' : 'bg-white dark:bg-slate-900 text-indigo-700 dark:text-indigo-300 border-indigo-200 dark:border-indigo-800'}`}>
+                                  {t('equipment_hub.otp_start', 'Start')}: {b.startOtp}{b.startOtpVerified ? ' ✓' : ''}
+                                </span>
+                              )}
+                              {b.endOtp && (
+                                <span className={`px-2 py-0.5 rounded-lg border ${b.endOtpVerified ? 'bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 border-emerald-300' : 'bg-white dark:bg-slate-900 text-indigo-700 dark:text-indigo-300 border-indigo-200 dark:border-indigo-800'}`}>
+                                  {t('equipment_hub.otp_end', 'End')}: {b.endOtp}{b.endOtpVerified ? ' ✓' : ''}
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                        )}
+
                         {/* Upgrade 8: Field Work Proof Photos Preview */}
                         {isCompleted && (
                           <div className="mt-2.5 pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs">
@@ -1833,6 +1990,47 @@ export default function EquipmentBookingPage() {
                         <div className="flex items-center justify-between gap-1.5 pt-1">
                           {(isPending || isConfirmed) && (
                             <div className="flex items-center gap-1.5 w-full">
+                              {isPending && (
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setEditModalBooking(b);
+                                    setEditBookingDate(b.bookingDate || b.date || new Date().toISOString().split('T')[0]);
+                                    setEditTimeSlot(b.timeSlot || b.slot || 'Early Morning (6 AM - 10 AM)');
+                                    setEditAcres(String(b.acres || b.acreage || 2));
+                                  }}
+                                  className="flex items-center justify-center gap-1 py-1.5 px-2.5 rounded-xl bg-sky-50 dark:bg-sky-950/40 hover:bg-sky-100 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-800 text-xs font-bold transition-all cursor-pointer"
+                                  title={t('equipment_hub.modify_booking', 'Edit Date / Acres')}
+                                >
+                                  <Edit3 className="w-3 h-3" />
+                                  <span>{t('common.edit', 'Edit')}</span>
+                                </button>
+                              )}
+                              {isConfirmed && (
+                                <button
+                                  type="button"
+                                  onClick={() => exportEquipmentRentalVoucherPDF({
+                                    bookingId: bKey,
+                                    machineTitle: b.title || b.equipmentTitle,
+                                    machineType: b.category || 'Machinery',
+                                    farmerName: b.farmerName || user?.name || 'Farmer',
+                                    farmerPhone: b.farmerPhone || b.phone || '',
+                                    providerName: b.providerName || 'Provider',
+                                    providerPhone: b.providerPhone || '',
+                                    location: b.village || 'Field Sector',
+                                    startDate: b.bookingDate || b.date,
+                                    hoursWorked: Number(b.acres || 2),
+                                    hourlyRate: Number(b.acres || 2) > 0 ? Math.round((Number(b.totalCost) || 800) / Number(b.acres || 2)) : 800,
+                                    advancePaid: 0,
+                                    driverAssigned: b.assignedDriverName || 'Operator Included',
+                                    paymentStatus: b.paymentMode || 'Confirmed',
+                                  })}
+                                  className="p-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 text-xs font-bold transition-all cursor-pointer"
+                                  title={t('equipment_hub.download_voucher_pdf', 'Download PDF Voucher')}
+                                >
+                                  <Download className="w-3.5 h-3.5" />
+                                </button>
+                              )}
                               <button
                                 type="button"
                                 onClick={() => {
@@ -1857,7 +2055,7 @@ export default function EquipmentBookingPage() {
                           )}
 
                           {(isCompleted || isCancelled || isDeclined) && (
-                            <div className="flex items-center gap-1.5 w-full">
+                            <div className="flex items-center gap-1.5 w-full flex-wrap">
                               <button
                                 type="button"
                                 onClick={() => handleReBook(b)}
@@ -1868,20 +2066,66 @@ export default function EquipmentBookingPage() {
                               </button>
 
                               {isCompleted && (
-                                b.syncedToKhata ? (
-                                  <span className="p-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800 text-[11px] font-bold flex items-center gap-0.5" title={t('equipment_hub.synced_to_khata_badge', 'Synced to Farm Khata')}>
-                                    <Check className="w-3.5 h-3.5" />
-                                  </span>
-                                ) : (
+                                <>
                                   <button
                                     type="button"
-                                    onClick={() => handleSyncToKhata(b)}
-                                    className="p-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold transition-all cursor-pointer"
-                                    title={t('equipment_hub.sync_to_khata_btn', 'Sync to Farm Khata')}
+                                    onClick={() => exportEquipmentRentalVoucherPDF({
+                                      bookingId: bKey,
+                                      machineTitle: b.title || b.equipmentTitle,
+                                      machineType: b.category || 'Machinery',
+                                      farmerName: b.farmerName || user?.name || 'Farmer',
+                                      farmerPhone: b.farmerPhone || b.phone || '',
+                                      providerName: b.providerName || 'Provider',
+                                      providerPhone: b.providerPhone || '',
+                                      location: b.village || 'Field Sector',
+                                      startDate: b.bookingDate || b.date,
+                                      hoursWorked: Number(b.acres || 2),
+                                      hourlyRate: Number(b.acres || 2) > 0 ? Math.round((Number(b.totalCost) || 800) / Number(b.acres || 2)) : 800,
+                                      advancePaid: Number(b.totalCost) || 0,
+                                      driverAssigned: b.assignedDriverName || 'Operator Included',
+                                      paymentStatus: b.paymentMode || 'Completed',
+                                    })}
+                                    className="p-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 text-xs font-bold transition-all cursor-pointer"
+                                    title={t('equipment_hub.download_voucher_pdf', 'Download PDF Voucher')}
                                   >
-                                    <FileText className="w-3.5 h-3.5" />
+                                    <Download className="w-3.5 h-3.5" />
                                   </button>
-                                )
+
+                                  {b.farmerReview ? (
+                                    <span className="px-2 py-1 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800 text-[11px] font-black flex items-center gap-0.5">
+                                      <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
+                                      <span>{b.farmerReview.rating}/5</span>
+                                    </span>
+                                  ) : (
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        setReviewModalBooking(b);
+                                        setReviewRating(5);
+                                        setReviewComment('');
+                                      }}
+                                      className="px-2.5 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800 text-[11px] font-black flex items-center gap-1 transition-all cursor-pointer"
+                                    >
+                                      <Star className="w-3 h-3 text-amber-500" />
+                                      <span>{t('equipment_hub.rate_service', 'Rate')}</span>
+                                    </button>
+                                  )}
+
+                                  {b.syncedToKhata ? (
+                                    <span className="p-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800 text-[11px] font-bold flex items-center gap-0.5" title={t('equipment_hub.synced_to_khata_badge', 'Synced to Farm Khata')}>
+                                      <Check className="w-3.5 h-3.5" />
+                                    </span>
+                                  ) : (
+                                    <button
+                                      type="button"
+                                      onClick={() => handleSyncToKhata(b)}
+                                      className="p-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold transition-all cursor-pointer"
+                                      title={t('equipment_hub.sync_to_khata_btn', 'Sync to Farm Khata')}
+                                    >
+                                      <FileText className="w-3.5 h-3.5" />
+                                    </button>
+                                  )}
+                                </>
                               )}
 
                               <button
@@ -2318,6 +2562,115 @@ export default function EquipmentBookingPage() {
       </Dialog>
 
       {/* ═══════════════════════════════════════════════════════════════════
+          PHASE 2 MODAL: MODIFY PENDING BOOKING (DATE / SLOT / ACRES)
+      ═══════════════════════════════════════════════════════════════════ */}
+      <Dialog
+        isOpen={Boolean(editModalBooking)}
+        onClose={() => !isProcessingAction && setEditModalBooking(null)}
+        title={t('equipment_hub.modify_booking_title', 'Modify Pending Booking')}
+        maxWidth="max-w-md"
+      >
+        <form onSubmit={handleSavePendingEdit} className="space-y-4 pt-1 text-xs">
+          <div>
+            <label className="font-bold text-slate-700 dark:text-slate-300 block mb-1">
+              {t('equipment_hub.service_date', 'Service Date')}
+            </label>
+            <input
+              type="date"
+              value={editBookingDate}
+              onChange={(e) => setEditBookingDate(e.target.value)}
+              required
+              className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white font-semibold"
+            />
+          </div>
+          <div>
+            <label className="font-bold text-slate-700 dark:text-slate-300 block mb-1">
+              {t('equipment_hub.preferred_slot', 'Preferred Time Slot')}
+            </label>
+            <select
+              value={editTimeSlot}
+              onChange={(e) => setEditTimeSlot(e.target.value)}
+              className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white font-semibold"
+            >
+              <option value="Early Morning (6 AM - 10 AM)">Early Morning (6 AM - 10 AM)</option>
+              <option value="Afternoon Shift (2 PM - 6 PM)">Afternoon Shift (2 PM - 6 PM)</option>
+              <option value="Full Day (8 AM - 5 PM)">Full Day (8 AM - 5 PM)</option>
+            </select>
+          </div>
+          <div>
+            <label className="font-bold text-slate-700 dark:text-slate-300 block mb-1">
+              {t('equipment_hub.acres_or_hours', 'Acres / Hours')}
+            </label>
+            <input
+              type="number"
+              min="0.5"
+              step="0.5"
+              value={editAcres}
+              onChange={(e) => setEditAcres(e.target.value)}
+              required
+              className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white font-semibold"
+            />
+          </div>
+          <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+            <Button variant="secondary" size="sm" type="button" onClick={() => setEditModalBooking(null)}>
+              {t('common.cancel', 'Cancel')}
+            </Button>
+            <Button variant="primary" size="sm" type="submit" isLoading={isProcessingAction}>
+              {t('common.save_changes', 'Save Changes')}
+            </Button>
+          </div>
+        </form>
+      </Dialog>
+
+      {/* ═══════════════════════════════════════════════════════════════════
+          PHASE 2 MODAL: VERIFIED SERVICE RATING & REVIEW
+      ═══════════════════════════════════════════════════════════════════ */}
+      <Dialog
+        isOpen={Boolean(reviewModalBooking)}
+        onClose={() => !isProcessingAction && setReviewModalBooking(null)}
+        title={t('equipment_hub.rate_service_title', 'Rate Machinery Service')}
+        maxWidth="max-w-md"
+      >
+        <form onSubmit={handleSubmitReview} className="space-y-4 pt-1 text-xs">
+          <div className="flex items-center justify-center gap-2 py-2">
+            {[1, 2, 3, 4, 5].map((starVal) => (
+              <button
+                key={starVal}
+                type="button"
+                onClick={() => setReviewRating(starVal)}
+                className="p-1.5 rounded-xl hover:scale-110 transition-transform cursor-pointer"
+              >
+                <Star className={`w-7 h-7 ${starVal <= reviewRating ? 'fill-amber-400 text-amber-400' : 'text-slate-300 dark:text-slate-600'}`} />
+              </button>
+            ))}
+          </div>
+          <div className="relative">
+            <label className="font-bold text-slate-700 dark:text-slate-300 block mb-1">
+              {t('equipment_hub.review_feedback_label', 'Work Quality Feedback (Optional)')}
+            </label>
+            <textarea
+              rows={3}
+              value={reviewComment}
+              onChange={(e) => setReviewComment(e.target.value)}
+              placeholder={t('equipment_hub.review_placeholder', 'Punctuality, ploughing depth, operator behaviour...')}
+              className="w-full px-3 py-2 pr-10 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white"
+            />
+            <div className="absolute right-2 bottom-2">
+              <VoiceInputButton size="sm" onTranscript={(txt) => setReviewComment(prev => prev ? `${prev} ${txt}` : txt)} />
+            </div>
+          </div>
+          <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+            <Button variant="secondary" size="sm" type="button" onClick={() => setReviewModalBooking(null)}>
+              {t('common.cancel', 'Cancel')}
+            </Button>
+            <Button variant="primary" size="sm" type="submit" isLoading={isProcessingAction}>
+              {t('equipment_hub.submit_review', 'Submit Review')}
+            </Button>
+          </div>
+        </form>
+      </Dialog>
+
+      {/* ═══════════════════════════════════════════════════════════════════
           UPGRADE 6: FREE WEATHER RESCHEDULE MODAL (Rain Delay Shield)
       ═══════════════════════════════════════════════════════════════════ */}
       {rescheduleModalBooking && (
@@ -2689,6 +3042,10 @@ function BookEquipmentModal({ equipment, activeFarm, user, serviceLocation, isPr
         : t('equipment_hub.flexible_val', 'Flexible (Cash / UPI)'),
       specialInstructions,
       status: 'pending',
+      startOtp: String(Math.floor(1000 + Math.random() * 9000)),
+      endOtp: String(Math.floor(1000 + Math.random() * 9000)),
+      startOtpVerified: false,
+      endOtpVerified: false,
       createdAt: new Date().toISOString(),
       syncedToKhata: false
     };

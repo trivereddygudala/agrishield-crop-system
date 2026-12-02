@@ -52,7 +52,15 @@ export const complete8LangParityResources = {
       "storage_badge": "Cloud Live",
       "storage_tab": "Cloud Storage & Retention",
       "urgent_label": "Urgent",
-      "users_badge_unit": "Users"
+      "users_badge_unit": "Users",
+      "activity_fetch_error": "Live session telemetry is temporarily unavailable. Click Live Sync to retry.",
+      "kyc_approved_msg": "Provider KYC marked Verified Hub.",
+      "kyc_revoked_msg": "Provider KYC set to Pending.",
+      "kyc_update_failed": "Failed to update provider KYC status.",
+      "kyc_verified_tooltip": "KYC Verified Hub — Click to set Pending",
+      "kyc_approve_tooltip": "Approve Provider Hub KYC Verification",
+      "kyc_badge_verified": "✓ KYC",
+      "kyc_badge_verify": "Verify KYC"
     },
     "advisor": {
       "canopy_rh": "Canopy RH",
@@ -1487,14 +1495,41 @@ export const complete8LangParityResources = {
       "refresh": "Refresh",
       "undo_5s": "UNDO (5s)",
       "action_undone": "Action Undone",
-      "changes_restored": "Your changes were safely restored."
+      "changes_restored": "Your changes were safely restored.",
+      "retry": "Retry",
+      "got_it": "Got it",
+      "active": "Active",
+      "off": "Off",
+      "edit": "Edit",
+      "save_changes": "Save Changes",
+      "verifying": "Verifying...",
+      "enabled": "Enabled",
+      "disabled": "Disabled"
     },
     "equipment_hub": {
       "booking_confirmed_success": "Booking confirmed successfully! Machinery operator notified.",
       "undo_booking_cancelled_title": "Booking Cancelled",
       "undo_booking_cancelled_desc": "Booking #{{id}} was cancelled. Tap Undo within 5 seconds to keep it.",
       "undo_voucher_deleted_title": "Voucher Deleted",
-      "undo_voucher_deleted_desc": "Booking voucher #{{id}} deleted. Tap Undo within 5 seconds to restore it."
+      "undo_voucher_deleted_desc": "Booking voucher #{{id}} deleted. Tap Undo within 5 seconds to restore it.",
+      "booking_updated_success": "Booking details updated successfully.",
+      "booking_edit_failed": "Could not update booking details.",
+      "review_submitted_success": "Thank you! Your verified review has been saved.",
+      "review_submit_failed": "Could not submit review.",
+      "field_work_otps": "Field OTPs",
+      "otp_start": "Start",
+      "otp_end": "End",
+      "modify_booking": "Edit Date / Acres",
+      "download_voucher_pdf": "Download PDF Voucher",
+      "rate_service": "Rate",
+      "modify_booking_title": "Modify Pending Booking",
+      "service_date": "Service Date",
+      "preferred_slot": "Preferred Time Slot",
+      "acres_or_hours": "Acres / Hours",
+      "rate_service_title": "Rate Machinery Service",
+      "review_feedback_label": "Work Quality Feedback (Optional)",
+      "review_placeholder": "Punctuality, ploughing depth, operator behaviour...",
+      "submit_review": "Submit Review"
     },
     "export": {
       "download_btn": "Download Official File",
@@ -1599,7 +1634,8 @@ export const complete8LangParityResources = {
       "provider_overview": "Equipment Provider Hub Overview",
       "sd_card": "MicroSD Storage",
       "select_language": "Select Language (8)",
-      "support": "Help & Agronomist Support"
+      "support": "Help & Agronomist Support",
+      "qa_workbench": "QA Diagnostics & Outbox"
     },
     "notifications_page": {
       "settings_saved": "Notification preferences updated!"
@@ -1664,7 +1700,22 @@ export const complete8LangParityResources = {
       "undo_machine_deleted_title": "Machinery Deleted",
       "undo_machine_deleted_desc": "{{title}} removed from fleet. Tap Undo within 5 seconds to restore it.",
       "undo_booking_cancelled_title": "Booking Cancelled",
-      "undo_booking_cancelled_desc": "Booking #{{id}} cancelled. Tap Undo within 5 seconds to keep it active."
+      "undo_booking_cancelled_desc": "Booking #{{id}} cancelled. Tap Undo within 5 seconds to keep it active.",
+      "invalid_otp_title": "Invalid Field OTP",
+      "invalid_otp_desc": "Please enter the exact 4-digit OTP shown on the farmer voucher.",
+      "start_otp_verified": "Job Start Verified",
+      "end_otp_verified": "Completion OTP Verified",
+      "otp_verified_desc": "Booking #{{id}} field presence verified.",
+      "kyc_verified_hub": "✓ KYC Verified Hub",
+      "kyc_pending_review": "KYC Pending Review",
+      "field_start_verified_badge": "Field Start OTP Verified ✓",
+      "verify_start_otp_btn": "Verify Start OTP",
+      "export_pnl_csv": "Export P&L CSV",
+      "field_end_otp_label": "Field Completion OTP (Optional Proof)",
+      "otp_offline_bypass_label": "Farmer offline / zero-signal override",
+      "verify_start_otp_title": "Verify Field Start OTP",
+      "enter_farmer_start_otp": "Enter 4-digit Start OTP from Farmer Voucher",
+      "confirm_start_otp_btn": "Verify Start"
     },
     "result_page": {
       "forbidden": "Access forbidden: You cannot access another farmer's diagnosis record.",
@@ -1836,7 +1887,9 @@ export const complete8LangParityResources = {
     },
     "voice": {
       "start_recording": "start recording",
-      "stop_recording": "Stop listening"
+      "stop_recording": "Stop listening",
+      "speak_expense": "Speak expense or harvest note",
+      "search_equipment": "Speak machinery or village name"
     },
     "outbox": {
       "synced_title": "Cloud Synced",
@@ -1846,6 +1899,33 @@ export const complete8LangParityResources = {
       "queued_sync": "Saved offline — will sync automatically when connected.",
       "queued_booking": "Booking saved offline — will sync automatically when connected.",
       "queued_khata": "Saved offline — Khata expense will sync automatically when connected."
+    },
+    "khata": {
+      "load_sample_demo": "Load Sample Demo",
+      "export_kcc_title": "Export KCC Bank-Ready Passbook Ledger CSV",
+      "export_kcc_btn": "KCC Bank Sheet"
+    },
+    "field_map": {
+      "simulate_walk_demo": "Simulate Walk Demo"
+    },
+    "iot": {
+      "threshold_rules_title": "Automated Crop-Stage Threshold Alert Rules",
+      "threshold_rules_desc": "Trigger automatic warnings when live ESP32 field telemetry crosses your agronomic limits.",
+      "limit_label": "Trigger Limit"
+    },
+    "qa": {
+      "sim_alarms_updated": "Hardware Simulator Updated",
+      "sim_alarms_on": "Synthetic ESP32 battery alarms enabled for QA testing.",
+      "sim_alarms_off": "Synthetic ESP32 battery alarms disabled.",
+      "workbench_title": "QA Diagnostics & Offline Outbox Workbench",
+      "workbench_subtitle": "Inspect IndexedDB background sync mutations, simulate hardware alerts, and benchmark gateway liveness.",
+      "run_probe_btn": "Run Gateway Probe",
+      "outbox_inspector": "IndexedDB Offline Outbox",
+      "flush_now_btn": "Flush Queue Now",
+      "outbox_empty": "All local mutations are synchronized (0 pending).",
+      "hardware_probe_title": "Hardware Simulator & Cluster Telemetry",
+      "sim_esp32_alerts": "Simulate ESP32 Battery Alerts",
+      "sim_esp32_desc": "Injects mock battery alerts only for QA Tester sessions."
     }
   },
   "te": {
@@ -1895,7 +1975,15 @@ export const complete8LangParityResources = {
       "storage_badge": "క్లౌడ్ లైవ్",
       "storage_tab": "క్లౌడ్ నిల్వ & నిలుపుదల",
       "urgent_label": "అత్యవసరం",
-      "users_badge_unit": "వినియోగదారులు"
+      "users_badge_unit": "వినియోగదారులు",
+      "activity_fetch_error": "లైవ్ సెషన్ టెలిమెట్రీ తాత్కాలికంగా అందుబాటులో లేదు. మళ్లీ ప్రయత్నించడానికి లైవ్ సింక్ నొక్కండి.",
+      "kyc_approved_msg": "ప్రొవైడర్ KYC ధృవీకరించిన హబ్‌గా గుర్తించబడింది.",
+      "kyc_revoked_msg": "ప్రొవైడర్ KYC పెండింగ్‌లో ఉంచబడింది.",
+      "kyc_update_failed": "ప్రొవైడర్ KYC స్థితిని అప్‌డేట్ చేయడంలో విఫలమైంది.",
+      "kyc_verified_tooltip": "KYC ధృవీకరించబడింది — పెండింగ్‌లో ఉంచడానికి క్లిక్ చేయండి",
+      "kyc_approve_tooltip": "ప్రొవైడర్ హబ్ KYC ధృవీకరణను ఆమోదించండి",
+      "kyc_badge_verified": "✓ KYC",
+      "kyc_badge_verify": "KYC ధృవీకరించు"
     },
     "advisor": {
       "canopy_rh": "పందిరి RH",
@@ -3330,7 +3418,16 @@ export const complete8LangParityResources = {
       "refresh": "రిఫ్రెష్ చేయండి",
       "undo_5s": "రద్దు చేయండి (5సె)",
       "action_undone": "చర్య రద్దు చేయబడింది",
-      "changes_restored": "మీ మార్పులు సురక్షితంగా పునరుద్ధరించబడ్డాయి."
+      "changes_restored": "మీ మార్పులు సురక్షితంగా పునరుద్ధరించబడ్డాయి.",
+      "retry": "మళ్లీ ప్రయత్నించండి",
+      "got_it": "సరే, అర్థమైంది",
+      "active": "సక్రియం",
+      "off": "ఆఫ్",
+      "edit": "మార్చు",
+      "save_changes": "మార్పులను సేవ్ చేయండి",
+      "verifying": "ధృవీకరిస్తోంది...",
+      "enabled": "ప్రారంభించబడింది",
+      "disabled": "నిలిపివేయబడింది"
     },
     "equipment_hub": {
       "booking_confirmed_success": "బుకింగ్ విజయవంతంగా నిర్ధారించబడింది! మెషినరీ ఆపరేటర్‌కు తెలియజేశారు.",
@@ -3338,7 +3435,25 @@ export const complete8LangParityResources = {
       "undo_booking_cancelled_title": "బుకింగ్ రద్దు చేయబడింది",
       "undo_booking_cancelled_desc": "బుకింగ్ #{{id}} రద్దు చేయబడింది. దీన్ని ఉంచడానికి 5 సెకన్లలోపు రద్దు నొక్కండి.",
       "undo_voucher_deleted_title": "వోచర్ తొలగించబడింది",
-      "undo_voucher_deleted_desc": "బుకింగ్ వోచర్ #{{id}} తొలగించబడింది. పునరుద్ధరించడానికి 5 సెకన్లలోపు రద్దు నొక్కండి."
+      "undo_voucher_deleted_desc": "బుకింగ్ వోచర్ #{{id}} తొలగించబడింది. పునరుద్ధరించడానికి 5 సెకన్లలోపు రద్దు నొక్కండి.",
+      "booking_updated_success": "బుకింగ్ వివరాలు విజయవంతంగా అప్‌డేట్ చేయబడ్డాయి.",
+      "booking_edit_failed": "బుకింగ్ వివరాలను అప్‌డేట్ చేయడం సాధ్యపడలేదు.",
+      "review_submitted_success": "ధన్యవాదాలు! మీ ధృవీకరించిన సమీక్ష సేవ్ చేయబడింది.",
+      "review_submit_failed": "సమీక్షను సమర్పించడం సాధ్యపడలేదు.",
+      "field_work_otps": "ఫీల్డ్ OTPలు",
+      "otp_start": "ప్రారంభం",
+      "otp_end": "ముగింపు",
+      "modify_booking": "తేదీ / ఎకరాలు మార్చండి",
+      "download_voucher_pdf": "PDF వోచర్ డౌన్‌లోడ్ చేయండి",
+      "rate_service": "రేట్ చేయండి",
+      "modify_booking_title": "పెండింగ్ బుకింగ్‌ను మార్చండి",
+      "service_date": "సేవ తేదీ",
+      "preferred_slot": "సమయ స్లాట్",
+      "acres_or_hours": "ఎకరాలు / గంటలు",
+      "rate_service_title": "యంత్ర సేవకు రేటింగ్ ఇవ్వండి",
+      "review_feedback_label": "పని నాణ్యత అభిప్రాయం (ఐచ్ఛికం)",
+      "review_placeholder": "సమయపాలన, దుక్కి లోతు, ఆపరేటర్ ప్రవర్తన...",
+      "submit_review": "సమీక్షను సమర్పించండి"
     },
     "export": {
       "download_btn": "అధికారిక ఫైల్‌ను డౌన్‌లోడ్ చేయండి",
@@ -3443,7 +3558,8 @@ export const complete8LangParityResources = {
       "provider_orders": "రైతు అద్దె ఆర్డర్‌లు & డిస్పాచ్ క్యూ",
       "provider_overview": "ఎక్విప్‌మెంట్ ప్రొవైడర్ హబ్ అవలోకనం",
       "select_language": "భాషను ఎంచుకోండి (8)",
-      "support": "సహాయం & వ్యవసాయ శాస్త్రవేత్త మద్దతు"
+      "support": "సహాయం & వ్యవసాయ శాస్త్రవేత్త మద్దతు",
+      "qa_workbench": "QA డయాగ్నోస్టిక్స్ & అవుట్‌బాక్స్"
     },
     "notifications_page": {
       "settings_saved": "నోటిఫికేషన్ ప్రాధాన్యతలు నవీకరించబడ్డాయి!"
@@ -3509,7 +3625,22 @@ export const complete8LangParityResources = {
       "undo_machine_deleted_title": "యంత్రం తొలగించబడింది",
       "undo_machine_deleted_desc": "{{title}} ఫ్లీట్ నుండి తొలగించబడింది. పునరుద్ధరించడానికి 5 సెకన్లలోపు రద్దు నొక్కండి.",
       "undo_booking_cancelled_title": "బుకింగ్ రద్దు చేయబడింది",
-      "undo_booking_cancelled_desc": "బుకింగ్ #{{id}} రద్దు చేయబడింది. దీన్ని సక్రియంగా ఉంచడానికి 5 సెకన్లలోపు రద్దు నొక్కండి."
+      "undo_booking_cancelled_desc": "బుకింగ్ #{{id}} రద్దు చేయబడింది. దీన్ని సక్రియంగా ఉంచడానికి 5 సెకన్లలోపు రద్దు నొక్కండి.",
+      "invalid_otp_title": "చెల్లని ఫీల్డ్ OTP",
+      "invalid_otp_desc": "రైతు వోచర్‌లో చూపిన ఖచ్చితమైన 4-అంకెల OTPని నమోదు చేయండి.",
+      "start_otp_verified": "పని ప్రారంభం ధృవీకరించబడింది",
+      "end_otp_verified": "పూర్తి OTP ధృవీకరించబడింది",
+      "otp_verified_desc": "బుకింగ్ #{{id}} ఫీల్డ్ హాజరు ధృవీకరించబడింది.",
+      "kyc_verified_hub": "✓ KYC ధృవీకరించబడిన హబ్",
+      "kyc_pending_review": "KYC సమీక్ష పెండింగ్",
+      "field_start_verified_badge": "ఫీల్డ్ ప్రారంభ OTP ధృవీకరించబడింది ✓",
+      "verify_start_otp_btn": "ప్రారంభ OTP ధృవీకరించండి",
+      "export_pnl_csv": "లాభనష్టాల CSV ఎగుమతి",
+      "field_end_otp_label": "ఫీల్డ్ పూర్తి OTP (ఐచ్ఛిక రుజువు)",
+      "otp_offline_bypass_label": "రైతు ఆఫ్‌లైన్ / సిగ్నల్ లేని ఓవర్‌రైడ్",
+      "verify_start_otp_title": "ఫీల్డ్ ప్రారంభ OTP ధృవీకరణ",
+      "enter_farmer_start_otp": "రైతు వోచర్‌లోని 4-అంకెల ప్రారంభ OTP నమోదు చేయండి",
+      "confirm_start_otp_btn": "ప్రారంభాన్ని ధృవీకరించండి"
     },
     "result_page": {
       "forbidden": "యాక్సెస్ నిషేధించబడింది: మీరు మరొక రైతు నిర్ధారణ రికార్డును యాక్సెస్ చేయలేరు.",
@@ -3680,7 +3811,9 @@ export const complete8LangParityResources = {
     },
     "voice": {
       "start_recording": "రికార్డింగ్ ప్రారంభించండి",
-      "stop_recording": "వినడం ఆపు"
+      "stop_recording": "వినడం ఆపు",
+      "speak_expense": "ఖర్చు లేదా పంట గమనిక మాట్లాడండి",
+      "search_equipment": "యంత్రం లేదా గ్రామం పేరు మాట్లాడండి"
     },
     "outbox": {
       "synced_title": "క్లౌడ్ సింక్ అయింది",
@@ -3690,6 +3823,33 @@ export const complete8LangParityResources = {
       "queued_sync": "ఆఫ్‌లైన్‌లో సేవ్ చేయబడింది — ఇంటర్నెట్ వచ్చినప్పుడు ఆటోమేటిక్‌గా సింక్ అవుతుంది.",
       "queued_booking": "బుకింగ్ ఆఫ్‌లైన్‌లో సేవ్ చేయబడింది — ఇంటర్నెట్ వచ్చినప్పుడు ఆటోమేటిక్‌గా సింక్ అవుతుంది.",
       "queued_khata": "ఆఫ్‌లైన్‌లో సేవ్ చేయబడింది — ఖాతా ఖర్చు ఇంటర్నెట్ వచ్చినప్పుడు సింక్ అవుతుంది."
+    },
+    "khata": {
+      "load_sample_demo": "నమూనా డెమో లోడ్ చేయండి",
+      "export_kcc_title": "KCC బ్యాంక్ సిద్ధమైన పాస్‌బుక్ CSV ఎగుమతి చేయండి",
+      "export_kcc_btn": "KCC బ్యాంక్ షీట్"
+    },
+    "field_map": {
+      "simulate_walk_demo": "నడక డెమోని ప్రారంభించండి"
+    },
+    "iot": {
+      "threshold_rules_title": "స్వయంచాలక పంట పరిమితి అలర్ట్ నియమాలు",
+      "threshold_rules_desc": "లైవ్ ESP32 ఫీల్డ్ రీడింగ్‌లు మీ పరిమితులను దాటినప్పుడు ఆటోమేటిక్ అలర్ట్‌లు పంపండి.",
+      "limit_label": "ట్రిగ్గర్ పరిమితి"
+    },
+    "qa": {
+      "sim_alarms_updated": "హార్డ్‌వేర్ సిమ్యులేటర్ అప్‌డేట్ చేయబడింది",
+      "sim_alarms_on": "QA పరీక్ష కోసం సింథటిక్ ESP32 బ్యాటరీ అలారాలు ప్రారంభించబడ్డాయి.",
+      "sim_alarms_off": "సింథటిక్ ESP32 బ్యాటరీ అలారాలు నిలిపివేయబడ్డాయి.",
+      "workbench_title": "QA డయాగ్నోస్టిక్స్ & ఆఫ్‌లైన్ అవుట్‌బాక్స్ వర్క్‌బెంచ్",
+      "workbench_subtitle": "IndexedDB బ్యాక్‌గ్రౌండ్ సింక్ క్యూను పరిశీలించండి, హార్డ్‌వేర్ అలర్ట్‌లను పరీక్షించండి మరియు గేట్‌వే వేగాన్ని కొలవండి.",
+      "run_probe_btn": "గేట్‌వే ప్రోబ్ నడపండి",
+      "outbox_inspector": "IndexedDB ఆఫ్‌లైన్ అవుట్‌బాక్స్",
+      "flush_now_btn": "ఇప్పుడే క్యూ సింక్ చేయండి",
+      "outbox_empty": "అన్ని స్థానిక మార్పులు సింక్ అయ్యాయి (0 పెండింగ్).",
+      "hardware_probe_title": "హార్డ్‌వేర్ సిమ్యులేటర్ & క్లస్టర్ టెలిమెట్రీ",
+      "sim_esp32_alerts": "ESP32 బ్యాటరీ అలర్ట్‌లను అనుకరించండి",
+      "sim_esp32_desc": "QA టెస్టర్ సెషన్‌ల కోసం మాత్రమే నమూనా బ్యాటరీ అలర్ట్‌లను చూపుతుంది."
     }
   },
   "hi": {
@@ -3739,7 +3899,15 @@ export const complete8LangParityResources = {
       "storage_badge": "क्लाउड लाइव",
       "storage_tab": "क्लाउड स्टोरेज और रिटेंशन",
       "urgent_label": "अत्यावश्यक",
-      "users_badge_unit": "उपयोगकर्ता"
+      "users_badge_unit": "उपयोगकर्ता",
+      "activity_fetch_error": "लाइव सेशन टेलीमेट्री अस्थायी रूप से अनुपलब्ध है। पुनः प्रयास करने के लिए लाइव सिंक पर क्लिक करें।",
+      "kyc_approved_msg": "प्रदाता KYC सत्यापित हब के रूप में चिह्नित।",
+      "kyc_revoked_msg": "प्रदाता KYC लंबित पर सेट किया गया।",
+      "kyc_update_failed": "प्रदाता KYC स्थिति अपडेट करने में विफल।",
+      "kyc_verified_tooltip": "KYC सत्यापित हब — लंबित करने के लिए क्लिक करें",
+      "kyc_approve_tooltip": "प्रदाता हब KYC सत्यापन स्वीकृत करें",
+      "kyc_badge_verified": "✓ KYC",
+      "kyc_badge_verify": "KYC सत्यापित करें"
     },
     "advisor": {
       "canopy_rh": "चंदवा आरएच",
@@ -5221,7 +5389,16 @@ export const complete8LangParityResources = {
       "refresh": "ताज़ा करें",
       "undo_5s": "पूर्ववत करें (5से)",
       "action_undone": "कार्रवाई पूर्ववत की गई",
-      "changes_restored": "आपके बदलाव सुरक्षित रूप से पुनर्स्थापित कर दिए गए हैं।"
+      "changes_restored": "आपके बदलाव सुरक्षित रूप से पुनर्स्थापित कर दिए गए हैं।",
+      "retry": "पुनः प्रयास करें",
+      "got_it": "समझ गया",
+      "active": "सक्रिय",
+      "off": "बंद",
+      "edit": "संपादित करें",
+      "save_changes": "बदलाव सहेजें",
+      "verifying": "सत्यापित हो रहा है...",
+      "enabled": "सक्षम",
+      "disabled": "अक्षम"
     },
     "crop_advisory_page": {
       "badge": "एआई निर्देश",
@@ -5247,7 +5424,25 @@ export const complete8LangParityResources = {
       "undo_booking_cancelled_title": "बुकिंग रद्द की गई",
       "undo_booking_cancelled_desc": "बुकिंग #{{id}} रद्द कर दी गई। इसे रखने के लिए 5 सेकंड के भीतर पूर्ववत पर टैप करें।",
       "undo_voucher_deleted_title": "वाउचर हटाया गया",
-      "undo_voucher_deleted_desc": "बुकिंग वाउचर #{{id}} हटाया गया। पुनर्स्थापित करने के लिए 5 सेकंड में पूर्ववत पर टैप करें।"
+      "undo_voucher_deleted_desc": "बुकिंग वाउचर #{{id}} हटाया गया। पुनर्स्थापित करने के लिए 5 सेकंड में पूर्ववत पर टैप करें।",
+      "booking_updated_success": "बुकिंग विवरण सफलतापूर्वक अपडेट किया गया।",
+      "booking_edit_failed": "बुकिंग विवरण अपडेट नहीं किया जा सका।",
+      "review_submitted_success": "धन्यवाद! आपकी सत्यापित समीक्षा सहेजी गई है।",
+      "review_submit_failed": "समीक्षा सबमिट नहीं की जा सकी।",
+      "field_work_otps": "फील्ड OTP",
+      "otp_start": "शुरू",
+      "otp_end": "समाप्त",
+      "modify_booking": "तिथि / एकड़ बदलें",
+      "download_voucher_pdf": "PDF वाउचर डाउनलोड करें",
+      "rate_service": "रेट करें",
+      "modify_booking_title": "लंबित बुकिंग संपादित करें",
+      "service_date": "सेवा तिथि",
+      "preferred_slot": "पसंदीदा समय स्लॉट",
+      "acres_or_hours": "एकड़ / घंटे",
+      "rate_service_title": "मशीनरी सेवा को रेट करें",
+      "review_feedback_label": "कार्य गुणवत्ता प्रतिक्रिया (वैकल्पिक)",
+      "review_placeholder": "समय की पाबंदी, जुताई की गहराई, ऑपरेटर व्यवहार...",
+      "submit_review": "समीक्षा सबमिट करें"
     },
     "export": {
       "download_btn": "आधिकारिक फ़ाइल डाउनलोड करें",
@@ -5462,7 +5657,8 @@ export const complete8LangParityResources = {
       "sd_card": "माइक्रोएसडी स्टोरेज",
       "select_language": "भाषा चुनें (8)",
       "support": "सहायता एवं कृषि विज्ञानी सहायता",
-      "view_full_details": "पूर्ण विवरण देखें"
+      "view_full_details": "पूर्ण विवरण देखें",
+      "qa_workbench": "QA डायग्नोस्टिक्स और आउटबॉक्स"
     },
     "notifications_page": {
       "settings_saved": "अधिसूचना प्राथमिकताएँ अपडेट की गईं!"
@@ -5551,7 +5747,22 @@ export const complete8LangParityResources = {
       "undo_machine_deleted_title": "मशीनरी हटाई गई",
       "undo_machine_deleted_desc": "{{title}} बेड़े से हटाया गया। पुनर्स्थापित करने के लिए 5 सेकंड में पूर्ववत पर टैप करें।",
       "undo_booking_cancelled_title": "बुकिंग रद्द की गई",
-      "undo_booking_cancelled_desc": "बुकिंग #{{id}} रद्द की गई। इसे सक्रिय रखने के लिए 5 सेकंड में पूर्ववत पर टैप करें।"
+      "undo_booking_cancelled_desc": "बुकिंग #{{id}} रद्द की गई। इसे सक्रिय रखने के लिए 5 सेकंड में पूर्ववत पर टैप करें।",
+      "invalid_otp_title": "अमान्य फील्ड OTP",
+      "invalid_otp_desc": "कृपया किसान वाउचर पर दिखाया गया सही 4-अंकीय OTP दर्ज करें।",
+      "start_otp_verified": "कार्य प्रारंभ सत्यापित",
+      "end_otp_verified": "समापन OTP सत्यापित",
+      "otp_verified_desc": "बुकिंग #{{id}} फील्ड उपस्थिति सत्यापित हुई।",
+      "kyc_verified_hub": "✓ KYC सत्यापित हब",
+      "kyc_pending_review": "KYC समीक्षा लंबित",
+      "field_start_verified_badge": "फील्ड स्टार्ट OTP सत्यापित ✓",
+      "verify_start_otp_btn": "स्टार्ट OTP सत्यापित करें",
+      "export_pnl_csv": "P&L CSV निर्यात करें",
+      "field_end_otp_label": "फील्ड समापन OTP (वैकल्पिक प्रमाण)",
+      "otp_offline_bypass_label": "किसान ऑफ़लाइन / नो-सिग्नल ओवरराइड",
+      "verify_start_otp_title": "फील्ड स्टार्ट OTP सत्यापित करें",
+      "enter_farmer_start_otp": "किसान वाउचर से 4-अंकीय स्टार्ट OTP दर्ज करें",
+      "confirm_start_otp_btn": "शुरुआत सत्यापित करें"
     },
     "result_page": {
       "forbidden": "प्रवेश वर्जित: आप किसी अन्य किसान के निदान रिकॉर्ड तक नहीं पहुंच सकते।",
@@ -5834,7 +6045,9 @@ export const complete8LangParityResources = {
     },
     "voice": {
       "start_recording": "रिकॉर्डिंग प्रारंभ करें",
-      "stop_recording": "सुनना बंद करो"
+      "stop_recording": "सुनना बंद करो",
+      "speak_expense": "खर्च या फसल नोट बोलें",
+      "search_equipment": "मशीनरी या गाँव का नाम बोलें"
     },
     "outbox": {
       "synced_title": "क्लाउड सिंक पूर्ण",
@@ -5844,6 +6057,33 @@ export const complete8LangParityResources = {
       "queued_sync": "ऑफ़लाइन सहेजा गया — कनेक्शन आने पर अपने आप सिंक हो जाएगा।",
       "queued_booking": "बुकिंग ऑफ़लाइन सहेजी गई — कनेक्शन आने पर अपने आप सिंक होगी।",
       "queued_khata": "ऑफ़लाइन सहेजा गया — खाता खर्च कनेक्शन आने पर अपने आप सिंक होगा।"
+    },
+    "khata": {
+      "load_sample_demo": "नमूना डेमो लोड करें",
+      "export_kcc_title": "KCC बैंक-तैयार पासबुक लेजर CSV निर्यात करें",
+      "export_kcc_btn": "KCC बैंक शीट"
+    },
+    "field_map": {
+      "simulate_walk_demo": "वॉक डेमो चलाएं"
+    },
+    "iot": {
+      "threshold_rules_title": "स्वचालित फसल-चरण सीमा चेतावनी नियम",
+      "threshold_rules_desc": "जब लाइव ESP32 रीडिंग आपकी सीमाओं को पार करें तो स्वचालित चेतावनी भेजें।",
+      "limit_label": "ट्रिगर सीमा"
+    },
+    "qa": {
+      "sim_alarms_updated": "हार्डवेयर सिम्युलेटर अपडेट किया गया",
+      "sim_alarms_on": "QA परीक्षण के लिए सिंथेटिक ESP32 बैटरी अलार्म सक्षम किए गए।",
+      "sim_alarms_off": "सिंथेटिक ESP32 बैटरी अलार्म अक्षम किए गए।",
+      "workbench_title": "QA डायग्नोस्टिक्स और ऑफ़लाइन आउटबॉक्स वर्कबेंच",
+      "workbench_subtitle": "IndexedDB बैकग्राउंड सिंक म्यूटेशन जांचें, हार्डवेयर अलर्ट सिम्युलेट करें और गेटवे जांचें।",
+      "run_probe_btn": "गेटवे प्रोब चलाएं",
+      "outbox_inspector": "IndexedDB ऑफ़लाइन आउटबॉक्स",
+      "flush_now_btn": "कतार अभी सिंक करें",
+      "outbox_empty": "सभी स्थानीय परिवर्तन सिंक हो चुके हैं (0 लंबित)।",
+      "hardware_probe_title": "हार्डवेयर सिम्युलेटर और क्लस्टर टेलीमेट्री",
+      "sim_esp32_alerts": "ESP32 बैटरी अलर्ट सिम्युलेट करें",
+      "sim_esp32_desc": "केवल QA परीक्षक सत्रों के लिए मॉक बैटरी अलर्ट इंजेक्ट करता है।"
     }
   },
   "ta": {
@@ -5893,7 +6133,15 @@ export const complete8LangParityResources = {
       "storage_badge": "கிளவுட் லைவ்",
       "storage_tab": "கிளவுட் ஸ்டோரேஜ் & தக்கவைப்பு",
       "urgent_label": "அவசரம்",
-      "users_badge_unit": "பயனர்கள்"
+      "users_badge_unit": "பயனர்கள்",
+      "activity_fetch_error": "நேரலை அமர்வு டெலிமெட்ரி தற்காலிகமாக கிடைக்கவில்லை. மீண்டும் முயற்சிக்க லைவ் சிங்க் அழுத்தவும்.",
+      "kyc_approved_msg": "வழங்குநர் KYC சரிபார்க்கப்பட்ட மையமாக குறிக்கப்பட்டது.",
+      "kyc_revoked_msg": "வழங்குநர் KYC நிலுவையில் அமைக்கப்பட்டது.",
+      "kyc_update_failed": "வழங்குநர் KYC நிலையைப் புதுப்பிக்க முடியவில்லை.",
+      "kyc_verified_tooltip": "KYC சரிபார்க்கப்பட்டது — நிலுவையாக்க அழுத்தவும்",
+      "kyc_approve_tooltip": "வழங்குநர் KYC சரிபார்ப்பை அங்கீகரிக்கவும்",
+      "kyc_badge_verified": "✓ KYC",
+      "kyc_badge_verify": "KYC சரிபார்"
     },
     "advisor": {
       "canopy_rh": "விதானம் RH",
@@ -7375,7 +7623,16 @@ export const complete8LangParityResources = {
       "refresh": "புதுப்பிக்கவும்",
       "undo_5s": "செயல்தவிர் (5வி)",
       "action_undone": "செயல் தவிர்க்கப்பட்டது",
-      "changes_restored": "உங்கள் மாற்றங்கள் பாதுகாப்பாக மீட்டெடுக்கப்பட்டன."
+      "changes_restored": "உங்கள் மாற்றங்கள் பாதுகாப்பாக மீட்டெடுக்கப்பட்டன.",
+      "retry": "மீண்டும் முயற்சி",
+      "got_it": "புரிந்தது",
+      "active": "செயலில்",
+      "off": "அணை",
+      "edit": "திருத்து",
+      "save_changes": "மாற்றங்களை சேமி",
+      "verifying": "சரிபார்க்கிறது...",
+      "enabled": "இயக்கப்பட்டது",
+      "disabled": "முடக்கப்பட்டது"
     },
     "crop_advisory_page": {
       "badge": "AI உத்தரவு",
@@ -7418,7 +7675,25 @@ export const complete8LangParityResources = {
       "undo_booking_cancelled_title": "முன்பதிவு ரத்து செய்யப்பட்டது",
       "undo_booking_cancelled_desc": "முன்பதிவு #{{id}} ரத்து செய்யப்பட்டது. வைத்திருக்க 5 வினாடிகளில் செயல்தவிர் அழுத்தவும்.",
       "undo_voucher_deleted_title": "வவுச்சர் நீக்கப்பட்டது",
-      "undo_voucher_deleted_desc": "முன்பதிவு வவுச்சர் #{{id}} நீக்கப்பட்டது. மீட்டெடுக்க 5 வினாடிகளில் செயல்தவிர் அழுத்தவும்."
+      "undo_voucher_deleted_desc": "முன்பதிவு வவுச்சர் #{{id}} நீக்கப்பட்டது. மீட்டெடுக்க 5 வினாடிகளில் செயல்தவிர் அழுத்தவும்.",
+      "booking_updated_success": "முன்பதிவு விவரங்கள் வெற்றிகரமாக புதுப்பிக்கப்பட்டன.",
+      "booking_edit_failed": "முன்பதிவு விவரங்களைப் புதுப்பிக்க முடியவில்லை.",
+      "review_submitted_success": "நன்றி! உங்கள் சரிபார்க்கப்பட்ட மதிப்பாய்வு சேமிக்கப்பட்டது.",
+      "review_submit_failed": "மதிப்பாய்வை சமர்ப்பிக்க முடியவில்லை.",
+      "field_work_otps": "கள OTPகள்",
+      "otp_start": "தொடக்கம்",
+      "otp_end": "முடிவு",
+      "modify_booking": "தேதி / ஏக்கர் மாற்று",
+      "download_voucher_pdf": "PDF வவுச்சர் பதிவிறக்கு",
+      "rate_service": "மதிப்பிடு",
+      "modify_booking_title": "நிலுவை முன்பதிவை மாற்று",
+      "service_date": "சேவை தேதி",
+      "preferred_slot": "நேர ஸ்லாட்",
+      "acres_or_hours": "ஏக்கர் / மணி",
+      "rate_service_title": "இயந்திர சேவையை மதிப்பிடு",
+      "review_feedback_label": "வேலைத் தர கருத்து (விருப்பத்தேர்வு)",
+      "review_placeholder": "நேரந்தவறாமை, உழவு ஆழம், ஆபரேட்டர் நடத்தை...",
+      "submit_review": "மதிப்பாய்வை சமர்ப்பி"
     },
     "export": {
       "download_btn": "அதிகாரப்பூர்வ கோப்பைப் பதிவிறக்கவும்",
@@ -7825,7 +8100,8 @@ export const complete8LangParityResources = {
       "sd_card": "மைக்ரோ எஸ்டி சேமிப்பு",
       "select_language": "மொழியைத் தேர்ந்தெடு (8)",
       "support": "உதவி & வேளாண் விஞ்ஞானி ஆதரவு",
-      "view_full_details": "முழு விவரங்களையும் பார்க்கவும்"
+      "view_full_details": "முழு விவரங்களையும் பார்க்கவும்",
+      "qa_workbench": "QA கண்டறிதல் & அவுட்பாக்ஸ்"
     },
     "notifications_page": {
       "settings_saved": "அறிவிப்பு விருப்பத்தேர்வுகள் புதுப்பிக்கப்பட்டன!"
@@ -7924,7 +8200,22 @@ export const complete8LangParityResources = {
       "undo_machine_deleted_title": "இயந்திரம் நீக்கப்பட்டது",
       "undo_machine_deleted_desc": "{{title}} தொகுப்பிலிருந்து நீக்கப்பட்டது. மீட்டெடுக்க 5 வினாடிகளில் செயல்தவிர் அழுத்தவும்.",
       "undo_booking_cancelled_title": "முன்பதிவு ரத்து செய்யப்பட்டது",
-      "undo_booking_cancelled_desc": "முன்பதிவு #{{id}} ரத்து செய்யப்பட்டது. செயலில் வைத்திருக்க 5 வினாடிகளில் செயல்தவிர் அழுத்தவும்."
+      "undo_booking_cancelled_desc": "முன்பதிவு #{{id}} ரத்து செய்யப்பட்டது. செயலில் வைத்திருக்க 5 வினாடிகளில் செயல்தவிர் அழுத்தவும்.",
+      "invalid_otp_title": "தவறான கள OTP",
+      "invalid_otp_desc": "விவசாயி வவுச்சரில் உள்ள 4-இலக்க OTPயை உள்ளிடவும்.",
+      "start_otp_verified": "வேலை தொடக்கம் சரிபார்க்கப்பட்டது",
+      "end_otp_verified": "நிறைவு OTP சரிபார்க்கப்பட்டது",
+      "otp_verified_desc": "முன்பதிவு #{{id}} கள வருகை சரிபார்க்கப்பட்டது.",
+      "kyc_verified_hub": "✓ KYC சரிபார்க்கப்பட்ட மையம்",
+      "kyc_pending_review": "KYC நிலுவை மதிப்பாய்வு",
+      "field_start_verified_badge": "கள தொடக்க OTP சரிபார்க்கப்பட்டது ✓",
+      "verify_start_otp_btn": "தொடக்க OTP சரிபார்",
+      "export_pnl_csv": "லாப நஷ்ட CSV பதிவிறக்கு",
+      "field_end_otp_label": "கள நிறைவு OTP (விருப்ப சான்று)",
+      "otp_offline_bypass_label": "விவசாயி ஆஃப்லைன் / சிக்னல் இல்லா சலுகை",
+      "verify_start_otp_title": "கள தொடக்க OTP சரிபார்ப்பு",
+      "enter_farmer_start_otp": "விவசாயி வவுச்சரின் 4-இலக்க தொடக்க OTP உள்ளிடவும்",
+      "confirm_start_otp_btn": "தொடக்கத்தைச் சரிபார்"
     },
     "result_page": {
       "forbidden": "அணுகல் தடைசெய்யப்பட்டுள்ளது: மற்றொரு விவசாயியின் நோயறிதல் பதிவை உங்களால் அணுக முடியாது.",
@@ -8251,7 +8542,9 @@ export const complete8LangParityResources = {
     },
     "voice": {
       "start_recording": "பதிவு செய்ய தொடங்கும்",
-      "stop_recording": "கேட்பதை நிறுத்து"
+      "stop_recording": "கேட்பதை நிறுத்து",
+      "speak_expense": "செலவு அல்லது அறுவடை குறிப்பைப் பேசுங்கள்",
+      "search_equipment": "இயந்திரம் அல்லது கிராமத்தின் பெயரைப் பேசுங்கள்"
     },
     "outbox": {
       "synced_title": "கிளவுட் ஒத்திசைவு முடிந்தது",
@@ -8261,6 +8554,33 @@ export const complete8LangParityResources = {
       "queued_sync": "ஆஃப்லைனில் சேமிக்கப்பட்டது — இணையம் கிடைத்தவுடன் தானாக ஒத்திசைக்கப்படும்.",
       "queued_booking": "முன்பதிவு ஆஃப்லைனில் சேமிக்கப்பட்டது — இணையம் கிடைத்தவுடன் தானாக ஒத்திசைக்கப்படும்.",
       "queued_khata": "ஆஃப்லைனில் சேமிக்கப்பட்டது — கணக்கு செலவு இணையம் கிடைத்தவுடன் ஒத்திசைக்கப்படும்."
+    },
+    "khata": {
+      "load_sample_demo": "மாதிரி டெமோ ஏற்று",
+      "export_kcc_title": "KCC வங்கி பாஸ்புக் CSV பதிவிறக்குக",
+      "export_kcc_btn": "KCC வங்கி தாள்"
+    },
+    "field_map": {
+      "simulate_walk_demo": "நடை டெமோ இயக்கு"
+    },
+    "iot": {
+      "threshold_rules_title": "தானியங்கி பயிர் எல்லை எச்சரிக்கை விதிகள்",
+      "threshold_rules_desc": "நேரலை ESP32 அளவுகள் உங்கள் எல்லையைத் தாண்டும்போது தானியங்கி எச்சரிக்கை அனுப்பவும்.",
+      "limit_label": "எல்லை அளவு"
+    },
+    "qa": {
+      "sim_alarms_updated": "ஹார்டுவேர் சிமுலேட்டர் புதுப்பிக்கப்பட்டது",
+      "sim_alarms_on": "QA சோதனைக்காக செயற்கை ESP32 பேட்டரி அலாரங்கள் இயக்கப்பட்டன.",
+      "sim_alarms_off": "செயற்கை ESP32 பேட்டரி அலாரங்கள் முடக்கப்பட்டன.",
+      "workbench_title": "QA கண்டறிதல் & ஆஃப்லைன் அவுட்பாக்ஸ் பணிமனை",
+      "workbench_subtitle": "IndexedDB பின்னணி ஒத்திசைவைச் சோதிக்கவும், அலாரங்களை இயக்கவும்.",
+      "run_probe_btn": "கேட்வே சோதனை இயக்கு",
+      "outbox_inspector": "IndexedDB ஆஃப்லைன் அவுட்பாக்ஸ்",
+      "flush_now_btn": "வரிசை இப்போது ஒத்திசை",
+      "outbox_empty": "அனைத்து மாற்றங்களும் ஒத்திசைக்கப்பட்டன (0 நிலுவை).",
+      "hardware_probe_title": "ஹார்டுவேர் சிமுலேட்டர் & கிளஸ்டர் டெலிமெட்ரி",
+      "sim_esp32_alerts": "ESP32 பேட்டரி அலாரங்களைச் சோதி",
+      "sim_esp32_desc": "QA சோதனையாளர் அமர்வுகளுக்கு மட்டும் மாதிரி பேட்டரி அலாரங்களைக் காட்டும்."
     }
   },
   "kn": {
@@ -8310,7 +8630,15 @@ export const complete8LangParityResources = {
       "storage_badge": "ಮೇಘ ಲೈವ್",
       "storage_tab": "ಮೇಘ ಸಂಗ್ರಹಣೆ ಮತ್ತು ಧಾರಣ",
       "urgent_label": "ತುರ್ತು",
-      "users_badge_unit": "ಬಳಕೆದಾರರು"
+      "users_badge_unit": "ಬಳಕೆದಾರರು",
+      "activity_fetch_error": "ಲೈವ್ ಸೆಷನ್ ಟೆಲಿಮೆಟ್ರಿ ತಾತ್ಕಾಲಿಕವಾಗಿ ಲಭ್ಯವಿಲ್ಲ. ಮರುಪ್ರಯತ್ನಿಸಲು ಲೈವ್ ಸಿಂಕ್ ಒತ್ತಿರಿ.",
+      "kyc_approved_msg": "ಪೂರೈಕೆದಾರ KYC ಪರಿಶೀಲಿಸಿದ ಹಬ್ ಎಂದು ಗುರುತಿಸಲಾಗಿದೆ.",
+      "kyc_revoked_msg": "ಪೂರೈಕೆದಾರ KYC ಬಾಕಿ ಇರುವುದಾಗಿ ಹೊಂದಿಸಲಾಗಿದೆ.",
+      "kyc_update_failed": "ಪೂರೈಕೆದಾರ KYC ಸ್ಥಿತಿಯನ್ನು ನವೀಕರಿಸಲು ವಿಫಲವಾಗಿದೆ.",
+      "kyc_verified_tooltip": "KYC ಪರಿಶೀಲಿಸಿದ ಹಬ್ — ಬಾಕಿ ಮಾಡಲು ಕ್ಲಿಕ್ ಮಾಡಿ",
+      "kyc_approve_tooltip": "ಪೂರೈಕೆದಾರ ಹಬ್ KYC ಪರಿಶೀಲನೆ ಅನುಮೋದಿಸಿ",
+      "kyc_badge_verified": "✓ KYC",
+      "kyc_badge_verify": "KYC ಪರಿಶೀಲಿಸಿ"
     },
     "advisor": {
       "canopy_rh": "ಮೇಲಾವರಣ RH",
@@ -9792,7 +10120,16 @@ export const complete8LangParityResources = {
       "refresh": "ರಿಫ್ರೆಶ್ ಮಾಡಿ",
       "undo_5s": "ರದ್ದುಮಾಡಿ (5ಸೆ)",
       "action_undone": "ಕ್ರಿಯೆ ರದ್ದುಗೊಳಿಸಲಾಗಿದೆ",
-      "changes_restored": "ನಿಮ್ಮ ಬದಲಾವಣೆಗಳನ್ನು ಸುರಕ್ಷಿತವಾಗಿ ಮರುಸ್ಥಾಪಿಸಲಾಗಿದೆ."
+      "changes_restored": "ನಿಮ್ಮ ಬದಲಾವಣೆಗಳನ್ನು ಸುರಕ್ಷಿತವಾಗಿ ಮರುಸ್ಥಾಪಿಸಲಾಗಿದೆ.",
+      "retry": "ಮರುಪ್ರಯತ್ನಿಸಿ",
+      "got_it": "ಅರ್ಥವಾಯಿತು",
+      "active": "ಸಕ್ರಿಯ",
+      "off": "ಆಫ್",
+      "edit": "ತಿದ್ದು",
+      "save_changes": "ಬದಲಾವಣೆಗಳನ್ನು ಉಳಿಸಿ",
+      "verifying": "ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ...",
+      "enabled": "ಸಕ್ರಿಯಗೊಳಿಸಲಾಗಿದೆ",
+      "disabled": "ನಿಷ್ಕ್ರಿಯಗೊಳಿಸಲಾಗಿದೆ"
     },
     "crop_advisory_page": {
       "badge": "AI ನಿರ್ದೇಶನ",
@@ -9910,7 +10247,25 @@ export const complete8LangParityResources = {
       "undo_booking_cancelled_title": "ಬುಕಿಂಗ್ ರದ್ದುಗೊಳಿಸಲಾಗಿದೆ",
       "undo_booking_cancelled_desc": "ಬುಕಿಂಗ್ #{{id}} ರದ್ದುಗೊಳಿಸಲಾಗಿದೆ. ಇರಿಸಿಕೊಳ್ಳಲು 5 ಸೆಕೆಂಡುಗಳಲ್ಲಿ ರದ್ದುಮಾಡಿ ಒತ್ತಿರಿ.",
       "undo_voucher_deleted_title": "ವೋಚರ್ ಅಳಿಸಲಾಗಿದೆ",
-      "undo_voucher_deleted_desc": "ಬುಕಿಂಗ್ ವೋಚರ್ #{{id}} ಅಳಿಸಲಾಗಿದೆ. ಮರುಸ್ಥಾಪಿಸಲು 5 ಸೆಕೆಂಡುಗಳಲ್ಲಿ ರದ್ದುಮಾಡಿ ಒತ್ತಿರಿ."
+      "undo_voucher_deleted_desc": "ಬುಕಿಂಗ್ ವೋಚರ್ #{{id}} ಅಳಿಸಲಾಗಿದೆ. ಮರುಸ್ಥಾಪಿಸಲು 5 ಸೆಕೆಂಡುಗಳಲ್ಲಿ ರದ್ದುಮಾಡಿ ಒತ್ತಿರಿ.",
+      "booking_updated_success": "ಬುಕಿಂಗ್ ವಿವರಗಳನ್ನು ಯಶಸ್ವಿಯಾಗಿ ನವೀಕರಿಸಲಾಗಿದೆ.",
+      "booking_edit_failed": "ಬುಕಿಂಗ್ ವಿವರಗಳನ್ನು ನವೀಕರಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.",
+      "review_submitted_success": "ಧನ್ಯವಾದಗಳು! ನಿಮ್ಮ ಪರಿಶೀಲಿಸಿದ ವಿಮರ್ಶೆಯನ್ನು ಉಳಿಸಲಾಗಿದೆ.",
+      "review_submit_failed": "ವಿಮರ್ಶೆಯನ್ನು ಸಲ್ಲಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.",
+      "field_work_otps": "ಫೀಲ್ಡ್ OTPಗಳು",
+      "otp_start": "ಪ್ರಾರಂಭ",
+      "otp_end": "ಮುಕ್ತಾಯ",
+      "modify_booking": "ದಿನಾಂಕ / ಎಕರೆ ಬದಲಿಸಿ",
+      "download_voucher_pdf": "PDF ವೋಚರ್ ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ",
+      "rate_service": "ರೇಟ್ ಮಾಡಿ",
+      "modify_booking_title": "ಬಾಕಿ ಬುಕಿಂಗ್ ಬದಲಿಸಿ",
+      "service_date": "ಸೇವಾ ದಿನಾಂಕ",
+      "preferred_slot": "ಸಮಯದ ಸ್ಲಾಟ್",
+      "acres_or_hours": "ಎಕರೆ / ಗಂಟೆಗಳು",
+      "rate_service_title": "ಯಂತ್ರ ಸೇವೆಗೆ ರೇಟಿಂಗ್ ನೀಡಿ",
+      "review_feedback_label": "ಕೆಲಸದ ಗುಣಮಟ್ಟದ ಅಭಿಪ್ರಾಯ (ಐಚ್ಛಿಕ)",
+      "review_placeholder": "ಸಮಯಪಾಲನೆ, ಉಳುಮೆ ಆಳ, ಆಪರೇಟರ್ ವರ್ತನೆ...",
+      "submit_review": "ವಿಮರ್ಶೆ ಸಲ್ಲಿಸಿ"
     },
     "export": {
       "download_btn": "ಅಧಿಕೃತ ಫೈಲ್ ಅನ್ನು ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ",
@@ -10317,7 +10672,8 @@ export const complete8LangParityResources = {
       "sd_card": "ಮೈಕ್ರೊ ಎಸ್ಡಿ ಸಂಗ್ರಹಣೆ",
       "select_language": "ಭಾಷೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ (8)",
       "support": "ಸಹಾಯ ಮತ್ತು ಕೃಷಿಶಾಸ್ತ್ರಜ್ಞರ ಬೆಂಬಲ",
-      "view_full_details": "ಪೂರ್ಣ ವಿವರಗಳನ್ನು ವೀಕ್ಷಿಸಿ"
+      "view_full_details": "ಪೂರ್ಣ ವಿವರಗಳನ್ನು ವೀಕ್ಷಿಸಿ",
+      "qa_workbench": "QA ಡಯಾಗ್ನೋಸ್ಟಿಕ್ಸ್ ಮತ್ತು ಔಟ್‌ಬಾಕ್ಸ್"
     },
     "notifications_page": {
       "settings_saved": "ಅಧಿಸೂಚನೆ ಪ್ರಾಶಸ್ತ್ಯಗಳನ್ನು ನವೀಕರಿಸಲಾಗಿದೆ!"
@@ -10416,7 +10772,22 @@ export const complete8LangParityResources = {
       "undo_machine_deleted_title": "ಯಂತ್ರೋಪಕರಣ ಅಳಿಸಲಾಗಿದೆ",
       "undo_machine_deleted_desc": "{{title}} ಪಡೆಯಿಂದ ತೆಗೆದುಹಾಕಲಾಗಿದೆ. ಮರುಸ್ಥಾಪಿಸಲು 5 ಸೆಕೆಂಡುಗಳಲ್ಲಿ ರದ್ದುಮಾಡಿ ಒತ್ತಿರಿ.",
       "undo_booking_cancelled_title": "ಬುಕಿಂಗ್ ರದ್ದುಗೊಳಿಸಲಾಗಿದೆ",
-      "undo_booking_cancelled_desc": "ಬುಕಿಂಗ್ #{{id}} ರದ್ದುಗೊಳಿಸಲಾಗಿದೆ. ಸಕ್ರಿಯವಾಗಿರಿಸಲು 5 ಸೆಕೆಂಡುಗಳಲ್ಲಿ ರದ್ದುಮಾಡಿ ಒತ್ತಿರಿ."
+      "undo_booking_cancelled_desc": "ಬುಕಿಂಗ್ #{{id}} ರದ್ದುಗೊಳಿಸಲಾಗಿದೆ. ಸಕ್ರಿಯವಾಗಿರಿಸಲು 5 ಸೆಕೆಂಡುಗಳಲ್ಲಿ ರದ್ದುಮಾಡಿ ಒತ್ತಿರಿ.",
+      "invalid_otp_title": "ಅಮಾನ್ಯ ಫೀಲ್ಡ್ OTP",
+      "invalid_otp_desc": "ರೈತರ ವೋಚರ್‌ನಲ್ಲಿ ತೋರಿಸಿರುವ 4-ಅಂಕಿಯ OTP ನಮೂದಿಸಿ.",
+      "start_otp_verified": "ಕೆಲಸ ಪ್ರಾರಂಭ ಪರಿಶೀಲಿಸಲಾಗಿದೆ",
+      "end_otp_verified": "ಮುಕ್ತಾಯ OTP ಪರಿಶೀಲಿಸಲಾಗಿದೆ",
+      "otp_verified_desc": "ಬುಕಿಂಗ್ #{{id}} ಫೀಲ್ಡ್ ಹಾಜರಾತಿ ಪರಿಶೀಲಿಸಲಾಗಿದೆ.",
+      "kyc_verified_hub": "✓ KYC ಪರಿಶೀಲಿಸಿದ ಹಬ್",
+      "kyc_pending_review": "KYC ಪರಿಶೀಲನೆ ಬಾಕಿ",
+      "field_start_verified_badge": "ಫೀಲ್ಡ್ ಸ್ಟಾರ್ಟ್ OTP ಪರಿಶೀಲಿಸಲಾಗಿದೆ ✓",
+      "verify_start_otp_btn": "ಪ್ರಾರಂಭ OTP ಪರಿಶೀಲಿಸಿ",
+      "export_pnl_csv": "ಲಾಭ-ನಷ್ಟ CSV ರಫ್ತು",
+      "field_end_otp_label": "ಫೀಲ್ಡ್ ಮುಕ್ತಾಯ OTP (ಐಚ್ಛಿಕ ಪುರಾವೆ)",
+      "otp_offline_bypass_label": "ರೈತ ಆಫ್‌ಲೈನ್ / ಸಿಗ್ನಲ್ ಇಲ್ಲದ ಓವರ್‌ರೈಡ್",
+      "verify_start_otp_title": "ಫೀಲ್ಡ್ ಪ್ರಾರಂಭ OTP ಪರಿಶೀಲನೆ",
+      "enter_farmer_start_otp": "ರೈತ ವೋಚರ್‌ನಿಂದ 4-ಅಂಕಿಯ ಪ್ರಾರಂಭ OTP ನಮೂದಿಸಿ",
+      "confirm_start_otp_btn": "ಪ್ರಾರಂಭ ಪರಿಶೀಲಿಸಿ"
     },
     "result_page": {
       "forbidden": "ಪ್ರವೇಶವನ್ನು ನಿಷೇಧಿಸಲಾಗಿದೆ: ನೀವು ಇನ್ನೊಬ್ಬ ರೈತರ ರೋಗನಿರ್ಣಯದ ದಾಖಲೆಯನ್ನು ಪ್ರವೇಶಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ.",
@@ -10743,7 +11114,9 @@ export const complete8LangParityResources = {
     },
     "voice": {
       "start_recording": "ರೆಕಾರ್ಡಿಂಗ್ ಪ್ರಾರಂಭಿಸಿ",
-      "stop_recording": "ಕೇಳುವುದನ್ನು ನಿಲ್ಲಿಸಿ"
+      "stop_recording": "ಕೇಳುವುದನ್ನು ನಿಲ್ಲಿಸಿ",
+      "speak_expense": "ವೆಚ್ಚ ಅಥವಾ ಕೊಯ್ಲು ಟಿಪ್ಪಣಿ ಮಾತನಾಡಿ",
+      "search_equipment": "ಯಂತ್ರ ಅಥವಾ ಗ್ರಾಮದ ಹೆಸರು ಮಾತನಾಡಿ"
     },
     "outbox": {
       "synced_title": "ಕ್ಲೌಡ್ ಸಿಂಕ್ ಆಗಿದೆ",
@@ -10753,6 +11126,33 @@ export const complete8LangParityResources = {
       "queued_sync": "ಆಫ್‌ಲೈನ್‌ನಲ್ಲಿ ಉಳಿಸಲಾಗಿದೆ — ಸಂಪರ್ಕ ಲಭ್ಯವಾದಾಗ ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಸಿಂಕ್ ಆಗುತ್ತದೆ.",
       "queued_booking": "ಬುಕಿಂಗ್ ಆಫ್‌ಲೈನ್‌ನಲ್ಲಿ ಉಳಿಸಲಾಗಿದೆ — ಸಂಪರ್ಕ ಲಭ್ಯವಾದಾಗ ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಸಿಂಕ್ ಆಗುತ್ತದೆ.",
       "queued_khata": "ಆಫ್‌ಲೈನ್‌ನಲ್ಲಿ ಉಳಿಸಲಾಗಿದೆ — ಖಾತಾ ವೆಚ್ಚ ಸಂಪರ್ಕ ಬಂದಾಗ ಸಿಂಕ್ ಆಗುತ್ತದೆ."
+    },
+    "khata": {
+      "load_sample_demo": "ಮಾದರಿ ಡೆಮೊ ಲೋಡ್ ಮಾಡಿ",
+      "export_kcc_title": "KCC ಬ್ಯಾಂಕ್ ಪಾಸ್‌ಬುಕ್ CSV ರಫ್ತು ಮಾಡಿ",
+      "export_kcc_btn": "KCC ಬ್ಯಾಂಕ್ ಶೀಟ್"
+    },
+    "field_map": {
+      "simulate_walk_demo": "ವಾಕ್ ಡೆಮೊ ಪ್ರಾರಂಭಿಸಿ"
+    },
+    "iot": {
+      "threshold_rules_title": "ಸ್ವಯಂಚಾಲಿತ ಬೆಳೆ ಮಿತಿ ಎಚ್ಚರಿಕೆ ನಿಯಮಗಳು",
+      "threshold_rules_desc": "ಲೈವ್ ESP32 ರೀಡಿಂಗ್‌ಗಳು ನಿಮ್ಮ ಮಿತಿಯನ್ನು ದಾಟಿದಾಗ ಸ್ವಯಂಚಾಲಿತ ಎಚ್ಚರಿಕೆ ನೀಡಿ.",
+      "limit_label": "ಟ್ರಿಗರ್ ಮಿತಿ"
+    },
+    "qa": {
+      "sim_alarms_updated": "ಹಾರ್ಡ್‌ವೇರ್ ಸಿಮ್ಯುಲೇಟರ್ ನವೀಕರಿಸಲಾಗಿದೆ",
+      "sim_alarms_on": "QA ಪರೀಕ್ಷೆಗಾಗಿ ಸಿಂಥೆಟಿಕ್ ESP32 ಬ್ಯಾಟರಿ ಅಲಾರಂಗಳನ್ನು ಸಕ್ರಿಯಗೊಳಿಸಲಾಗಿದೆ.",
+      "sim_alarms_off": "ಸಿಂಥೆಟಿಕ್ ESP32 ಬ್ಯಾಟರಿ ಅಲಾರಂಗಳನ್ನು ನಿಷ್ಕ್ರಿಯಗೊಳಿಸಲಾಗಿದೆ.",
+      "workbench_title": "QA ಡಯಾಗ್ನೋಸ್ಟಿಕ್ಸ್ ಮತ್ತು ಆಫ್‌ಲೈನ್ ಔಟ್‌ಬಾಕ್ಸ್ ವರ್ಕ್‌ಬೆಂಚ್",
+      "workbench_subtitle": "IndexedDB ಹಿನ್ನೆಲೆ ಸಿಂಕ್ ಪರಿಶೀಲಿಸಿ, ಹಾರ್ಡ್‌ವೇರ್ ಎಚ್ಚರಿಕೆ ಪರೀಕ್ಷಿಸಿ ಮತ್ತು ಗೇಟ್‌ವೇ ಅಳೆಯಿರಿ.",
+      "run_probe_btn": "ಗೇಟ್‌ವೇ ಪ್ರೋಬ್ ರನ್ ಮಾಡಿ",
+      "outbox_inspector": "IndexedDB ಆಫ್‌ಲೈನ್ ಔಟ್‌ಬಾಕ್ಸ್",
+      "flush_now_btn": "ಈಗಲೇ ಕ್ಯೂ ಸಿಂಕ್ ಮಾಡಿ",
+      "outbox_empty": "ಎಲ್ಲಾ ಸ್ಥಳೀಯ ಬದಲಾವಣೆಗಳು ಸಿಂಕ್ ಆಗಿವೆ (0 ಬಾಕಿ).",
+      "hardware_probe_title": "ಹಾರ್ಡ್‌ವೇರ್ ಸಿಮ್ಯುಲೇಟರ್ ಮತ್ತು ಕ್ಲಸ್ಟರ್ ಟೆಲಿಮೆಟ್ರಿ",
+      "sim_esp32_alerts": "ESP32 ಬ್ಯಾಟರಿ ಎಚ್ಚರಿಕೆಗಳನ್ನು ಸಿಮ್ಯುಲೇಟ್ ಮಾಡಿ",
+      "sim_esp32_desc": "QA ಪರೀಕ್ಷಕರ ಅವಧಿಗಳಿಗೆ ಮಾತ್ರ ಮಾದರಿ ಬ್ಯಾಟರಿ ಎಚ್ಚರಿಕೆಗಳನ್ನು ತೋರಿಸುತ್ತದೆ."
     }
   },
   "ml": {
@@ -10802,7 +11202,15 @@ export const complete8LangParityResources = {
       "storage_badge": "ക്ലൗഡ് ലൈവ്",
       "storage_tab": "ക്ലൗഡ് സംഭരണവും നിലനിർത്തലും",
       "urgent_label": "അടിയന്തിരം",
-      "users_badge_unit": "ഉപയോക്താക്കൾ"
+      "users_badge_unit": "ഉപയോക്താക്കൾ",
+      "activity_fetch_error": "തത്സമയ സെഷൻ ടെലിമെട്രി താൽക്കാലികമായി ലഭ്യമല്ല. വീണ്ടും ശ്രമിക്കാൻ ലൈവ് സിങ്ക് അമർത്തുക.",
+      "kyc_approved_msg": "പ്രൊവൈഡർ KYC പരിശോധിച്ച ഹബായി അടയാളപ്പെടുത്തി.",
+      "kyc_revoked_msg": "പ്രൊവൈഡർ KYC തീർപ്പാക്കാത്തതായി സജ്ജീകരിച്ചു.",
+      "kyc_update_failed": "പ്രൊവൈഡർ KYC നില അപ്ഡേറ്റ് ചെയ്യാനായില്ല.",
+      "kyc_verified_tooltip": "KYC പരിശോധിച്ചു — തീർപ്പാക്കാത്തതാക്കാൻ ക്ലിക്കുചെയ്യുക",
+      "kyc_approve_tooltip": "പ്രൊവൈഡർ ഹബ് KYC അംഗീകരിക്കുക",
+      "kyc_badge_verified": "✓ KYC",
+      "kyc_badge_verify": "KYC പരിശോധിക്കുക"
     },
     "advisor": {
       "agro_climatic": "അഗ്രോ-ക്ലൈമാറ്റിക് ഇൻ്റലിജൻസ്",
@@ -12306,7 +12714,16 @@ export const complete8LangParityResources = {
       "refresh": "പുതുക്കുക",
       "undo_5s": "പഴയപടിയാക്കുക (5സെ)",
       "action_undone": "പ്രവർത്തനം പഴയപടിയാക്കി",
-      "changes_restored": "നിങ്ങളുടെ മാറ്റങ്ങൾ സുരക്ഷിതമായി പുനഃസ്ഥാപിച്ചു."
+      "changes_restored": "നിങ്ങളുടെ മാറ്റങ്ങൾ സുരക്ഷിതമായി പുനഃസ്ഥാപിച്ചു.",
+      "retry": "വീണ്ടും ശ്രമിക്കുക",
+      "got_it": "മനസ്സിലായി",
+      "active": "സജീവം",
+      "off": "ഓഫ്",
+      "edit": "തിരുത്തുക",
+      "save_changes": "മാറ്റങ്ങൾ സംരക്ഷിക്കുക",
+      "verifying": "പരിശോധിക്കുന്നു...",
+      "enabled": "പ്രവർത്തനക്ഷമം",
+      "disabled": "പ്രവർത്തനരഹിതം"
     },
     "crop_advisory_page": {
       "badge": "AI നിർദ്ദേശം",
@@ -12473,7 +12890,25 @@ export const complete8LangParityResources = {
       "undo_booking_cancelled_title": "ബുക്കിംഗ് റദ്ദാക്കി",
       "undo_booking_cancelled_desc": "ബുക്കിംഗ് #{{id}} റദ്ദാക്കി. നിലനിർത്താൻ 5 സെക്കൻഡിനുള്ളിൽ പഴയപടിയാക്കുക ടാപ്പ് ചെയ്യുക.",
       "undo_voucher_deleted_title": "വൗച്ചർ ഇല്ലാതാക്കി",
-      "undo_voucher_deleted_desc": "ബുക്കിംഗ് വൗച്ചർ #{{id}} ഇല്ലാതാക്കി. പുനഃസ്ഥാപിക്കാൻ 5 സെക്കൻഡിനുള്ളിൽ പഴയപടിയാക്കുക ടാപ്പ് ചെയ്യുക."
+      "undo_voucher_deleted_desc": "ബുക്കിംഗ് വൗച്ചർ #{{id}} ഇല്ലാതാക്കി. പുനഃസ്ഥാപിക്കാൻ 5 സെക്കൻഡിനുള്ളിൽ പഴയപടിയാക്കുക ടാപ്പ് ചെയ്യുക.",
+      "booking_updated_success": "ബുക്കിംഗ് വിശദാംശങ്ങൾ വിജയകരമായി അപ്ഡേറ്റ് ചെയ്തു.",
+      "booking_edit_failed": "ബുക്കിംഗ് വിശദാംശങ്ങൾ അപ്ഡേറ്റ് ചെയ്യാൻ കഴിഞ്ഞില്ല.",
+      "review_submitted_success": "നന്ദി! നിങ്ങളുടെ പരിശോധിച്ച അവലോകനം സംരക്ഷിച്ചു.",
+      "review_submit_failed": "അവലോകനം സമർപ്പിക്കാൻ കഴിഞ്ഞില്ല.",
+      "field_work_otps": "ഫീൽഡ് OTPകൾ",
+      "otp_start": "തുടക്കം",
+      "otp_end": "അവസാനം",
+      "modify_booking": "തീയതി / ഏക്കർ മാറ്റുക",
+      "download_voucher_pdf": "PDF വൗച്ചർ ഡൗൺലോഡ് ചെയ്യുക",
+      "rate_service": "റേറ്റ് ചെയ്യുക",
+      "modify_booking_title": "തീർപ്പാക്കാത്ത ബുക്കിംഗ് മാറ്റുക",
+      "service_date": "സേവന തീയതി",
+      "preferred_slot": "സമയ സ്ലോട്ട്",
+      "acres_or_hours": "ഏക്കർ / മണിക്കൂർ",
+      "rate_service_title": "യന്ത്ര സേവനം റേറ്റ് ചെയ്യുക",
+      "review_feedback_label": "ജോലി ഗുണനിലവാര അഭിപ്രായം (ഐച്ഛികം)",
+      "review_placeholder": "സമയനിഷ്ഠ, ഉഴുതുമറിച്ച ആഴം, ഓപ്പറേറ്റർ പെരുമാറ്റം...",
+      "submit_review": "അവലോകനം സമർപ്പിക്കുക"
     },
     "export": {
       "download_btn": "ഔദ്യോഗിക ഫയൽ ഡൗൺലോഡ് ചെയ്യുക",
@@ -12986,7 +13421,8 @@ export const complete8LangParityResources = {
       "sd_card": "മൈക്രോ എസ്ഡി സ്റ്റോറേജ്",
       "select_language": "ഭാഷ തിരഞ്ഞെടുക്കുക (8)",
       "support": "സഹായവും അഗ്രോണമിസ്റ്റ് പിന്തുണയും",
-      "view_full_details": "മുഴുവൻ വിശദാംശങ്ങളും കാണുക"
+      "view_full_details": "മുഴുവൻ വിശദാംശങ്ങളും കാണുക",
+      "qa_workbench": "QA ഡയഗ്നോസ്റ്റിക്സ് & ഔട്ട്‌ബോക്സ്"
     },
     "notifications_page": {
       "settings_saved": "അറിയിപ്പ് മുൻഗണനകൾ അപ്ഡേറ്റ് ചെയ്തു!"
@@ -13085,7 +13521,22 @@ export const complete8LangParityResources = {
       "undo_machine_deleted_title": "യന്ത്രസാമഗ്രി ഇല്ലാതാക്കി",
       "undo_machine_deleted_desc": "{{title}} ഫ്ലീറ്റിൽ നിന്ന് നീക്കംചെയ്തു. പുനഃസ്ഥാപിക്കാൻ 5 സെക്കൻഡിനുള്ളിൽ പഴയപടിയാക്കുക ടാപ്പ് ചെയ്യുക.",
       "undo_booking_cancelled_title": "ബുക്കിംഗ് റദ്ദാക്കി",
-      "undo_booking_cancelled_desc": "ബുക്കിംഗ് #{{id}} റദ്ദാക്കി. സജീവമായി നിലനിർത്താൻ 5 സെക്കൻഡിനുള്ളിൽ പഴയപടിയാക്കുക ടാപ്പ് ചെയ്യുക."
+      "undo_booking_cancelled_desc": "ബുക്കിംഗ് #{{id}} റദ്ദാക്കി. സജീവമായി നിലനിർത്താൻ 5 സെക്കൻഡിനുള്ളിൽ പഴയപടിയാക്കുക ടാപ്പ് ചെയ്യുക.",
+      "invalid_otp_title": "അസാധുവായ ഫീൽഡ് OTP",
+      "invalid_otp_desc": "കർഷക വൗച്ചറിലെ 4-അക്ക OTP നൽകുക.",
+      "start_otp_verified": "ജോലി തുടക്കം സ്ഥിരീകരിച്ചു",
+      "end_otp_verified": "പൂർത്തീകരണ OTP സ്ഥിരീകരിച്ചു",
+      "otp_verified_desc": "ബുക്കിംഗ് #{{id}} ഫീൽഡ് സാന്നിധ്യം സ്ഥിരീകരിച്ചു.",
+      "kyc_verified_hub": "✓ KYC പരിശോധിച്ച ഹബ്",
+      "kyc_pending_review": "KYC അവലോകനം ബാക്കി",
+      "field_start_verified_badge": "ഫീൽഡ് തുടക്ക OTP സ്ഥിരീകരിച്ചു ✓",
+      "verify_start_otp_btn": "തുടക്ക OTP പരിശോധിക്കുക",
+      "export_pnl_csv": "ലാഭനഷ്ട CSV എക്സ്പോർട്ട്",
+      "field_end_otp_label": "ഫീൽഡ് പൂർത്തീകരണ OTP (ഐച്ഛിക തെളിവ്)",
+      "otp_offline_bypass_label": "കർഷകൻ ഓഫ്‌ലൈൻ / സിഗ്നൽ ഇല്ലാത്ത ബൈപാസ്",
+      "verify_start_otp_title": "ഫീൽഡ് തുടക്ക OTP പരിശോധന",
+      "enter_farmer_start_otp": "കർഷക വൗച്ചറിലെ 4-അക്ക തുടക്ക OTP നൽകുക",
+      "confirm_start_otp_btn": "തുടക്കം സ്ഥിരീകരിക്കുക"
     },
     "result_page": {
       "forbidden": "പ്രവേശനം നിരോധിച്ചിരിക്കുന്നു: നിങ്ങൾക്ക് മറ്റൊരു കർഷകൻ്റെ രോഗനിർണയ റെക്കോർഡ് ആക്സസ് ചെയ്യാൻ കഴിയില്ല.",
@@ -13436,7 +13887,9 @@ export const complete8LangParityResources = {
     },
     "voice": {
       "start_recording": "റെക്കോർഡിംഗ് ആരംഭിക്കുക",
-      "stop_recording": "കേൾക്കുന്നത് നിർത്തുക"
+      "stop_recording": "കേൾക്കുന്നത് നിർത്തുക",
+      "speak_expense": "ചെലവ് അല്ലെങ്കിൽ വിളവ് കുറിപ്പ് സംസാരിക്കുക",
+      "search_equipment": "യന്ത്രത്തിന്റെയോ ഗ്രാമത്തിന്റെയോ പേര് പറയുക"
     },
     "outbox": {
       "synced_title": "ക്ലൗഡ് സിങ്ക് പൂർത്തിയായി",
@@ -13446,6 +13899,33 @@ export const complete8LangParityResources = {
       "queued_sync": "ഓഫ്‌ലൈനായി സംരക്ഷിച്ചു — ഇന്റർനെറ്റ് ലഭിക്കുമ്പോൾ സ്വയം സിങ്ക് ആകും.",
       "queued_booking": "ബുക്കിംഗ് ഓഫ്‌ലൈനായി സംരക്ഷിച്ചു — ഇന്റർനെറ്റ് ലഭിക്കുമ്പോൾ സ്വയം സിങ്ക് ആകും.",
       "queued_khata": "ഓഫ്‌ലൈനായി സംരക്ഷിച്ചു — ഖാത ചെലവ് കണക്ഷൻ വരുമ്പോൾ സിങ്ക് ആകും."
+    },
+    "khata": {
+      "load_sample_demo": "സാമ്പിൾ ഡെമോ ലോഡ് ചെയ്യുക",
+      "export_kcc_title": "KCC ബാങ്ക് പാസ്ബുക്ക് CSV എക്സ്പോർട്ട് ചെയ്യുക",
+      "export_kcc_btn": "KCC ബാങ്ക് ഷീറ്റ്"
+    },
+    "field_map": {
+      "simulate_walk_demo": "വാക്ക് ഡെമോ പ്രവർത്തിപ്പിക്കുക"
+    },
+    "iot": {
+      "threshold_rules_title": "സ്വയംഭരണ വിള പരിധി മുന്നറിയിപ്പ് നിയമങ്ങൾ",
+      "threshold_rules_desc": "തത്സമയ ESP32 റീഡിംഗുകൾ പരിധി കടക്കുമ്പോൾ സ്വയമേവ മുന്നറിയിപ്പ് നൽകുക.",
+      "limit_label": "ട്രിഗർ പരിധി"
+    },
+    "qa": {
+      "sim_alarms_updated": "ഹാർഡ്‌വെയർ സിമുലേറ്റർ അപ്‌ഡേറ്റ് ചെയ്‌തു",
+      "sim_alarms_on": "QA പരിശോധനയ്ക്കായി സിന്തറ്റിക് ESP32 ബാറ്ററി അലാറങ്ങൾ പ്രവർത്തനക്ഷമമാക്കി.",
+      "sim_alarms_off": "സിന്തറ്റിക് ESP32 ബാറ്ററി അലാറങ്ങൾ പ്രവർത്തനരഹിതമാക്കി.",
+      "workbench_title": "QA ഡയഗ്നോസ്റ്റിക്സ് & ഓഫ്‌ലൈൻ ഔട്ട്‌ബോക്സ് വർക്ക്‌ബെഞ്ച്",
+      "workbench_subtitle": "IndexedDB പശ്ചാത്തല സിങ്ക് പരിശോധിക്കുക, ഹാർഡ്‌വെയർ അലേർട്ടുകൾ സിമുലേറ്റ് ചെയ്യുക.",
+      "run_probe_btn": "ഗേറ്റ്‌വേ പ്രോബ് പ്രവർത്തിപ്പിക്കുക",
+      "outbox_inspector": "IndexedDB ഓഫ്‌ലൈൻ ഔട്ട്‌ബോക്സ്",
+      "flush_now_btn": "ഇപ്പോൾ സിങ്ക് ചെയ്യുക",
+      "outbox_empty": "എല്ലാ പ്രാദേശിക മാറ്റങ്ങളും സിങ്ക് ചെയ്തു (0 ബാക്കി).",
+      "hardware_probe_title": "ഹാർഡ്‌വെയർ സിമുലേറ്റർ & ക്ലസ്റ്റർ ടെലിമെട്രി",
+      "sim_esp32_alerts": "ESP32 ബാറ്ററി അലേർട്ടുകൾ സിമുലേറ്റ് ചെയ്യുക",
+      "sim_esp32_desc": "QA ടെസ്റ്റർ സെഷനുകൾക്ക് മാത്രമായി ബാറ്ററി അലേർട്ടുകൾ കാണിക്കുന്നു."
     }
   },
   "mr": {
@@ -13559,7 +14039,15 @@ export const complete8LangParityResources = {
       "urgent_label": "अर्जंट",
       "user_directory_subtitle": "Crop_disease_db.users मधील शेतकरी खाती, भूमिका, क्रेडेन्शियल आणि स्थाने व्यवस्थापित करा",
       "user_directory_title": "नोंदणीकृत वापरकर्ते निर्देशिका",
-      "users_badge_unit": "वापरकर्ते"
+      "users_badge_unit": "वापरकर्ते",
+      "activity_fetch_error": "लाइव्ह सत्र टेलीमेट्री तात्पुरते अनुपलब्ध आहे. पुन्हा प्रयत्न करण्यासाठी लाईव्ह सिंक वर क्लिक करा.",
+      "kyc_approved_msg": "प्रदाता KYC सत्यापित हब म्हणून चिन्हांकित.",
+      "kyc_revoked_msg": "प्रदाता KYC प्रलंबित वर सेट केले.",
+      "kyc_update_failed": "प्रदाता KYC स्थिती अपडेट करण्यात अयशस्वी.",
+      "kyc_verified_tooltip": "KYC सत्यापित हब — प्रलंबित करण्यासाठी क्लिक करा",
+      "kyc_approve_tooltip": "प्रदाता हब KYC पडताळणी मंजूर करा",
+      "kyc_badge_verified": "✓ KYC",
+      "kyc_badge_verify": "KYC सत्यापित करा"
     },
     "advisor": {
       "agro_climatic": "कृषी-हवामान बुद्धिमत्ता",
@@ -15122,7 +15610,16 @@ export const complete8LangParityResources = {
       "remove": "काढा",
       "undo_5s": "पूर्ववत करा (5से)",
       "action_undone": "कृती पूर्ववत केली",
-      "changes_restored": "तुमचे बदल सुरक्षितपणे पूर्ववत केले गेले आहेत."
+      "changes_restored": "तुमचे बदल सुरक्षितपणे पूर्ववत केले गेले आहेत.",
+      "retry": "पुन्हा प्रयत्न करा",
+      "got_it": "समजले",
+      "active": "सक्रिय",
+      "off": "बंद",
+      "edit": "संपादित करा",
+      "save_changes": "बदल जतन करा",
+      "verifying": "पडताळणी सुरू...",
+      "enabled": "सक्षम केले",
+      "disabled": "अक्षम केले"
     },
     "crop_advisory_page": {
       "badge": "एआय निर्देश",
@@ -15365,7 +15862,25 @@ export const complete8LangParityResources = {
       "undo_booking_cancelled_title": "बुकिंग रद्द केले",
       "undo_booking_cancelled_desc": "बुकिंग #{{id}} रद्द केले आहे. ठेवण्यासाठी 5 सेकंदांत पूर्ववत वर टॅप करा.",
       "undo_voucher_deleted_title": "व्हाउचर हटवले",
-      "undo_voucher_deleted_desc": "बुकिंग व्हाउचर #{{id}} हटवले. पुनर्संचयित करण्यासाठी 5 सेकंदांत पूर्ववत वर टॅप करा."
+      "undo_voucher_deleted_desc": "बुकिंग व्हाउचर #{{id}} हटवले. पुनर्संचयित करण्यासाठी 5 सेकंदांत पूर्ववत वर टॅप करा.",
+      "booking_updated_success": "बुकिंग तपशील यशस्वीरित्या अपडेट झाले.",
+      "booking_edit_failed": "बुकिंग तपशील अपडेट करता आले नाहीत.",
+      "review_submitted_success": "धन्यवाद! तुमचे सत्यापित पुनरावलोकन जतन केले गेले आहे.",
+      "review_submit_failed": "पुनरावलोकन सबमिट करता आले नाही.",
+      "field_work_otps": "फील्ड OTP",
+      "otp_start": "सुरुवात",
+      "otp_end": "समाप्ती",
+      "modify_booking": "तारीख / एकर बदला",
+      "download_voucher_pdf": "PDF व्हाउचर डाउनलोड करा",
+      "rate_service": "रेट करा",
+      "modify_booking_title": "प्रलंबित बुकिंग बदला",
+      "service_date": "सेवा तारीख",
+      "preferred_slot": "वेळेचा स्लॉट",
+      "acres_or_hours": "एकर / तास",
+      "rate_service_title": "यंत्र सेवेला रेटिंग द्या",
+      "review_feedback_label": "कामाच्या गुणवत्तेचा अभिप्राय (ऐच्छिक)",
+      "review_placeholder": "वेळ पाळणे, नांगरणी खोली, चालक वर्तन...",
+      "submit_review": "पुनरावलोकन सबमिट करा"
     },
     "export": {
       "download_btn": "अधिकृत फाइल डाउनलोड करा",
@@ -15766,7 +16281,8 @@ export const complete8LangParityResources = {
       "view_all_inbox": "सर्व इनबॉक्स पहा",
       "view_details": "संपूर्ण तपशील पहा",
       "view_full_details": "संपूर्ण तपशील पहा",
-      "ws_error": "WS त्रुटी"
+      "ws_error": "WS त्रुटी",
+      "qa_workbench": "QA निदान आणि आउटबॉक्स"
     },
     "notifications_hub": {
       "alert_time": "वेळ",
@@ -15871,7 +16387,22 @@ export const complete8LangParityResources = {
       "undo_machine_deleted_title": "यंत्रसामग्री हटवली",
       "undo_machine_deleted_desc": "{{title}} ताफ्यातून काढले. पुनर्संचयित करण्यासाठी 5 सेकंदांत पूर्ववत वर टॅप करा.",
       "undo_booking_cancelled_title": "बुकिंग रद्द केले",
-      "undo_booking_cancelled_desc": "बुकिंग #{{id}} रद्द केले. सक्रिय ठेवण्यासाठी 5 सेकंदांत पूर्ववत वर टॅप करा."
+      "undo_booking_cancelled_desc": "बुकिंग #{{id}} रद्द केले. सक्रिय ठेवण्यासाठी 5 सेकंदांत पूर्ववत वर टॅप करा.",
+      "invalid_otp_title": "अवैध फील्ड OTP",
+      "invalid_otp_desc": "कृपया शेतकरी व्हाउचरवरील अचूक 4-अंकी OTP प्रविष्ट करा.",
+      "start_otp_verified": "काम सुरुवात सत्यापित",
+      "end_otp_verified": "समाप्ती OTP सत्यापित",
+      "otp_verified_desc": "बुकिंग #{{id}} फील्ड उपस्थिती सत्यापित झाली.",
+      "kyc_verified_hub": "✓ KYC सत्यापित हब",
+      "kyc_pending_review": "KYC तपासणी प्रलंबित",
+      "field_start_verified_badge": "फील्ड स्टार्ट OTP सत्यापित ✓",
+      "verify_start_otp_btn": "स्टार्ट OTP सत्यापित करा",
+      "export_pnl_csv": "नफा-तोटा CSV निर्यात",
+      "field_end_otp_label": "फील्ड समाप्ती OTP (ऐच्छिक पुरावा)",
+      "otp_offline_bypass_label": "शेतकरी ऑफलाइन / नेटवर्क नसल्यास ओव्हरराईड",
+      "verify_start_otp_title": "फील्ड स्टार्ट OTP पडताळणी",
+      "enter_farmer_start_otp": "शेतकरी व्हाउचरमधील 4-अंकी स्टार्ट OTP टाका",
+      "confirm_start_otp_btn": "सुरुवात सत्यापित करा"
     },
     "result_page": {
       "forbidden": "प्रवेश निषिद्ध: तुम्ही दुसऱ्या शेतकऱ्याच्या निदान रेकॉर्डमध्ये प्रवेश करू शकत नाही.",
@@ -16309,7 +16840,9 @@ export const complete8LangParityResources = {
     },
     "voice": {
       "start_recording": "रेकॉर्डिंग सुरू करा",
-      "stop_recording": "ऐकणे बंद करा"
+      "stop_recording": "ऐकणे बंद करा",
+      "speak_expense": "खर्च किंवा कापणी नोंद बोला",
+      "search_equipment": "यंत्र किंवा गावाचे नाव बोला"
     },
     "welcome_modal": {
       "desc": "बहु-भाषा एआय डायग्नोस्टिक्ससह तुमचा संपूर्ण अचूक कृषी भागीदार.",
@@ -16324,6 +16857,33 @@ export const complete8LangParityResources = {
       "queued_sync": "ऑफलाइन जतन केले — नेटवर्क मिळाल्यावर आपोआप सिंक होईल.",
       "queued_booking": "बुकिंग ऑफलाइन जतन केले — नेटवर्क मिळाल्यावर आपोआप सिंक होईल.",
       "queued_khata": "ऑफलाइन जतन केले — खाता खर्च नेटवर्क मिळाल्यावर सिंक होईल."
+    },
+    "khata": {
+      "load_sample_demo": "नमुना डेमो लोड करा",
+      "export_kcc_title": "KCC बँक-तयार पासबुक CSV निर्यात करा",
+      "export_kcc_btn": "KCC बँक शीट"
+    },
+    "field_map": {
+      "simulate_walk_demo": "वॉक डेमो सुरू करा"
+    },
+    "iot": {
+      "threshold_rules_title": "स्वयंचलित पीक मर्यादा अलर्ट नियम",
+      "threshold_rules_desc": "लाइव्ह ESP32 वाचन तुमच्या मर्यादा ओलांडल्यास स्वयंचलित चेतावणी द्या.",
+      "limit_label": "ट्रिगर मर्यादा"
+    },
+    "qa": {
+      "sim_alarms_updated": "हार्डवेअर सिम्युलेटर अपडेट केले",
+      "sim_alarms_on": "QA चाचणीसाठी सिंथेटिक ESP32 बॅटरी अलार्म सक्षम केले.",
+      "sim_alarms_off": "सिंथेटिक ESP32 बॅटरी अलार्म अक्षम केले.",
+      "workbench_title": "QA निदान आणि ऑफलाइन आउटबॉक्स कार्यशाळा",
+      "workbench_subtitle": "IndexedDB बॅकग्राउंड सिंक तपासा, हार्डवेअर अलर्ट तपासा आणि गेटवे गती मोजा.",
+      "run_probe_btn": "गेटवे प्रोब चालवा",
+      "outbox_inspector": "IndexedDB ऑफलाइन आउटबॉक्स",
+      "flush_now_btn": "आता रांग सिंक करा",
+      "outbox_empty": "सर्व स्थानिक बदल सिंक झाले आहेत (0 प्रलंबित).",
+      "hardware_probe_title": "हार्डवेअर सिम्युलेटर आणि क्लस्टर टेलीमेट्री",
+      "sim_esp32_alerts": "ESP32 बॅटरी अलर्ट सिम्युलेट करा",
+      "sim_esp32_desc": "फक्त QA परीक्षक सत्रांसाठी मॉक बॅटरी अलर्ट दाखवते."
     }
   },
   "or": {
@@ -16373,7 +16933,15 @@ export const complete8LangParityResources = {
       "storage_badge": "କ୍ଲାଉଡ୍ ଲାଇଭ୍ |",
       "storage_tab": "କ୍ଲାଉଡ୍ ଷ୍ଟୋରେଜ୍ ଏବଂ ଧାରଣ",
       "urgent_label": "ଜରୁରୀ",
-      "users_badge_unit": "ଉପଯୋଗକର୍ତ୍ତାଗଣ |"
+      "users_badge_unit": "ଉପଯୋଗକର୍ତ୍ତାଗଣ |",
+      "activity_fetch_error": "ଲାଇଭ୍ ସେସନ୍ ଟେଲିମେଟ୍ରି ସାମୟିକ ଭାବରେ ଉପଲବ୍ଧ ନାହିଁ। ପୁଣି ଚେଷ୍ଟା କରିବାକୁ ଲାଇଭ୍ ସିଙ୍କ୍ କ୍ଲିକ୍ କରନ୍ତୁ।",
+      "kyc_approved_msg": "ପ୍ରଦାନକାରୀ KYC ଯାଞ୍ଚ ହୋଇଥିବା ହବ୍ ଭାବରେ ଚିହ୍ନିତ |",
+      "kyc_revoked_msg": "ପ୍ରଦାନକାରୀ KYC ବିଚାରାଧୀନ ଅଛି |",
+      "kyc_update_failed": "ପ୍ରଦାନକାରୀ KYC ସ୍ଥିତି ଅପଡେଟ୍ କରିବାରେ ବିଫଳ |",
+      "kyc_verified_tooltip": "KYC ଯାଞ୍ଚ ହବ୍ — ବିଚାରାଧୀନ କରିବାକୁ କ୍ଲିକ୍ କରନ୍ତୁ",
+      "kyc_approve_tooltip": "ପ୍ରଦାନକାରୀ ହବ୍ KYC ଯାଞ୍ଚ ଅନୁମୋଦନ କରନ୍ତୁ",
+      "kyc_badge_verified": "✓ KYC",
+      "kyc_badge_verify": "KYC ଯାଞ୍ଚ କରନ୍ତୁ"
     },
     "advisor": {
       "canopy_rh": "କାନପି ଆର",
@@ -17855,7 +18423,16 @@ export const complete8LangParityResources = {
       "refresh": "ସତେଜ କରନ୍ତୁ |",
       "undo_5s": "ପୂର୍ବବତ୍ କରନ୍ତୁ (5ସେ)",
       "action_undone": "କାର୍ଯ୍ୟ ପୂର୍ବବତ୍ ହେଲା",
-      "changes_restored": "ଆପଣଙ୍କର ପରିବର୍ତ୍ତନଗୁଡ଼ିକ ସୁରକ୍ଷିତ ଭାବରେ ପୁନରୁଦ୍ଧାର କରାଯାଇଛି।"
+      "changes_restored": "ଆପଣଙ୍କର ପରିବର୍ତ୍ତନଗୁଡ଼ିକ ସୁରକ୍ଷିତ ଭାବରେ ପୁନରୁଦ୍ଧାର କରାଯାଇଛି।",
+      "retry": "ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ",
+      "got_it": "ବୁଝିଗଲି",
+      "active": "ସକ୍ରିୟ",
+      "off": "ବନ୍ଦ",
+      "edit": "ସମ୍ପାଦନ",
+      "save_changes": "ପରିବର୍ତ୍ତନ ସେଭ୍ କରନ୍ତୁ",
+      "verifying": "ଯାଞ୍ଚ ହେଉଛି...",
+      "enabled": "ସକ୍ଷମ",
+      "disabled": "ଅକ୍ଷମ"
     },
     "crop_advisory_page": {
       "badge": "AI ନିର୍ଦ୍ଦେଶନାମା |",
@@ -17979,7 +18556,25 @@ export const complete8LangParityResources = {
       "undo_booking_cancelled_title": "ବୁକିଂ ବାତିଲ୍ ହେଲା",
       "undo_booking_cancelled_desc": "ବୁକିଂ #{{id}} ବାତିଲ୍ ହୋଇଛି। ରଖିବା ପାଇଁ 5 ସେକେଣ୍ଡ ମଧ୍ୟରେ ପୂର୍ବବତ୍ ଟ୍ୟାପ୍ କରନ୍ତୁ।",
       "undo_voucher_deleted_title": "ଭାଉଚର୍ ବିଲୋପ ହେଲା",
-      "undo_voucher_deleted_desc": "ବୁକିଂ ଭାଉଚର୍ #{{id}} ବିଲୋପ ହେଲା। ପୁନରୁଦ୍ଧାର କରିବାକୁ 5 ସେକେଣ୍ଡ ମଧ୍ୟରେ ପୂର୍ବବତ୍ ଟ୍ୟାପ୍ କରନ୍ତୁ।"
+      "undo_voucher_deleted_desc": "ବୁକିଂ ଭାଉଚର୍ #{{id}} ବିଲୋପ ହେଲା। ପୁନରୁଦ୍ଧାର କରିବାକୁ 5 ସେକେଣ୍ଡ ମଧ୍ୟରେ ପୂର୍ବବତ୍ ଟ୍ୟାପ୍ କରନ୍ତୁ।",
+      "booking_updated_success": "ବୁକିଂ ବିବରଣୀ ସଫଳତାର ସହ ଅପଡେଟ୍ ହେଲା |",
+      "booking_edit_failed": "ବୁକିଂ ବିବରଣୀ ଅପଡେଟ୍ ହୋଇପାରିଲା ନାହିଁ |",
+      "review_submitted_success": "ଧନ୍ୟବାଦ! ଆପଣଙ୍କର ଯାଞ୍ଚ ହୋଇଥିବା ସମୀକ୍ଷା ସେଭ୍ ହେଲା |",
+      "review_submit_failed": "ସମୀକ୍ଷା ଦାଖଲ ହୋଇପାରିଲା ନାହିଁ |",
+      "field_work_otps": "ଫିଲ୍ଡ OTP",
+      "otp_start": "ଆରମ୍ଭ",
+      "otp_end": "ଶେଷ",
+      "modify_booking": "ତାରିଖ / ଏକର ବଦଳାନ୍ତୁ",
+      "download_voucher_pdf": "PDF ଭାଉଚର୍ ଡାଉନଲୋଡ୍ କରନ୍ତୁ",
+      "rate_service": "ରେଟିଂ",
+      "modify_booking_title": "ବିଚାରାଧୀନ ବୁକିଂ ବଦଳାନ୍ତୁ",
+      "service_date": "ସେବା ତାରିଖ",
+      "preferred_slot": "ସମୟ ସ୍ଲଟ୍",
+      "acres_or_hours": "ଏକର / ଘଣ୍ଟା",
+      "rate_service_title": "ଯନ୍ତ୍ର ସେବାକୁ ରେଟିଂ ଦିଅନ୍ତୁ",
+      "review_feedback_label": "କାର୍ଯ୍ୟ ଗୁଣବତ୍ତା ମତାମତ (ଇଚ୍ଛାଧୀନ)",
+      "review_placeholder": "ସମୟାନୁବର୍ତ୍ତିତା, ହଳ ଗଭୀରତା, ଚାଳକ ବ୍ୟବହାର...",
+      "submit_review": "ସମୀକ୍ଷା ଦାଖଲ କରନ୍ତୁ"
     },
     "export": {
       "download_btn": "ଅଫିସିଆଲ୍ ଫାଇଲ୍ ଡାଉନଲୋଡ୍ କରନ୍ତୁ |",
@@ -18453,7 +19048,8 @@ export const complete8LangParityResources = {
       "sd_card": "ମାଇକ୍ରୋ ଏସ୍ଡି ଷ୍ଟୋରେଜ୍ |",
       "select_language": "ଭାଷା (8) ଚୟନ କରନ୍ତୁ |",
       "support": "ସହାୟତା ଏବଂ କୃଷି ସହାୟତା |",
-      "view_full_details": "ସମ୍ପୂର୍ଣ୍ଣ ବିବରଣୀ ଦେଖନ୍ତୁ |"
+      "view_full_details": "ସମ୍ପୂର୍ଣ୍ଣ ବିବରଣୀ ଦେଖନ୍ତୁ |",
+      "qa_workbench": "QA ଡାଏଗ୍ନୋଷ୍ଟିକ୍ସ ଏବଂ ଆଉଟବକ୍ସ"
     },
     "notifications_page": {
       "settings_saved": "ବିଜ୍ଞପ୍ତି ପସନ୍ଦଗୁଡିକ ଅଦ୍ୟତନ ହୋଇଛି!"
@@ -18552,7 +19148,22 @@ export const complete8LangParityResources = {
       "undo_machine_deleted_title": "ଯନ୍ତ୍ରପାତି ବିଲୋପ ହେଲା",
       "undo_machine_deleted_desc": "{{title}} ଫ୍ଲିଟରୁ ଅପସାରିତ ହେଲା। ପୁନରୁଦ୍ଧାର କରିବାକୁ 5 ସେକେଣ୍ଡ ମଧ୍ୟରେ ପୂର୍ବବତ୍ ଟ୍ୟାପ୍ କରନ୍ତୁ।",
       "undo_booking_cancelled_title": "ବୁକିଂ ବାତିଲ୍ ହେଲା",
-      "undo_booking_cancelled_desc": "ବୁକିଂ #{{id}} ବାତିଲ୍ ହେଲା। ସକ୍ରିୟ ରଖିବାକୁ 5 ସେକେଣ୍ଡ ମଧ୍ୟରେ ପୂର୍ବବତ୍ ଟ୍ୟାପ୍ କରନ୍ତୁ।"
+      "undo_booking_cancelled_desc": "ବୁକିଂ #{{id}} ବାତିଲ୍ ହେଲା। ସକ୍ରିୟ ରଖିବାକୁ 5 ସେକେଣ୍ଡ ମଧ୍ୟରେ ପୂର୍ବବତ୍ ଟ୍ୟାପ୍ କରନ୍ତୁ।",
+      "invalid_otp_title": "ଅବୈଧ ଫିଲ୍ଡ OTP",
+      "invalid_otp_desc": "ଦୟାକରି କୃଷକ ଭାଉଚରରେ ଥିବା 4-ଅଙ୍କ ବିଶିଷ୍ଟ OTP ଦିଅନ୍ତୁ |",
+      "start_otp_verified": "କାର୍ଯ୍ୟ ଆରମ୍ଭ ଯାଞ୍ଚ ହେଲା",
+      "end_otp_verified": "ସମାପ୍ତି OTP ଯାଞ୍ଚ ହେଲା",
+      "otp_verified_desc": "ବୁକିଂ #{{id}} ଫିଲ୍ଡ ଉପସ୍ଥିତି ଯାଞ୍ଚ ହେଲା |",
+      "kyc_verified_hub": "✓ KYC ଯାଞ୍ଚ ହବ୍",
+      "kyc_pending_review": "KYC ସମୀକ୍ଷା ବିଚାରାଧୀନ",
+      "field_start_verified_badge": "ଫିଲ୍ଡ ଷ୍ଟାର୍ଟ OTP ଯାଞ୍ଚ ହେଲା ✓",
+      "verify_start_otp_btn": "ଆରମ୍ଭ OTP ଯାଞ୍ଚ କରନ୍ତୁ",
+      "export_pnl_csv": "ଲାଭ-କ୍ଷତି CSV ରପ୍ତାନି",
+      "field_end_otp_label": "ଫିଲ୍ଡ ସମାପ୍ତି OTP (ଇଚ୍ଛାଧୀନ ପ୍ରମାଣ)",
+      "otp_offline_bypass_label": "କୃଷକ ଅଫଲାଇନ୍ / ସିଗନାଲ୍ ନଥିବା ବାଇପାସ୍",
+      "verify_start_otp_title": "ଫିଲ୍ଡ ଆରମ୍ଭ OTP ଯାଞ୍ଚ",
+      "enter_farmer_start_otp": "କୃଷକ ଭାଉଚରରୁ 4-ଅଙ୍କ ଆରମ୍ଭ OTP ଦିଅନ୍ତୁ",
+      "confirm_start_otp_btn": "ଆରମ୍ଭ ଯାଞ୍ଚ କରନ୍ତୁ"
     },
     "result_page": {
       "forbidden": "ପ୍ରବେଶ ନିଷେଧ: ଆପଣ ଅନ୍ୟ ଜଣେ କୃଷକଙ୍କ ନିରାକରଣ ରେକର୍ଡକୁ ପ୍ରବେଶ କରିପାରିବେ ନାହିଁ |",
@@ -18887,7 +19498,9 @@ export const complete8LangParityResources = {
     },
     "voice": {
       "start_recording": "ରେକର୍ଡିଂ ଆରମ୍ଭ କରନ୍ତୁ |",
-      "stop_recording": "ଶୁଣିବା ବନ୍ଦ କର |"
+      "stop_recording": "ଶୁଣିବା ବନ୍ଦ କର |",
+      "speak_expense": "ଖର୍ଚ୍ଚ କିମ୍ବା ଅମଳ ଟିପ୍ପଣୀ କୁହନ୍ତୁ",
+      "search_equipment": "ଯନ୍ତ୍ର କିମ୍ବା ଗାଁ ନାମ କୁହନ୍ତୁ"
     },
     "outbox": {
       "synced_title": "କ୍ଲାଉଡ୍ ସିଙ୍କ୍ ହେଲା",
@@ -18897,6 +19510,33 @@ export const complete8LangParityResources = {
       "queued_sync": "ଅଫଲାଇନରେ ସଂରକ୍ଷିତ — ଇଣ୍ଟରନେଟ୍ ଆସିଲେ ଆପେ ଆପେ ସିଙ୍କ୍ ହେବ।",
       "queued_booking": "ବୁକିଂ ଅଫଲାଇନରେ ସଂରକ୍ଷିତ — ଇଣ୍ଟରନେଟ୍ ଆସିଲେ ଆପେ ଆପେ ସିଙ୍କ୍ ହେବ।",
       "queued_khata": "ଅଫଲାଇନରେ ସଂରକ୍ଷିତ — ଖାତା ଖର୍ଚ୍ଚ ଇଣ୍ଟରନେଟ୍ ଆସିଲେ ସିଙ୍କ୍ ହେବ।"
+    },
+    "khata": {
+      "load_sample_demo": "ନମୁନା ଡେମୋ ଲୋଡ୍ କରନ୍ତୁ",
+      "export_kcc_title": "KCC ବ୍ୟାଙ୍କ ପାସବୁକ୍ CSV ରପ୍ତାନି କରନ୍ତୁ",
+      "export_kcc_btn": "KCC ବ୍ୟାଙ୍କ ଶୀଟ୍"
+    },
+    "field_map": {
+      "simulate_walk_demo": "ୱାକ୍ ଡେମୋ ଆରମ୍ଭ କରନ୍ତୁ"
+    },
+    "iot": {
+      "threshold_rules_title": "ସ୍ୱୟଂଚାଳିତ ଫସଲ ସୀମା ସତର୍କତା ନିୟମ |",
+      "threshold_rules_desc": "ଲାଇଭ୍ ESP32 ରିଡିଂ ସୀମା ଅତିକ୍ରମ କଲେ ସ୍ୱୟଂଚାଳିତ ସତର୍କତା ପଠାନ୍ତୁ |",
+      "limit_label": "ଟ୍ରିଗର ସୀମା"
+    },
+    "qa": {
+      "sim_alarms_updated": "ହାର୍ଡୱେୟାର ସିମୁଲେଟର ଅପଡେଟ୍ ହେଲା",
+      "sim_alarms_on": "QA ପରୀକ୍ଷା ପାଇଁ ସିନ୍ଥେଟିକ୍ ESP32 ବ୍ୟାଟେରୀ ଆଲାର୍ମ ସକ୍ଷମ ହେଲା |",
+      "sim_alarms_off": "ସିନ୍ଥେଟିକ୍ ESP32 ବ୍ୟାଟେରୀ ଆଲାର୍ମ ଅକ୍ଷମ ହେଲା |",
+      "workbench_title": "QA ଡାଏଗ୍ନୋଷ୍ଟିକ୍ସ ଏବଂ ଅଫଲାଇନ୍ ଆଉଟବକ୍ସ ୱର୍କବେଞ୍ଚ",
+      "workbench_subtitle": "IndexedDB ବ୍ୟାକଗ୍ରାଉଣ୍ଡ ସିଙ୍କ୍ ଯାଞ୍ଚ କରନ୍ତୁ, ହାର୍ଡୱେୟାର ଆଲର୍ଟ ପରୀକ୍ଷା କରନ୍ତୁ |",
+      "run_probe_btn": "ଗେଟୱେ ପ୍ରୋବ୍ ଚଲାନ୍ତୁ",
+      "outbox_inspector": "IndexedDB ଅଫଲାଇନ୍ ଆଉଟବକ୍ସ",
+      "flush_now_btn": "ଏବେ କ୍ୟୁ ସିଙ୍କ୍ କରନ୍ତୁ",
+      "outbox_empty": "ସମସ୍ତ ସ୍ଥାନୀୟ ପରିବର୍ତ୍ତନ ସିଙ୍କ୍ ହୋଇଛି (0 ବାକି) |",
+      "hardware_probe_title": "ହାର୍ଡୱେୟାର ସିମୁଲେଟର ଏବଂ କ୍ଲଷ୍ଟର ଟେଲିମେଟ୍ରି",
+      "sim_esp32_alerts": "ESP32 ବ୍ୟାଟେରୀ ଆଲର୍ଟ ସିମୁଲେଟ୍ କରନ୍ତୁ",
+      "sim_esp32_desc": "କେବଳ QA ପରୀକ୍ଷକ ସେସନ୍ ପାଇଁ ମକ୍ ବ୍ୟାଟେରୀ ଆଲର୍ଟ ଦେଖାଏ |"
     }
   }
 };

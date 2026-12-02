@@ -753,6 +753,17 @@ function getTesterCommands({ hardwareMode, t, navigate }) {
 
   return [
     {
+      id: 'qa-workbench',
+      title: t('nav.qa_workbench', 'QA Diagnostics & Outbox'),
+      subtitle: 'Inspect offline outbox mutations, simulate alerts, and probe AI cluster',
+      category: catQA,
+      icon: FlaskConical,
+      badge: 'QA',
+      color: 'text-indigo-600 bg-indigo-50 dark:bg-indigo-950/40',
+      keywords: ['qa', 'outbox', 'simulator', 'probe', 'workbench'],
+      perform: () => navigate('/qa'),
+    },
+    {
       id: 'qa-dashboard',
       title: t('nav.dashboard', 'QA Dashboard'),
       subtitle: 'Overview & verification summary',

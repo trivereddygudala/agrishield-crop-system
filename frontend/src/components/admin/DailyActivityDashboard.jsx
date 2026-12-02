@@ -11,11 +11,14 @@ import {
   ShieldCheck, 
   CheckCircle,
   Clock,
-  Sparkles
+  Sparkles,
+  AlertTriangle
 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import API from '../../services/api';
 
 export default function DailyActivityDashboard() {
+  const { t } = useTranslation();
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [stats, setStats] = useState(null);
@@ -31,42 +34,12 @@ export default function DailyActivityDashboard() {
       }
     } catch (err) {
       console.warn('Failed to fetch daily activity stats:', err);
-      // Fallback mock data if server is spun down or database is fresh
-      if (!stats) {
-        setStats({
-          summary: {
-            today_logins: 24,
-            farmer_logins: 18,
-            provider_logins: 5,
-            admin_logins: 1,
-            today_logouts: 19,
-            active_sessions: 14,
-            mobile_logins: 20,
-            desktop_logins: 4
-          },
-          daily_trend: [
-            { date: '2026-11-06', label: 'Fri (Nov 06)', logins: 19, logouts: 15, farmers: 14, providers: 5 },
-            { date: '2026-11-07', label: 'Sat (Nov 07)', logins: 28, logouts: 22, farmers: 21, providers: 7 },
-            { date: '2026-11-08', label: 'Sun (Nov 08)', logins: 31, logouts: 26, farmers: 25, providers: 6 },
-            { date: '2026-11-09', label: 'Mon (Nov 09)', logins: 22, logouts: 18, farmers: 17, providers: 5 },
-            { date: '2026-11-10', label: 'Tue (Nov 10)', logins: 25, logouts: 20, farmers: 19, providers: 6 },
-            { date: '2026-11-11', label: 'Wed (Nov 11)', logins: 29, logouts: 24, farmers: 22, providers: 7 },
-            { date: '2026-11-12', label: 'Today (Thu)', logins: 24, logouts: 19, farmers: 18, providers: 5 }
-          ],
-          recent_events: [
-            { id: 'ev-1', email: 'farmer1@agrishield.com', role: 'farmer', action: 'login', method: 'google', device_type: 'mobile', client_ip: '103.21.244.12', timestamp: new Date(Date.now() - 4 * 60000).toISOString() },
-            { id: 'ev-2', email: 'provider_ramesh@agrishield.com', role: 'equipment_provider', action: 'login', method: 'password', device_type: 'mobile', client_ip: '49.207.180.5', timestamp: new Date(Date.now() - 18 * 60000).toISOString() },
-            { id: 'ev-3', email: 'admin@agrishield.com', role: 'admin', action: 'login', method: 'password', device_type: 'desktop', client_ip: '127.0.0.1', timestamp: new Date(Date.now() - 35 * 60000).toISOString() },
-            { id: 'ev-4', email: 'farmer_suresh@gmail.com', role: 'farmer', action: 'logout', method: 'password', device_type: 'mobile', client_ip: '157.48.92.14', timestamp: new Date(Date.now() - 52 * 60000).toISOString() },
-            { id: 'ev-5', email: 'farmer_venkat@agrishield.com', role: 'farmer', action: 'login', method: 'google', device_type: 'mobile', client_ip: '182.73.44.8', timestamp: new Date(Date.now() - 75 * 60000).toISOString() }
-          ]
-        });
-      }
+      setError(t('admin.activity_fetch_error', 'Live session telemetry is temporarily unavailable. Click Live Sync to retry.'));
     } finally {
       setLoading(false);
       setRefreshing(false);
     }
-  }, [stats]);
+  }, [t]);
 
   useEffect(() => {
     fetchStats();
@@ -116,6 +89,22 @@ export default function DailyActivityDashboard() {
           <span>{refreshing ? 'Refreshing...' : 'Live Sync'}</span>
         </button>
       </div>
+
+      {error && (
+        <div className="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-200 text-xs font-bold">
+          <div className="flex items-center gap-2">
+            <AlertTriangle className="w-4 h-4 shrink-0 text-amber-600" />
+            <span>{error}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => fetchStats(true)}
+            className="px-3 py-1 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-[11px] font-black cursor-pointer shrink-0"
+          >
+            {t('common.retry', 'Retry')}
+          </button>
+        </div>
+      )}
 
       {/* KPI Cards Grid */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">

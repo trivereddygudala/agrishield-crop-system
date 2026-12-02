@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException, status, Query, Request
+from fastapi import APIRouter, Depends, HTTPException, status, Query, Request, Body
 from typing import List, Optional, Dict, Any
 from datetime import datetime, timezone, timedelta
 from pydantic import BaseModel, Field
@@ -2178,6 +2178,48 @@ async def revoke_user_sessions(target_user_id: str, db = Depends(get_database)):
         {"$set": {"token_version": datetime.now(timezone.utc).timestamp(), "sessions_revoked": True}}
     )
     return {"status": "success", "message": f"All active sessions for user {target_user_id} revoked."}
+
+
+@router.patch("/users/{target_user_id}/kyc", dependencies=[Depends(require_role("admin"))])
+async def update_provider_kyc_status(
+    target_user_id: str,
+    payload: dict = Body(...),
+    current_user: dict = Depends(get_current_user),
+    db = Depends(get_database)
+):
+    """Phase 4: Admin endpoint to approve or revoke Equipment Provider Hub KYC verification."""
+    if not ObjectId.is_valid(target_user_id):
+        raise HTTPException(status_code=400, detail="Invalid user ID")
+
+    kyc_status = str(payload.get("kyc_status") or "").lower().strip()
+    if kyc_status not in ("verified", "pending", "rejected", "unverified"):
+        raise HTTPException(status_code=400, detail="kyc_status must be verified, pending, rejected, or unverified")
+
+    now_iso = datetime.now(timezone.utc).isoformat()
+    await db.users.update_one(
+        {"_id": ObjectId(target_user_id)},
+        {"$set": {
+            "kyc_status": kyc_status,
+            "provider_profile.kyc_status": kyc_status,
+            "updated_at": now_iso,
+        }}
+    )
+    await db["provider_operations"].update_one(
+        {"provider_id": str(target_user_id)},
+        {"$set": {"kycStatus": kyc_status, "updatedAt": now_iso}},
+        upsert=True
+    )
+    cat_filter = {"$or": [{"providerId": str(target_user_id)}, {"owner_id": str(target_user_id)}]}
+    cat_update = {"$set": {"kycVerified": kyc_status == "verified", "kycStatus": kyc_status}}
+    cat_coll = db["equipment_catalog"]
+    if hasattr(cat_coll, "update_many"):
+        await cat_coll.update_many(cat_filter, cat_update)
+    else:
+        await cat_coll.update_one(cat_filter, cat_update)
+
+    actor_id = str(current_user.get("id") or current_user.get("_id") or current_user.get("sub", ""))
+    log_security_event("PROVIDER_KYC_UPDATED", {"target_user_id": target_user_id, "kyc_status": kyc_status, "actor_id": actor_id}, level="INFO")
+    return {"status": "success", "user_id": target_user_id, "kyc_status": kyc_status}
 
 @router.post("/scans/override", dependencies=[Depends(require_role("admin"))])
 async def override_scan_diagnosis(req: ScanOverrideRequest, db = Depends(get_database)):

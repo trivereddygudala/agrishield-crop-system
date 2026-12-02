@@ -1364,6 +1364,7 @@ export const Sidebar = ({ sidebarOpen, setSidebarOpen }) => {
     {
       title: "QA & Testing",
       items: [
+        { key: "nav.qa_workbench", path: "/qa", icon: ShieldAlert, label: "QA Workbench" },
         { key: "nav.dashboard", path: "/dashboard", icon: LayoutDashboard, label: "Dashboard" },
         { key: "nav.scan_crop", path: "/upload", icon: Camera, label: "AI Scan Center" },
         { key: "nav.analytics", path: "/analytics", icon: Activity, label: "Telemetry & Logs" },

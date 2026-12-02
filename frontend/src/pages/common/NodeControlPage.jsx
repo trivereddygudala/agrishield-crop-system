@@ -46,6 +46,37 @@ const NodeControlPage = () => {
   // Temp calibration
   const [advTempOff, setAdvTempOff] = useState('');
 
+  // Phase 4: Farmer IF-THEN Sensor Threshold Alert Rules
+  const [thresholdRules, setThresholdRules] = useState(() => {
+    try {
+      const saved = localStorage.getItem('agrishield_iot_threshold_rules');
+      if (saved) return JSON.parse(saved);
+    } catch (_) {}
+    return [
+      { id: 'rule_humidity', metric: 'h', op: 'gt', threshold: 85, label: 'Canopy Humidity > 85% (Fungal Outbreak Watch)', enabled: true },
+      { id: 'rule_temp', metric: 't', op: 'gt', threshold: 38, label: 'Ambient Temp > 38°C (Heat Stress / Spray Hold)', enabled: true },
+    ];
+  });
+  const lastRuleAlertRef = useRef({});
+
+  const toggleThresholdRule = (ruleId) => {
+    setThresholdRules(prev => {
+      const next = prev.map(r => (r.id === ruleId ? { ...r, enabled: !r.enabled } : r));
+      try { localStorage.setItem('agrishield_iot_threshold_rules', JSON.stringify(next)); } catch (_) {}
+      return next;
+    });
+  };
+
+  const updateRuleThreshold = (ruleId, val) => {
+    const num = Number(val);
+    if (Number.isNaN(num)) return;
+    setThresholdRules(prev => {
+      const next = prev.map(r => (r.id === ruleId ? { ...r, threshold: num } : r));
+      try { localStorage.setItem('agrishield_iot_threshold_rules', JSON.stringify(next)); } catch (_) {}
+      return next;
+    });
+  };
+
   const showToast = (msg, type = 'success') => {
     setToast({ msg, type });
     setTimeout(() => setToast({ msg: '', type: 'success' }), 3000);
@@ -77,6 +108,30 @@ const NodeControlPage = () => {
         setLiveData(data);
         setIsConnected(true);
         failCountRef.current = 0;
+
+        // Evaluate active IF-THEN farm threshold alert rules (throttled every 60s per rule)
+        const nowTs = Date.now();
+        thresholdRules.forEach((rule) => {
+          if (!rule.enabled) return;
+          const reading = parseFloat(data?.[rule.metric]);
+          if (Number.isNaN(reading)) return;
+          const breached = rule.op === 'lt' ? reading < rule.threshold : reading > rule.threshold;
+          if (breached && (nowTs - (lastRuleAlertRef.current[rule.id] || 0) > 60000)) {
+            lastRuleAlertRef.current[rule.id] = nowTs;
+            showToast(`⚠️ ${rule.label} (Live: ${reading})`, 'error');
+            window.dispatchEvent(new CustomEvent('agrishield_new_notification', {
+              detail: {
+                id: `iot-rule-${rule.id}-${nowTs}`,
+                title: `⚠️ IoT Alert: ${rule.label}`,
+                message: `Node ${nodeId} reported live reading ${reading} exceeding threshold ${rule.threshold}.`,
+                category: 'weather',
+                priority: 'High',
+                read: false,
+                created_at: new Date().toISOString(),
+              }
+            }));
+          }
+        });
 
         if (!timeSyncedRef.current) {
           timeSyncedRef.current = true;
@@ -730,6 +785,50 @@ const NodeControlPage = () => {
               >
                 Shutdown Chip
               </button>
+            </Card>
+
+            {/* Phase 4: Farmer Crop-Stage Threshold Alert Rules */}
+            <Card glass className="sm:col-span-2 lg:col-span-3 p-5 space-y-3 border border-slate-200/80 dark:border-white/10 bg-white/70 dark:bg-white/[0.02]">
+              <div className="flex items-center justify-between gap-2">
+                <div>
+                  <h3 className="text-xs font-black text-emerald-600 dark:text-emerald-400 uppercase tracking-widest flex items-center gap-2">
+                    <Activity className="w-4 h-4" />
+                    <span>{t('iot.threshold_rules_title', 'Automated Crop-Stage Threshold Alert Rules')}</span>
+                  </h3>
+                  <p className="text-[11px] text-slate-500 dark:text-white/40 mt-0.5">
+                    {t('iot.threshold_rules_desc', 'Trigger automatic warnings when live ESP32 field telemetry crosses your agronomic limits.')}
+                  </p>
+                </div>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                {thresholdRules.map((rule) => (
+                  <div key={rule.id} className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3 text-xs">
+                    <div className="min-w-0">
+                      <p className="font-bold text-slate-800 dark:text-slate-200 truncate">{rule.label}</p>
+                      <div className="flex items-center gap-2 mt-1">
+                        <span className="text-[10px] font-bold text-slate-400 uppercase">{t('iot.limit_label', 'Trigger Limit')}:</span>
+                        <input
+                          type="number"
+                          value={rule.threshold}
+                          onChange={(e) => updateRuleThreshold(rule.id, e.target.value)}
+                          className="w-16 px-2 py-0.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 font-mono font-black text-xs"
+                        />
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => toggleThresholdRule(rule.id)}
+                      className={`px-3 py-1.5 rounded-xl text-[11px] font-black cursor-pointer shrink-0 ${
+                        rule.enabled
+                          ? 'bg-emerald-600 text-white'
+                          : 'bg-slate-200 dark:bg-slate-800 text-slate-500'
+                      }`}
+                    >
+                      {rule.enabled ? t('common.active', 'Active') : t('common.off', 'Off')}
+                    </button>
+                  </div>
+                ))}
+              </div>
             </Card>
 
             {/* Soft Reset */}

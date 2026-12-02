@@ -272,11 +272,39 @@ def _save_disk_provider_status():
     except Exception as e:
         print(f"⚠️ [EquipmentProviderStatus] Failed saving to disk: {e}")
 
+# Provider Multi-Device Operational Ledgers Persistence (Phase 1)
+PROVIDER_OPS_FILE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "equipment_provider_operations.json")
+_provider_ops_store: Dict[str, Dict[str, Any]] = {}
+OPS_DICT_FIELDS = ("duesMap", "jobExpensesMap", "breakdownRecordsMap", "workPhotoProofMap", "calendarBlocks", "serviceHoursMap")
+
+def _load_disk_provider_ops() -> Dict[str, Dict[str, Any]]:
+    global _provider_ops_store
+    if os.path.exists(PROVIDER_OPS_FILE):
+        try:
+            with open(PROVIDER_OPS_FILE, "r", encoding="utf-8") as f:
+                data = json.load(f)
+                if isinstance(data, dict):
+                    _provider_ops_store = {str(k): v for k, v in data.items() if isinstance(v, dict)}
+                    return _provider_ops_store
+        except Exception as e:
+            print(f"⚠️ [EquipmentProviderOps] Failed loading from disk: {e}")
+    return _provider_ops_store
+
+def _save_disk_provider_ops():
+    global _provider_ops_store
+    try:
+        os.makedirs(os.path.dirname(PROVIDER_OPS_FILE), exist_ok=True)
+        with open(PROVIDER_OPS_FILE, "w", encoding="utf-8") as f:
+            json.dump(_provider_ops_store, f, ensure_ascii=False, indent=2)
+    except Exception as e:
+        print(f"⚠️ [EquipmentProviderOps] Failed saving to disk: {e}")
+
 # Initialize from disk on startup
 _load_disk_bookings()
 _load_disk_catalog()
 _load_disk_chat_messages()
 _load_disk_provider_status()
+_load_disk_provider_ops()
 
 
 
@@ -476,6 +504,12 @@ async def create_booking(
 
     if not booking_data.get("status"):
         booking_data["status"] = "pending"
+    if not booking_data.get("startOtp"):
+        booking_data["startOtp"] = str(random.randint(1000, 9999))
+    if not booking_data.get("endOtp"):
+        booking_data["endOtp"] = str(random.randint(1000, 9999))
+    booking_data.setdefault("startOtpVerified", False)
+    booking_data.setdefault("endOtpVerified", False)
     if not booking_data.get("createdAt"):
         booking_data["createdAt"] = datetime.now().isoformat()
     booking_data["updatedAt"] = datetime.now().isoformat()
@@ -1393,6 +1427,215 @@ async def delete_booking(
     return {"success": True, "message": f"Booking {booking_id} permanently deleted across all devices"}
 
 
+async def _find_booking_by_id(booking_id: str) -> Optional[Dict[str, Any]]:
+    if db_instance.db is not None:
+        try:
+            doc = await db_instance.db["equipment_bookings"].find_one(
+                {"$or": [{"id": booking_id}, {"bookingId": booking_id}]}
+            )
+            if doc:
+                return doc
+        except Exception:
+            pass
+    _load_disk_bookings()
+    return next((b for b in _in_memory_bookings if b.get("id") == booking_id or b.get("bookingId") == booking_id), None)
+
+
+async def _persist_booking_fields(booking_id: str, updates: Dict[str, Any]):
+    global _in_memory_bookings
+    _load_disk_bookings()
+    for b in _in_memory_bookings:
+        if b.get("id") == booking_id or b.get("bookingId") == booking_id:
+            b.update(updates)
+            break
+    _save_disk_bookings()
+    if db_instance.db is not None:
+        try:
+            await db_instance.db["equipment_bookings"].update_one(
+                {"$or": [{"id": booking_id}, {"bookingId": booking_id}]},
+                {"$set": updates}
+            )
+        except Exception as e:
+            print(f"⚠️ [EquipmentBookings] Mongo booking patch notice: {e}")
+
+
+@router.patch("/bookings/{booking_id}")
+async def modify_pending_booking(
+    booking_id: str,
+    payload: Dict[str, Any] = Body(...),
+    current_user: Dict[str, Any] = Depends(get_current_user)
+):
+    """
+    Phase 2: Allow the booking farmer (or admin) to modify date, slot, acres, or notes
+    while a booking is still pending, without cancelling and re-booking.
+    """
+    existing = await _find_booking_by_id(booking_id)
+    if not existing:
+        raise HTTPException(status_code=404, detail="Booking not found")
+
+    if not (_is_admin(current_user) or _user_matches_farmer(existing, current_user)):
+        raise HTTPException(status_code=403, detail="Forbidden: Only the booking farmer can modify this booking")
+
+    curr_status = str(existing.get("status", "pending")).lower()
+    if curr_status != "pending":
+        raise HTTPException(status_code=409, detail=f"Only pending bookings can be edited (current status: {curr_status})")
+
+    updates: Dict[str, Any] = {"updatedAt": datetime.now(timezone.utc).isoformat()}
+    if payload.get("bookingDate") or payload.get("date"):
+        new_date = str(payload.get("bookingDate") or payload.get("date")).strip()
+        updates["bookingDate"] = new_date
+        updates["date"] = new_date
+    if payload.get("timeSlot") or payload.get("slot"):
+        new_slot = str(payload.get("timeSlot") or payload.get("slot")).strip()
+        updates["timeSlot"] = new_slot
+        updates["slot"] = new_slot
+    if payload.get("acres") is not None or payload.get("acreage") is not None:
+        new_acres = float(payload.get("acres") if payload.get("acres") is not None else payload.get("acreage"))
+        if new_acres <= 0:
+            raise HTTPException(status_code=400, detail="Acres/hours must be greater than zero")
+        updates["acres"] = new_acres
+        updates["acreage"] = new_acres
+    if payload.get("totalCost") is not None:
+        updates["totalCost"] = float(payload["totalCost"])
+    if payload.get("specialInstructions") is not None:
+        updates["specialInstructions"] = str(payload["specialInstructions"]).strip()
+
+    merged_for_time = {**existing, **updates}
+    start_utc, end_utc = _normalize_booking_interval(merged_for_time)
+    updates["start_time_iso"] = start_utc.isoformat()
+    updates["end_time_iso"] = end_utc.isoformat()
+
+    await _persist_booking_fields(booking_id, updates)
+    updated_doc = {**{k: v for k, v in existing.items() if k != "_id"}, **updates}
+    return {"success": True, "booking": updated_doc}
+
+
+@router.post("/bookings/{booking_id}/verify-otp")
+async def verify_booking_field_otp(
+    booking_id: str,
+    payload: Dict[str, Any] = Body(...),
+    current_user: Dict[str, Any] = Depends(get_current_user)
+):
+    """
+    Phase 2: Verify 4-digit Start-Work or Completion OTP provided by farmer at the field.
+    Supports explicit offline/no-signal bypass when forceOfflineBypass=true.
+    """
+    existing = await _find_booking_by_id(booking_id)
+    if not existing:
+        raise HTTPException(status_code=404, detail="Booking not found")
+
+    provider_eq_ids = await _get_provider_equipment_ids(current_user) if _is_provider(current_user) else set()
+    if not (_is_admin(current_user) or _user_matches_provider(existing, current_user, provider_eq_ids)):
+        raise HTTPException(status_code=403, detail="Forbidden: Only the assigned provider can verify field OTP")
+
+    stage = str(payload.get("stage", "start")).lower().strip()
+    if stage not in ("start", "end"):
+        raise HTTPException(status_code=400, detail="stage must be 'start' or 'end'")
+
+    provided_otp = str(payload.get("otp") or "").strip()
+    bypass = bool(payload.get("forceOfflineBypass", False))
+    expected_otp = str(existing.get("startOtp") if stage == "start" else existing.get("endOtp") or "").strip()
+
+    if not bypass:
+        if not provided_otp or (expected_otp and provided_otp != expected_otp):
+            raise HTTPException(status_code=400, detail="Invalid 4-digit field OTP code")
+
+    now_iso = datetime.now(timezone.utc).isoformat()
+    if stage == "start":
+        updates = {
+            "startOtpVerified": True,
+            "startedAt": now_iso,
+            "startOtpBypassed": bypass,
+            "updatedAt": now_iso,
+        }
+    else:
+        updates = {
+            "endOtpVerified": True,
+            "completedOtpAt": now_iso,
+            "endOtpBypassed": bypass,
+            "updatedAt": now_iso,
+        }
+
+    await _persist_booking_fields(booking_id, updates)
+    return {"success": True, "booking_id": booking_id, "stage": stage, **updates}
+
+
+@router.post("/bookings/{booking_id}/review")
+async def submit_booking_review(
+    booking_id: str,
+    payload: Dict[str, Any] = Body(...),
+    current_user: Dict[str, Any] = Depends(get_current_user)
+):
+    """
+    Phase 2: Verified post-completion farmer rating (1-5 stars) & review comment.
+    Automatically updates the machine's live aggregate rating in equipment_catalog.
+    """
+    existing = await _find_booking_by_id(booking_id)
+    if not existing:
+        raise HTTPException(status_code=404, detail="Booking not found")
+
+    if not (_is_admin(current_user) or _user_matches_farmer(existing, current_user)):
+        raise HTTPException(status_code=403, detail="Forbidden: Only the booking farmer can submit a verified review")
+
+    if str(existing.get("status", "")).lower() != "completed":
+        raise HTTPException(status_code=409, detail="Reviews can only be submitted after job completion")
+
+    try:
+        rating_val = int(payload.get("rating", 0))
+    except Exception:
+        rating_val = 0
+    if rating_val < 1 or rating_val > 5:
+        raise HTTPException(status_code=400, detail="Rating must be between 1 and 5")
+
+    comment_text = str(payload.get("comment") or "").strip()[:500]
+    review_doc = {
+        "rating": rating_val,
+        "comment": comment_text,
+        "farmerName": existing.get("farmerName") or current_user.get("name") or "Verified Farmer",
+        "reviewedAt": datetime.now(timezone.utc).isoformat(),
+    }
+
+    await _persist_booking_fields(booking_id, {"farmerReview": review_doc, "updatedAt": review_doc["reviewedAt"]})
+
+    # Recompute equipment rating across completed reviewed bookings
+    eq_id = str(existing.get("equipmentId") or existing.get("equipment_id") or "")
+    if eq_id:
+        all_ratings: List[int] = []
+        _load_disk_bookings()
+        for b in _in_memory_bookings:
+            if str(b.get("equipmentId") or b.get("equipment_id") or "") == eq_id and isinstance(b.get("farmerReview"), dict):
+                r = b["farmerReview"].get("rating")
+                if isinstance(r, (int, float)):
+                    all_ratings.append(int(r))
+        if db_instance.db is not None:
+            try:
+                cursor = db_instance.db["equipment_bookings"].find({"equipmentId": eq_id, "farmerReview.rating": {"$exists": True}})
+                docs = await cursor.to_list(length=500)
+                if docs:
+                    all_ratings = [int(d["farmerReview"]["rating"]) for d in docs if isinstance(d.get("farmerReview"), dict)]
+            except Exception:
+                pass
+        if all_ratings:
+            avg_rating = round(sum(all_ratings) / len(all_ratings), 1)
+            review_count = len(all_ratings)
+            _load_disk_catalog()
+            for item in _in_memory_catalog:
+                if str(item.get("id") or item.get("equipment_id") or "") == eq_id:
+                    item["rating"] = avg_rating
+                    item["reviewCount"] = review_count
+            _save_disk_catalog()
+            if db_instance.db is not None:
+                try:
+                    await db_instance.db["equipment_catalog"].update_one(
+                        {"$or": [{"id": eq_id}, {"equipment_id": eq_id}]},
+                        {"$set": {"rating": avg_rating, "reviewCount": review_count}}
+                    )
+                except Exception:
+                    pass
+
+    return {"success": True, "booking_id": booking_id, "farmerReview": review_doc}
+
+
 # In-memory fleet availability map
 _fleet_availability: Dict[str, bool] = {}
 
@@ -1862,6 +2105,196 @@ async def update_provider_status(
         "status": "online" if is_online else "offline",
         "updatedAt": now_iso
     }
+
+
+def _build_default_provider_ops(provider_id: str) -> Dict[str, Any]:
+    return {
+        "provider_id": str(provider_id),
+        "duesMap": {},
+        "jobExpensesMap": {},
+        "breakdownRecordsMap": {},
+        "workPhotoProofMap": {},
+        "calendarBlocks": {},
+        "serviceHoursMap": {},
+        "providerUpiId": "",
+        "kycStatus": "unverified",
+        "updatedAt": datetime.now(timezone.utc).isoformat(),
+    }
+
+
+@router.get("/provider/operations")
+async def get_provider_operations(
+    provider_id: Optional[str] = Query(None, description="Target provider ID (defaults to caller)"),
+    current_user: Dict[str, Any] = Depends(get_current_user)
+):
+    """
+    Phase 1: Retrieve multi-device cloud operational ledgers (dues, diesel expenses,
+    calendar blocks, field photo proofs, breakdown logs, service hours, and P2P UPI ID).
+    """
+    if not (_is_admin(current_user) or _is_provider(current_user)):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Forbidden: Only equipment providers and admins can access provider operations"
+        )
+
+    auth_uid = str(current_user.get("id") or current_user.get("_id") or "")
+    target_id = str(provider_id or auth_uid)
+    if not _is_admin(current_user) and target_id != auth_uid:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Forbidden: Cannot read another provider's operational ledger"
+        )
+
+    ops_doc = _build_default_provider_ops(target_id)
+    _load_disk_provider_ops()
+    disk_doc = _provider_ops_store.get(target_id)
+    if isinstance(disk_doc, dict):
+        for field in OPS_DICT_FIELDS:
+            if isinstance(disk_doc.get(field), dict):
+                ops_doc[field] = disk_doc[field]
+        if disk_doc.get("providerUpiId"):
+            ops_doc["providerUpiId"] = str(disk_doc["providerUpiId"])
+        if disk_doc.get("kycStatus"):
+            ops_doc["kycStatus"] = str(disk_doc["kycStatus"])
+        if disk_doc.get("updatedAt"):
+            ops_doc["updatedAt"] = disk_doc["updatedAt"]
+
+    if db_instance.db is not None:
+        try:
+            mongo_doc = await db_instance.db["provider_operations"].find_one({"provider_id": target_id})
+            if mongo_doc:
+                for field in OPS_DICT_FIELDS:
+                    if isinstance(mongo_doc.get(field), dict):
+                        ops_doc[field] = mongo_doc[field]
+                if mongo_doc.get("providerUpiId"):
+                    ops_doc["providerUpiId"] = str(mongo_doc["providerUpiId"])
+                if mongo_doc.get("kycStatus"):
+                    ops_doc["kycStatus"] = str(mongo_doc["kycStatus"])
+                if mongo_doc.get("updatedAt"):
+                    ops_doc["updatedAt"] = mongo_doc["updatedAt"]
+
+            u_query = {"$or": [{"id": target_id}]}
+            if ObjectId.is_valid(target_id):
+                u_query["$or"].append({"_id": ObjectId(target_id)})
+            user_doc = await db_instance.db["users"].find_one(u_query)
+            if user_doc:
+                p_prof = user_doc.get("provider_profile") or {}
+                if not ops_doc["providerUpiId"] and (p_prof.get("upiId") or user_doc.get("upiId")):
+                    ops_doc["providerUpiId"] = str(p_prof.get("upiId") or user_doc.get("upiId"))
+                if user_doc.get("kyc_status") or p_prof.get("kyc_status"):
+                    ops_doc["kycStatus"] = str(user_doc.get("kyc_status") or p_prof.get("kyc_status"))
+        except Exception as e:
+            print(f"⚠️ [ProviderOps] Mongo fetch notice: {e}")
+
+    return {"success": True, **ops_doc}
+
+
+@router.put("/provider/operations")
+async def sync_provider_operations(
+    payload: Dict[str, Any] = Body(...),
+    current_user: Dict[str, Any] = Depends(get_current_user)
+):
+    """
+    Phase 1: Persist and merge provider operational ledgers (dues, diesel expenses,
+    calendar blocks, field photo proofs, breakdowns, service hours, and P2P UPI ID)
+    across devices into MongoDB & disk fallback.
+    """
+    if not (_is_admin(current_user) or _is_provider(current_user)):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Forbidden: Only equipment providers and admins can update provider operations"
+        )
+
+    auth_uid = str(current_user.get("id") or current_user.get("_id") or "")
+    target_id = str(payload.get("provider_id") or payload.get("providerId") or auth_uid)
+    if not _is_admin(current_user) and target_id != auth_uid:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Forbidden: Cannot modify another provider's operational ledger"
+        )
+
+    _load_disk_provider_ops()
+    current_ops = _build_default_provider_ops(target_id)
+    if isinstance(_provider_ops_store.get(target_id), dict):
+        for field in OPS_DICT_FIELDS:
+            if isinstance(_provider_ops_store[target_id].get(field), dict):
+                current_ops[field] = dict(_provider_ops_store[target_id][field])
+        if _provider_ops_store[target_id].get("providerUpiId"):
+            current_ops["providerUpiId"] = _provider_ops_store[target_id]["providerUpiId"]
+        if _provider_ops_store[target_id].get("kycStatus"):
+            current_ops["kycStatus"] = _provider_ops_store[target_id]["kycStatus"]
+
+    if db_instance.db is not None:
+        try:
+            mongo_existing = await db_instance.db["provider_operations"].find_one({"provider_id": target_id})
+            if mongo_existing:
+                for field in OPS_DICT_FIELDS:
+                    if isinstance(mongo_existing.get(field), dict):
+                        current_ops[field] = dict(mongo_existing[field])
+                if mongo_existing.get("providerUpiId"):
+                    current_ops["providerUpiId"] = str(mongo_existing["providerUpiId"])
+                if mongo_existing.get("kycStatus"):
+                    current_ops["kycStatus"] = str(mongo_existing["kycStatus"])
+        except Exception:
+            pass
+
+    replace_mode = bool(payload.get("replace", False))
+    for field in OPS_DICT_FIELDS:
+        incoming = payload.get(field)
+        if isinstance(incoming, dict):
+            if replace_mode or field == "calendarBlocks":
+                current_ops[field] = incoming
+            else:
+                merged_map = dict(current_ops.get(field) or {})
+                merged_map.update(incoming)
+                current_ops[field] = merged_map
+
+    if payload.get("providerUpiId") is not None:
+        current_ops["providerUpiId"] = str(payload.get("providerUpiId") or "").strip()
+
+    now_iso = datetime.now(timezone.utc).isoformat()
+    current_ops["updatedAt"] = now_iso
+
+    if db_instance.db is not None:
+        try:
+            await db_instance.db["provider_operations"].update_one(
+                {"provider_id": target_id},
+                {"$set": current_ops},
+                upsert=True
+            )
+            if payload.get("providerUpiId") is not None:
+                u_query = {"$or": [{"id": target_id}]}
+                if ObjectId.is_valid(target_id):
+                    u_query["$or"].append({"_id": ObjectId(target_id)})
+                await db_instance.db["users"].update_one(
+                    u_query,
+                    {"$set": {
+                        "provider_profile.upiId": current_ops["providerUpiId"],
+                        "upiId": current_ops["providerUpiId"],
+                        "updatedAt": now_iso,
+                    }}
+                )
+        except Exception as e:
+            print(f"⚠️ [ProviderOps] Mongo save notice: {e}")
+
+    _provider_ops_store[target_id] = current_ops
+    _save_disk_provider_ops()
+
+    return {"success": True, **current_ops}
+
+
+@router.patch("/provider/upi")
+async def update_provider_upi(
+    payload: Dict[str, Any] = Body(...),
+    current_user: Dict[str, Any] = Depends(get_current_user)
+):
+    """
+    Phase 1: Save provider's direct zero-commission P2P UPI ID across devices.
+    """
+    upi_id = str(payload.get("upiId") or payload.get("upi_id") or payload.get("providerUpiId") or "").strip()
+    if not upi_id or len(upi_id) < 4:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Valid UPI ID is required")
+    return await sync_provider_operations({"providerUpiId": upi_id}, current_user=current_user)
 
 
 
