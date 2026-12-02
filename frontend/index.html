@@ -43,6 +43,29 @@
       }
 
       // 2. Global Runtime Error Catcher - Never leave the screen completely blank
+      window.__agrishieldHardRefresh = function() {
+        var finish = function() {
+          var sep = window.location.search ? '&' : '?';
+          window.location.replace(window.location.pathname + window.location.search + sep + '_cb=' + Date.now());
+        };
+        try {
+          var tasks = [];
+          if ('caches' in window) {
+            tasks.push(caches.keys().then(function(keys) {
+              return Promise.all(keys.map(function(k) { return caches.delete(k); }));
+            }));
+          }
+          if ('serviceWorker' in navigator) {
+            tasks.push(navigator.serviceWorker.getRegistrations().then(function(regs) {
+              return Promise.all(regs.map(function(r) { return r.unregister(); }));
+            }));
+          }
+          Promise.all(tasks).then(finish, finish);
+        } catch (_) {
+          finish();
+        }
+      };
+
       window.addEventListener('error', function(event) {
         console.error('[AgriShield Global Error]:', event.error || event.message);
         var root = document.getElementById('root');
@@ -55,7 +78,7 @@
             errDiv.innerHTML = '<div style="background:#111827;border:1px solid #1f293d;padding:28px;border-radius:16px;max-width:480px;box-shadow:0 10px 30px rgba(0,0,0,0.5);">' +
               '<h2 style="color:#ef4444;font-size:1.3rem;margin-bottom:8px;font-weight:700;">⚠️ App Reload Required</h2>' +
               '<p style="color:#94a3b8;font-size:0.9rem;margin-bottom:18px;">Cached service assets were refreshed. Tap below to launch the live interface.</p>' +
-              '<button onclick="localStorage.clear();sessionStorage.clear();window.location.reload(true);" style="background:#10b981;color:#fff;border:none;padding:12px 24px;border-radius:10px;font-weight:700;cursor:pointer;font-size:0.95rem;">' +
+              '<button onclick="window.__agrishieldHardRefresh()" style="background:#10b981;color:#fff;border:none;padding:12px 24px;border-radius:10px;font-weight:700;cursor:pointer;font-size:0.95rem;">' +
               '🔄 Hard Refresh App' +
               '</button>' +
               '</div>';

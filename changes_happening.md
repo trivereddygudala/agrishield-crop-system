@@ -12765,3 +12765,12 @@ etPocketProfit (fully resolved to 	otalNetPocketProfit).
 - **Phase 5 — Rural Mobile Bundle Splitting, Playwright E2E & GitHub CI (`vite.config.js`, `playwright.config.js`, `agrishield-portals.spec.js`, `.github/workflows/ci.yml`, `test_industry_upgrades.py`):**
   - Split `vite.config.js` `manualChunks` (`i18n-core`, `i18n-parity`, `vendor-i18n`, `vendor-onnx`), reducing `index.js` entry bundle from `2,517.53 kB` (`1,052.70 kB` gzip) to `603.50 kB` (`153.70 kB` gzip) and `UploadImagePage.js` from `877.73 kB` to `504.26 kB` with 0 Vite chunk-size warnings.
   - Added 72 new i18n keys across all 8 languages in `complete8LangParity.js` (`3232/3232`, `0` missing), bumped Service Worker caches (`agrishield-v310-live` & `agrishield-static-v9`), and added Playwright E2E + `.github/workflows/ci.yml` + `backend/tests/test_industry_upgrades.py`.
+
+## [2026-12-02 10:15:00] - Fix Persistent "App Reload Required" Boot Crash & Stale Service Worker Cache Loop
+- **Fixed Circular ESM Chunk Crash (`frontend/vite.config.js`):**
+  - Replaced custom `manualChunks(id)` function (which placed Rollup's `commonjsHelpers` inside `vendor-charts` while `vendor-charts` imported React from `vendor-react`, causing an uncaught boot error before `#root` mounted) with safe object-based `manualChunks` (`vendor-react`, `vendor-ui`, `vendor-charts`, `vendor-pdf`, `vendor-maps`, `vendor-firebase`, `vendor-onnx`, `vendor-i18n`).
+  - Verified `0` circular ESM chunk imports across all 57 built chunks in `frontend/dist/assets`.
+- **Hardened Boot Error Recovery & Service Worker HTML Cache (`frontend/index.html`, `frontend/public/firebase-messaging-sw.js`, `frontend/public/sw.js`):**
+  - Updated `frontend/index.html` hard-refresh recovery handler (`window.__agrishieldHardRefresh()`) to purge Service Worker caches (`caches.delete`) and unregister stale workers before cache-busted reload, without wiping user `localStorage` login/offline data.
+  - Updated `firebase-messaging-sw.js` (`agrishield-static-v10`) and `sw.js` (`agrishield-v311-live`) so HTML navigation requests (`request.mode === 'navigate'` / `.html`) are never cached across deployments.
+- **Restored Workspace Files Overwritten During Restart:** Restored Phase 1–5 changes cleanly from `HEAD` (`c9d63ac`) for `NodeControlPage.jsx`, `EquipmentBookingPage.jsx`, `ProviderDashboardPage.jsx`, `QAWorkbenchPage.jsx`, `portalSearchIndex.js`, and `agrishield-portals.spec.js`.

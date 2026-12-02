@@ -14,10 +14,8 @@ firebase.initializeApp({
   measurementId: "G-50LZ1MEJLM"
 });
 
-const CACHE_NAME = 'agrishield-static-v9';
+const CACHE_NAME = 'agrishield-static-v10';
 const OFFLINE_URLS = [
-  '/',
-  '/index.html',
   '/offline.html',
   '/manifest.json',
   '/icon-192.png',
@@ -63,7 +61,14 @@ self.addEventListener('fetch', (event) => {
   event.respondWith(
     fetch(event.request)
       .then((networkResponse) => {
-        if (networkResponse && networkResponse.status === 200 && networkResponse.type === 'basic') {
+        // Never cache HTML navigation responses so deployments always serve fresh chunk hashes
+        if (
+          event.request.mode !== 'navigate' &&
+          !event.request.url.endsWith('.html') &&
+          networkResponse &&
+          networkResponse.status === 200 &&
+          networkResponse.type === 'basic'
+        ) {
           const responseToCache = networkResponse.clone();
           caches.open(CACHE_NAME).then((cache) => {
             cache.put(event.request, responseToCache).catch(() => { });

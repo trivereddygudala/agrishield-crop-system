@@ -4,9 +4,9 @@ import basicSsl from '@vitejs/plugin-basic-ssl'
 
 // https://vitejs.dev/config/
 export default defineConfig(() => {
-  const isHttps = process.env.HTTPS === 'true' || 
-                  process.env.VITE_HTTPS === 'true' || 
-                  process.argv.includes('--https');
+  const isHttps = process.env.HTTPS === 'true' ||
+    process.env.VITE_HTTPS === 'true' ||
+    process.argv.includes('--https');
 
   return {
     plugins: [
@@ -18,14 +18,14 @@ export default defineConfig(() => {
     },
     optimizeDeps: {
       include: [
-        'react', 
-        'react-dom', 
-        'react-router-dom', 
-        'framer-motion', 
-        'lucide-react', 
-        'axios', 
-        'recharts', 
-        'i18next', 
+        'react',
+        'react-dom',
+        'react-router-dom',
+        'framer-motion',
+        'lucide-react',
+        'axios',
+        'recharts',
+        'i18next',
         'react-i18next'
       ]
     },
@@ -75,22 +75,15 @@ export default defineConfig(() => {
       chunkSizeWarningLimit: 1200,
       rollupOptions: {
         output: {
-          manualChunks(id) {
-            if (id.includes('node_modules')) {
-              if (id.includes('react-dom') || id.includes('react-router') || /[/\\]react[/\\]/.test(id)) return 'vendor-react';
-              if (id.includes('framer-motion') || id.includes('lucide-react')) return 'vendor-ui';
-              if (id.includes('recharts')) return 'vendor-charts';
-              if (id.includes('jspdf')) return 'vendor-pdf';
-              if (id.includes('leaflet') || id.includes('react-simple-maps') || id.includes('d3-geo')) return 'vendor-maps';
-              if (id.includes('firebase')) return 'vendor-firebase';
-              if (id.includes('onnxruntime-web')) return 'vendor-onnx';
-              if (id.includes('i18next')) return 'vendor-i18n';
-            }
-            if (id.includes('/src/i18n/') || id.includes('\\src\\i18n\\')) {
-              if (id.includes('complete8LangParity')) return 'i18n-parity';
-              return 'i18n-core';
-            }
-            return undefined;
+          manualChunks: {
+            'vendor-react': ['react', 'react-dom', 'react-router-dom'],
+            'vendor-ui': ['framer-motion', 'lucide-react'],
+            'vendor-charts': ['recharts'],
+            'vendor-pdf': ['jspdf', 'jspdf-autotable'],
+            'vendor-maps': ['leaflet', 'react-simple-maps', 'd3-geo'],
+            'vendor-firebase': ['firebase/app', 'firebase/auth', 'firebase/analytics', 'firebase/messaging'],
+            'vendor-onnx': ['onnxruntime-web'],
+            'vendor-i18n': ['i18next', 'react-i18next', 'i18next-browser-languagedetector']
           }
         }
       }
