@@ -1837,6 +1837,15 @@ export const complete8LangParityResources = {
     "voice": {
       "start_recording": "start recording",
       "stop_recording": "Stop listening"
+    },
+    "outbox": {
+      "synced_title": "Cloud Synced",
+      "synced_desc_one": "{{count}} offline action was synchronized to the cloud.",
+      "synced_desc_other": "{{count}} offline actions were synchronized to the cloud.",
+      "queued_title": "Saved Offline",
+      "queued_sync": "Saved offline — will sync automatically when connected.",
+      "queued_booking": "Booking saved offline — will sync automatically when connected.",
+      "queued_khata": "Saved offline — Khata expense will sync automatically when connected."
     }
   },
   "te": {
@@ -3672,6 +3681,15 @@ export const complete8LangParityResources = {
     "voice": {
       "start_recording": "రికార్డింగ్ ప్రారంభించండి",
       "stop_recording": "వినడం ఆపు"
+    },
+    "outbox": {
+      "synced_title": "క్లౌడ్ సింక్ అయింది",
+      "synced_desc_one": "{{count}} ఆఫ్‌లైన్ చర్య క్లౌడ్‌కు సింక్ చేయబడింది.",
+      "synced_desc_other": "{{count}} ఆఫ్‌లైన్ చర్యలు క్లౌడ్‌కు సింక్ చేయబడ్డాయి.",
+      "queued_title": "ఆఫ్‌లైన్‌లో సేవ్ చేయబడింది",
+      "queued_sync": "ఆఫ్‌లైన్‌లో సేవ్ చేయబడింది — ఇంటర్నెట్ వచ్చినప్పుడు ఆటోమేటిక్‌గా సింక్ అవుతుంది.",
+      "queued_booking": "బుకింగ్ ఆఫ్‌లైన్‌లో సేవ్ చేయబడింది — ఇంటర్నెట్ వచ్చినప్పుడు ఆటోమేటిక్‌గా సింక్ అవుతుంది.",
+      "queued_khata": "ఆఫ్‌లైన్‌లో సేవ్ చేయబడింది — ఖాతా ఖర్చు ఇంటర్నెట్ వచ్చినప్పుడు సింక్ అవుతుంది."
     }
   },
   "hi": {
@@ -5817,6 +5835,15 @@ export const complete8LangParityResources = {
     "voice": {
       "start_recording": "रिकॉर्डिंग प्रारंभ करें",
       "stop_recording": "सुनना बंद करो"
+    },
+    "outbox": {
+      "synced_title": "क्लाउड सिंक पूर्ण",
+      "synced_desc_one": "{{count}} ऑफ़लाइन कार्य क्लाउड से सिंक हो गया।",
+      "synced_desc_other": "{{count}} ऑफ़लाइन कार्य क्लाउड से सिंक हो गए।",
+      "queued_title": "ऑफ़लाइन सहेजा गया",
+      "queued_sync": "ऑफ़लाइन सहेजा गया — कनेक्शन आने पर अपने आप सिंक हो जाएगा।",
+      "queued_booking": "बुकिंग ऑफ़लाइन सहेजी गई — कनेक्शन आने पर अपने आप सिंक होगी।",
+      "queued_khata": "ऑफ़लाइन सहेजा गया — खाता खर्च कनेक्शन आने पर अपने आप सिंक होगा।"
     }
   },
   "ta": {
@@ -8225,6 +8252,15 @@ export const complete8LangParityResources = {
     "voice": {
       "start_recording": "பதிவு செய்ய தொடங்கும்",
       "stop_recording": "கேட்பதை நிறுத்து"
+    },
+    "outbox": {
+      "synced_title": "கிளவுட் ஒத்திசைவு முடிந்தது",
+      "synced_desc_one": "{{count}} ஆஃப்லைன் செயல் கிளவுட்டில் ஒத்திசைக்கப்பட்டது.",
+      "synced_desc_other": "{{count}} ஆஃப்லைன் செயல்கள் கிளவுட்டில் ஒத்திசைக்கப்பட்டன.",
+      "queued_title": "ஆஃப்லைனில் சேமிக்கப்பட்டது",
+      "queued_sync": "ஆஃப்லைனில் சேமிக்கப்பட்டது — இணையம் கிடைத்தவுடன் தானாக ஒத்திசைக்கப்படும்.",
+      "queued_booking": "முன்பதிவு ஆஃப்லைனில் சேமிக்கப்பட்டது — இணையம் கிடைத்தவுடன் தானாக ஒத்திசைக்கப்படும்.",
+      "queued_khata": "ஆஃப்லைனில் சேமிக்கப்பட்டது — கணக்கு செலவு இணையம் கிடைத்தவுடன் ஒத்திசைக்கப்படும்."
     }
   },
   "kn": {
@@ -10708,6 +10744,15 @@ export const complete8LangParityResources = {
     "voice": {
       "start_recording": "ರೆಕಾರ್ಡಿಂಗ್ ಪ್ರಾರಂಭಿಸಿ",
       "stop_recording": "ಕೇಳುವುದನ್ನು ನಿಲ್ಲಿಸಿ"
+    },
+    "outbox": {
+      "synced_title": "ಕ್ಲೌಡ್ ಸಿಂಕ್ ಆಗಿದೆ",
+      "synced_desc_one": "{{count}} ಆಫ್‌ಲೈನ್ ಕ್ರಿಯೆಯನ್ನು ಕ್ಲೌಡ್‌ಗೆ ಸಿಂಕ್ ಮಾಡಲಾಗಿದೆ.",
+      "synced_desc_other": "{{count}} ಆಫ್‌ಲೈನ್ ಕ್ರಿಯೆಗಳನ್ನು ಕ್ಲೌಡ್‌ಗೆ ಸಿಂಕ್ ಮಾಡಲಾಗಿದೆ.",
+      "queued_title": "ಆಫ್‌ಲೈನ್‌ನಲ್ಲಿ ಉಳಿಸಲಾಗಿದೆ",
+      "queued_sync": "ಆಫ್‌ಲೈನ್‌ನಲ್ಲಿ ಉಳಿಸಲಾಗಿದೆ — ಸಂಪರ್ಕ ಲಭ್ಯವಾದಾಗ ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಸಿಂಕ್ ಆಗುತ್ತದೆ.",
+      "queued_booking": "ಬುಕಿಂಗ್ ಆಫ್‌ಲೈನ್‌ನಲ್ಲಿ ಉಳಿಸಲಾಗಿದೆ — ಸಂಪರ್ಕ ಲಭ್ಯವಾದಾಗ ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಸಿಂಕ್ ಆಗುತ್ತದೆ.",
+      "queued_khata": "ಆಫ್‌ಲೈನ್‌ನಲ್ಲಿ ಉಳಿಸಲಾಗಿದೆ — ಖಾತಾ ವೆಚ್ಚ ಸಂಪರ್ಕ ಬಂದಾಗ ಸಿಂಕ್ ಆಗುತ್ತದೆ."
     }
   },
   "ml": {
@@ -13392,6 +13437,15 @@ export const complete8LangParityResources = {
     "voice": {
       "start_recording": "റെക്കോർഡിംഗ് ആരംഭിക്കുക",
       "stop_recording": "കേൾക്കുന്നത് നിർത്തുക"
+    },
+    "outbox": {
+      "synced_title": "ക്ലൗഡ് സിങ്ക് പൂർത്തിയായി",
+      "synced_desc_one": "{{count}} ഓഫ്‌ലൈൻ പ്രവർത്തനം ക്ലൗഡിലേക്ക് സിങ്ക് ചെയ്തു.",
+      "synced_desc_other": "{{count}} ഓഫ്‌ലൈൻ പ്രവർത്തനങ്ങൾ ക്ലൗഡിലേക്ക് സിങ്ക് ചെയ്തു.",
+      "queued_title": "ഓഫ്‌ലൈനായി സംരക്ഷിച്ചു",
+      "queued_sync": "ഓഫ്‌ലൈനായി സംരക്ഷിച്ചു — ഇന്റർനെറ്റ് ലഭിക്കുമ്പോൾ സ്വയം സിങ്ക് ആകും.",
+      "queued_booking": "ബുക്കിംഗ് ഓഫ്‌ലൈനായി സംരക്ഷിച്ചു — ഇന്റർനെറ്റ് ലഭിക്കുമ്പോൾ സ്വയം സിങ്ക് ആകും.",
+      "queued_khata": "ഓഫ്‌ലൈനായി സംരക്ഷിച്ചു — ഖാത ചെലവ് കണക്ഷൻ വരുമ്പോൾ സിങ്ക് ആകും."
     }
   },
   "mr": {
@@ -16261,6 +16315,15 @@ export const complete8LangParityResources = {
       "desc": "बहु-भाषा एआय डायग्नोस्टिक्ससह तुमचा संपूर्ण अचूक कृषी भागीदार.",
       "start_btn": "आता सुरू करा",
       "title": "AgriShield AI मध्ये आपले स्वागत आहे"
+    },
+    "outbox": {
+      "synced_title": "क्लाउड सिंक झाले",
+      "synced_desc_one": "{{count}} ऑफलाइन कृती क्लाउडशी सिंक झाली.",
+      "synced_desc_other": "{{count}} ऑफलाइन कृती क्लाउडशी सिंक झाल्या.",
+      "queued_title": "ऑफलाइन जतन केले",
+      "queued_sync": "ऑफलाइन जतन केले — नेटवर्क मिळाल्यावर आपोआप सिंक होईल.",
+      "queued_booking": "बुकिंग ऑफलाइन जतन केले — नेटवर्क मिळाल्यावर आपोआप सिंक होईल.",
+      "queued_khata": "ऑफलाइन जतन केले — खाता खर्च नेटवर्क मिळाल्यावर सिंक होईल."
     }
   },
   "or": {
@@ -18825,6 +18888,15 @@ export const complete8LangParityResources = {
     "voice": {
       "start_recording": "ରେକର୍ଡିଂ ଆରମ୍ଭ କରନ୍ତୁ |",
       "stop_recording": "ଶୁଣିବା ବନ୍ଦ କର |"
+    },
+    "outbox": {
+      "synced_title": "କ୍ଲାଉଡ୍ ସିଙ୍କ୍ ହେଲା",
+      "synced_desc_one": "{{count}}ଟି ଅଫଲାଇନ୍ କାର୍ଯ୍ୟ କ୍ଲାଉଡ୍ ସହିତ ସିଙ୍କ୍ ହୋଇଛି।",
+      "synced_desc_other": "{{count}}ଟି ଅଫଲାଇନ୍ କାର୍ଯ୍ୟ କ୍ଲାଉଡ୍ ସହିତ ସିଙ୍କ୍ ହୋଇଛି।",
+      "queued_title": "ଅଫଲାଇନରେ ସଂରକ୍ଷିତ",
+      "queued_sync": "ଅଫଲାଇନରେ ସଂରକ୍ଷିତ — ଇଣ୍ଟରନେଟ୍ ଆସିଲେ ଆପେ ଆପେ ସିଙ୍କ୍ ହେବ।",
+      "queued_booking": "ବୁକିଂ ଅଫଲାଇନରେ ସଂରକ୍ଷିତ — ଇଣ୍ଟରନେଟ୍ ଆସିଲେ ଆପେ ଆପେ ସିଙ୍କ୍ ହେବ।",
+      "queued_khata": "ଅଫଲାଇନରେ ସଂରକ୍ଷିତ — ଖାତା ଖର୍ଚ୍ଚ ଇଣ୍ଟରନେଟ୍ ଆସିଲେ ସିଙ୍କ୍ ହେବ।"
     }
   }
 };

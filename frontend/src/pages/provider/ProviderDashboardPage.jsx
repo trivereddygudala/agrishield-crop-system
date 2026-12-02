@@ -81,6 +81,7 @@ import {
   saveDeletedBookingId
 } from '../../utils/equipmentDeduplication';
 import { recordCrossDeviceDeletion } from '../../services/crossDeviceSync';
+import { queueMutation, isOfflineOrNetworkFailure } from '../../utils/offlineOutbox';
 import { CURATED_FARM_PHOTOS } from '../../services/photoService';
 
 // Concept 2 Clean Studio Machinery Image Resolver
@@ -833,16 +834,39 @@ export default function ProviderDashboardPage() {
   const toggleOnlineStatus = async () => {
     if (isStatusUpdating) return;
     const nextVal = !isOnline;
-    setIsStatusUpdating(true);
-    try {
-      const res = await API.patch('/api/v1/equipment/provider/status', { is_online: nextVal });
-      const confirmedVal = res?.data && res.data.is_online !== undefined ? Boolean(res.data.is_online) : nextVal;
-      setIsOnline(confirmedVal);
+    const applyStatusLocally = (val) => {
+      setIsOnline(val);
       try {
-        localStorage.setItem('agrishield_provider_online_status', String(confirmedVal));
-        window.dispatchEvent(new CustomEvent('agrishield_provider_status_changed', { detail: { isOnline: confirmedVal } }));
+        localStorage.setItem('agrishield_provider_online_status', String(val));
+        window.dispatchEvent(new CustomEvent('agrishield_provider_status_changed', { detail: { isOnline: val } }));
         window.dispatchEvent(new Event('agrishield_equipment_updated'));
       } catch (e) { }
+    };
+
+    const statusPayload = { is_online: nextVal };
+    const statusHeaders = { 'Idempotency-Key': `idemp_prov_status_${nextVal}_${Date.now()}` };
+
+    if (isOfflineOrNetworkFailure()) {
+      applyStatusLocally(nextVal);
+      await queueMutation({
+        type: 'PROVIDER_STATUS',
+        endpoint: '/api/v1/equipment/provider/status',
+        method: 'PATCH',
+        payload: statusPayload,
+        headers: statusHeaders
+      }).catch(() => {});
+      toast.info(
+        t('outbox.queued_title', 'Saved Offline'),
+        t('outbox.queued_sync', 'Saved offline — will sync automatically when connected.')
+      );
+      return;
+    }
+
+    setIsStatusUpdating(true);
+    try {
+      const res = await API.patch('/api/v1/equipment/provider/status', statusPayload, { headers: statusHeaders });
+      const confirmedVal = res?.data && res.data.is_online !== undefined ? Boolean(res.data.is_online) : nextVal;
+      applyStatusLocally(confirmedVal);
 
       toast.success(
         confirmedVal ? t('provider_hub.hub_online_title', 'Provider Hub: Online Today') : t('provider_hub.hub_offline_title', 'Provider Hub: Offline Today'),
@@ -851,11 +875,26 @@ export default function ProviderDashboardPage() {
           : t('provider_hub.hub_offline_desc', 'Incoming new rental orders paused. Farmers will see you as Offline Today.')
       );
     } catch (err) {
-      console.error('Failed to update provider status on server:', err);
-      toast.error(
-        t('provider_hub.status_update_failed', 'Status Update Failed'),
-        t('provider_hub.server_connect_error', 'Could not reach server to update status. Please try again.')
-      );
+      if (isOfflineOrNetworkFailure(err)) {
+        applyStatusLocally(nextVal);
+        await queueMutation({
+          type: 'PROVIDER_STATUS',
+          endpoint: '/api/v1/equipment/provider/status',
+          method: 'PATCH',
+          payload: statusPayload,
+          headers: statusHeaders
+        }).catch(() => {});
+        toast.info(
+          t('outbox.queued_title', 'Saved Offline'),
+          t('outbox.queued_sync', 'Saved offline — will sync automatically when connected.')
+        );
+      } else {
+        console.error('Failed to update provider status on server:', err);
+        toast.error(
+          t('provider_hub.status_update_failed', 'Status Update Failed'),
+          t('provider_hub.server_connect_error', 'Could not reach server to update status. Please try again.')
+        );
+      }
     } finally {
       setIsStatusUpdating(false);
     }
@@ -1145,24 +1184,57 @@ export default function ProviderDashboardPage() {
         restoreDeletedBookingSnapshot(targetId, deletedIndex, deletedSnapshot);
       },
       onCommit: async () => {
-        setIsDeletingBooking(true);
-        try {
-          const idempotencyKey = `idemp_del_${targetId}_${Date.now()}`;
-          await API.delete(`/api/v1/equipment/bookings/${targetId}`, {
-            headers: { 'Idempotency-Key': idempotencyKey }
-          });
-
-          // Only blacklist and sync tombstone on confirmed backend success
+        const idempotencyKey = `idemp_del_${targetId}_${Date.now()}`;
+        const delEndpoint = `/api/v1/equipment/bookings/${targetId}`;
+        const commitLocalDelete = () => {
           saveDeletedBookingId(targetId);
           recordCrossDeviceDeletion('booking', targetId, 'Provider deleted booking');
           window.dispatchEvent(new Event('agrishield_bookings_updated'));
-        } catch (err) {
-          restoreDeletedBookingSnapshot(targetId, deletedIndex, deletedSnapshot);
-          const detail = err?.response?.data?.detail;
-          toast.error(
-            t('provider_hub.deletion_failed', 'Deletion Failed'),
-            detail || (err?.response?.status === 400 ? t('provider_hub.cannot_delete_active_desc', 'Active or completed bookings cannot be deleted.') : 'Could not delete booking from server.')
+        };
+
+        if (isOfflineOrNetworkFailure()) {
+          await queueMutation({
+            type: 'BOOKING_DELETE',
+            endpoint: delEndpoint,
+            method: 'DELETE',
+            headers: { 'Idempotency-Key': idempotencyKey }
+          }).catch(() => {});
+          commitLocalDelete();
+          pendingUndoBookingIdsRef.current.delete(targetIdStr);
+          toast.info(
+            t('outbox.queued_title', 'Saved Offline'),
+            t('outbox.queued_sync', 'Saved offline — will sync automatically when connected.')
           );
+          return;
+        }
+
+        setIsDeletingBooking(true);
+        try {
+          await API.delete(delEndpoint, {
+            headers: { 'Idempotency-Key': idempotencyKey }
+          });
+          commitLocalDelete();
+        } catch (err) {
+          if (isOfflineOrNetworkFailure(err)) {
+            await queueMutation({
+              type: 'BOOKING_DELETE',
+              endpoint: delEndpoint,
+              method: 'DELETE',
+              headers: { 'Idempotency-Key': idempotencyKey }
+            }).catch(() => {});
+            commitLocalDelete();
+            toast.info(
+              t('outbox.queued_title', 'Saved Offline'),
+              t('outbox.queued_sync', 'Saved offline — will sync automatically when connected.')
+            );
+          } else {
+            restoreDeletedBookingSnapshot(targetId, deletedIndex, deletedSnapshot);
+            const detail = err?.response?.data?.detail;
+            toast.error(
+              t('provider_hub.deletion_failed', 'Deletion Failed'),
+              detail || (err?.response?.status === 400 ? t('provider_hub.cannot_delete_active_desc', 'Active or completed bookings cannot be deleted.') : 'Could not delete booking from server.')
+            );
+          }
         } finally {
           pendingUndoBookingIdsRef.current.delete(targetIdStr);
           setIsDeletingBooking(false);
@@ -1239,7 +1311,6 @@ export default function ProviderDashboardPage() {
         window.dispatchEvent(new Event('agrishield_bookings_updated'));
       },
       onCommit: async () => {
-        setUpdatingBookingId(bookingId);
         const payload = {
           status: 'cancelled',
           updatedAt: new Date().toISOString(),
@@ -1248,12 +1319,10 @@ export default function ProviderDashboardPage() {
           payload.reason = cleanReason;
           payload.cancelReason = cleanReason;
         }
-        try {
-          const idempotencyKey = `idemp_status_${bookingId}_cancelled_${Date.now()}`;
-          await API.patch(`/api/v1/equipment/bookings/${bookingId}/status`, payload, {
-            headers: { 'Idempotency-Key': idempotencyKey }
-          });
+        const idempotencyKey = `idemp_status_${bookingId}_cancelled_${Date.now()}`;
+        const statusEndpoint = `/api/v1/equipment/bookings/${bookingId}/status`;
 
+        const finalizeCancelEffects = () => {
           const equipTitle = targetEquipTitle || 'Machinery';
           const notifObj = {
             notification_id: `notif-stat-${bookingId}-${Date.now()}`,
@@ -1280,15 +1349,55 @@ export default function ProviderDashboardPage() {
           } catch (e) { }
           window.dispatchEvent(new CustomEvent('agrishield_new_notification', { detail: notifObj }));
           window.dispatchEvent(new Event('agrishield_bookings_updated'));
-        } catch (err) {
-          setBookingsList(prev => {
-            const restored = prev.map(b => ((b && (b.id === bookingId || b.bookingId === bookingId)) ? originalBooking : b));
-            persistBookingsStorage(restored);
-            return restored;
+        };
+
+        if (isOfflineOrNetworkFailure()) {
+          await queueMutation({
+            type: 'BOOKING_STATUS',
+            endpoint: statusEndpoint,
+            method: 'PATCH',
+            payload,
+            headers: { 'Idempotency-Key': idempotencyKey }
+          }).catch(() => {});
+          finalizeCancelEffects();
+          pendingUndoBookingIdsRef.current.delete(bIdStr);
+          toast.info(
+            t('outbox.queued_title', 'Saved Offline'),
+            t('outbox.queued_sync', 'Saved offline — will sync automatically when connected.')
+          );
+          return;
+        }
+
+        setUpdatingBookingId(bookingId);
+        try {
+          await API.patch(statusEndpoint, payload, {
+            headers: { 'Idempotency-Key': idempotencyKey }
           });
-          setFleetList(originalFleet);
-          persistFleetStorage(originalFleet, true);
-          toast.error(t('provider_hub.update_failed', 'Update Failed'), err?.response?.data?.detail || err.message);
+          finalizeCancelEffects();
+        } catch (err) {
+          if (isOfflineOrNetworkFailure(err)) {
+            await queueMutation({
+              type: 'BOOKING_STATUS',
+              endpoint: statusEndpoint,
+              method: 'PATCH',
+              payload,
+              headers: { 'Idempotency-Key': idempotencyKey }
+            }).catch(() => {});
+            finalizeCancelEffects();
+            toast.info(
+              t('outbox.queued_title', 'Saved Offline'),
+              t('outbox.queued_sync', 'Saved offline — will sync automatically when connected.')
+            );
+          } else {
+            setBookingsList(prev => {
+              const restored = prev.map(b => ((b && (b.id === bookingId || b.bookingId === bookingId)) ? originalBooking : b));
+              persistBookingsStorage(restored);
+              return restored;
+            });
+            setFleetList(originalFleet);
+            persistFleetStorage(originalFleet, true);
+            toast.error(t('provider_hub.update_failed', 'Update Failed'), err?.response?.data?.detail || err.message);
+          }
         } finally {
           pendingUndoBookingIdsRef.current.delete(bIdStr);
           setUpdatingBookingId(null);
@@ -1600,10 +1709,39 @@ export default function ProviderDashboardPage() {
       localStorage.setItem('agrishield_custom_equipment_listings', JSON.stringify(cleanCustom));
     } catch (e) { }
 
-    // Canonical Main Backend sync
-    API.post('/api/v1/equipment/catalog', newMachine).catch((err) => {
-      console.warn('Backend catalog sync warning:', err);
-    });
+    // Canonical Main Backend sync (with automatic offline outbox fallback)
+    const addMachineHeaders = { 'Idempotency-Key': `idemp_equip_create_${newMachine.id || Date.now()}` };
+    if (isOfflineOrNetworkFailure()) {
+      queueMutation({
+        type: 'EQUIPMENT_CREATE',
+        endpoint: '/api/v1/equipment/catalog',
+        method: 'POST',
+        payload: newMachine,
+        headers: addMachineHeaders
+      }).catch(() => {});
+      toast.info(
+        t('outbox.queued_title', 'Saved Offline'),
+        t('outbox.queued_sync', 'Saved offline — will sync automatically when connected.')
+      );
+    } else {
+      API.post('/api/v1/equipment/catalog', newMachine, { headers: addMachineHeaders }).catch((err) => {
+        if (isOfflineOrNetworkFailure(err)) {
+          queueMutation({
+            type: 'EQUIPMENT_CREATE',
+            endpoint: '/api/v1/equipment/catalog',
+            method: 'POST',
+            payload: newMachine,
+            headers: addMachineHeaders
+          }).catch(() => {});
+          toast.info(
+            t('outbox.queued_title', 'Saved Offline'),
+            t('outbox.queued_sync', 'Saved offline — will sync automatically when connected.')
+          );
+        } else {
+          console.warn('Backend catalog sync warning:', err);
+        }
+      });
+    }
 
     setIsAddModalOpen(false);
     setNewTitle('');
@@ -1631,9 +1769,28 @@ export default function ProviderDashboardPage() {
       window.dispatchEvent(new Event('agrishield_equipment_updated'));
     } catch (e) { }
 
+    const availEndpoint = `/api/v1/equipment/fleet/${id}/availability`;
+    const availPayload = { available: nextAvailable };
+    const availHeaders = { 'Idempotency-Key': `idemp_avail_${id}_${nextAvailable}_${Date.now()}` };
+
+    if (isOfflineOrNetworkFailure()) {
+      await queueMutation({
+        type: 'EQUIPMENT_AVAILABILITY',
+        endpoint: availEndpoint,
+        method: 'PATCH',
+        payload: availPayload,
+        headers: availHeaders
+      }).catch(() => {});
+      toast.info(
+        t('outbox.queued_title', 'Saved Offline'),
+        t('outbox.queued_sync', 'Saved offline — will sync automatically when connected.')
+      );
+      return;
+    }
+
     // Multi-device backend sync with authoritative confirmation
     try {
-      await API.patch(`/api/v1/equipment/fleet/${id}/availability`, { available: nextAvailable });
+      await API.patch(availEndpoint, availPayload, { headers: availHeaders });
       toast.info(
         t('provider_hub.availability_updated', 'Availability Updated'),
         nextAvailable
@@ -1641,16 +1798,24 @@ export default function ProviderDashboardPage() {
           : t('provider_hub.machinery_marked_booked', 'Machinery marked as Booked (Farmers will see it as Booked).')
       );
     } catch (err) {
+      if (isOfflineOrNetworkFailure(err)) {
+        await queueMutation({
+          type: 'EQUIPMENT_AVAILABILITY',
+          endpoint: availEndpoint,
+          method: 'PATCH',
+          payload: availPayload,
+          headers: availHeaders
+        }).catch(() => {});
+        toast.info(
+          t('outbox.queued_title', 'Saved Offline'),
+          t('outbox.queued_sync', 'Saved offline — will sync automatically when connected.')
+        );
+        return;
+      }
       console.warn('Backend availability sync failed:', err);
-      // FIX 9: Roll back prior state on failure and show user-visible error
+      // Roll back prior state on server validation/error failure
       setFleetList(priorFleet);
-      try {
-        const uid = user?.id || user?._id;
-        localStorage.setItem(getProviderFleetStorageKey(uid), JSON.stringify(priorFleet));
-        localStorage.setItem('agrishield_provider_fleet_inventory', JSON.stringify(priorFleet));
-        localStorage.setItem('agrishield_custom_equipment_listings', JSON.stringify(priorFleet));
-        window.dispatchEvent(new Event('agrishield_equipment_updated'));
-      } catch (_) { }
+      persistFleetStorage(priorFleet, true);
       toast.error(
         t('provider_hub.update_failed', 'Update Failed'),
         t('provider_hub.machine_update_failed', 'Failed to update machine availability on server.')
@@ -1704,19 +1869,55 @@ export default function ProviderDashboardPage() {
         restoreDeletedMachineSnapshot(targetId, deletedIndex, deletedSnapshot);
       },
       onCommit: async () => {
-        setIsDeletingMachine(true);
-        try {
-          await API.delete(`/api/v1/equipment/catalog/${targetId}`);
+        const machineEndpoint = `/api/v1/equipment/catalog/${targetId}`;
+        const machineHeaders = { 'Idempotency-Key': `idemp_equip_del_${targetId}` };
+        const commitLocalMachineDelete = () => {
           saveDeletedEquipmentId(targetId, targetTitle);
           recordCrossDeviceDeletion('equipment', targetId, 'Provider deleted machinery');
           window.dispatchEvent(new Event('agrishield_equipment_updated'));
-        } catch (err) {
-          console.warn('Backend DELETE machinery warning:', err);
-          restoreDeletedMachineSnapshot(targetId, deletedIndex, deletedSnapshot);
-          toast.error(
-            t('provider_hub.deletion_failed', 'Deletion Failed'),
-            t('provider_hub.machine_delete_failed', 'Failed to delete machinery from server.')
+        };
+
+        if (isOfflineOrNetworkFailure()) {
+          await queueMutation({
+            type: 'EQUIPMENT_DELETE',
+            endpoint: machineEndpoint,
+            method: 'DELETE',
+            headers: machineHeaders
+          }).catch(() => {});
+          commitLocalMachineDelete();
+          pendingUndoMachineIdsRef.current.delete(targetIdStr);
+          toast.info(
+            t('outbox.queued_title', 'Saved Offline'),
+            t('outbox.queued_sync', 'Saved offline — will sync automatically when connected.')
           );
+          return;
+        }
+
+        setIsDeletingMachine(true);
+        try {
+          await API.delete(machineEndpoint, { headers: machineHeaders });
+          commitLocalMachineDelete();
+        } catch (err) {
+          if (isOfflineOrNetworkFailure(err)) {
+            await queueMutation({
+              type: 'EQUIPMENT_DELETE',
+              endpoint: machineEndpoint,
+              method: 'DELETE',
+              headers: machineHeaders
+            }).catch(() => {});
+            commitLocalMachineDelete();
+            toast.info(
+              t('outbox.queued_title', 'Saved Offline'),
+              t('outbox.queued_sync', 'Saved offline — will sync automatically when connected.')
+            );
+          } else {
+            console.warn('Backend DELETE machinery warning:', err);
+            restoreDeletedMachineSnapshot(targetId, deletedIndex, deletedSnapshot);
+            toast.error(
+              t('provider_hub.deletion_failed', 'Deletion Failed'),
+              t('provider_hub.machine_delete_failed', 'Failed to delete machinery from server.')
+            );
+          }
         } finally {
           pendingUndoMachineIdsRef.current.delete(targetIdStr);
           setIsDeletingMachine(false);
@@ -1773,14 +1974,9 @@ export default function ProviderDashboardPage() {
       payload.balanceDue = settlementMeta.balanceDue;
     }
     const idempotencyKey = `idemp_status_${bookingId}_${nextStatus}_${Date.now()}`;
+    const statusEndpoint = `/api/v1/equipment/bookings/${bookingId}/status`;
 
-    try {
-      const r = await API.patch(`/api/v1/equipment/bookings/${bookingId}/status`, payload, {
-        headers: { 'Idempotency-Key': idempotencyKey }
-      });
-
-      // API Success: Now and only now update local booking state
-      const serverUpdated = (r?.data && typeof r.data === 'object' && r.data.booking) ? r.data.booking : null;
+    const applyBookingStatusSuccess = (serverUpdated = null, isOfflineQueued = false) => {
       const updatedBookings = bookingsList.map(b => {
         const bKey = b && (b.id || b.bookingId);
         if (bKey === bookingId) {
@@ -1792,54 +1988,26 @@ export default function ProviderDashboardPage() {
       });
 
       setBookingsList(updatedBookings);
-      try {
-        localStorage.setItem('agrishield_equipment_bookings', JSON.stringify(updatedBookings));
-        window.dispatchEvent(new Event('agrishield_bookings_updated'));
-      } catch (e) { }
+      persistBookingsStorage(updatedBookings);
+      window.dispatchEvent(new Event('agrishield_bookings_updated'));
 
-      // Auto-sync machine availability when booking is confirmed, completed, or cancelled
       const targetEquipId = targetBooking.equipmentId || targetBooking.machineId;
       const targetEquipTitle = targetBooking.equipmentTitle || targetBooking.title;
 
       if (nextStatus === 'confirmed') {
-        // Machine is now booked
         setFleetList(prev => {
-          const synced = prev.map(m => {
-            if ((targetEquipId && m.id === targetEquipId) || (targetEquipTitle && m.title === targetEquipTitle)) {
-              return { ...m, available: false };
-            }
-            return m;
-          });
-          try {
-            const uid = user?.id || user?._id;
-            localStorage.setItem(getProviderFleetStorageKey(uid), JSON.stringify(synced));
-            localStorage.setItem('agrishield_provider_fleet_inventory', JSON.stringify(synced));
-            localStorage.setItem('agrishield_custom_equipment_listings', JSON.stringify(synced));
-            window.dispatchEvent(new Event('agrishield_equipment_updated'));
-          } catch (e) { }
+          const synced = prev.map(m => ((targetEquipId && m.id === targetEquipId) || (targetEquipTitle && m.title === targetEquipTitle) ? { ...m, available: false } : m));
+          persistFleetStorage(synced, true);
           return synced;
         });
       } else if (nextStatus === 'completed' || nextStatus === 'cancelled') {
-        // Machine is freed up
         setFleetList(prev => {
-          const synced = prev.map(m => {
-            if ((targetEquipId && m.id === targetEquipId) || (targetEquipTitle && m.title === targetEquipTitle)) {
-              return { ...m, available: true };
-            }
-            return m;
-          });
-          try {
-            const uid = user?.id || user?._id;
-            localStorage.setItem(getProviderFleetStorageKey(uid), JSON.stringify(synced));
-            localStorage.setItem('agrishield_provider_fleet_inventory', JSON.stringify(synced));
-            localStorage.setItem('agrishield_custom_equipment_listings', JSON.stringify(synced));
-            window.dispatchEvent(new Event('agrishield_equipment_updated'));
-          } catch (e) { }
+          const synced = prev.map(m => ((targetEquipId && m.id === targetEquipId) || (targetEquipTitle && m.title === targetEquipTitle) ? { ...m, available: true } : m));
+          persistFleetStorage(synced, true);
           return synced;
         });
 
         if (nextStatus === 'completed') {
-          // Upgrade A: Auto-Settle Payment on Completion with Selected Settlement Mode
           const cost = getBookingCost(targetBooking);
           const bIdStr = String(bookingId);
           setDuesMap(prev => {
@@ -1870,7 +2038,6 @@ export default function ProviderDashboardPage() {
             return updated;
           });
 
-          // Upgrade 2: Auto Bi-Directional Khata Sync
           const farmId = targetBooking?.farmId || targetBooking?.farmerId || 'default';
           const khataTx = {
             id: `bk-${bookingId}`,
@@ -1905,12 +2072,21 @@ export default function ProviderDashboardPage() {
             localStorage.setItem(bKey, JSON.stringify(updatedB));
           } catch (_) {}
           if (farmId && farmId !== 'default') {
-            API.post(`/api/farms/${farmId}/khata`, khataTx).catch(() => {});
+            const khataEp = `/api/farms/${farmId}/khata`;
+            const khataHeaders = { 'Idempotency-Key': `idemp_khata_${farmId}_${bookingId}` };
+            if (isOfflineOrNetworkFailure()) {
+              queueMutation({ type: 'KHATA_CREATE', endpoint: khataEp, method: 'POST', payload: khataTx, headers: khataHeaders }).catch(() => {});
+            } else {
+              API.post(khataEp, khataTx, { headers: khataHeaders }).catch((kErr) => {
+                if (isOfflineOrNetworkFailure(kErr)) {
+                  queueMutation({ type: 'KHATA_CREATE', endpoint: khataEp, method: 'POST', payload: khataTx, headers: khataHeaders }).catch(() => {});
+                }
+              });
+            }
           }
         }
       }
 
-      // Success toast
       let toastTitle = t('provider_hub.status_updated', 'Status Updated');
       let toastMsg = t('provider_hub.order_confirmed', 'Order confirmed.');
       if (nextStatus === 'rejected') {
@@ -1921,15 +2097,20 @@ export default function ProviderDashboardPage() {
         toastTitle = t('provider_hub.cancelled_tag', 'Booking Cancelled');
         toastMsg = t('provider_hub.booking_cancelled_toast', 'Booking cancelled and time slot released.');
       }
-      toast.info(toastTitle, toastMsg);
+      if (isOfflineQueued) {
+        toast.info(
+          t('outbox.queued_title', 'Saved Offline'),
+          t('outbox.queued_sync', 'Saved offline — will sync automatically when connected.')
+        );
+      } else {
+        toast.info(toastTitle, toastMsg);
+      }
 
-      // Dispatch real-time farmer notification ONLY after confirmed backend success
       const equipTitle = targetBooking.equipmentTitle || targetBooking.title || 'Machinery';
       const bookingDate = targetBooking.bookingDate || targetBooking.date || 'Scheduled Slot';
 
       let notifTitle = '';
       let notifMsg = '';
-
       if (nextStatus === 'confirmed') {
         notifTitle = `✅ ${t('provider_hub.notif_confirmed_title', 'Machinery Booking Accepted')} (#${bookingId})`;
         notifMsg = `${t('provider_hub.notif_confirmed_msg', 'Great news! The equipment provider has ACCEPTED your booking.')} (${equipTitle}, ${bookingDate})`;
@@ -1963,16 +2144,13 @@ export default function ProviderDashboardPage() {
           created_at: new Date().toISOString(),
           timestamp: new Date().toISOString()
         };
-
         try {
           const userNotifs = getUserNotificationCache(user);
           setUserNotificationCache(user, [notifObj, ...userNotifs.filter(n => n.id !== notifObj.id)]);
         } catch (e) { }
-
         window.dispatchEvent(new CustomEvent('agrishield_new_notification', { detail: notifObj }));
       }
 
-      // Write system confirmation milestone notice into the canonical shared booking thread if confirmed
       if (nextStatus === 'confirmed') {
         const cleanBId = String(bookingId).replace(/^notif-(?:stat-)?/, '').replace(/^BK-/, '');
         const canonicalKey = `agrishield_chat_thread_BK-${cleanBId}`;
@@ -1996,12 +2174,54 @@ export default function ProviderDashboardPage() {
               bc.close();
             }
           } catch (_) { }
-          API.post(`/api/v1/equipment/bookings/BK-${cleanBId}/messages`, noticeMsg).catch(() => { });
+          const msgEp = `/api/v1/equipment/bookings/BK-${cleanBId}/messages`;
+          if (isOfflineOrNetworkFailure()) {
+            queueMutation({ type: 'BOOKING_CHAT', endpoint: msgEp, method: 'POST', payload: noticeMsg, headers: { 'Idempotency-Key': noticeMsg.id } }).catch(() => {});
+          } else {
+            API.post(msgEp, noticeMsg).catch((mErr) => {
+              if (isOfflineOrNetworkFailure(mErr)) {
+                queueMutation({ type: 'BOOKING_CHAT', endpoint: msgEp, method: 'POST', payload: noticeMsg, headers: { 'Idempotency-Key': noticeMsg.id } }).catch(() => {});
+              }
+            });
+          }
         } catch (_) { }
       }
 
       window.dispatchEvent(new Event('agrishield_bookings_updated'));
+    };
+
+    try {
+      if (isOfflineOrNetworkFailure()) {
+        await queueMutation({
+          type: 'BOOKING_STATUS',
+          endpoint: statusEndpoint,
+          method: 'PATCH',
+          payload,
+          headers: { 'Idempotency-Key': idempotencyKey }
+        }).catch(() => {});
+        applyBookingStatusSuccess(null, true);
+        return;
+      }
+
+      const r = await API.patch(statusEndpoint, payload, {
+        headers: { 'Idempotency-Key': idempotencyKey }
+      });
+
+      const serverUpdated = (r?.data && typeof r.data === 'object' && r.data.booking) ? r.data.booking : null;
+      applyBookingStatusSuccess(serverUpdated, false);
     } catch (err) {
+      if (isOfflineOrNetworkFailure(err)) {
+        await queueMutation({
+          type: 'BOOKING_STATUS',
+          endpoint: statusEndpoint,
+          method: 'PATCH',
+          payload,
+          headers: { 'Idempotency-Key': idempotencyKey }
+        }).catch(() => {});
+        applyBookingStatusSuccess(null, true);
+        return;
+      }
+
       // C-1 State Rollback: Restore original booking and fleet state
       setBookingsList(originalBookings);
       setFleetList(originalFleet);

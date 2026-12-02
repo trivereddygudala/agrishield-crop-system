@@ -1,6 +1,7 @@
 import React, { createContext, useState, useEffect, useContext, useCallback } from 'react';
 import API from '../services/api';
 import { useAuth } from './AuthContext';
+import { queueMutation, isOfflineOrNetworkFailure } from '../utils/offlineOutbox';
 
 const FarmContext = createContext(null);
 
@@ -131,23 +132,45 @@ export const FarmProvider = ({ children }) => {
 
   const selectActiveFarm = async (farmId) => {
     setLoading(true);
-    try {
-      const res = await API.post(`/api/farms/${farmId}/select`);
-      // Update local active farm state
+    const applySelectedFarmLocally = async () => {
       const farmDoc = farms.find(f => (f.id === farmId || f._id === farmId));
       if (farmDoc) {
         setActiveFarmState(farmDoc);
         try {
           localStorage.setItem('agrishield_active_farm_id', String(farmId));
+          localStorage.setItem('agrishield_cached_active_farm', JSON.stringify(farmDoc));
           window.dispatchEvent(new CustomEvent('agrishield-active-farm-changed', { detail: farmDoc }));
         } catch (_) { }
-        // Force refresh user context to update farm_profile_completed if needed
         if (user && !user.farm_profile_completed) {
           await updateProfile({ farm_profile_completed: true, active_farm_id: farmId });
         }
       }
+      return farmDoc;
+    };
+
+    try {
+      if (isOfflineOrNetworkFailure()) {
+        await queueMutation({
+          type: 'FARM_SELECT',
+          endpoint: `/api/farms/${farmId}/select`,
+          method: 'POST',
+          headers: { 'Idempotency-Key': `idemp_farm_select_${farmId}` }
+        }).catch(() => {});
+        return await applySelectedFarmLocally();
+      }
+      const res = await API.post(`/api/farms/${farmId}/select`);
+      await applySelectedFarmLocally();
       return res.data;
     } catch (error) {
+      if (isOfflineOrNetworkFailure(error)) {
+        await queueMutation({
+          type: 'FARM_SELECT',
+          endpoint: `/api/farms/${farmId}/select`,
+          method: 'POST',
+          headers: { 'Idempotency-Key': `idemp_farm_select_${farmId}` }
+        }).catch(() => {});
+        return await applySelectedFarmLocally();
+      }
       console.error("Error setting active farm:", error);
       throw error;
     } finally {
@@ -178,19 +201,53 @@ export const FarmProvider = ({ children }) => {
 
   const updateFarm = async (farmId, farmData) => {
     setLoading(true);
-    try {
-      const res = await API.put(`/api/farms/${farmId}`, farmData);
-      const updatedFarm = res.data;
-      setFarms(prev => prev.map(f => (f.id === farmId || f._id === farmId) ? updatedFarm : f));
+    const applyFarmUpdateLocally = (updatedFarm) => {
+      setFarms(prev => {
+        const nextFarms = prev.map(f => (f.id === farmId || f._id === farmId) ? updatedFarm : f);
+        try {
+          localStorage.setItem('agrishield_cached_farms', JSON.stringify(nextFarms));
+        } catch (_) { }
+        return nextFarms;
+      });
       if (activeFarm && (activeFarm.id === farmId || activeFarm._id === farmId)) {
         setActiveFarmState(updatedFarm);
         try {
           localStorage.setItem('agrishield_active_farm_id', String(farmId));
+          localStorage.setItem('agrishield_cached_active_farm', JSON.stringify(updatedFarm));
           window.dispatchEvent(new CustomEvent('agrishield-active-farm-changed', { detail: updatedFarm }));
         } catch (_) { }
       }
       return updatedFarm;
+    };
+
+    try {
+      if (isOfflineOrNetworkFailure()) {
+        const existing = farms.find(f => f.id === farmId || f._id === farmId) || activeFarm || { id: farmId };
+        const optimisticFarm = { ...existing, ...farmData };
+        await queueMutation({
+          type: 'FARM_UPDATE',
+          endpoint: `/api/farms/${farmId}`,
+          method: 'PUT',
+          payload: farmData,
+          headers: { 'Idempotency-Key': `idemp_farm_update_${farmId}_${Date.now()}` }
+        }).catch(() => {});
+        return applyFarmUpdateLocally(optimisticFarm);
+      }
+      const res = await API.put(`/api/farms/${farmId}`, farmData);
+      return applyFarmUpdateLocally(res.data);
     } catch (error) {
+      if (isOfflineOrNetworkFailure(error)) {
+        const existing = farms.find(f => f.id === farmId || f._id === farmId) || activeFarm || { id: farmId };
+        const optimisticFarm = { ...existing, ...farmData };
+        await queueMutation({
+          type: 'FARM_UPDATE',
+          endpoint: `/api/farms/${farmId}`,
+          method: 'PUT',
+          payload: farmData,
+          headers: { 'Idempotency-Key': `idemp_farm_update_${farmId}_${Date.now()}` }
+        }).catch(() => {});
+        return applyFarmUpdateLocally(optimisticFarm);
+      }
       console.error("Error updating farm:", error);
       throw error;
     } finally {
@@ -200,27 +257,59 @@ export const FarmProvider = ({ children }) => {
 
   const deleteFarm = async (farmId) => {
     setLoading(true);
-    try {
-      await API.delete(`/api/farms/${farmId}`);
-      setFarms(prev => prev.filter(f => f.id !== farmId && f._id !== farmId));
+    const applyFarmDeleteLocally = async () => {
+      const remaining = farms.filter(f => f.id !== farmId && f._id !== farmId);
+      setFarms(remaining);
+      try {
+        localStorage.setItem('agrishield_cached_farms', JSON.stringify(remaining));
+      } catch (_) { }
 
-      // If deleted farm was active, set active to another or clear it
       if (activeFarm && (activeFarm.id === farmId || activeFarm._id === farmId)) {
-        const remaining = farms.filter(f => f.id !== farmId && f._id !== farmId);
         if (remaining.length > 0) {
           setActiveFarmState(remaining[0]);
+          try {
+            localStorage.setItem('agrishield_cached_active_farm', JSON.stringify(remaining[0]));
+          } catch (_) { }
           if (user) {
             await updateProfile({ active_farm_id: remaining[0].id || remaining[0]._id });
           }
         } else {
           setActiveFarmState(null);
+          try {
+            localStorage.removeItem('agrishield_cached_active_farm');
+          } catch (_) { }
           if (user) {
             await updateProfile({ active_farm_id: null, farm_profile_completed: false });
           }
         }
       }
+    };
+
+    try {
+      if (isOfflineOrNetworkFailure()) {
+        await queueMutation({
+          type: 'FARM_DELETE',
+          endpoint: `/api/farms/${farmId}`,
+          method: 'DELETE',
+          headers: { 'Idempotency-Key': `idemp_farm_delete_${farmId}` }
+        }).catch(() => {});
+        await applyFarmDeleteLocally();
+        return;
+      }
+      await API.delete(`/api/farms/${farmId}`);
+      await applyFarmDeleteLocally();
       await refreshFarms();
     } catch (error) {
+      if (isOfflineOrNetworkFailure(error)) {
+        await queueMutation({
+          type: 'FARM_DELETE',
+          endpoint: `/api/farms/${farmId}`,
+          method: 'DELETE',
+          headers: { 'Idempotency-Key': `idemp_farm_delete_${farmId}` }
+        }).catch(() => {});
+        await applyFarmDeleteLocally();
+        return;
+      }
       console.error("Error deleting farm:", error);
       throw error;
     } finally {

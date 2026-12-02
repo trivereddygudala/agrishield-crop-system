@@ -68,6 +68,7 @@ import {
   getDeletedEquipmentIds
 } from '../../utils/equipmentDeduplication';
 import { recordCrossDeviceDeletion } from '../../services/crossDeviceSync';
+import { queueMutation, isOfflineOrNetworkFailure } from '../../utils/offlineOutbox';
 
 // ═══════════════════════════════════════════════════════════════════
 // CONCEPT 2 STUDIO IMAGE RESOLVER & HIGH-RES FALLBACKS
@@ -629,36 +630,59 @@ export default function EquipmentBookingPage() {
       date: booking.bookingDate || new Date().toISOString().split('T')[0],
       booking_id: String(bookingId)
     };
+    const khataEndpoint = `/api/farms/${canonicalFarmId}/khata`;
+    const khataIdempKey = `idemp_khata_${canonicalFarmId}_${bookingId}`;
 
-    try {
-      // 1. Post to backend first - strictly require confirmed success
-      const res = await API.post(`/api/farms/${canonicalFarmId}/khata`, txPayload);
-      const createdTx = res.data;
-
-      // 2. Update local cache for offline viewing only after confirmed server response
+    const applyLocalKhataSync = (createdTx = null) => {
       const khataKey = `agrishield_khata_${canonicalFarmId}`;
       try {
         const cached = JSON.parse(localStorage.getItem(khataKey) || '[]');
         const targetId = createdTx?.id || createdTx?._id || `bk-${bookingId}`;
         const exists = cached.some(tx => tx.booking_id === String(bookingId) || tx.id === targetId || tx._id === targetId);
         if (!exists) {
-          cached.unshift(createdTx || {
-            id: targetId,
-            ...txPayload
-          });
+          cached.unshift(createdTx || { id: targetId, ...txPayload });
           localStorage.setItem(khataKey, JSON.stringify(cached));
         }
       } catch (_) {}
-
-      // 3. Mark this booking as synced ONLY after confirmed backend persistence
       setMyBookings((prev) =>
         prev.map((b) => ((b.id === booking.id || b._id === booking._id) ? { ...b, syncedToKhata: true } : b))
       );
+      window.dispatchEvent(new CustomEvent('agrishield_khata_updated', { detail: { booking_id: String(bookingId) } }));
+    };
 
+    if (isOfflineOrNetworkFailure()) {
+      applyLocalKhataSync();
+      await queueMutation({
+        type: 'KHATA_CREATE',
+        endpoint: khataEndpoint,
+        method: 'POST',
+        payload: txPayload,
+        headers: { 'Idempotency-Key': khataIdempKey }
+      }).catch(() => {});
+      showToast(t('outbox.queued_khata', 'Saved offline — Khata expense will sync automatically when connected.'), 'info');
+      return;
+    }
+
+    try {
+      const res = await API.post(khataEndpoint, txPayload, {
+        headers: { 'Idempotency-Key': khataIdempKey }
+      });
+      applyLocalKhataSync(res.data);
       showToast(t('equipment_hub.sync_khata_success', 'Rental cost successfully logged into Digital Farm Khata passbook!'), 'success');
     } catch (apiErr) {
+      if (isOfflineOrNetworkFailure(apiErr)) {
+        applyLocalKhataSync();
+        await queueMutation({
+          type: 'KHATA_CREATE',
+          endpoint: khataEndpoint,
+          method: 'POST',
+          payload: txPayload,
+          headers: { 'Idempotency-Key': khataIdempKey }
+        }).catch(() => {});
+        showToast(t('outbox.queued_khata', 'Saved offline — Khata expense will sync automatically when connected.'), 'info');
+        return;
+      }
       console.error('Backend Khata sync error:', apiErr);
-      // DO NOT mark synced. Allow farmer to retry.
       showToast(t('equipment_hub.sync_khata_failed', 'Failed to sync with Farm Khata. Please check your connection and try again.'), 'error');
     }
   };
@@ -800,16 +824,41 @@ export default function EquipmentBookingPage() {
         window.dispatchEvent(new CustomEvent('agrishield_bookings_updated'));
       },
       onCommit: async () => {
+        const idempotencyKey = `idemp_cancel_${bookingId}_${Date.now()}`;
+        const endpoint = `/api/v1/equipment/bookings/${bookingId}/status`;
+        const payload = { status: 'cancelled', cancelReason: finalReason };
+
+        if (isOfflineOrNetworkFailure()) {
+          await queueMutation({
+            type: 'BOOKING_CANCEL',
+            endpoint,
+            method: 'PATCH',
+            payload,
+            headers: { 'Idempotency-Key': idempotencyKey }
+          }).catch(() => {});
+          pendingUndoBookingIdsRef.current.delete(bIdStr);
+          window.dispatchEvent(new CustomEvent('agrishield_bookings_updated'));
+          showToast(t('outbox.queued_sync', 'Saved offline — will sync automatically when connected.'), 'info');
+          return;
+        }
+
         try {
-          const idempotencyKey = `idemp_cancel_${bookingId}_${Date.now()}`;
-          await API.patch(`/api/v1/equipment/bookings/${bookingId}/status`, {
-            status: 'cancelled',
-            cancelReason: finalReason
-          }, {
+          await API.patch(endpoint, payload, {
             headers: { 'Idempotency-Key': idempotencyKey }
           });
         } catch (err) {
-          console.warn('Backend sync warning on cancellation:', err);
+          if (isOfflineOrNetworkFailure(err)) {
+            await queueMutation({
+              type: 'BOOKING_CANCEL',
+              endpoint,
+              method: 'PATCH',
+              payload,
+              headers: { 'Idempotency-Key': idempotencyKey }
+            }).catch(() => {});
+            showToast(t('outbox.queued_sync', 'Saved offline — will sync automatically when connected.'), 'info');
+          } else {
+            console.warn('Backend sync warning on cancellation:', err);
+          }
         } finally {
           pendingUndoBookingIdsRef.current.delete(bIdStr);
           window.dispatchEvent(new CustomEvent('agrishield_bookings_updated'));
@@ -862,8 +911,26 @@ export default function EquipmentBookingPage() {
       },
       onCommit: async () => {
         let blockedActive = false;
+        const delEndpoint = `/api/v1/equipment/bookings/${bookingId}`;
+        const delHeaders = { 'Idempotency-Key': `idemp_del_farmer_${bookingId}` };
+
+        if (isOfflineOrNetworkFailure()) {
+          await queueMutation({
+            type: 'BOOKING_DELETE',
+            endpoint: delEndpoint,
+            method: 'DELETE',
+            headers: delHeaders
+          }).catch(() => {});
+          pendingUndoBookingIdsRef.current.delete(bIdStr);
+          saveDeletedBookingId(bookingId);
+          recordCrossDeviceDeletion('booking', bookingId, 'Farmer deleted booking');
+          window.dispatchEvent(new CustomEvent('agrishield_bookings_updated'));
+          showToast(t('outbox.queued_sync', 'Saved offline — will sync automatically when connected.'), 'info');
+          return;
+        }
+
         try {
-          await API.delete(`/api/v1/equipment/bookings/${bookingId}`);
+          await API.delete(delEndpoint, { headers: delHeaders });
         } catch (err) {
           const detail = err?.response?.data?.detail;
           if (err?.response?.status === 400) {
@@ -879,6 +946,14 @@ export default function EquipmentBookingPage() {
               return restored;
             });
             showToast(detail || 'Active bookings cannot be deleted. Cancel first.', 'error');
+          } else if (isOfflineOrNetworkFailure(err)) {
+            await queueMutation({
+              type: 'BOOKING_DELETE',
+              endpoint: delEndpoint,
+              method: 'DELETE',
+              headers: delHeaders
+            }).catch(() => {});
+            showToast(t('outbox.queued_sync', 'Saved offline — will sync automatically when connected.'), 'info');
           } else {
             console.warn('Backend sync warning on deletion:', err);
           }
@@ -1926,10 +2001,22 @@ export default function EquipmentBookingPage() {
 
               setIsBookModalOpen(false);
               setActiveTab('bookings');
-              showToast(t('equipment_hub.booking_confirmed_success', 'Booking confirmed successfully! Machinery operator notified.'), 'success');
 
-              // 2. Canonical Server Sync with Automatic Failover
+              // 2. Canonical Server Sync with Automatic Failover & Offline Outbox Queueing
               const idempotencyKey = `idemp_create_${newBooking.id || newBooking.bookingId}`;
+              if (isOfflineOrNetworkFailure()) {
+                await queueMutation({
+                  type: 'BOOKING_CREATE',
+                  endpoint: '/api/v1/equipment/bookings',
+                  method: 'POST',
+                  payload: newBooking,
+                  headers: { 'Idempotency-Key': idempotencyKey }
+                }).catch(() => {});
+                showToast(t('outbox.queued_booking', 'Booking saved offline — will sync automatically when connected.'), 'info');
+                return;
+              }
+
+              showToast(t('equipment_hub.booking_confirmed_success', 'Booking confirmed successfully! Machinery operator notified.'), 'success');
               try {
                 const res = await API.post('/api/v1/equipment/bookings', newBooking, {
                   headers: { 'Idempotency-Key': idempotencyKey }
@@ -1945,13 +2032,23 @@ export default function EquipmentBookingPage() {
                 }
               } catch (err) {
                 console.warn('Primary backend booking sync notice (saved safely locally):', err);
-                // Failover directly to canonical Render backend
                 try {
                   await axios.post(`${CANONICAL_MAIN_BACKEND}/api/v1/equipment/bookings`, newBooking, {
                     headers: { 'Content-Type': 'application/json', 'Idempotency-Key': idempotencyKey },
                     timeout: 8000
                   });
-                } catch (_) {}
+                } catch (failoverErr) {
+                  if (isOfflineOrNetworkFailure(failoverErr)) {
+                    await queueMutation({
+                      type: 'BOOKING_CREATE',
+                      endpoint: '/api/v1/equipment/bookings',
+                      method: 'POST',
+                      payload: newBooking,
+                      headers: { 'Idempotency-Key': idempotencyKey }
+                    }).catch(() => {});
+                    showToast(t('outbox.queued_booking', 'Booking saved offline — will sync automatically when connected.'), 'info');
+                  }
+                }
               }
             }}
           />

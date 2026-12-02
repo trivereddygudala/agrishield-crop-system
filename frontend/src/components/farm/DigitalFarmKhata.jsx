@@ -11,6 +11,8 @@ import {
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { formatINR } from '../../utils/cropEconomics';
+import { useToast } from '../ui/toast';
+import { queueMutation, isOfflineOrNetworkFailure } from '../../utils/offlineOutbox';
 
 const EXPENSE_CATEGORIES = [
   { id: 'seeds', labelEn: 'Seeds & Nursery', labelTe: 'విత్తనాలు & నర్సరీ మొలకలు', icon: '🌱', color: 'text-emerald-400' },
@@ -49,6 +51,7 @@ export default function DigitalFarmKhata({
   onClose
 }) {
   const { t, i18n } = useTranslation();
+  const toast = useToast();
   const currentLang = (i18n?.language || 'en').split('-')[0].toLowerCase();
   const isTe = currentLang === 'te';
 
@@ -259,20 +262,52 @@ export default function DigitalFarmKhata({
 
     let finalTx = null;
     if (farmId) {
-      try {
-        const res = await API.post(`/api/farms/${farmId}/khata`, txPayload);
-        if (res.data) {
-          finalTx = {
-            ...res.data,
-            id: res.data.id || res.data._id || `tx-${Date.now()}`
-          };
-          // Re-fetch analytics asynchronously
-          API.get(`/api/farms/${farmId}/khata/analytics`)
-            .then(anRes => { if (anRes.data) setAnalytics(anRes.data); })
-            .catch(() => { });
+      const khataEndpoint = `/api/farms/${farmId}/khata`;
+      const idempotencyKey = `idemp_khata_${farmId}_${Date.now()}`;
+      if (isOfflineOrNetworkFailure()) {
+        await queueMutation({
+          type: 'KHATA_CREATE',
+          endpoint: khataEndpoint,
+          method: 'POST',
+          payload: txPayload,
+          headers: { 'Idempotency-Key': idempotencyKey }
+        }).catch(() => {});
+        toast?.info(
+          t('outbox.queued_title', 'Saved Offline'),
+          t('outbox.queued_khata', 'Saved offline — Khata expense will sync automatically when connected.')
+        );
+      } else {
+        try {
+          const res = await API.post(khataEndpoint, txPayload, {
+            headers: { 'Idempotency-Key': idempotencyKey }
+          });
+          if (res.data) {
+            finalTx = {
+              ...res.data,
+              id: res.data.id || res.data._id || `tx-${Date.now()}`
+            };
+            // Re-fetch analytics asynchronously
+            API.get(`/api/farms/${farmId}/khata/analytics`)
+              .then(anRes => { if (anRes.data) setAnalytics(anRes.data); })
+              .catch(() => { });
+          }
+        } catch (err) {
+          if (isOfflineOrNetworkFailure(err)) {
+            await queueMutation({
+              type: 'KHATA_CREATE',
+              endpoint: khataEndpoint,
+              method: 'POST',
+              payload: txPayload,
+              headers: { 'Idempotency-Key': idempotencyKey }
+            }).catch(() => {});
+            toast?.info(
+              t('outbox.queued_title', 'Saved Offline'),
+              t('outbox.queued_khata', 'Saved offline — Khata expense will sync automatically when connected.')
+            );
+          } else {
+            console.warn("Backend khata save failed, saving locally:", err);
+          }
         }
-      } catch (err) {
-        console.warn("Backend khata save failed, saving locally:", err);
       }
     }
 
@@ -301,13 +336,41 @@ export default function DigitalFarmKhata({
 
   const handleDelete = async (id) => {
     if (farmId) {
-      try {
-        await API.delete(`/api/farms/${farmId}/khata/${id}`);
-        API.get(`/api/farms/${farmId}/khata/analytics`)
-          .then(anRes => { if (anRes.data) setAnalytics(anRes.data); })
-          .catch(() => { });
-      } catch (err) {
-        console.warn("Backend khata delete failed, removing locally:", err);
+      const delEndpoint = `/api/farms/${farmId}/khata/${id}`;
+      const delHeaders = { 'Idempotency-Key': `idemp_khata_del_${farmId}_${id}` };
+      if (isOfflineOrNetworkFailure()) {
+        await queueMutation({
+          type: 'KHATA_DELETE',
+          endpoint: delEndpoint,
+          method: 'DELETE',
+          headers: delHeaders
+        }).catch(() => {});
+        toast?.info(
+          t('outbox.queued_title', 'Saved Offline'),
+          t('outbox.queued_sync', 'Saved offline — will sync automatically when connected.')
+        );
+      } else {
+        try {
+          await API.delete(delEndpoint, { headers: delHeaders });
+          API.get(`/api/farms/${farmId}/khata/analytics`)
+            .then(anRes => { if (anRes.data) setAnalytics(anRes.data); })
+            .catch(() => { });
+        } catch (err) {
+          if (isOfflineOrNetworkFailure(err)) {
+            await queueMutation({
+              type: 'KHATA_DELETE',
+              endpoint: delEndpoint,
+              method: 'DELETE',
+              headers: delHeaders
+            }).catch(() => {});
+            toast?.info(
+              t('outbox.queued_title', 'Saved Offline'),
+              t('outbox.queued_sync', 'Saved offline — will sync automatically when connected.')
+            );
+          } else {
+            console.warn("Backend khata delete failed, removing locally:", err);
+          }
+        }
       }
     }
     setTransactions(prev => {

@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
 import { getPendingMutations, flushOutbox, queueMutation } from '../utils/offlineOutbox';
 import { useToast } from '../components/ui/toast';
 
@@ -10,6 +11,7 @@ export function useOfflineOutbox() {
   const [pendingCount, setPendingCount] = useState(0);
   const [isSyncing, setIsSyncing] = useState(false);
   const toast = useToast();
+  const { t } = useTranslation();
 
   const refreshCount = useCallback(async () => {
     try {
@@ -42,8 +44,14 @@ export function useOfflineOutbox() {
       const count = e.detail?.syncedCount || 0;
       if (count > 0 && toast && toast.success) {
         toast.success(
-          '⚡ Cloud Synced',
-          `${count} offline ${count === 1 ? 'action was' : 'actions were'} synchronized to the cloud.`
+          `⚡ ${t('outbox.synced_title', 'Cloud Synced')}`,
+          t(
+            count === 1 ? 'outbox.synced_desc_one' : 'outbox.synced_desc_other',
+            count === 1
+              ? '{{count}} offline action was synchronized to the cloud.'
+              : '{{count}} offline actions were synchronized to the cloud.',
+            { count }
+          )
         );
       }
       refreshCount();

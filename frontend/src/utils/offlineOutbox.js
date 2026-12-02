@@ -5,12 +5,27 @@
  * farm khata entries) into browser IndexedDB when operating with low or zero cellular signal.
  * Automatically flushes and syncs all queued changes to the cloud when online.
  */
+import { getApiBaseUrl, getTargetClusterNode } from '../services/api';
 
 const DB_NAME = 'agrishield_outbox_db';
 const DB_VERSION = 1;
 const STORE_NAME = 'queued_mutations';
 
 let isFlushing = false;
+
+/**
+ * Determine whether a failed API call (or current browser state) indicates
+ * offline mode / unreachable network / SW offline fallback (503).
+ */
+export function isOfflineOrNetworkFailure(err = null) {
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    return true;
+  }
+  if (!err) return false;
+  if (!err.response) return true;
+  if (err.response.status === 503) return true;
+  return err.code === 'ERR_NETWORK' || err.code === 'ECONNABORTED';
+}
 
 const openDB = () => {
   return new Promise((resolve, reject) => {
@@ -66,19 +81,39 @@ export async function queueMutation({
     return new Promise((resolve, reject) => {
       const tx = db.transaction(STORE_NAME, 'readwrite');
       const store = tx.objectStore(STORE_NAME);
-      const req = store.add(mutationRecord);
+      const idempKey = headers?.['Idempotency-Key'] || headers?.['idempotency-key'];
 
-      req.onsuccess = () => {
-        window.dispatchEvent(new CustomEvent('agrishield:outbox-updated', { detail: mutationRecord }));
-        // Attempt background sync registration if available
-        if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator && 'SyncManager' in window) {
-          navigator.serviceWorker.ready.then((reg) => {
-            reg.sync.register('agrishield-outbox-sync').catch(() => {});
-          }).catch(() => {});
-        }
-        resolve({ success: true, id: req.result, mutation: mutationRecord });
+      const addRecord = () => {
+        const req = store.add(mutationRecord);
+        req.onsuccess = () => {
+          window.dispatchEvent(new CustomEvent('agrishield:outbox-updated', { detail: mutationRecord }));
+          // Attempt background sync registration if available
+          if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator && 'SyncManager' in window) {
+            navigator.serviceWorker.ready.then((reg) => {
+              reg.sync.register('agrishield-outbox-sync').catch(() => {});
+            }).catch(() => {});
+          }
+          resolve({ success: true, id: req.result, mutation: mutationRecord });
+        };
+        req.onerror = () => reject(req.error);
       };
-      req.onerror = () => reject(req.error);
+
+      if (idempKey) {
+        const existingReq = store.getAll();
+        existingReq.onsuccess = () => {
+          const dup = (existingReq.result || []).find(
+            (m) => (m?.headers?.['Idempotency-Key'] || m?.headers?.['idempotency-key']) === idempKey
+          );
+          if (dup) {
+            resolve({ success: true, id: dup.id, mutation: dup, deduplicated: true });
+          } else {
+            addRecord();
+          }
+        };
+        existingReq.onerror = addRecord;
+      } else {
+        addRecord();
+      }
     });
   } catch (err) {
     console.error('[offlineOutbox] Failed to queue mutation:', err);
@@ -145,21 +180,32 @@ export async function flushOutbox() {
       return { syncedCount: 0 };
     }
 
-    const baseUrl = import.meta.env.VITE_API_URL
-      ? import.meta.env.VITE_API_URL.replace(/\/+$/, '')
-      : '';
+    const isVercelOrLocal = typeof window !== 'undefined' && (
+      window.location.hostname.includes('vercel.app') ||
+      ['localhost', '127.0.0.1'].includes(window.location.hostname)
+    );
+    const configuredBase = getApiBaseUrl();
 
     // Sort chronologically
     const sortedQueue = [...queue].sort((a, b) => a.timestamp - b.timestamp);
+    const syncedTypes = new Set();
 
     for (const item of sortedQueue) {
       // Re-verify network
       if (typeof navigator !== 'undefined' && navigator.onLine === false) break;
 
-      const targetUrl = item.endpoint.startsWith('http') ? item.endpoint : `${baseUrl}${item.endpoint}`;
+      const resolvedBase = configuredBase || (!isVercelOrLocal ? getTargetClusterNode(item.endpoint) : '');
+      const targetUrl = item.endpoint.startsWith('http') ? item.endpoint : `${resolvedBase}${item.endpoint}`;
       
       try {
-        const token = localStorage.getItem('token') || localStorage.getItem('access_token');
+        const storage = typeof sessionStorage !== 'undefined' && sessionStorage.getItem('token')
+          ? sessionStorage
+          : localStorage;
+        const token =
+          storage.getItem('token') ||
+          storage.getItem('access_token') ||
+          localStorage.getItem('token') ||
+          localStorage.getItem('access_token');
         const headers = {
           ...item.headers,
           ...(token ? { 'Authorization': `Bearer ${token}` } : {}),
@@ -175,6 +221,7 @@ export async function flushOutbox() {
         if (res.ok || res.status === 201 || res.status === 204) {
           await removeMutation(item.id);
           syncedCount++;
+          if (item.type) syncedTypes.add(String(item.type).toUpperCase());
         } else if (res.status >= 400 && res.status < 500) {
           // Client validation error — drop or log so queue isn't permanently stuck
           console.warn(`[offlineOutbox] Dropping unprocessable mutation #${item.id} (${res.status})`);
@@ -192,8 +239,17 @@ export async function flushOutbox() {
     }
 
     if (syncedCount > 0) {
-      window.dispatchEvent(new CustomEvent('agrishield:outbox-synced', { detail: { syncedCount } }));
+      window.dispatchEvent(new CustomEvent('agrishield:outbox-synced', { detail: { syncedCount, syncedTypes: [...syncedTypes] } }));
       window.dispatchEvent(new CustomEvent('agrishield:outbox-updated', { detail: { syncedCount } }));
+      if ([...syncedTypes].some(t => t.includes('BOOKING'))) {
+        window.dispatchEvent(new CustomEvent('agrishield_bookings_updated'));
+      }
+      if ([...syncedTypes].some(t => t.includes('EQUIPMENT') || t.includes('PROVIDER'))) {
+        window.dispatchEvent(new CustomEvent('agrishield_equipment_updated'));
+      }
+      if ([...syncedTypes].some(t => t.includes('KHATA'))) {
+        window.dispatchEvent(new CustomEvent('agrishield_khata_updated'));
+      }
     }
   } finally {
     isFlushing = false;
