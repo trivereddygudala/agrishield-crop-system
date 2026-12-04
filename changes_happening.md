@@ -12774,3 +12774,32 @@ etPocketProfit (fully resolved to 	otalNetPocketProfit).
   - Updated `frontend/index.html` hard-refresh recovery handler (`window.__agrishieldHardRefresh()`) to purge Service Worker caches (`caches.delete`) and unregister stale workers before cache-busted reload, without wiping user `localStorage` login/offline data.
   - Updated `firebase-messaging-sw.js` (`agrishield-static-v10`) and `sw.js` (`agrishield-v311-live`) so HTML navigation requests (`request.mode === 'navigate'` / `.html`) are never cached across deployments.
 - **Restored Workspace Files Overwritten During Restart:** Restored Phase 1–5 changes cleanly from `HEAD` (`c9d63ac`) for `NodeControlPage.jsx`, `EquipmentBookingPage.jsx`, `ProviderDashboardPage.jsx`, `QAWorkbenchPage.jsx`, `portalSearchIndex.js`, and `agrishield-portals.spec.js`.
+
+## [2026-12-04 09:09:00] - Remove Equipment Field OTP Verification System (Clean Village Booking Flow)
+- **Backend (`backend/app/routers/provider/equipment.py`):**
+  - Removed `startOtp`, `endOtp`, `startOtpVerified`, and `endOtpVerified` auto-generation from `create_equipment_booking` (`POST /api/v1/equipment/bookings`).
+  - Removed `POST /api/v1/equipment/bookings/{booking_id}/verify-otp` (`verify_booking_field_otp`), keeping `PATCH /bookings/{id}` (modify pending booking), `PATCH /bookings/{id}/status` (confirm/complete), and `POST /bookings/{id}/review` intact.
+- **Farmer & Provider UI (`frontend/src/pages/farmer/EquipmentBookingPage.jsx`, `frontend/src/pages/provider/ProviderDashboardPage.jsx`):**
+  - Removed booking card `startOtp`/`endOtp` badge display and offline booking `startOtp`/`endOtp` generation in `EquipmentBookingPage.jsx`.
+  - Removed `Verify Start OTP` button/badge, `otpModalBooking` modal, `handleVerifyFieldOtp`, and optional `Field Completion OTP` input in `Complete & Settle` modal from `ProviderDashboardPage.jsx`, keeping Confirm -> Direct P2P UPI QR / Cash Complete & Settle clean and frictionless.
+- **Tests & Service Worker (`backend/tests/test_industry_upgrades.py`, `frontend/tests/e2e/agrishield-portals.spec.js`, `frontend/public/sw.js`, `frontend/public/firebase-messaging-sw.js`):**
+  - Updated `test_booking_edit_otp_review_and_admin_kyc` and Playwright `agrishield-portals.spec.js` to drop field OTP assertions while preserving modify/complete/review/KYC coverage.
+  - Bumped SW cache names to `agrishield-v312-live` and `agrishield-static-v11`.
+- **Verification:** `BACKEND_UPGRADE_TESTS_PASSED`, `verify_i18n_parity.mjs` (`3216/3216` keys, `missing=0`), `npm --prefix frontend run build` (`vite build` exit 0), and `check_chunk_cycles.mjs` (`0` circular imports across 57 JS chunks).
+
+## [2026-12-04 09:56:00] - Post-Finish Payment Gating, Provider Service Time Assignment & Machine-Specific Booking Units
+- **Shared Machinery Registry (`frontend/src/utils/machineryConfig.js`):**
+  - Created centralized configuration and formatters (`MACHINERY_CATEGORY_CONFIG`, `getMachineConfig`, `getMachinePrimaryRate`, `getUnitRateForMachine`, `formatBookingScope`, `formatMachineSpecsList`, `formatTimeWindow`, `getDefaultTimeWindowForSlot`) covering Drone (`Per Tank` 10L/16L/20L + Chemical + Water Supply + Obstacles, no diesel discount), Tractor (`Per Acre`/`Per Hour`/`Per Trip` + Passes + Soil), Harvester (`Per Acre`/`Per Hour` + Crop + Standing vs Lodged + Grain Bagging), Irrigation Pump (`Per Hour`/`Per Shift` + Power Source + Pipe Size + Delivery Hose), Sprayer, and Seed Drill/Planter.
+- **Backend API & Workflow (`backend/app/routers/provider/equipment.py`):**
+  - Updated `_normalize_booking_interval` to parse explicit `startTime`/`endTime` (`HH:MM`) BEFORE legacy slot text so provider-assigned arrival windows (`2:00 PM - 4:00 PM`) drive exact collision checks.
+  - Added `work_finished` & `in_progress` states (`confirmed -> work_finished -> completed`), `PATCH /api/v1/equipment/bookings/{id}/schedule` for setting/adjusting service time windows, and `POST /api/v1/equipment/bookings/{id}/farmer-payment-notify` strictly gated with HTTP 409 until `status === 'work_finished'`.
+  - Fixed `_persist_booking_fields` to serialize `datetime` values cleanly to ISO strings before disk cache flush.
+- **Farmer Portal (`frontend/src/pages/farmer/EquipmentBookingPage.jsx`):**
+  - Removed pre-booking Payment Method selector (`Section 3.5`) and pre-finish payment tags; payment UI (`Pay Provider Now (UPI QR / Cash)` modal) now unlocks STRICTLY after provider taps **Finish Work**.
+  - Updated `BookEquipmentModal` & cards with machine-specific unit toggles (`Tanks` for Drones/Sprayers, `Hours/Shifts` for Pumps, `Acres/Hours/Trips` for Tractors), dynamic `machineSpecs` dropdowns, clean pricing, and highlighted `Confirmed Service Time` pills (`2:00 PM – 4:00 PM`).
+- **Provider Portal (`frontend/src/pages/provider/ProviderDashboardPage.jsx`):**
+  - Added `Accept & Set Arrival Time` modal (with `+2/+3/+4 hrs` quick span chips and `2:00 PM – 4:00 PM` preview) + `Adjust Time` button on confirmed orders.
+  - Separated work completion (**Finish Work** button on `confirmed` cards) from payment collection (Settlement modal unlocks when tapping **Finish Work** or clicking `Collect Payment / UPI QR` on `work_finished` cards; pre-finish payment banners removed from `pending`/`confirmed` cards).
+  - Updated Fleet Cards and Add Machinery modal with category-specific rate fields (`Rate per Tank (₹)` for Drones/Sprayers, `Hourly Pump Rate` for Pumps) and preset implements.
+- **i18n, Tests & SW (`complete8LangParity.js`, `test_industry_upgrades.py`, `agrishield-portals.spec.js`, `sw.js`, `firebase-messaging-sw.js`):**
+  - Added 8-language translations across `EN/TE/HI/TA/KN/ML/MR/OR` (`3244/3244`, `missing=0`), expanded `test_industry_upgrades.py` & `agrishield-portals.spec.js`, verified `vite build` (`0` circular chunk imports), and bumped SW caches (`agrishield-v313-live`, `agrishield-static-v12`).

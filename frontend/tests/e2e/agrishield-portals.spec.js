@@ -28,11 +28,15 @@ test.describe('AgriShield Multi-Portal Industry E2E Smoke Suite', () => {
           equipmentTitle: 'John Deere 5050D',
           category: 'tractor',
           providerName: 'Ramesh Agro Hub',
+          quantity: 2,
+          unitMode: 'acres',
           acres: 2,
           totalCost: 1600,
           bookingDate: '2026-12-10',
-          timeSlot: 'Early Morning (6 AM - 10 AM)',
-          status: 'pending',
+          timeSlot: 'Afternoon (2:00 PM - 6:00 PM)',
+          confirmedTimeWindow: '2:00 PM – 4:00 PM',
+          status: 'work_finished',
+          providerUpiId: 'ramesh@ybl',
         },
       ]));
     });
@@ -40,5 +44,7 @@ test.describe('AgriShield Multi-Portal Industry E2E Smoke Suite', () => {
     await page.goto('/equipment-booking');
     await page.getByRole('button', { name: /My Bookings|Bookings/i }).first().click();
     await expect(page.getByText('John Deere 5050D')).toBeVisible();
+    await expect(page.getByText(/2:00 PM – 4:00 PM/)).toBeVisible();
+    await expect(page.getByRole('button', { name: /Pay Provider Now/i })).toBeVisible();
   });
 });

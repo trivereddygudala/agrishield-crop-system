@@ -49,6 +49,14 @@ import { Dialog, Button } from '../../components/ui/index';
 import GoogleMessageReader from '../../components/common/GoogleMessageReader';
 import VoiceInputButton from '../../components/common/VoiceInputButton';
 import { exportEquipmentRentalVoucherPDF } from '../../utils/exportReportingHub';
+import { QRCodeSVG } from 'qrcode.react';
+import {
+  getMachineConfig,
+  getMachinePrimaryRate,
+  getUnitRateForMachine,
+  formatBookingScope,
+  formatMachineSpecsList,
+} from '../../utils/machineryConfig';
 import axios from 'axios';
 import { useFarm } from '../../context/FarmContext';
 import { useAuth } from '../../context/AuthContext';
@@ -705,6 +713,8 @@ export default function EquipmentBookingPage() {
   const [reviewModalBooking, setReviewModalBooking] = useState(null);
   const [reviewRating, setReviewRating] = useState(5);
   const [reviewComment, setReviewComment] = useState('');
+  const [farmerPayModalBooking, setFarmerPayModalBooking] = useState(null);
+  const [farmerPayNote, setFarmerPayNote] = useState('');
   const [bookingToast, setBookingToast] = useState(null); // { message, type }
 
   const showToast = useCallback((message, type = 'success') => {
@@ -883,18 +893,19 @@ export default function EquipmentBookingPage() {
     e?.preventDefault();
     if (!editModalBooking) return;
     const bookingId = editModalBooking.id || editModalBooking.bookingId;
-    const parsedAcres = parseFloat(editAcres) || Number(editModalBooking.acres) || 1;
-    const oldAcres = Number(editModalBooking.acres || editModalBooking.acreage) || 1;
-    const unitRate = oldAcres > 0 ? Math.round((Number(editModalBooking.totalCost) || 800) / oldAcres) : 800;
-    const nextCost = Math.max(unitRate, Math.round(unitRate * parsedAcres));
+    const parsedQty = parseFloat(editAcres) || Number(editModalBooking.quantity || editModalBooking.acres) || 1;
+    const oldQty = Number(editModalBooking.quantity || editModalBooking.acres || editModalBooking.acreage) || 1;
+    const unitRate = oldQty > 0 ? Math.round((Number(editModalBooking.totalCost) || 800) / oldQty) : 800;
+    const nextCost = Math.max(unitRate, Math.round(unitRate * parsedQty));
 
     const updates = {
       bookingDate: editBookingDate,
       date: editBookingDate,
       timeSlot: editTimeSlot,
       slot: editTimeSlot,
-      acres: parsedAcres,
-      acreage: parsedAcres,
+      quantity: parsedQty,
+      acres: parsedQty,
+      acreage: parsedQty,
       totalCost: nextCost,
       updatedAt: new Date().toISOString(),
     };
@@ -933,6 +944,66 @@ export default function EquipmentBookingPage() {
         showToast(t('outbox.queued_sync', 'Saved offline — will sync automatically when connected.'), 'info');
       } else {
         showToast(err?.response?.data?.detail || t('equipment_hub.booking_edit_failed', 'Could not update booking details.'), 'error');
+      }
+    } finally {
+      setIsProcessingAction(false);
+    }
+  };
+
+  const handleSubmitPostFinishPayment = async (paymentModeLabel) => {
+    if (!farmerPayModalBooking) return;
+    const bKey = farmerPayModalBooking.id || farmerPayModalBooking.bookingId;
+    const endpoint = `/api/v1/equipment/bookings/${bKey}/farmer-payment-notify`;
+    const payload = {
+      paymentMode: paymentModeLabel,
+      amount: Number(farmerPayModalBooking.totalCost) || 0,
+      note: farmerPayNote.trim(),
+    };
+    const applyLocal = (updatedDoc = null) => {
+      setMyBookings((prev) => {
+        const next = prev.map((item) =>
+          (item.id || item.bookingId) === bKey
+            ? {
+                ...item,
+                ...(updatedDoc || {}),
+                paymentMode: paymentModeLabel,
+                paymentStatus: 'farmer_paid_pending_confirm',
+                farmerPaymentReported: {
+                  paymentMode: paymentModeLabel,
+                  amount: payload.amount,
+                  reportedAt: new Date().toISOString(),
+                  note: payload.note,
+                },
+              }
+            : item
+        );
+        try { localStorage.setItem('agrishield_equipment_bookings', JSON.stringify(next)); } catch (_) {}
+        return next;
+      });
+      window.dispatchEvent(new CustomEvent('agrishield_bookings_updated'));
+      setFarmerPayModalBooking(null);
+      setFarmerPayNote('');
+    };
+
+    if (isOfflineOrNetworkFailure()) {
+      applyLocal();
+      await queueMutation({ type: 'FARMER_PAY_NOTIFY', endpoint, method: 'POST', payload }).catch(() => {});
+      showToast(t('outbox.queued_sync', 'Saved offline — will sync automatically when connected.'), 'info');
+      return;
+    }
+
+    setIsProcessingAction(true);
+    try {
+      const res = await API.post(endpoint, payload);
+      applyLocal(res.data?.booking);
+      showToast(t('equipment_hub.payment_submitted_toast', 'Payment recorded! Provider will close your digital bill.'), 'success');
+    } catch (err) {
+      if (isOfflineOrNetworkFailure(err)) {
+        applyLocal();
+        await queueMutation({ type: 'FARMER_PAY_NOTIFY', endpoint, method: 'POST', payload }).catch(() => {});
+        showToast(t('outbox.queued_sync', 'Saved offline — will sync automatically when connected.'), 'info');
+      } else {
+        showToast(err?.response?.data?.detail || t('equipment_hub.payment_submit_failed', 'Could not record payment.'), 'error');
       }
     } finally {
       setIsProcessingAction(false);
@@ -1319,8 +1390,10 @@ export default function EquipmentBookingPage() {
               { id: 'sowing', label: t('equipment_hub.filter_sowing', '🌱 Seed Drill'), icon: Sliders },
               { id: 'harvester', label: t('equipment_hub.filter_harvester', '🌾 Harvester'), icon: Wrench },
               { id: 'trolley', label: t('equipment_hub.filter_trolley', '🚛 Trolley'), icon: Truck },
-              { id: 'drone', label: t('equipment_hub.category_drones', 'Drones'), icon: Compass },
-              { id: 'irrigation', label: t('equipment_hub.category_irrigation', 'Pumps'), icon: Droplets }
+              { id: 'drone', label: t('equipment_hub.category_drones', '🛸 Drones'), icon: Compass },
+              { id: 'sprayer', label: t('equipment_hub.category_sprayers', '🎒 Sprayers'), icon: Droplets },
+              { id: 'seeder', label: t('equipment_hub.category_seeders', '🌱 Planters'), icon: Sliders },
+              { id: 'irrigation', label: t('equipment_hub.category_irrigation', '💧 Pumps'), icon: Droplets }
             ].map((cat) => {
               const Icon = cat.icon;
               const isSelected = categoryFilter === cat.id;
@@ -1444,20 +1517,25 @@ export default function EquipmentBookingPage() {
                       </div>
                     )}
 
-                    {/* Pricing Display */}
-                    <div className="flex items-baseline gap-1 mt-2.5">
-                      <span className="text-xl font-black text-slate-900 dark:text-slate-100">
-                        ₹{item.ratePerAcre || item.ratePerHour}
-                      </span>
-                      <span className="text-xs font-bold text-slate-500 dark:text-slate-400">
-                        / {item.ratePerAcre ? t('equipment_hub.per_acre', 'Acre') : t('equipment_hub.per_hour', 'hr')}
-                      </span>
-                      {item.dailyRate && (
-                        <span className="text-[11px] text-slate-400 font-medium ml-1">
-                          (₹{item.dailyRate}/{t('equipment_hub.per_day', 'day')})
-                        </span>
-                      )}
-                    </div>
+                    {/* Pricing Display (Machine-Type Dynamic Unit) */}
+                    {(() => {
+                      const primaryRate = getMachinePrimaryRate(item);
+                      return (
+                        <div className="flex items-baseline gap-1 mt-2.5">
+                          <span className="text-xl font-black text-slate-900 dark:text-slate-100">
+                            ₹{primaryRate.rate}
+                          </span>
+                          <span className="text-xs font-bold text-slate-500 dark:text-slate-400">
+                            / {t(primaryRate.unitMeta.perKey, primaryRate.unitMeta.perDefault)}
+                          </span>
+                          {item.dailyRate && primaryRate.unitId !== 'day' && (
+                            <span className="text-[11px] text-slate-400 font-medium ml-1">
+                              (₹{item.dailyRate}/{t('equipment_hub.per_day', 'day')})
+                            </span>
+                          )}
+                        </div>
+                      );
+                    })()}
                   </div>
 
                   {/* Action Buttons: Book Rental + 3 Communication Options (In-App Message, WhatsApp, Call) */}
@@ -1656,8 +1734,9 @@ export default function EquipmentBookingPage() {
                   const isCancelled = rawStatus === 'cancelled' || rawStatus === 'canceled';
                   const isDeclined = rawStatus === 'rejected' || rawStatus === 'declined';
                   const isCompleted = rawStatus === 'completed';
+                  const isWorkFinished = rawStatus === 'work_finished';
                   const isPending = rawStatus === 'pending';
-                  const isInProgress = rawStatus === 'in-progress';
+                  const isInProgress = rawStatus === 'in-progress' || rawStatus === 'in_progress';
                   const isConfirmed = rawStatus === 'confirmed' || rawStatus === 'scheduled' || isInProgress;
 
                   // Status Theme
@@ -1675,13 +1754,19 @@ export default function EquipmentBookingPage() {
                       }
                     : isCompleted
                     ? {
-            label: t('equipment_hub.status_completed', 'Completed'),
+            label: t('equipment_hub.status_completed', 'Completed & Paid'),
                         color: 'bg-purple-600/90 text-white border-purple-700',
+                        badgeIcon: <CheckCircle2 className="w-3 h-3 text-white" />
+                      }
+                    : isWorkFinished
+                    ? {
+            label: t('equipment_hub.status_work_finished', 'Work Finished — Pay Now'),
+                        color: 'bg-indigo-600/95 text-white border-indigo-700',
                         badgeIcon: <CheckCircle2 className="w-3 h-3 text-white" />
                       }
                     : isInProgress
                     ? {
-            label: t('equipment_hub.status_in_progress', 'In Progress'),
+            label: t('equipment_hub.status_in_progress', 'Work In Progress'),
                         color: 'bg-sky-600/90 text-white border-sky-700',
                         badgeIcon: <Truck className="w-3 h-3 text-white animate-pulse" />
                       }
@@ -1698,7 +1783,10 @@ export default function EquipmentBookingPage() {
                       };
 
                   // Stepper Active Step (1 to 4)
-                  const currentStepNumber = isCompleted ? 4 : isInProgress ? 3 : isConfirmed ? 2 : 1;
+                  const currentStepNumber = isCompleted ? 4 : isWorkFinished ? 3 : (isConfirmed || isInProgress) ? 2 : 1;
+                  const scopeLabel = formatBookingScope(b, t);
+                  const specsBadges = formatMachineSpecsList(b);
+                  const providerWindow = b.confirmedTimeWindow || b.scheduledTimeWindow;
 
                   return (
                     <motion.div
@@ -1757,7 +1845,7 @@ export default function EquipmentBookingPage() {
                           <span>{b.village || b.locationVillage || locationVillage}</span>
                         </p>
 
-                        {/* Slot & Operation pill line */}
+                        {/* Slot, Provider Confirmed Time & Machine-Specific Scope Pills */}
                         <div className="flex items-center gap-1.5 mt-2 flex-wrap">
                           <span className="px-2 py-0.5 rounded-lg text-[11px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 flex items-center gap-1">
                             <Calendar className="w-3 h-3 text-emerald-600" />
@@ -1765,12 +1853,29 @@ export default function EquipmentBookingPage() {
                           </span>
                           <span className="px-2 py-0.5 rounded-lg text-[11px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 flex items-center gap-1">
                             <Clock className="w-3 h-3 text-amber-500" />
-                            <span>{b.timeSlot}</span>
+                            <span>{providerWindow ? `${t('equipment_hub.requested_short', 'Req')}: ${b.timeSlot}` : b.timeSlot}</span>
                           </span>
                           <span className="px-2 py-0.5 rounded-lg text-[11px] font-bold bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300">
-                            {b.acres} {t('equipment_hub.acres', 'Acres')}
+                            {scopeLabel}
                           </span>
                         </div>
+
+                        {providerWindow && (
+                          <div className="mt-2 px-2.5 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200 text-[11px] font-black flex items-center gap-1.5">
+                            <Clock className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                            <span>{t('equipment_hub.confirmed_arrival_window', 'Confirmed Service Time')}: {providerWindow}</span>
+                          </div>
+                        )}
+
+                        {specsBadges.length > 0 && (
+                          <div className="flex flex-wrap gap-1 mt-2">
+                            {specsBadges.slice(0, 4).map((sp, idx) => (
+                              <span key={idx} className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-indigo-50/80 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 border border-indigo-100 dark:border-indigo-900">
+                                {sp}
+                              </span>
+                            ))}
+                          </div>
+                        )}
 
                         {/* Cancellation / Decline Alert if applicable */}
                         {isCancelled && (
@@ -1804,9 +1909,9 @@ export default function EquipmentBookingPage() {
 
                               {[
                                 { step: 1, label: t('equipment_hub.step_requested', 'Requested') },
-                                { step: 2, label: t('equipment_hub.step_approved', 'Approved') },
-                                { step: 3, label: t('equipment_hub.step_en_route', 'En Route') },
-                                { step: 4, label: t('equipment_hub.step_completed', 'Completed') }
+                                { step: 2, label: t('equipment_hub.step_approved', 'Confirmed') },
+                                { step: 3, label: t('equipment_hub.step_work_finished', 'Work Done') },
+                                { step: 4, label: t('equipment_hub.step_completed', 'Paid') }
                               ].map((st) => {
                                 const isStepDone = currentStepNumber > st.step;
                                 const isStepCurrent = currentStepNumber === st.step;
@@ -1819,6 +1924,8 @@ export default function EquipmentBookingPage() {
                                           : isStepCurrent
                                           ? isCompleted
                                             ? 'bg-purple-600 text-white ring-2 ring-purple-200 dark:ring-purple-900'
+                                            : isWorkFinished
+                                            ? 'bg-indigo-600 text-white ring-2 ring-indigo-200 dark:ring-indigo-900 animate-pulse'
                                             : isInProgress
                                             ? 'bg-sky-600 text-white ring-2 ring-sky-200 dark:ring-sky-900'
                                             : isConfirmed
@@ -1845,28 +1952,77 @@ export default function EquipmentBookingPage() {
                           </div>
                         )}
 
-                        {/* Pricing Total */}
+                        {/* Pricing Total — Payment Option Appears STRICTLY After Provider Taps Finish Work */}
                         <div className="flex items-baseline justify-between mt-3 pt-2.5 border-t border-slate-100 dark:border-slate-800">
                           <div>
                             <span className="text-[10px] font-bold text-slate-400 uppercase block">
-                              {t('equipment_hub.estimated_rent', 'Estimated Rent')}
+                              {isWorkFinished
+                                ? t('equipment_hub.final_payable', 'Final Payable Amount')
+                                : isCompleted
+                                ? t('equipment_hub.paid_amount', 'Paid Amount')
+                                : t('equipment_hub.estimated_rent', 'Estimated Work Charge')}
                             </span>
-                            <div className="flex items-baseline gap-1">
+                            <div className="flex items-baseline gap-1.5 flex-wrap">
                               <span className={`text-xl font-black ${isCancelled ? 'line-through text-slate-400' : 'text-slate-900 dark:text-slate-100'}`}>
                                 ₹{b.totalCost}
                               </span>
-                              <span className="text-[10px] text-slate-400 font-semibold">
-                                ({b.paymentMode || 'Cash on Field'})
-                              </span>
+                              {isCompleted ? (
+                                <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-black">
+                                  ✓ {b.paymentMode || t('equipment_hub.settled', 'Paid')}
+                                </span>
+                              ) : isWorkFinished ? (
+                                <span className="text-[10px] text-indigo-600 dark:text-indigo-400 font-black">
+                                  • {t('equipment_hub.payment_unlocked_tag', 'Payment Ready (0% Fee)')}
+                                </span>
+                              ) : !isCancelled && !isDeclined ? (
+                                <span className="text-[10px] text-slate-400 font-semibold">
+                                  ({t('equipment_hub.pay_after_finish_note', 'Pay only after work finishes')})
+                                </span>
+                              ) : null}
                             </div>
                           </div>
 
                           {b.operatorIncluded !== false && (
                             <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300">
-                              👨‍🌾 Driver Inc.
+                              👨‍🌾 {t('equipment_hub.operator_inc_badge', 'Operator Inc.')}
                             </span>
                           )}
                         </div>
+
+                        {isWorkFinished && (
+                          <div className="mt-2.5 p-3 rounded-2xl bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-200 dark:border-indigo-800 space-y-2">
+                            {b.farmerPaymentReported ? (
+                              <div className="flex items-center justify-between text-xs text-indigo-800 dark:text-indigo-200 font-bold">
+                                <span className="flex items-center gap-1.5">
+                                  <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                                  <span>{t('equipment_hub.payment_sent_waiting', 'Payment Submitted ({{mode}}) — Waiting Provider Receipt', { mode: b.farmerPaymentReported.paymentMode })}</span>
+                                </span>
+                              </div>
+                            ) : (
+                              <>
+                                <div className="flex items-center justify-between text-xs">
+                                  <span className="font-black text-indigo-950 dark:text-indigo-100">
+                                    {t('equipment_hub.work_done_pay_title', 'Work Finished by Operator')}
+                                  </span>
+                                  <span className="text-[10px] font-black text-emerald-600 dark:text-emerald-400">
+                                    0% Fee
+                                  </span>
+                                </div>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setFarmerPayModalBooking(b);
+                                    setFarmerPayNote('');
+                                  }}
+                                  className="w-full py-2 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-black text-xs flex items-center justify-center gap-2 shadow-sm cursor-pointer active:scale-95 transition-all"
+                                >
+                                  <QrCode className="w-4 h-4" />
+                                  <span>{t('equipment_hub.pay_provider_now_btn', 'Pay Provider Now (UPI QR / Cash ₹{{cost}})', { cost: b.totalCost })}</span>
+                                </button>
+                              </>
+                            )}
+                          </div>
+                        )}
 
                         {/* Upgrade 5: Assigned Driver / Operator Display */}
                         {b.assignedDriverName && (
@@ -1943,7 +2099,7 @@ export default function EquipmentBookingPage() {
 
                           <a
                             href={`https://wa.me/${String(b.phone || b.farmerPhone || b.contactPhone || '').replace(/[^0-9]/g, '')}?text=${encodeURIComponent(
-                              `Booking ID #${bKey}: Hello, inquiring about ${b.title || 'Equipment'} booking for ${b.bookingDate || ''} (${b.timeSlot || ''}) for ${b.acres || 0} Acres.`
+                              `Booking ID #${bKey}: Hello, inquiring about ${b.title || 'Equipment'} booking for ${b.bookingDate || ''} (${providerWindow || b.timeSlot || ''}) for ${scopeLabel}.`
                             )}`}
                             target="_blank"
                             rel="noreferrer"
@@ -1975,10 +2131,10 @@ export default function EquipmentBookingPage() {
                                     setEditModalBooking(b);
                                     setEditBookingDate(b.bookingDate || b.date || new Date().toISOString().split('T')[0]);
                                     setEditTimeSlot(b.timeSlot || b.slot || 'Early Morning (6 AM - 10 AM)');
-                                    setEditAcres(String(b.acres || b.acreage || 2));
+                                    setEditAcres(String(b.quantity || b.acres || b.acreage || 2));
                                   }}
                                   className="flex items-center justify-center gap-1 py-1.5 px-2.5 rounded-xl bg-sky-50 dark:bg-sky-950/40 hover:bg-sky-100 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-800 text-xs font-bold transition-all cursor-pointer"
-                                  title={t('equipment_hub.modify_booking', 'Edit Date / Acres')}
+                                  title={t('equipment_hub.modify_booking', 'Edit Date / Quantity')}
                                 >
                                   <Edit3 className="w-3 h-3" />
                                   <span>{t('common.edit', 'Edit')}</span>
@@ -1997,11 +2153,11 @@ export default function EquipmentBookingPage() {
                                     providerPhone: b.providerPhone || '',
                                     location: b.village || 'Field Sector',
                                     startDate: b.bookingDate || b.date,
-                                    hoursWorked: Number(b.acres || 2),
-                                    hourlyRate: Number(b.acres || 2) > 0 ? Math.round((Number(b.totalCost) || 800) / Number(b.acres || 2)) : 800,
+                                    hoursWorked: Number(b.quantity || b.acres || 2),
+                                    hourlyRate: Number(b.quantity || b.acres || 2) > 0 ? Math.round((Number(b.totalCost) || 800) / Number(b.quantity || b.acres || 2)) : 800,
                                     advancePaid: 0,
                                     driverAssigned: b.assignedDriverName || 'Operator Included',
-                                    paymentStatus: b.paymentMode || 'Confirmed',
+                                    paymentStatus: t('equipment_hub.pay_after_finish_short', 'Pay After Finish'),
                                   })}
                                   className="p-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 text-xs font-bold transition-all cursor-pointer"
                                   title={t('equipment_hub.download_voucher_pdf', 'Download PDF Voucher')}
@@ -2540,7 +2696,90 @@ export default function EquipmentBookingPage() {
       </Dialog>
 
       {/* ═══════════════════════════════════════════════════════════════════
-          PHASE 2 MODAL: MODIFY PENDING BOOKING (DATE / SLOT / ACRES)
+          POST-FINISH FARMER PAYMENT MODAL (UNLOCKED ONLY AFTER FINISH WORK)
+      ═══════════════════════════════════════════════════════════════════ */}
+      <Dialog
+        isOpen={Boolean(farmerPayModalBooking)}
+        onClose={() => !isProcessingAction && setFarmerPayModalBooking(null)}
+        title={t('equipment_hub.post_finish_pay_modal_title', 'Work Finished — Pay Operator Directly (0% Fee)')}
+        maxWidth="max-w-md"
+      >
+        {farmerPayModalBooking && (() => {
+          const bId = farmerPayModalBooking.id || farmerPayModalBooking.bookingId;
+          const totalPayable = Number(farmerPayModalBooking.totalCost) || 0;
+          const vpa = farmerPayModalBooking.providerUpiId || 'agrishield@upi';
+          const upiPayUri = `upi://pay?pa=${encodeURIComponent(vpa)}&pn=${encodeURIComponent(farmerPayModalBooking.providerName || 'AgriShield Provider')}&am=${totalPayable}&tn=${encodeURIComponent(`AgriShield #${bId}`)}&cu=INR`;
+          return (
+            <div className="space-y-4 pt-1 text-xs">
+              <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 flex items-center justify-between">
+                <div>
+                  <p className="font-black text-slate-900 dark:text-white text-sm">{farmerPayModalBooking.title || farmerPayModalBooking.equipmentTitle}</p>
+                  <p className="text-[11px] text-slate-500">
+                    #{bId} • {formatBookingScope(farmerPayModalBooking, t)}
+                  </p>
+                </div>
+                <div className="text-right">
+                  <span className="text-[10px] uppercase font-bold text-slate-400 block">{t('equipment_hub.final_payable', 'Final Payable')}</span>
+                  <span className="text-xl font-black text-emerald-600 dark:text-emerald-400">₹{totalPayable.toLocaleString('en-IN')}</span>
+                </div>
+              </div>
+
+              <div className="p-4 rounded-2xl bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800 flex flex-col items-center gap-3">
+                <div className="p-2.5 bg-white rounded-xl shadow-xs border border-slate-200">
+                  <QRCodeSVG value={upiPayUri} size={140} level="M" includeMargin={false} />
+                </div>
+                <div className="text-center">
+                  <p className="text-[10px] font-bold uppercase text-slate-400">{t('equipment_hub.provider_upi_id', 'Provider UPI ID')}</p>
+                  <p className="font-mono font-black text-indigo-700 dark:text-indigo-300 text-xs">{vpa}</p>
+                </div>
+                <a
+                  href={upiPayUri}
+                  className="w-full py-2 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-black text-xs text-center transition-colors"
+                >
+                  {t('equipment_hub.open_upi_app_btn', 'Open GPay / PhonePe / Paytm')}
+                </a>
+              </div>
+
+              <div>
+                <label className="font-bold text-slate-700 dark:text-slate-300 block mb-1">
+                  {t('equipment_hub.payment_note_optional', 'Reference / Note (Optional)')}
+                </label>
+                <input
+                  type="text"
+                  value={farmerPayNote}
+                  onChange={(e) => setFarmerPayNote(e.target.value)}
+                  placeholder={t('equipment_hub.payment_note_placeholder', 'e.g. Paid via PhonePe or cash handed to driver')}
+                  className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white font-semibold"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  type="button"
+                  isLoading={isProcessingAction}
+                  onClick={() => handleSubmitPostFinishPayment(t('equipment_hub.cash_on_field_val', 'Cash Paid to Operator'))}
+                >
+                  💵 {t('equipment_hub.mark_cash_handed', 'Paid Cash')}
+                </Button>
+                <Button
+                  variant="primary"
+                  size="sm"
+                  type="button"
+                  isLoading={isProcessingAction}
+                  onClick={() => handleSubmitPostFinishPayment(t('equipment_hub.upi_val', 'Paid via UPI'))}
+                >
+                  📱 {t('equipment_hub.mark_upi_paid', 'Paid via UPI')}
+                </Button>
+              </div>
+            </div>
+          );
+        })()}
+      </Dialog>
+
+      {/* ═══════════════════════════════════════════════════════════════════
+          PHASE 2 MODAL: MODIFY PENDING BOOKING (DATE / SLOT / QUANTITY)
       ═══════════════════════════════════════════════════════════════════ */}
       <Dialog
         isOpen={Boolean(editModalBooking)}
@@ -2577,7 +2816,7 @@ export default function EquipmentBookingPage() {
           </div>
           <div>
             <label className="font-bold text-slate-700 dark:text-slate-300 block mb-1">
-              {t('equipment_hub.acres_or_hours', 'Acres / Hours')}
+              {t('equipment_hub.quantity_unit_edit', 'Quantity')} ({editModalBooking ? formatBookingScope({ ...editModalBooking, quantity: editAcres || editModalBooking.quantity }, t).replace(/^[\d.]+\s*/, '') : t('equipment_hub.acres_or_hours', 'Units')})
             </label>
             <input
               type="number"
@@ -2935,26 +3174,47 @@ function BookEquipmentModal({ equipment, activeFarm, user, serviceLocation, isPr
   });
   const [customOperationNote, setCustomOperationNote] = useState('');
 
+  // Machine-Category Config (Drone per Tank, Tractor per Acre/Hour/Trip, Harvester, Irrigation Pump, etc.)
+  const machineCfg = useMemo(() => getMachineConfig(equipment), [equipment]);
+  const [unitMode, setUnitMode] = useState(() => equipment.primaryUnit || machineCfg.defaultUnit || 'acres');
+  const activeUnitMeta = useMemo(
+    () => machineCfg.units.find(u => u.id === unitMode) || machineCfg.units[0],
+    [machineCfg, unitMode]
+  );
+  const [quantity, setQuantity] = useState(() => {
+    const u = equipment.primaryUnit || machineCfg.defaultUnit;
+    if (u === 'acres' && parseFloat(activeFarm?.farm_size) > 0) return parseFloat(activeFarm.farm_size);
+    return (machineCfg.units.find(x => x.id === u) || machineCfg.units[0])?.defaultQty || 2;
+  });
+  const [machineSpecs, setMachineSpecs] = useState(() => {
+    const init = {};
+    machineCfg.specFields.forEach(sf => {
+      init[sf.key] = sf.options[0];
+    });
+    if (machineCfg.supportsBatteryOption) init.extraBatteries = false;
+    return init;
+  });
+
   const [serviceDate, setServiceDate] = useState(() => {
     const tomorrow = new Date(Date.now() + 86400000);
     return tomorrow.toISOString().split('T')[0];
   });
   const [timeSlot, setTimeSlot] = useState('Early Morning (6:00 AM - 10:00 AM)');
 
-  // Quantity in Acres or Hours
-  const [unitMode, setUnitMode] = useState('acres'); // 'acres' | 'hours'
-  const [quantity, setQuantity] = useState(parseFloat(activeFarm?.farm_size) || 2.0);
-
   const [includeOperator, setIncludeOperator] = useState(true);
-  const [includeDiesel, setIncludeDiesel] = useState(equipment.fuelIncluded);
-  const [paymentPreference, setPaymentPreference] = useState('flexible'); // 'cash' | 'upi' | 'flexible'
+  const [includeDiesel, setIncludeDiesel] = useState(equipment.fuelIncluded !== false);
   const [specialInstructions, setSpecialInstructions] = useState('');
 
-  // Live Pricing Calculation
-  const baseRate = unitMode === 'acres' ? (equipment.ratePerAcre || 1400) : (equipment.ratePerHour || 1100);
+  const showFuelToggle =
+    machineCfg.supportsFuelToggle === true ||
+    (machineCfg.supportsFuelToggle === 'diesel_only' &&
+      String(machineSpecs.powerSource || '').toLowerCase().includes('diesel'));
+
+  // Live Machine-Specific Pricing Calculation
+  const baseRate = getUnitRateForMachine(equipment, unitMode);
   const rawSubtotal = Math.round(baseRate * quantity);
-  // If farmer supplies diesel themselves, discount ₹200/unit
-  const fuelDiscount = !includeDiesel ? Math.round(200 * quantity) : 0;
+  // Only Tractors / Harvesters / Diesel Pumps support farmer-supplied diesel discount
+  const fuelDiscount = showFuelToggle && !includeDiesel ? Math.round(200 * quantity) : 0;
   const totalCost = Math.max(200, rawSubtotal - fuelDiscount);
 
   const handleSubmit = (e) => {
@@ -2979,6 +3239,8 @@ function BookEquipmentModal({ equipment, activeFarm, user, serviceLocation, isPr
       'provider-default'
     );
 
+    const unitLabel = t(activeUnitMeta.labelKey, activeUnitMeta.defaultLabel);
+
     const newBooking = {
       id: bookingId,
       equipmentId: equipment.id,
@@ -2986,7 +3248,7 @@ function BookEquipmentModal({ equipment, activeFarm, user, serviceLocation, isPr
       title: equipment.title,
       equipmentTitle: equipment.title,
       teluguTitle: equipment.teluguTitle,
-      category: equipment.category,
+      category: machineCfg.id,
       providerName: equipment.providerName || equipment.ownerName || t('equipment_hub.agro_equipment_provider', 'Agro Equipment Provider'),
       providerPhone: safeProviderPhone,
       provider_phone: safeProviderPhone,
@@ -2995,9 +3257,9 @@ function BookEquipmentModal({ equipment, activeFarm, user, serviceLocation, isPr
       contactPhone: safeFarmerPhone,
       farmerName: farmerName || user?.name || user?.full_name || t('equipment_hub.farmer', 'Farmer'),
       farmSector,
-      fieldStatus,
-      targetCrop: fieldStatus,
-      crop: fieldStatus,
+      fieldStatus: machineSpecs.soilCondition || machineSpecs.cropStanding || fieldStatus,
+      targetCrop: machineSpecs.targetCrop || fieldStatus,
+      crop: machineSpecs.targetCrop || fieldStatus,
       approachRoad,
       location: serviceLocation,
       village: serviceLocation?.village || locationVillage || t('equipment_hub.field_location', 'Field Location'),
@@ -3006,18 +3268,17 @@ function BookEquipmentModal({ equipment, activeFarm, user, serviceLocation, isPr
       timeSlot,
       slot: timeSlot,
       unitMode,
+      unitLabel,
+      quantity,
       acres: quantity,
       acreage: quantity,
+      rateApplied: baseRate,
+      machineSpecs,
       operation: effectiveOperation,
       includeOperator,
-      includeDiesel,
+      includeDiesel: showFuelToggle ? includeDiesel : false,
       totalCost,
-      paymentPreference,
-      paymentMode: paymentPreference === 'cash'
-        ? t('equipment_hub.cash_on_field_val', 'Cash on Field')
-        : paymentPreference === 'upi'
-        ? t('equipment_hub.upi_val', 'UPI / Online Payment')
-        : t('equipment_hub.flexible_val', 'Flexible (Cash / UPI)'),
+      paymentStatus: 'unpaid',
       specialInstructions,
       status: 'pending',
       createdAt: new Date().toISOString(),
@@ -3037,9 +3298,9 @@ function BookEquipmentModal({ equipment, activeFarm, user, serviceLocation, isPr
         message: t('equipment_hub.new_booking_received_msg', {
           farmerName: farmerName || t('equipment_hub.farmer', 'Farmer'),
           title: equipment.title,
-          date: bookingDate,
+          date: serviceDate,
           timeSlot: timeSlot,
-          defaultValue: `${farmerName || 'Farmer'} requested booking for your ${equipment.title} on ${bookingDate} (${timeSlot}). Please review and accept.`
+          defaultValue: `${farmerName || 'Farmer'} requested booking for your ${equipment.title} (${quantity} ${unitLabel}) on ${serviceDate} (${timeSlot}). Please review and set your arrival time.`
         }),
       booking_id: bookingId,
       bookingId: bookingId,
@@ -3097,7 +3358,7 @@ function BookEquipmentModal({ equipment, activeFarm, user, serviceLocation, isPr
               {getLocalizedField(equipment, 'title', currentLang) || equipment.title}
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-              {equipment.providerName} • ₹{baseRate}/{unitMode === 'acres' ? t('equipment_hub.acre_short', 'Acre') : t('equipment_hub.hr_short', 'Hr')}
+              {equipment.providerName} • ₹{baseRate}/{t(activeUnitMeta.perKey, activeUnitMeta.perDefault)}
             </p>
           </div>
           <button
@@ -3262,35 +3523,34 @@ function BookEquipmentModal({ equipment, activeFarm, user, serviceLocation, isPr
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <div>
                 <label htmlFor="booking-quantity" className="font-bold text-slate-700 dark:text-slate-200 block mb-1 cursor-pointer">
-                  {unitMode === 'acres' ? t('equipment_hub.total_acres', 'Total Acres') : t('equipment_hub.operating_hours', 'Operating Hours')}
+                  {t('equipment_hub.work_quantity_label', 'Work Quantity')} ({t(activeUnitMeta.labelKey, activeUnitMeta.defaultLabel)})
                 </label>
                 <div className="flex items-center gap-2">
                   <input
                     id="booking-quantity"
                     type="number"
-                    step="0.5"
-                    min="0.5"
-                    max="100"
+                    step={activeUnitMeta.step || 0.5}
+                    min={activeUnitMeta.min || 0.5}
+                    max="200"
                     required
                     value={quantity}
-                    onChange={(e) => setQuantity(parseFloat(e.target.value) || 1)}
+                    onChange={(e) => setQuantity(parseFloat(e.target.value) || activeUnitMeta.min || 1)}
                     className="w-full p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-bold text-slate-900 dark:text-white"
                   />
                   <div className="flex rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700 shrink-0">
-                    <button
-                      type="button"
-                      onClick={() => setUnitMode('acres')}
-                      className={`px-3 py-2 font-black text-xs ${unitMode === 'acres' ? 'bg-emerald-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'}`}
-                    >
-                      {t('equipment_hub.acres_unit', 'Acres')}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setUnitMode('hours')}
-                      className={`px-3 py-2 font-black text-xs ${unitMode === 'hours' ? 'bg-emerald-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'}`}
-                    >
-                      {t('equipment_hub.hours_unit', 'Hours')}
-                    </button>
+                    {machineCfg.units.map((u) => (
+                      <button
+                        key={u.id}
+                        type="button"
+                        onClick={() => {
+                          setUnitMode(u.id);
+                          setQuantity(u.id === 'acres' && parseFloat(activeFarm?.farm_size) > 0 ? parseFloat(activeFarm.farm_size) : u.defaultQty);
+                        }}
+                        className={`px-2.5 py-2 font-black text-xs cursor-pointer ${unitMode === u.id ? 'bg-emerald-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'}`}
+                      >
+                        {t(u.labelKey, u.defaultLabel)}
+                      </button>
+                    ))}
                   </div>
                 </div>
               </div>
@@ -3324,7 +3584,27 @@ function BookEquipmentModal({ equipment, activeFarm, user, serviceLocation, isPr
               </div>
             </div>
 
-            {/* Accessible Touch Checkboxes (>= 44px) */}
+            {/* Machine-Specific Booking Particulars (Drone Tank/Chemical, Tractor Passes/Soil, Harvester Crop/Bagging, Pump Pipe/Power) */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+              {machineCfg.specFields.map((sf) => (
+                <div key={sf.key}>
+                  <label className="font-bold text-slate-700 dark:text-slate-200 block mb-1 text-[11px]">
+                    {t(sf.labelKey, sf.defaultLabel)}
+                  </label>
+                  <select
+                    value={machineSpecs[sf.key] || sf.options[0]}
+                    onChange={(e) => setMachineSpecs(prev => ({ ...prev, [sf.key]: e.target.value }))}
+                    className="w-full p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-bold text-slate-800 dark:text-slate-100 cursor-pointer"
+                  >
+                    {sf.options.map((opt) => (
+                      <option key={opt} value={opt}>{opt}</option>
+                    ))}
+                  </select>
+                </div>
+              ))}
+            </div>
+
+            {/* Accessible Touch Checkboxes (>= 44px) Tailored to Machine Category */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
               <label className="flex items-center gap-2.5 p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900/90 cursor-pointer font-bold text-slate-700 dark:text-slate-300 hover:border-emerald-500 transition-colors min-h-[44px]">
                 <input
@@ -3333,93 +3613,45 @@ function BookEquipmentModal({ equipment, activeFarm, user, serviceLocation, isPr
                   onChange={(e) => setIncludeOperator(e.target.checked)}
                   className="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 shrink-0"
                 />
-                <span className="text-xs leading-snug">{t('equipment_hub.driver_included', 'Include Driver / Pilot (Included)')}</span>
+                <span className="text-xs leading-snug">{t(machineCfg.operatorLabelKey, machineCfg.operatorDefault)}</span>
               </label>
 
-              <label className="flex items-center gap-2.5 p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900/90 cursor-pointer font-bold text-slate-700 dark:text-slate-300 hover:border-emerald-500 transition-colors min-h-[44px]">
-                <input
-                  type="checkbox"
-                  checked={includeDiesel}
-                  onChange={(e) => setIncludeDiesel(e.target.checked)}
-                  className="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 shrink-0"
-                />
-                <span className="text-xs leading-snug">{t('equipment_hub.owner_provides_fuel', 'Machine Owner provides Fuel')}</span>
-              </label>
+              {showFuelToggle && (
+                <label className="flex items-center gap-2.5 p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900/90 cursor-pointer font-bold text-slate-700 dark:text-slate-300 hover:border-emerald-500 transition-colors min-h-[44px]">
+                  <input
+                    type="checkbox"
+                    checked={includeDiesel}
+                    onChange={(e) => setIncludeDiesel(e.target.checked)}
+                    className="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 shrink-0"
+                  />
+                  <span className="text-xs leading-snug">{t('equipment_hub.owner_provides_fuel', 'Machine Owner provides Fuel')}</span>
+                </label>
+              )}
+
+              {machineCfg.supportsBatteryOption && (
+                <label className="flex items-center gap-2.5 p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900/90 cursor-pointer font-bold text-slate-700 dark:text-slate-300 hover:border-emerald-500 transition-colors min-h-[44px]">
+                  <input
+                    type="checkbox"
+                    checked={Boolean(machineSpecs.extraBatteries)}
+                    onChange={(e) => setMachineSpecs(prev => ({ ...prev, extraBatteries: e.target.checked }))}
+                    className="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 shrink-0"
+                  />
+                  <span className="text-xs leading-snug">{t('equipment_hub.drone_extra_batteries', 'Bring Extra Drone Batteries for Large Plot')}</span>
+                </label>
+              )}
             </div>
           </div>
 
-          {/* Section 3.5: Preferred Payment Method Selector */}
-          <div className="space-y-2 p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-800">
-            <div className="flex items-center justify-between">
-              <label className="text-xs font-black text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
-                <span>💳</span>
-                <span>{t('equipment_hub.payment_pref_title', 'Payment Method on Field')}</span>
-              </label>
-              <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-extrabold uppercase tracking-wider">
-                {t('equipment_hub.zero_commission', '0% Commission')}
-              </span>
-            </div>
-            <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
-              {t('equipment_hub.payment_pref_desc', 'Select how you would like to settle with the machinery operator upon completion:')}
-            </p>
-            <div className="grid grid-cols-3 gap-2 pt-1">
-              {/* Option 1: Cash on Field */}
-              <button
-                type="button"
-                onClick={() => setPaymentPreference('cash')}
-                className={`p-2.5 rounded-xl border text-center transition-all cursor-pointer relative ${
-                  paymentPreference === 'cash'
-                    ? 'bg-emerald-50 dark:bg-emerald-950/70 border-emerald-500 text-emerald-900 dark:text-emerald-100 ring-2 ring-emerald-500/20 font-black shadow-xs'
-                    : 'bg-white dark:bg-slate-800/80 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 font-bold hover:bg-slate-100/80 dark:hover:bg-slate-800'
-                }`}
-              >
-                <span className="text-lg block mb-0.5">💵</span>
-                <span className="text-xs block leading-tight">{t('equipment_hub.pay_cash', 'Cash on Field')}</span>
-                <span className="text-[9px] block text-slate-400 font-medium mt-0.5">{t('equipment_hub.pay_cash_sub', 'Paper Notes')}</span>
-              </button>
-
-              {/* Option 2: UPI / Online Payment */}
-              <button
-                type="button"
-                onClick={() => setPaymentPreference('upi')}
-                className={`p-2.5 rounded-xl border text-center transition-all cursor-pointer relative ${
-                  paymentPreference === 'upi'
-                    ? 'bg-emerald-50 dark:bg-emerald-950/70 border-emerald-500 text-emerald-900 dark:text-emerald-100 ring-2 ring-emerald-500/20 font-black shadow-xs'
-                    : 'bg-white dark:bg-slate-800/80 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 font-bold hover:bg-slate-100/80 dark:hover:bg-slate-800'
-                }`}
-              >
-                <span className="text-lg block mb-0.5">📱</span>
-                <span className="text-xs block leading-tight">{t('equipment_hub.pay_upi', 'UPI / QR Code')}</span>
-                <span className="text-[9px] block text-slate-400 font-medium mt-0.5">{t('equipment_hub.pay_upi_sub', 'GPay / PhonePe')}</span>
-              </button>
-
-              {/* Option 3: Flexible (Cash or UPI) */}
-              <button
-                type="button"
-                onClick={() => setPaymentPreference('flexible')}
-                className={`p-2.5 rounded-xl border text-center transition-all cursor-pointer relative ${
-                  paymentPreference === 'flexible'
-                    ? 'bg-emerald-50 dark:bg-emerald-950/70 border-emerald-500 text-emerald-900 dark:text-emerald-100 ring-2 ring-emerald-500/20 font-black shadow-xs'
-                    : 'bg-white dark:bg-slate-800/80 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 font-bold hover:bg-slate-100/80 dark:hover:bg-slate-800'
-                }`}
-              >
-                <span className="text-lg block mb-0.5">🔄</span>
-                <span className="text-xs block leading-tight">{t('equipment_hub.pay_flexible', 'Flexible')}</span>
-                <span className="text-[9px] block text-slate-400 font-medium mt-0.5">{t('equipment_hub.pay_flexible_sub', 'Cash or UPI')}</span>
-              </button>
-            </div>
-          </div>
-
-          {/* Section 4: Live Cost Calculation Card */}
+          {/* Section 4: Live Cost Estimate (Payment Unlocks Only After Work Finishes) */}
           <div className="p-3.5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 space-y-2">
             <div className="flex items-center justify-between text-xs">
               <span className="text-slate-600 dark:text-slate-400 font-bold">
-                {baseRate} × {quantity} {unitMode}
+                ₹{baseRate} × {quantity} {t(activeUnitMeta.labelKey, activeUnitMeta.defaultLabel)}
               </span>
               <span className="font-extrabold text-slate-800 dark:text-slate-200">₹{rawSubtotal}</span>
             </div>
 
-            {!includeDiesel && fuelDiscount > 0 && (
+            {showFuelToggle && !includeDiesel && fuelDiscount > 0 && (
               <div className="flex items-center justify-between text-xs text-amber-600">
                 <span>{t('equipment_hub.farmer_fuel_discount', 'Farmer Diesel Supply Discount')}</span>
                 <span className="font-bold">- ₹{fuelDiscount}</span>
@@ -3429,10 +3661,10 @@ function BookEquipmentModal({ equipment, activeFarm, user, serviceLocation, isPr
             <div className="border-t border-emerald-200/80 dark:border-emerald-800 pt-2 flex items-center justify-between">
               <div>
                 <span className="text-xs font-black text-slate-900 dark:text-slate-100 block">
-                  {t('equipment_hub.total_cost_label', 'Total Estimated Cost:')}
+                  {t('equipment_hub.total_cost_label', 'Estimated Work Charge:')}
                 </span>
                 <span className="text-[10px] text-emerald-700 dark:text-emerald-400 font-semibold">
-                  {t('equipment_hub.pay_after_work', 'Pay to operator upon field work completion (Cash / UPI)')}
+                  {t('equipment_hub.pay_after_finish_unlock_msg', 'No upfront payment — UPI QR / Cash unlocks only after operator taps Finish Work')}
                 </span>
               </div>
               <span className="text-2xl font-black text-emerald-600 dark:text-emerald-400">

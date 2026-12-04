@@ -75,6 +75,15 @@ import { exportProviderFleetLedgerCSV } from '../../utils/exportReportingHub';
 import { normalizeLanguage } from '../../utils/localizationHelper';
 import { compressImageForUpload } from '../../utils/imageCompression';
 import {
+  MACHINERY_CATEGORY_CONFIG,
+  getMachineConfig,
+  getMachinePrimaryRate,
+  formatBookingScope,
+  formatMachineSpecsList,
+  formatTimeWindow,
+  getDefaultTimeWindowForSlot,
+} from '../../utils/machineryConfig';
+import {
   deduplicateEquipment,
   deduplicateBookings,
   getDeletedEquipmentIds,
@@ -192,8 +201,8 @@ export const getBookingCost = (booking) => {
   }
 
   // 4. Safely derive from unit rate and quantity if both exist and are valid
-  const rate = Number(booking.ratePerAcre || booking.ratePerHour || booking.hourlyRate || booking.rate);
-  const units = Number(booking.acres || booking.acreage || booking.hours);
+  const rate = Number(booking.rateApplied || booking.ratePerTank || booking.ratePerAcre || booking.ratePerHour || booking.hourlyRate || booking.rate);
+  const units = Number(booking.quantity || booking.acres || booking.acreage || booking.hours);
   if (!isNaN(rate) && isFinite(rate) && rate > 0 && !isNaN(units) && isFinite(units) && units > 0) {
     return Math.round(rate * units);
   }
@@ -238,12 +247,19 @@ export default function ProviderDashboardPage() {
     }
   };
 
-  // ── 0. Job Completion & Payment Settlement Modal State ──
+  // ── 0. Job Completion & Payment Settlement Modal State (Unlocks Only After Finish Work) ──
   const [settlementModalBooking, setSettlementModalBooking] = useState(null);
   const [settlementMode, setSettlementMode] = useState('cash'); // 'cash' | 'upi' | 'partial'
   const [settlementAmount, setSettlementAmount] = useState(0);
   const [settlementAdvance, setSettlementAdvance] = useState(0);
   const [settlementUpiVerified, setSettlementUpiVerified] = useState(false);
+
+  // ── 0b. Provider Accept & Service Time Window Modal State (e.g. 2:00 PM - 4:00 PM) ──
+  const [acceptTimeModalBooking, setAcceptTimeModalBooking] = useState(null);
+  const [acceptStartTime, setAcceptStartTime] = useState('14:00');
+  const [acceptEndTime, setAcceptEndTime] = useState('16:00');
+  const [acceptOperatorName, setAcceptOperatorName] = useState('');
+  const [isSavingSchedule, setIsSavingSchedule] = useState(false);
 
   // Web Audio Smart Soundbox Chime (Zero External Dependencies)
   const playSmartSoundboxChime = useCallback((amount) => {
@@ -493,20 +509,95 @@ export default function ProviderDashboardPage() {
   // ── 3. Digital Bill & WhatsApp Receipt State ──
   const [receiptModalBooking, setReceiptModalBooking] = useState(null);
 
+  const handleOpenAcceptOrScheduleModal = (booking) => {
+    if (!booking) return;
+    setAcceptTimeModalBooking(booking);
+    if (booking.startTime && booking.endTime) {
+      setAcceptStartTime(String(booking.startTime).slice(0, 5));
+      setAcceptEndTime(String(booking.endTime).slice(0, 5));
+    } else {
+      const defWin = getDefaultTimeWindowForSlot(booking.timeSlot || booking.slot);
+      setAcceptStartTime(defWin.startTime);
+      setAcceptEndTime(defWin.endTime);
+    }
+    setAcceptOperatorName(booking.assignedDriverName || '');
+  };
+
+  const handleConfirmAcceptWithSchedule = async (e) => {
+    e?.preventDefault();
+    if (!acceptTimeModalBooking) return;
+    if (!acceptStartTime || !acceptEndTime || acceptStartTime >= acceptEndTime) {
+      toast.warning(t('provider_hub.invalid_time_window', 'Invalid Time Window'), t('provider_hub.end_after_start', 'End time must be later than start time.'));
+      return;
+    }
+    const bId = acceptTimeModalBooking.id || acceptTimeModalBooking.bookingId;
+    const windowStr = formatTimeWindow(acceptStartTime, acceptEndTime);
+    const isCurrentlyPending = !acceptTimeModalBooking.status || acceptTimeModalBooking.status === 'pending';
+
+    if (isCurrentlyPending) {
+      await handleUpdateBookingStatus(bId, 'confirmed', '', {
+        startTime: acceptStartTime,
+        endTime: acceptEndTime,
+        confirmedTimeWindow: windowStr,
+        assignedDriverName: acceptOperatorName.trim() || undefined,
+      });
+      setAcceptTimeModalBooking(null);
+      return;
+    }
+
+    setIsSavingSchedule(true);
+    const schedulePayload = {
+      startTime: acceptStartTime,
+      endTime: acceptEndTime,
+      confirmedTimeWindow: windowStr,
+      assignedDriverName: acceptOperatorName.trim() || undefined,
+    };
+    try {
+      const res = await API.patch(`/api/v1/equipment/bookings/${bId}/schedule`, schedulePayload);
+      const updatedBooking = res.data?.booking;
+      setBookingsList(prev => {
+        const next = prev.map(b =>
+          (b.id === bId || b.bookingId === bId)
+            ? { ...b, ...(updatedBooking || {}), ...schedulePayload, scheduledTimeWindow: windowStr }
+            : b
+        );
+        persistBookingsStorage(next);
+        return next;
+      });
+      window.dispatchEvent(new Event('agrishield_bookings_updated'));
+      toast.success(t('provider_hub.time_window_saved', 'Service Time Updated'), `${windowStr}`);
+      setAcceptTimeModalBooking(null);
+    } catch (err) {
+      toast.error(t('provider_hub.schedule_update_failed', 'Could not update schedule'), err?.response?.data?.detail || 'Please check for overlapping bookings.');
+    } finally {
+      setIsSavingSchedule(false);
+    }
+  };
+
   const handleOpenSettlementModal = (booking) => {
     if (!booking) return;
     setSettlementModalBooking(booking);
     const cost = getBookingCost(booking);
-    // Honor farmer's payment preference if set
-    const pref = String(booking.paymentPreference || booking.paymentMode || '').toLowerCase();
-    if (pref.includes('upi')) {
-      setSettlementMode('upi');
-    } else {
-      setSettlementMode('cash');
-    }
+    const farmerReportedMode = String(booking.farmerPaymentReported?.paymentMode || '').toLowerCase();
+    setSettlementMode(farmerReportedMode.includes('upi') ? 'upi' : 'cash');
     setSettlementAmount(cost);
     setSettlementAdvance(cost);
-    setSettlementUpiVerified(false);
+    setSettlementUpiVerified(farmerReportedMode.includes('upi'));
+  };
+
+  const handleFinishWorkBooking = async (booking) => {
+    if (!booking) return;
+    const bId = booking.id || booking.bookingId;
+    await handleUpdateBookingStatus(bId, 'work_finished', '', {
+      workFinishedAt: new Date().toISOString(),
+      providerUpiId,
+    });
+    // Payment modal unlocks ONLY at this exact moment when provider taps Finish Work
+    handleOpenSettlementModal({
+      ...booking,
+      status: 'work_finished',
+      providerUpiId,
+    });
   };
 
   const handleConfirmJobSettlement = async (booking, mode, receivedAmount, advanceAmt) => {
@@ -1720,6 +1811,11 @@ export default function ProviderDashboardPage() {
 
     const machineId = `FL-${Date.now().toString().slice(-4)}`;
     const effectiveProviderId = String(user?.id || user?._id || user?.uid || user?.phone || 'provider-default');
+    const catCfg = MACHINERY_CATEGORY_CONFIG[newCategory] || MACHINERY_CATEGORY_CONFIG.tractor;
+    const pRate = Number(newAcreRate) || catCfg.units[0]?.defaultRate || 1200;
+    const sRate = Number(newHourlyRate) || Math.round(pRate * 0.8) || 800;
+    const isPerTankMachine = newCategory === 'drone' || newCategory === 'sprayer';
+    const isPumpMachine = newCategory === 'irrigation';
     const newMachine = {
       id: machineId,
       providerId: effectiveProviderId,
@@ -1729,19 +1825,21 @@ export default function ProviderDashboardPage() {
       title: newTitle.trim(),
       teluguTitle: newTitle.trim(),
       category: newCategory,
+      primaryUnit: catCfg.defaultUnit,
       horsepower: newHp,
-      ratePerAcre: Number(newAcreRate) || 1200,
-      hourlyRate: Number(newHourlyRate) || Math.round(Number(newAcreRate) * 0.8) || 800,
-      ratePerHour: Number(newHourlyRate) || Math.round(Number(newAcreRate) * 0.8) || 800,
-      dailyRate: Number(newAcreRate) * 4,
+      ratePerTank: isPerTankMachine ? pRate : undefined,
+      ratePerAcre: isPerTankMachine ? sRate : isPumpMachine ? undefined : pRate,
+      hourlyRate: isPumpMachine ? pRate : sRate,
+      ratePerHour: isPumpMachine ? pRate : sRate,
+      dailyRate: isPumpMachine ? sRate : pRate * 4,
       available: true,
       availableToday: true,
       imageUrl: newImagePreview || '',
       image: newImagePreview || '',
       availableTime: `${newAvailableFrom} - ${newAvailableTo}`,
       dailyAvailableTime: `${newAvailableFrom} - ${newAvailableTo}`,
-      implements: selectedImplements.length > 0 ? selectedImplements : ['Standard Attachments'],
-      implementsIncluded: selectedImplements.length > 0 ? selectedImplements : ['Standard Attachments'],
+      implements: selectedImplements.length > 0 ? selectedImplements : catCfg.implementsPreset.slice(0, 2),
+      implementsIncluded: selectedImplements.length > 0 ? selectedImplements : catCfg.implementsPreset.slice(0, 2),
       village: userLocation.village || t('common.not_specified', 'Not Specified'),
       locationVillage: userLocation.village || t('common.not_specified', 'Not Specified'),
       district: userLocation.district || t('common.not_specified', 'Not Specified'),
@@ -1753,7 +1851,7 @@ export default function ProviderDashboardPage() {
       providerName: user?.name || user?.username || 'Agro Equipment Provider',
       ownerName: user?.name || user?.username || 'Agro Equipment Provider',
       operatorIncluded: true,
-      fuelIncluded: true,
+      fuelIncluded: !isPerTankMachine,
       rating: 5.0,
       bookingsCount: 0,
       specs: `Available for booking from ${newAvailableFrom} to ${newAvailableTo}. Implements: ${selectedImplements.join(', ')}.`,
@@ -2045,11 +2143,17 @@ export default function ProviderDashboardPage() {
       payload.cancelReason = cancelReason.trim();
     }
     if (settlementMeta) {
-      payload.paymentMode = settlementMeta.paymentMode;
-      payload.settlementType = settlementMeta.settlementType;
-      payload.settledAmount = settlementMeta.settledAmount;
-      payload.advancePaid = settlementMeta.advancePaid;
-      payload.balanceDue = settlementMeta.balanceDue;
+      if (settlementMeta.paymentMode !== undefined) payload.paymentMode = settlementMeta.paymentMode;
+      if (settlementMeta.settlementType !== undefined) payload.settlementType = settlementMeta.settlementType;
+      if (settlementMeta.settledAmount !== undefined) payload.settledAmount = settlementMeta.settledAmount;
+      if (settlementMeta.advancePaid !== undefined) payload.advancePaid = settlementMeta.advancePaid;
+      if (settlementMeta.balanceDue !== undefined) payload.balanceDue = settlementMeta.balanceDue;
+      if (settlementMeta.startTime) payload.startTime = settlementMeta.startTime;
+      if (settlementMeta.endTime) payload.endTime = settlementMeta.endTime;
+      if (settlementMeta.confirmedTimeWindow) payload.confirmedTimeWindow = settlementMeta.confirmedTimeWindow;
+      if (settlementMeta.assignedDriverName) payload.assignedDriverName = settlementMeta.assignedDriverName;
+      if (settlementMeta.providerUpiId) payload.providerUpiId = settlementMeta.providerUpiId;
+      if (settlementMeta.workFinishedAt) payload.workFinishedAt = settlementMeta.workFinishedAt;
     }
     const idempotencyKey = `idemp_status_${bookingId}_${nextStatus}_${Date.now()}`;
     const statusEndpoint = `/api/v1/equipment/bookings/${bookingId}/status`;
@@ -2059,8 +2163,32 @@ export default function ProviderDashboardPage() {
         const bKey = b && (b.id || b.bookingId);
         if (bKey === bookingId) {
           return serverUpdated
-            ? { ...b, ...serverUpdated, status: nextStatus, paymentMode: settlementMeta?.paymentMode || serverUpdated.paymentMode || b.paymentMode }
-            : { ...b, status: nextStatus, paymentMode: settlementMeta?.paymentMode || b.paymentMode, cancelReason: cancelReason || b.cancelReason, updatedAt: new Date().toISOString() };
+            ? {
+                ...b,
+                ...serverUpdated,
+                status: nextStatus,
+                paymentMode: settlementMeta?.paymentMode || serverUpdated.paymentMode || b.paymentMode,
+                startTime: settlementMeta?.startTime || serverUpdated.startTime || b.startTime,
+                endTime: settlementMeta?.endTime || serverUpdated.endTime || b.endTime,
+                confirmedTimeWindow: settlementMeta?.confirmedTimeWindow || serverUpdated.confirmedTimeWindow || b.confirmedTimeWindow,
+                scheduledTimeWindow: settlementMeta?.confirmedTimeWindow || serverUpdated.scheduledTimeWindow || b.scheduledTimeWindow,
+                assignedDriverName: settlementMeta?.assignedDriverName || serverUpdated.assignedDriverName || b.assignedDriverName,
+                providerUpiId: settlementMeta?.providerUpiId || serverUpdated.providerUpiId || b.providerUpiId,
+              }
+            : {
+                ...b,
+                status: nextStatus,
+                paymentMode: settlementMeta?.paymentMode || b.paymentMode,
+                startTime: settlementMeta?.startTime || b.startTime,
+                endTime: settlementMeta?.endTime || b.endTime,
+                confirmedTimeWindow: settlementMeta?.confirmedTimeWindow || b.confirmedTimeWindow,
+                scheduledTimeWindow: settlementMeta?.confirmedTimeWindow || b.scheduledTimeWindow,
+                assignedDriverName: settlementMeta?.assignedDriverName || b.assignedDriverName,
+                providerUpiId: settlementMeta?.providerUpiId || b.providerUpiId,
+                workFinishedAt: settlementMeta?.workFinishedAt || b.workFinishedAt,
+                cancelReason: cancelReason || b.cancelReason,
+                updatedAt: new Date().toISOString()
+              };
         }
         return b;
       });
@@ -2078,7 +2206,7 @@ export default function ProviderDashboardPage() {
           persistFleetStorage(synced, true);
           return synced;
         });
-      } else if (nextStatus === 'completed' || nextStatus === 'cancelled') {
+      } else if (nextStatus === 'work_finished' || nextStatus === 'completed' || nextStatus === 'cancelled') {
         setFleetList(prev => {
           const synced = prev.map(m => ((targetEquipId && m.id === targetEquipId) || (targetEquipTitle && m.title === targetEquipTitle) ? { ...m, available: true } : m));
           persistFleetStorage(synced, true);
@@ -3243,20 +3371,25 @@ export default function ProviderDashboardPage() {
                       )}
                     </p>
 
-                    {/* Pricing Display */}
-                    <div className="flex items-baseline gap-1 mt-2.5">
-                      <span className="text-xl font-black text-slate-900 dark:text-white">
-                        ₹{machine.ratePerAcre || machine.hourlyRate || 1200}
-                      </span>
-                      <span className="text-xs font-bold text-slate-500 dark:text-slate-400">
-                        / {machine.ratePerAcre ? t('provider_hub.per_acre_unit', 'Acre') : t('provider_hub.per_hour_unit', 'hr')}
-                      </span>
-                      {machine.dailyRate && (
-                        <span className="text-[11px] text-slate-400 font-medium ml-1">
-                          (or ₹{machine.dailyRate}/day)
-                        </span>
-                      )}
-                    </div>
+                    {/* Pricing Display (Machine-Type Dynamic Unit) */}
+                    {(() => {
+                      const primaryRate = getMachinePrimaryRate(machine);
+                      return (
+                        <div className="flex items-baseline gap-1 mt-2.5">
+                          <span className="text-xl font-black text-slate-900 dark:text-white">
+                            ₹{primaryRate.rate}
+                          </span>
+                          <span className="text-xs font-bold text-slate-500 dark:text-slate-400">
+                            / {t(primaryRate.unitMeta.perKey, primaryRate.unitMeta.perDefault)}
+                          </span>
+                          {machine.dailyRate && primaryRate.unitId !== 'day' && (
+                            <span className="text-[11px] text-slate-400 font-medium ml-1">
+                              (or ₹{machine.dailyRate}/day)
+                            </span>
+                          )}
+                        </div>
+                      );
+                    })()}
 
                     {/* Implements tag list */}
                     {machine.implementsIncluded && machine.implementsIncluded.length > 0 && (
@@ -3525,8 +3658,12 @@ export default function ProviderDashboardPage() {
 
                 const isPending = !booking.status || booking.status === 'pending';
                 const isConfirmed = booking.status === 'confirmed';
+                const isWorkFinished = booking.status === 'work_finished';
                 const isCompleted = booking.status === 'completed';
                 const isDeclined = booking.status === 'rejected' || booking.status === 'declined' || booking.status === 'cancelled';
+                const scopeLabel = formatBookingScope(booking, t);
+                const specsBadges = formatMachineSpecsList(booking);
+                const confirmedWindow = booking.confirmedTimeWindow || booking.scheduledTimeWindow;
 
                 return (
                   <motion.div
@@ -3537,9 +3674,11 @@ export default function ProviderDashboardPage() {
                       ? 'border-amber-300 dark:border-amber-800/80 bg-amber-500/[0.015]'
                       : isConfirmed
                         ? 'border-sky-300 dark:border-sky-800/80'
-                        : isCompleted
-                          ? 'border-emerald-300 dark:border-emerald-800/80'
-                          : 'border-rose-200 dark:border-rose-900/60 bg-rose-500/[0.015]'
+                        : isWorkFinished
+                          ? 'border-indigo-300 dark:border-indigo-700/90 bg-indigo-500/[0.02]'
+                          : isCompleted
+                            ? 'border-emerald-300 dark:border-emerald-800/80'
+                            : 'border-rose-200 dark:border-rose-900/60 bg-rose-500/[0.015]'
                       }`}
                   >
                     <div>
@@ -3560,21 +3699,24 @@ export default function ProviderDashboardPage() {
                         <div className="absolute top-2.5 left-2.5">
                           <span className={`px-2.5 py-1 rounded-full text-[10px] font-black uppercase backdrop-blur-md shadow-sm border flex items-center gap-1 ${isCompleted
                             ? 'bg-emerald-600/95 text-white border-emerald-400'
-                            : isDeclined
-                              ? 'bg-rose-600/95 text-white border-rose-400'
-                              : isConfirmed
-                                ? 'bg-sky-600/95 text-white border-sky-400'
-                                : 'bg-amber-500/95 text-white border-amber-300 animate-pulse'
+                            : isWorkFinished
+                              ? 'bg-indigo-600/95 text-white border-indigo-400'
+                              : isDeclined
+                                ? 'bg-rose-600/95 text-white border-rose-400'
+                                : isConfirmed
+                                  ? 'bg-sky-600/95 text-white border-sky-400'
+                                  : 'bg-amber-500/95 text-white border-amber-300 animate-pulse'
                             }`}>
-                            {isCompleted && <CheckCircle2 className="w-3 h-3" />}
+                            {(isCompleted || isWorkFinished) && <CheckCircle2 className="w-3 h-3" />}
                             {isConfirmed && <Check className="w-3 h-3 stroke-[2.5]" />}
                             {isDeclined && <X className="w-3 h-3" />}
                             {isPending && <Clock className="w-3 h-3" />}
                             <span>
                               {isPending ? t('provider_hub.pending_action', 'Pending Action') :
                                 isConfirmed ? t('provider_hub.confirmed_scheduled', 'Confirmed & Scheduled') :
-                                  isCompleted ? t('provider_hub.completed_status', 'Completed') :
-                                    t('provider_hub.declined_tag', 'Declined')}
+                                  isWorkFinished ? t('provider_hub.work_finished_collect', 'Work Finished — Collect Pay') :
+                                    isCompleted ? t('provider_hub.completed_status', 'Completed & Paid') :
+                                      t('provider_hub.declined_tag', 'Declined')}
                             </span>
                           </span>
                         </div>
@@ -3602,16 +3744,26 @@ export default function ProviderDashboardPage() {
                           <strong className="text-slate-900 dark:text-white font-black">{farmerName}</strong>
                         </div>
 
-                        <div className="flex items-center justify-between text-xs">
-                          <span className="text-slate-500 font-bold">{t('provider_hub.area_work_label', 'Area & Work:')}</span>
-                          <span className="text-slate-800 dark:text-slate-200 font-bold">
-                            {acres} {t('provider_hub.acres_unit', 'Acres')} {booking.operation ? `• ${booking.operation}` : ''}
+                        <div className="flex items-center justify-between text-xs gap-2">
+                          <span className="text-slate-500 font-bold shrink-0">{t('provider_hub.area_work_label', 'Work Scope:')}</span>
+                          <span className="text-slate-800 dark:text-slate-200 font-bold text-right truncate">
+                            {scopeLabel} {booking.operation ? `• ${booking.operation}` : ''}
                           </span>
                         </div>
 
+                        {specsBadges.length > 0 && (
+                          <div className="flex flex-wrap gap-1 pt-0.5">
+                            {specsBadges.slice(0, 4).map((sp, i) => (
+                              <span key={i} className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 border border-indigo-100 dark:border-indigo-900">
+                                {sp}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+
                         <div className="flex items-center justify-between text-xs">
                           <span className="text-slate-500 font-bold">{t('provider_hub.crop_stage_label', 'Crop / Stage:')}</span>
-                          <span className="text-emerald-700 dark:text-emerald-300 font-bold">
+                          <span className="text-emerald-700 dark:text-emerald-300 font-bold truncate max-w-[170px]">
                             {booking.fieldStatus || crop}
                           </span>
                         </div>
@@ -3639,23 +3791,51 @@ export default function ProviderDashboardPage() {
                             <span className="truncate max-w-[110px]">{village}</span>
                           </span>
                         </div>
+
+                        {confirmedWindow && (
+                          <div className="flex items-center justify-between pt-1.5 border-t border-slate-200/60 dark:border-slate-800 text-[11px]">
+                            <span className="font-black text-emerald-700 dark:text-emerald-300 flex items-center gap-1">
+                              <Clock className="w-3.5 h-3.5 text-emerald-600" />
+                              <span>{t('provider_hub.confirmed_slot_tag', 'Service Time')}: {confirmedWindow}</span>
+                            </span>
+                            {isConfirmed && (
+                              <button
+                                type="button"
+                                onClick={() => handleOpenAcceptOrScheduleModal(booking)}
+                                className="text-[10px] font-black text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer"
+                              >
+                                {t('provider_hub.adjust_time_btn', 'Adjust Time')}
+                              </button>
+                            )}
+                          </div>
+                        )}
                       </div>
 
-                      {/* Total Rental Amount Display */}
+                      {/* Total Rental Amount Display (Payment System Unlocks ONLY After Finish Work) */}
                       <div className="flex items-center justify-between mt-3 px-1">
                         <div>
-                          <p className="text-[10px] uppercase font-bold text-slate-400">{t('provider_hub.total_rental_fare', 'Total Rental Fare')}</p>
+                          <p className="text-[10px] uppercase font-bold text-slate-400">
+                            {isWorkFinished || isCompleted
+                              ? t('provider_hub.final_settlement_amount', 'Final Rental Fare')
+                              : t('provider_hub.total_rental_fare', 'Estimated Work Fare')}
+                          </p>
                           <p className="text-lg font-black text-emerald-600 dark:text-emerald-400">
                             ₹{Number(totalCost).toLocaleString('en-IN')}
                           </p>
                         </div>
-                        <span className="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
-                          {t('provider_hub.direct_pay_badge', 'Direct Pay (0% Fee)')}
-                        </span>
+                        {(isWorkFinished || isCompleted) ? (
+                          <span className="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+                            {t('provider_hub.direct_pay_badge', 'Direct Pay (0% Fee)')}
+                          </span>
+                        ) : !isDeclined ? (
+                          <span className="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">
+                            {t('provider_hub.payment_on_finish_only', 'Pay After Finish')}
+                          </span>
+                        ) : null}
                       </div>
 
-                      {/* Advance & Dues Status Badge */}
-                      {(() => {
+                      {/* Payment Status Badge — Shown STRICTLY After Provider Taps Finish Work */}
+                      {(isWorkFinished || isCompleted) && (() => {
                         const bId = String(booking.id || booking.bookingId);
                         const dues = duesMap[bId];
                         const isFullyPaid = isCompleted
@@ -3667,12 +3847,14 @@ export default function ProviderDashboardPage() {
                           <div className="mt-2.5 px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 flex items-center justify-between text-[11px] font-bold">
                             <span className="text-slate-500 flex items-center gap-1.5">
                               <span>{t('provider_hub.payment_badge', 'Payment:')}</span>
-                              <span className={isFullyPaid ? 'text-emerald-600 dark:text-emerald-400 font-black' : hasBalanceDue ? 'text-amber-600 dark:text-amber-400 font-black' : 'text-slate-600 dark:text-slate-300'}>
+                              <span className={isFullyPaid ? 'text-emerald-600 dark:text-emerald-400 font-black' : hasBalanceDue ? 'text-amber-600 dark:text-amber-400 font-black' : 'text-indigo-600 dark:text-indigo-400 font-black'}>
                                 {isFullyPaid
                                   ? `✓ ${t('provider_hub.fully_settled', '100% Paid on Field')}`
                                   : hasBalanceDue
                                   ? `${t('provider_hub.balance_due', 'Due')}: ₹${dues.balanceDue.toLocaleString('en-IN')}`
-                                  : t('provider_hub.pay_on_completion', 'Pay on Field Completion')}
+                                  : booking.farmerPaymentReported
+                                  ? `✓ Farmer submitted ${booking.farmerPaymentReported.paymentMode}`
+                                  : t('provider_hub.awaiting_payment_collection', 'Ready for Collection (UPI / Cash)')}
                               </span>
                             </span>
                             {hasBalanceDue ? (
@@ -3685,7 +3867,7 @@ export default function ProviderDashboardPage() {
                               </button>
                             ) : (
                               <span className="text-[10px] text-slate-400 font-medium">
-                                {isCompleted ? 'Direct Pay' : 'On Completion'}
+                                {isCompleted ? 'Direct Pay' : '0% Fee'}
                               </span>
                             )}
                           </div>
@@ -3701,7 +3883,7 @@ export default function ProviderDashboardPage() {
                           <button
                             type="button"
                             disabled={updatingBookingId === (booking.id || booking.bookingId)}
-                            onClick={() => handleUpdateBookingStatus(booking.id || booking.bookingId, 'confirmed')}
+                            onClick={() => handleOpenAcceptOrScheduleModal(booking)}
                             className={`w-full py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs flex items-center justify-center gap-1.5 shadow-md shadow-emerald-600/20 active:scale-95 transition-all cursor-pointer ${updatingBookingId === (booking.id || booking.bookingId) ? 'opacity-50 cursor-not-allowed' : ''
                               }`}
                           >
@@ -3710,7 +3892,7 @@ export default function ProviderDashboardPage() {
                             ) : (
                               <Check className="w-4 h-4 stroke-[2.5]" />
                             )}
-                            <span>{t('provider_hub.accept_booking', 'Accept Booking')}</span>
+                            <span>{t('provider_hub.accept_and_set_time', 'Accept & Set Time')}</span>
                           </button>
                           <button
                             type="button"
@@ -3726,33 +3908,57 @@ export default function ProviderDashboardPage() {
                       )}
 
                       {isConfirmed && (
-                        <div className="grid grid-cols-2 gap-2">
-                          <button
-                            type="button"
-                            disabled={updatingBookingId === (booking.id || booking.bookingId)}
-                            onClick={() => handleOpenSettlementModal(booking)}
-                            className={`w-full py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs flex items-center justify-center gap-1.5 shadow-md shadow-emerald-600/20 active:scale-95 transition-all cursor-pointer ${updatingBookingId === (booking.id || booking.bookingId) ? 'opacity-50 cursor-not-allowed' : ''
-                              }`}
-                            title="Complete work & settle payment directly with farmer"
-                          >
-                            {updatingBookingId === (booking.id || booking.bookingId) ? (
-                              <RefreshCw className="w-4 h-4 animate-spin" />
-                            ) : (
-                              <CheckCircle2 className="w-4 h-4" />
-                            )}
-                            <span>{t('provider_hub.complete_and_settle', 'Complete & Settle (₹{{cost}})', { cost: totalCost })}</span>
-                          </button>
-                          <button
-                            type="button"
-                            disabled={updatingBookingId === (booking.id || booking.bookingId)}
-                            onClick={() => setCancelModalBooking(booking)}
-                            className={`w-full py-2.5 px-3 rounded-xl border border-rose-300 dark:border-rose-800 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-rose-600 dark:text-rose-400 font-bold text-xs flex items-center justify-center gap-1 active:scale-95 transition-all cursor-pointer ${updatingBookingId === (booking.id || booking.bookingId) ? 'opacity-50 cursor-not-allowed' : ''
-                              }`}
-                          >
-                            <X className="w-4 h-4" />
-                            <span>{t('provider_hub.cancel_booking', 'Cancel')}</span>
-                          </button>
+                        <div className="space-y-2">
+                          {!confirmedWindow && (
+                            <button
+                              type="button"
+                              onClick={() => handleOpenAcceptOrScheduleModal(booking)}
+                              className="w-full py-2 px-3 rounded-xl bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800 font-black text-xs flex items-center justify-center gap-1.5 cursor-pointer transition-all"
+                            >
+                              <Clock className="w-3.5 h-3.5" />
+                              <span>{t('provider_hub.set_service_time_btn', 'Set Arrival Time (e.g. 2 - 4 PM)')}</span>
+                            </button>
+                          )}
+                          <div className="grid grid-cols-2 gap-2">
+                            <button
+                              type="button"
+                              disabled={updatingBookingId === (booking.id || booking.bookingId)}
+                              onClick={() => handleFinishWorkBooking(booking)}
+                              className={`w-full py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs flex items-center justify-center gap-1.5 shadow-md shadow-emerald-600/20 active:scale-95 transition-all cursor-pointer ${updatingBookingId === (booking.id || booking.bookingId) ? 'opacity-50 cursor-not-allowed' : ''
+                                }`}
+                              title="Tap Finish Work when job is complete on field to open Payment"
+                            >
+                              {updatingBookingId === (booking.id || booking.bookingId) ? (
+                                <RefreshCw className="w-4 h-4 animate-spin" />
+                              ) : (
+                                <CheckCircle2 className="w-4 h-4" />
+                              )}
+                              <span>{t('provider_hub.finish_work_btn', 'Finish Work')}</span>
+                            </button>
+                            <button
+                              type="button"
+                              disabled={updatingBookingId === (booking.id || booking.bookingId)}
+                              onClick={() => setCancelModalBooking(booking)}
+                              className={`w-full py-2.5 px-3 rounded-xl border border-rose-300 dark:border-rose-800 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-rose-600 dark:text-rose-400 font-bold text-xs flex items-center justify-center gap-1 active:scale-95 transition-all cursor-pointer ${updatingBookingId === (booking.id || booking.bookingId) ? 'opacity-50 cursor-not-allowed' : ''
+                                }`}
+                            >
+                              <X className="w-4 h-4" />
+                              <span>{t('provider_hub.cancel_booking', 'Cancel')}</span>
+                            </button>
+                          </div>
                         </div>
+                      )}
+
+                      {isWorkFinished && (
+                        <button
+                          type="button"
+                          disabled={updatingBookingId === (booking.id || booking.bookingId)}
+                          onClick={() => handleOpenSettlementModal(booking)}
+                          className="w-full py-2.5 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-black text-xs flex items-center justify-center gap-1.5 shadow-md shadow-indigo-600/20 active:scale-95 transition-all cursor-pointer"
+                        >
+                          <QrCode className="w-4 h-4" />
+                          <span>{t('provider_hub.collect_payment_btn', 'Collect Payment / UPI QR (₹{{cost}})', { cost: totalCost })}</span>
+                        </button>
                       )}
 
                       {isCompleted && (
@@ -4467,10 +4673,141 @@ export default function ProviderDashboardPage() {
 
 
       {/* ── JOB COMPLETION & PAYMENT SETTLEMENT MODAL ── */}
+      {/* ── ACCEPT & SET SERVICE TIME WINDOW MODAL (E.G. 2:00 PM - 4:00 PM) ── */}
+      {acceptTimeModalBooking && (() => {
+        const bId = String(acceptTimeModalBooking.id || acceptTimeModalBooking.bookingId || 'BK-1');
+        const previewWindow = formatTimeWindow(acceptStartTime, acceptEndTime);
+        const isPendingAccept = !acceptTimeModalBooking.status || acceptTimeModalBooking.status === 'pending';
+        const applyQuickDuration = (hours) => {
+          if (!acceptStartTime) return;
+          const [h, m] = acceptStartTime.split(':').map(n => parseInt(n, 10) || 0);
+          const endH = Math.min(23, h + hours);
+          setAcceptEndTime(`${String(endH).padStart(2, '0')}:${String(m).padStart(2, '0')}`);
+        };
+        return (
+          <div className="fixed inset-0 z-[115] bg-black/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+            <div className="w-full max-w-md rounded-3xl bg-white dark:bg-[#070e17] border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden">
+              <div className="flex items-center justify-between p-4 border-b border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/60">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-9 h-9 rounded-2xl bg-emerald-100 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 flex items-center justify-center">
+                    <Clock className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h3 className="text-sm font-black text-slate-900 dark:text-white">
+                      {isPendingAccept
+                        ? t('provider_hub.accept_set_time_title', 'Accept & Set Arrival Time')
+                        : t('provider_hub.adjust_service_time_title', 'Adjust Service Time Window')}
+                    </h3>
+                    <p className="text-[11px] text-slate-500">
+                      #{bId} • {acceptTimeModalBooking.farmerName || 'Farmer'} ({formatBookingScope(acceptTimeModalBooking, t)})
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setAcceptTimeModalBooking(null)}
+                  className="p-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              <form onSubmit={handleConfirmAcceptWithSchedule} className="p-5 space-y-4 text-xs">
+                <div className="p-3 rounded-2xl bg-amber-50/70 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/80 space-y-1">
+                  <span className="text-[10px] font-black uppercase text-amber-700 dark:text-amber-300 block">
+                    {t('provider_hub.farmer_requested_slot_hdr', 'Farmer Requested Slot')}
+                  </span>
+                  <p className="font-black text-slate-900 dark:text-white">
+                    {acceptTimeModalBooking.bookingDate || acceptTimeModalBooking.date} • {acceptTimeModalBooking.timeSlot || acceptTimeModalBooking.slot}
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="font-bold text-slate-700 dark:text-slate-300 block mb-1">
+                      {t('provider_hub.start_time_label', 'Arrival / Start Time *')}
+                    </label>
+                    <input
+                      type="time"
+                      required
+                      value={acceptStartTime}
+                      onChange={(e) => setAcceptStartTime(e.target.value)}
+                      className="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-black text-slate-900 dark:text-white"
+                    />
+                  </div>
+                  <div>
+                    <label className="font-bold text-slate-700 dark:text-slate-300 block mb-1">
+                      {t('provider_hub.end_time_label', 'Finish / End Time *')}
+                    </label>
+                    <input
+                      type="time"
+                      required
+                      value={acceptEndTime}
+                      onChange={(e) => setAcceptEndTime(e.target.value)}
+                      className="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-black text-slate-900 dark:text-white"
+                    />
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  <span className="text-[10px] font-bold text-slate-400 mr-1">{t('provider_hub.quick_duration', 'Quick Span:')}</span>
+                  {[2, 3, 4].map((hrs) => (
+                    <button
+                      key={hrs}
+                      type="button"
+                      onClick={() => applyQuickDuration(hrs)}
+                      className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-emerald-100 dark:bg-slate-800 dark:hover:bg-emerald-950 text-slate-700 dark:text-slate-300 font-bold text-[10px] cursor-pointer"
+                    >
+                      +{hrs} hrs
+                    </button>
+                  ))}
+                  {previewWindow && (
+                    <span className="ml-auto px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 font-black text-[11px]">
+                      ⏰ {previewWindow}
+                    </span>
+                  )}
+                </div>
+
+                <div>
+                  <label className="font-bold text-slate-700 dark:text-slate-300 block mb-1">
+                    {t('provider_hub.operator_name_optional', 'Assign Driver / Pilot (Optional)')}
+                  </label>
+                  <input
+                    type="text"
+                    value={acceptOperatorName}
+                    onChange={(e) => setAcceptOperatorName(e.target.value)}
+                    placeholder={t('provider_hub.operator_name_placeholder', 'e.g. Ramesh Kumar (Operator)')}
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-bold text-slate-900 dark:text-white"
+                  />
+                </div>
+
+                <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+                  <button
+                    type="button"
+                    onClick={() => setAcceptTimeModalBooking(null)}
+                    className="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 font-bold text-slate-600 dark:text-slate-300 cursor-pointer"
+                  >
+                    {t('common.cancel', 'Cancel')}
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={updatingBookingId === bId || isSavingSchedule}
+                    className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black cursor-pointer disabled:opacity-50"
+                  >
+                    {isPendingAccept
+                      ? t('provider_hub.confirm_booking_time_btn', 'Confirm & Notify Farmer')
+                      : t('provider_hub.save_time_window_btn', 'Update Service Time')}
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        );
+      })()}
+
       {settlementModalBooking && (() => {
         const bId = String(settlementModalBooking.id || settlementModalBooking.bookingId || 'BK-1');
         const totalCost = getBookingCost(settlementModalBooking);
-        const farmerPref = String(settlementModalBooking.paymentPreference || settlementModalBooking.paymentMode || 'flexible').toLowerCase();
         const providerName = encodeURIComponent(user?.name || user?.username || 'AgriShield Machinery Hub');
         const upiString = `upi://pay?pa=${encodeURIComponent(providerUpiId)}&pn=${providerName}&am=${settlementAmount}&tn=${encodeURIComponent(`AgriShield Rental #${bId}`)}&cu=INR`;
         const calculatedBalanceDue = settlementMode === 'partial' ? Math.max(0, totalCost - Number(settlementAdvance || 0)) : 0;
@@ -4486,7 +4823,7 @@ export default function ProviderDashboardPage() {
                   </div>
                   <div>
                     <h3 className="text-base font-black text-slate-900 dark:text-white">
-                      {t('provider_hub.settlement_modal_title', 'Complete Job & Settle Payment')}
+                      {t('provider_hub.settlement_modal_title', 'Work Finished — Collect Field Payment')}
                     </h3>
                     <p className="text-[11px] text-slate-500 dark:text-slate-400">
                       {t('provider_hub.official_voucher', 'Booking #')}{bId} • {settlementModalBooking.farmerName || 'Farmer'}
@@ -4504,31 +4841,32 @@ export default function ProviderDashboardPage() {
 
               {/* Scrollable Body */}
               <div className="flex-1 overflow-y-auto p-5 space-y-4 text-xs">
-                {/* Farmer Job Summary & Preference Banner */}
+                {/* Job Finished Summary Banner */}
                 <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 space-y-2">
                   <div className="flex items-center justify-between">
                     <div>
                       <p className="font-black text-slate-900 dark:text-white text-sm">
-                        {settlementModalBooking.equipmentTitle || settlementModalBooking.title || 'Agricultural Tractor'}
+                        {settlementModalBooking.equipmentTitle || settlementModalBooking.title || 'Agricultural Machinery'}
                       </p>
                       <p className="text-[11px] text-slate-500">
-                        {settlementModalBooking.acres || 2} {t('provider_hub.acres_unit', 'Acres')} • {settlementModalBooking.village || 'Field Sector'}
+                        {formatBookingScope(settlementModalBooking, t)} • {settlementModalBooking.village || 'Field Sector'}
                       </p>
                     </div>
                     <div className="text-right">
-                      <span className="text-[10px] uppercase font-bold text-slate-400 block">{t('provider_hub.total_agreed', 'Agreed Cost')}</span>
+                      <span className="text-[10px] uppercase font-bold text-slate-400 block">{t('provider_hub.total_agreed', 'Payable Amount')}</span>
                       <span className="text-base font-black text-emerald-600 dark:text-emerald-400 font-mono">₹{totalCost.toLocaleString('en-IN')}</span>
                     </div>
                   </div>
 
-                  {/* Upfront Farmer Preference Pill */}
                   <div className="pt-2 border-t border-slate-200/80 dark:border-slate-800 flex items-center justify-between text-[11px]">
                     <span className="text-slate-500 dark:text-slate-400 font-medium flex items-center gap-1.5">
-                      <Sparkles className="w-3.5 h-3.5 text-amber-500 fill-amber-500 shrink-0" />
-                      <span>{t('provider_hub.farmer_payment_preference', 'Farmer Requested Mode:')}</span>
+                      <Sparkles className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+                      <span>{t('provider_hub.settlement_unlocked_label', 'Work Finished Status:')}</span>
                     </span>
-                    <span className="px-2.5 py-0.5 rounded-full font-black text-[10px] bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">
-                      {farmerPref.includes('cash') ? '💵 Cash on Field' : farmerPref.includes('upi') ? '📱 UPI / QR Code' : '🔄 Flexible (Cash or UPI)'}
+                    <span className="px-2.5 py-0.5 rounded-full font-black text-[10px] bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+                      {settlementModalBooking.farmerPaymentReported
+                        ? `✓ Farmer Submitted (${settlementModalBooking.farmerPaymentReported.paymentMode})`
+                        : t('provider_hub.ready_to_collect_pill', '✓ Work Completed — 0% Commission')}
                     </span>
                   </div>
                 </div>
@@ -4849,7 +5187,7 @@ export default function ProviderDashboardPage() {
                           {receiptModalBooking.equipmentTitle || receiptModalBooking.title || 'Agricultural Tractor'}
                         </span>
                         <span className="text-[10px] text-slate-400">
-                          {receiptModalBooking.category || 'Tractor'} • {receiptModalBooking.acres || 2} {t('provider_hub.acres_unit', 'Acres')} • {receiptModalBooking.bookingDate || 'Scheduled'}
+                          {receiptModalBooking.category || 'Machinery'} • {formatBookingScope(receiptModalBooking, t)} • {receiptModalBooking.confirmedTimeWindow || receiptModalBooking.bookingDate || 'Scheduled'}
                         </span>
                       </div>
                       <span className="font-black text-slate-900 dark:text-white">
@@ -5732,25 +6070,36 @@ export default function ProviderDashboardPage() {
                     </label>
                     <select
                       value={newCategory}
-                      onChange={(e) => setNewCategory(e.target.value)}
+                      onChange={(e) => {
+                        const cat = e.target.value;
+                        setNewCategory(cat);
+                        const cfg = MACHINERY_CATEGORY_CONFIG[cat];
+                        if (cfg) {
+                          setSelectedImplements(cfg.implementsPreset.slice(0, 2));
+                          setNewAcreRate(cfg.units[0]?.defaultRate || 1200);
+                          setNewHourlyRate(cfg.units[1]?.defaultRate || 800);
+                        }
+                      }}
                       className="w-full px-3 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-xs font-bold"
                     >
                       <option value="tractor">🚜 Tractor & Implements</option>
                       <option value="drone">🛸 AI Spraying Drone</option>
+                      <option value="harvester">🌾 Combine Harvester</option>
                       <option value="irrigation">💧 Irrigation Pump</option>
-                      <option value="harvester">🌾 Harvester</option>
+                      <option value="sprayer">🎒 Boom / Power Sprayer</option>
+                      <option value="seeder">🌱 Seed Drill / Planter</option>
                     </select>
                   </div>
 
                   <div className="space-y-1">
                     <label className="text-[11px] font-black text-slate-700 dark:text-slate-300 uppercase">
-                      Power / Capacity
+                      Power / Tank Capacity
                     </label>
                     <input
                       type="text"
                       value={newHp}
                       onChange={(e) => setNewHp(e.target.value)}
-                      placeholder="e.g. 50 HP or 16 Litre Tank"
+                      placeholder={(MACHINERY_CATEGORY_CONFIG[newCategory] || MACHINERY_CATEGORY_CONFIG.tractor).capacityPlaceholder}
                       className="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-xs font-bold"
                     />
                   </div>
@@ -5759,13 +6108,13 @@ export default function ProviderDashboardPage() {
                 <div className="grid grid-cols-2 gap-3">
                   <div className="space-y-1">
                     <label className="text-[11px] font-black text-slate-700 dark:text-slate-300 uppercase">
-                      Rent per Acre (₹) *
+                      {(MACHINERY_CATEGORY_CONFIG[newCategory] || MACHINERY_CATEGORY_CONFIG.tractor).primaryRateLabel}
                     </label>
                     <input
                       type="number"
                       value={newAcreRate}
                       onChange={(e) => setNewAcreRate(e.target.value)}
-                      placeholder="e.g. 1200"
+                      placeholder="e.g. 450"
                       className="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-xs font-bold"
                       required
                     />
@@ -5773,7 +6122,7 @@ export default function ProviderDashboardPage() {
 
                   <div className="space-y-1">
                     <label className="text-[11px] font-black text-slate-700 dark:text-slate-300 uppercase">
-                      Hourly Rate (₹) [Optional]
+                      {(MACHINERY_CATEGORY_CONFIG[newCategory] || MACHINERY_CATEGORY_CONFIG.tractor).secondaryRateLabel}
                     </label>
                     <input
                       type="number"
@@ -5860,7 +6209,7 @@ export default function ProviderDashboardPage() {
                     </span>
                   </div>
                   <div className="flex flex-wrap gap-1.5 max-h-32 overflow-y-auto p-1 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-800">
-                    {IMPLEMENT_OPTIONS.map((imp) => {
+                    {Array.from(new Set([...((MACHINERY_CATEGORY_CONFIG[newCategory]?.implementsPreset) || []), ...IMPLEMENT_OPTIONS])).map((imp) => {
                       const isSelected = selectedImplements.includes(imp);
                       return (
                         <button

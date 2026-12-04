@@ -39,23 +39,28 @@ def _normalize_booking_interval(booking_data: Dict[str, Any]) -> Tuple[datetime,
     raw_start = str(booking_data.get("startTime") or "").strip()
     raw_end = str(booking_data.get("endTime") or "").strip()
 
-    # Canonical Legacy Slot Mappings (IST)
-    if "early morning" in raw_slot.lower():
-        start_h, start_m, end_h, end_m = 6, 0, 10, 0
-    elif "afternoon" in raw_slot.lower():
-        start_h, start_m, end_h, end_m = 14, 0, 18, 0
-    elif "full day" in raw_slot.lower():
-        start_h, start_m, end_h, end_m = 8, 0, 17, 0
-    elif raw_start and raw_end:
+    # Check explicit HH:MM time bounds FIRST so provider-assigned windows (e.g. 14:00-16:00) override generic slot labels
+    parsed_explicit = False
+    if raw_start and raw_end:
         try:
-            s_dt = datetime.strptime(raw_start, "%H:%M")
-            e_dt = datetime.strptime(raw_end, "%H:%M")
+            s_dt = datetime.strptime(raw_start[:5], "%H:%M")
+            e_dt = datetime.strptime(raw_end[:5], "%H:%M")
             start_h, start_m, end_h, end_m = s_dt.hour, s_dt.minute, e_dt.hour, e_dt.minute
+            parsed_explicit = True
         except Exception:
+            parsed_explicit = False
+
+    if not parsed_explicit:
+        # Canonical Legacy Slot Mappings (IST)
+        if "early morning" in raw_slot.lower():
+            start_h, start_m, end_h, end_m = 6, 0, 10, 0
+        elif "afternoon" in raw_slot.lower():
+            start_h, start_m, end_h, end_m = 14, 0, 18, 0
+        elif "full day" in raw_slot.lower():
             start_h, start_m, end_h, end_m = 8, 0, 17, 0
-    else:
-        # Default fallback: Early morning
-        start_h, start_m, end_h, end_m = 6, 0, 10, 0
+        else:
+            # Default fallback: Early morning
+            start_h, start_m, end_h, end_m = 6, 0, 10, 0
 
     try:
         y, m, d = map(int, date_str.split("-")[:3])
@@ -76,7 +81,9 @@ def _normalize_booking_interval(booking_data: Dict[str, Any]) -> Tuple[datetime,
 
 VALID_STATUS_TRANSITIONS = {
     "pending": {"confirmed", "rejected", "cancelled"},
-    "confirmed": {"completed", "cancelled"},
+    "confirmed": {"in_progress", "work_finished", "completed", "cancelled"},
+    "in_progress": {"work_finished", "completed", "cancelled"},
+    "work_finished": {"completed"},
     "rejected": set(),
     "cancelled": set(),
     "completed": set(),
@@ -87,6 +94,8 @@ def _validate_state_transition(current_status: str, target_status: str):
     target = str(target_status).lower().strip()
     if curr in ["declined", "reject"]: curr = "rejected"
     if curr in ["confirm", "accepted", "accept"]: curr = "confirmed"
+    if curr in ["in-progress", "started"]: curr = "in_progress"
+    if curr in ["finish", "finished", "work-finished", "work_finished"]: curr = "work_finished"
     if curr in ["complete", "done"]: curr = "completed"
     if curr in ["cancel", "canceled"]: curr = "cancelled"
 
@@ -495,6 +504,17 @@ async def create_booking(
         booking_data.pop("providerId", None)
         booking_data.pop("provider_id", None)
 
+    # Normalize unit-agnostic quantity & ensure unpaid payment state until Finish Work
+    unit_mode = str(booking_data.get("unitMode") or "acres").lower().strip()
+    booking_data["unitMode"] = unit_mode
+    qty_val = booking_data.get("quantity") or booking_data.get("acres") or booking_data.get("acreage") or 1
+    booking_data["quantity"] = qty_val
+    booking_data["acres"] = qty_val
+    booking_data["acreage"] = qty_val
+    if not isinstance(booking_data.get("machineSpecs"), dict):
+        booking_data["machineSpecs"] = {}
+    booking_data["paymentStatus"] = "unpaid"
+
     # B1-FIX-B/C: Normalize local IST booking times to UTC ISO datetime
     start_utc, end_utc = _normalize_booking_interval(booking_data)
     booking_data["start_time"] = start_utc
@@ -594,13 +614,15 @@ async def create_booking(
             if not prov_user:
                 prov_user = await db_instance.db["users"].find_one({"role": "equipment_provider"})
 
+            unit_suffix = booking_data.get('unitLabel') or booking_data.get('unitMode') or 'acres'
+            scope_str = f"{booking_data.get('quantity', booking_data.get('acres', '1'))} {unit_suffix}"
             target_uid = str(prov_user["_id"]) if prov_user else (booking_data.get("providerId") or "provider_hub")
             await NotificationService.create_notification(
                 db_instance.db,
                 NotificationCreate(
                     user_id=target_uid,
                     title=f"🚜 New Machinery Booking Request: #{booking_id}",
-                    message=f"Farmer {booking_data.get('farmerName', 'Farmer')} booked {booking_data.get('equipmentName', 'Machinery')} ({booking_data.get('acres', '1')} acres) for {booking_data.get('date', 'Today')}.",
+                    message=f"Farmer {booking_data.get('farmerName', 'Farmer')} booked {booking_data.get('equipmentName', booking_data.get('title', 'Machinery'))} ({scope_str}) for {booking_data.get('bookingDate', booking_data.get('date', 'Today'))}.",
                     category="booking",
                     priority="High",
                     booking_id=booking_id,
@@ -911,6 +933,10 @@ async def update_booking_status(
         new_status = "rejected"
     elif new_status in ["confirm", "accepted", "accept"]:
         new_status = "confirmed"
+    elif new_status in ["in-progress", "started"]:
+        new_status = "in_progress"
+    elif new_status in ["finish", "finished", "work-finished", "work_finished"]:
+        new_status = "work_finished"
     elif new_status in ["complete", "done"]:
         new_status = "completed"
     elif new_status in ["cancel", "cancelled", "canceled"]:
@@ -920,8 +946,30 @@ async def update_booking_status(
     user_id = str(current_user.get("id") or current_user.get("_id") or "")
     endpoint_sig = f"PATCH:/bookings/{booking_id}/status"
 
+    # Extract provider-assigned schedule & post-finish settlement fields
+    req_start_time = str(status_update.get("startTime") or "").strip()
+    req_end_time = str(status_update.get("endTime") or "").strip()
+    req_time_window = str(status_update.get("confirmedTimeWindow") or "").strip()
+    req_time_slot = str(status_update.get("timeSlot") or "").strip()
+    req_driver_name = str(status_update.get("assignedDriverName") or "").strip()
+    req_driver_phone = str(status_update.get("assignedDriverPhone") or "").strip()
+    req_provider_upi = str(status_update.get("providerUpiId") or "").strip()
+    req_payment_mode = status_update.get("paymentMode")
+    req_settlement_type = status_update.get("settlementType")
+    req_settled_amount = status_update.get("settledAmount")
+    req_advance_paid = status_update.get("advancePaid")
+    req_balance_due = status_update.get("balanceDue")
+    req_final_cost = status_update.get("finalCost")
+    req_actual_qty = status_update.get("actualQuantity")
+
     # 1. Idempotency Pre-Check & In-Progress Registration (F-03)
-    req_payload_str = json.dumps({"status": new_status, "reason": cancel_reason}, sort_keys=True)
+    req_payload_str = json.dumps({
+        "status": new_status,
+        "reason": cancel_reason,
+        "startTime": req_start_time,
+        "endTime": req_end_time,
+        "settlementType": req_settlement_type,
+    }, sort_keys=True)
     req_hash = hashlib.sha256(req_payload_str.encode("utf-8")).hexdigest()
 
     if idempotency_key and db_instance.db is not None:
@@ -1017,12 +1065,12 @@ async def update_booking_status(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail="Forbidden: You are not authorized to cancel this booking"
             )
-    elif new_status in ["confirmed", "rejected", "completed"]:
+    elif new_status in ["confirmed", "in_progress", "work_finished", "rejected", "completed"]:
         if not (is_provider_owner or is_admin):
             if is_farmer_owner:
                 raise HTTPException(
                     status_code=status.HTTP_403_FORBIDDEN,
-                    detail="Forbidden: Only equipment providers and admins can confirm, reject, or complete bookings"
+                    detail="Forbidden: Only equipment providers and admins can confirm, reject, finish, or complete bookings"
                 )
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
@@ -1047,11 +1095,81 @@ async def update_booking_status(
             detail="Cannot confirm booking: equipment identifier is missing."
         )
 
-    # Compute UTC normalized interval if missing
-    req_start_utc = existing_booking.get("start_time")
-    req_end_utc = existing_booking.get("end_time")
-    if not (isinstance(req_start_utc, datetime) and isinstance(req_end_utc, datetime)):
-        req_start_utc, req_end_utc = _normalize_booking_interval(existing_booking)
+    # Compute UTC normalized interval (incorporating any provider-assigned startTime/endTime)
+    interval_source = dict(existing_booking)
+    if req_start_time:
+        interval_source["startTime"] = req_start_time
+    if req_end_time:
+        interval_source["endTime"] = req_end_time
+    if req_time_slot:
+        interval_source["timeSlot"] = req_time_slot
+    if (req_start_time and req_end_time) or req_time_slot or not (isinstance(existing_booking.get("start_time"), datetime) and isinstance(existing_booking.get("end_time"), datetime)):
+        req_start_utc, req_end_utc = _normalize_booking_interval(interval_source)
+    else:
+        req_start_utc = existing_booking.get("start_time")
+        req_end_utc = existing_booking.get("end_time")
+
+    def _build_status_update_fields(now_utc_dt: datetime) -> Dict[str, Any]:
+        fields: Dict[str, Any] = {
+            "status": new_status,
+            "updatedAt": now_utc_dt.isoformat(),
+            "start_time": req_start_utc,
+            "end_time": req_end_utc,
+            "start_time_iso": req_start_utc.isoformat(),
+            "end_time_iso": req_end_utc.isoformat(),
+        }
+        if cancel_reason:
+            fields["cancelReason"] = cancel_reason
+        if new_status == "cancelled":
+            fields["cancelledAt"] = now_utc_dt.isoformat()
+        if req_start_time:
+            fields["startTime"] = req_start_time
+        if req_end_time:
+            fields["endTime"] = req_end_time
+        if req_time_window:
+            fields["confirmedTimeWindow"] = req_time_window
+            fields["scheduledTimeWindow"] = req_time_window
+        elif req_start_time and req_end_time:
+            try:
+                s_lbl = datetime.strptime(req_start_time[:5], "%H:%M").strftime("%I:%M %p").lstrip("0")
+                e_lbl = datetime.strptime(req_end_time[:5], "%H:%M").strftime("%I:%M %p").lstrip("0")
+                fields["confirmedTimeWindow"] = f"{s_lbl} - {e_lbl}"
+                fields["scheduledTimeWindow"] = fields["confirmedTimeWindow"]
+            except Exception:
+                pass
+        if req_time_slot:
+            fields["timeSlot"] = req_time_slot
+            fields["slot"] = req_time_slot
+        if req_driver_name:
+            fields["assignedDriverName"] = req_driver_name
+        if req_driver_phone:
+            fields["assignedDriverPhone"] = req_driver_phone
+        if req_provider_upi:
+            fields["providerUpiId"] = req_provider_upi
+        if new_status == "work_finished":
+            fields["workFinishedAt"] = now_utc_dt.isoformat()
+            fields["paymentStatus"] = "awaiting_payment"
+            if req_actual_qty is not None:
+                fields["actualQuantity"] = req_actual_qty
+                fields["quantity"] = req_actual_qty
+            if req_final_cost is not None:
+                fields["finalCost"] = float(req_final_cost)
+                fields["totalCost"] = float(req_final_cost)
+        if new_status == "completed":
+            fields["completedAt"] = now_utc_dt.isoformat()
+            bal = float(req_balance_due) if req_balance_due is not None else 0.0
+            fields["paymentStatus"] = "partial_due" if bal > 0 else "paid"
+            if req_payment_mode is not None:
+                fields["paymentMode"] = req_payment_mode
+            if req_settlement_type is not None:
+                fields["settlementType"] = req_settlement_type
+            if req_settled_amount is not None:
+                fields["settledAmount"] = float(req_settled_amount)
+            if req_advance_paid is not None:
+                fields["advancePaid"] = float(req_advance_paid)
+            if req_balance_due is not None:
+                fields["balanceDue"] = bal
+        return fields
 
     # 3. Transaction Execution with Concurrency Retries
     MAX_RETRIES = 5
@@ -1120,18 +1238,7 @@ async def update_booking_status(
 
                         # D. Update target booking
                         now_utc = datetime.now(timezone.utc)
-                        up_fields = {
-                            "status": new_status,
-                            "updatedAt": now_utc.isoformat(),
-                            "start_time": req_start_utc,
-                            "end_time": req_end_utc,
-                            "start_time_iso": req_start_utc.isoformat(),
-                            "end_time_iso": req_end_utc.isoformat()
-                        }
-                        if cancel_reason:
-                            up_fields["cancelReason"] = cancel_reason
-                        if new_status == "cancelled":
-                            up_fields["cancelledAt"] = now_utc.isoformat()
+                        up_fields = _build_status_update_fields(now_utc)
 
                         updated_booking = await db_instance.db["equipment_bookings"].find_one_and_update(
                             {"$or": [{"id": booking_id}, {"bookingId": booking_id}]},
@@ -1201,18 +1308,7 @@ async def update_booking_status(
                                 )
 
                 now_utc = datetime.now(timezone.utc)
-                up_fields = {
-                    "status": new_status,
-                    "updatedAt": now_utc.isoformat(),
-                    "start_time": req_start_utc,
-                    "end_time": req_end_utc,
-                    "start_time_iso": req_start_utc.isoformat(),
-                    "end_time_iso": req_end_utc.isoformat()
-                }
-                if cancel_reason:
-                    up_fields["cancelReason"] = cancel_reason
-                if new_status == "cancelled":
-                    up_fields["cancelledAt"] = now_utc.isoformat()
+                up_fields = _build_status_update_fields(now_utc)
 
                 if db_instance.db is not None:
                     updated_booking = await db_instance.db["equipment_bookings"].find_one_and_update(
@@ -1291,14 +1387,30 @@ async def update_booking_status(
             b_uid = updated_booking.get("userId") or updated_booking.get("user_id") or ""
             target_uid = str(farmer_user["_id"]) if farmer_user else b_uid
             if target_uid:
-                status_emoji = "✅" if new_status == "confirmed" else ("❌" if new_status in ["rejected", "cancelled"] else "🚜")
-                status_label = "Confirmed" if new_status == "confirmed" else ("Cancelled" if new_status == "cancelled" else ("Declined" if new_status == "rejected" else new_status.title()))
+                status_emoji = (
+                    "✅" if new_status == "confirmed"
+                    else ("🛠️" if new_status == "work_finished"
+                    else ("💰" if new_status == "completed"
+                    else ("❌" if new_status in ["rejected", "cancelled"] else "🚜")))
+                )
+                status_label = (
+                    "Confirmed" if new_status == "confirmed"
+                    else ("Work Finished — Payment Ready" if new_status == "work_finished"
+                    else ("Completed & Paid" if new_status == "completed"
+                    else ("Cancelled" if new_status == "cancelled"
+                    else ("Declined" if new_status == "rejected" else new_status.title()))))
+                )
+                eq_title = updated_booking.get('equipmentName', updated_booking.get('title', 'Machinery'))
+                time_win = updated_booking.get('confirmedTimeWindow') or updated_booking.get('timeSlot') or ''
+                extra_msg = f" Scheduled time: {time_win}." if (new_status == "confirmed" and time_win) else (
+                    f" Total payable: ₹{updated_booking.get('totalCost', 0)}." if new_status == "work_finished" else ""
+                )
                 await NotificationService.create_notification(
                     db_instance.db,
                     NotificationCreate(
                         user_id=target_uid,
                         title=f"{status_emoji} Machinery Booking #{booking_id} {status_label}",
-                        message=f"Reservation for {updated_booking.get('equipmentName', updated_booking.get('title', 'Machinery'))} is now {status_label.lower()}.",
+                        message=f"Reservation for {eq_title} is now {status_label.lower()}.{extra_msg}",
                         category="booking",
                         priority="High",
                         booking_id=booking_id,
@@ -1391,7 +1503,7 @@ async def delete_booking(
 
     # Audit constraint: Only pending bookings can be physically deleted
     curr_status = str(existing_booking.get("status", "pending")).lower()
-    if curr_status in ["confirmed", "completed"]:
+    if curr_status in ["confirmed", "in_progress", "work_finished", "completed"]:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=f"Active or completed bookings (status='{curr_status}') cannot be physically deleted. Please cancel the booking instead to release the time slot."
@@ -1437,10 +1549,14 @@ async def _find_booking_by_id(booking_id: str) -> Optional[Dict[str, Any]]:
 
 async def _persist_booking_fields(booking_id: str, updates: Dict[str, Any]):
     global _in_memory_bookings
+    disk_updates = {
+        k: (v.isoformat() if isinstance(v, datetime) else v)
+        for k, v in updates.items()
+    }
     _load_disk_bookings()
     for b in _in_memory_bookings:
         if b.get("id") == booking_id or b.get("bookingId") == booking_id:
-            b.update(updates)
+            b.update(disk_updates)
             break
     _save_disk_bookings()
     if db_instance.db is not None:
@@ -1483,12 +1599,20 @@ async def modify_pending_booking(
         new_slot = str(payload.get("timeSlot") or payload.get("slot")).strip()
         updates["timeSlot"] = new_slot
         updates["slot"] = new_slot
-    if payload.get("acres") is not None or payload.get("acreage") is not None:
-        new_acres = float(payload.get("acres") if payload.get("acres") is not None else payload.get("acreage"))
+    if payload.get("acres") is not None or payload.get("acreage") is not None or payload.get("quantity") is not None:
+        raw_qty = payload.get("quantity") if payload.get("quantity") is not None else (
+            payload.get("acres") if payload.get("acres") is not None else payload.get("acreage")
+        )
+        new_acres = float(raw_qty)
         if new_acres <= 0:
-            raise HTTPException(status_code=400, detail="Acres/hours must be greater than zero")
+            raise HTTPException(status_code=400, detail="Quantity must be greater than zero")
+        updates["quantity"] = new_acres
         updates["acres"] = new_acres
         updates["acreage"] = new_acres
+    if payload.get("unitMode") is not None:
+        updates["unitMode"] = str(payload["unitMode"]).strip().lower()
+    if payload.get("machineSpecs") is not None and isinstance(payload["machineSpecs"], dict):
+        updates["machineSpecs"] = payload["machineSpecs"]
     if payload.get("totalCost") is not None:
         updates["totalCost"] = float(payload["totalCost"])
     if payload.get("specialInstructions") is not None:
@@ -1499,6 +1623,126 @@ async def modify_pending_booking(
     updates["start_time_iso"] = start_utc.isoformat()
     updates["end_time_iso"] = end_utc.isoformat()
 
+    await _persist_booking_fields(booking_id, updates)
+    updated_doc = {**{k: v for k, v in existing.items() if k != "_id"}, **updates}
+    return {"success": True, "booking": updated_doc}
+
+
+@router.patch("/bookings/{booking_id}/schedule")
+async def update_booking_schedule(
+    booking_id: str,
+    payload: Dict[str, Any] = Body(...),
+    current_user: Dict[str, Any] = Depends(get_current_user)
+):
+    """
+    Allow the Equipment Provider (or Admin) to set or adjust exact arrival/service time window
+    (e.g. startTime='14:00', endTime='16:00' -> '2:00 PM - 4:00 PM') matching the farmer booking.
+    """
+    existing = await _find_booking_by_id(booking_id)
+    if not existing:
+        raise HTTPException(status_code=404, detail="Booking not found")
+
+    provider_eq_ids = await _get_provider_equipment_ids(current_user) if _is_provider(current_user) else set()
+    if not (_is_admin(current_user) or _user_matches_provider(existing, current_user, provider_eq_ids)):
+        raise HTTPException(status_code=403, detail="Forbidden: Only the equipment provider can assign service times")
+
+    curr_status = str(existing.get("status", "pending")).lower()
+    if curr_status in ["rejected", "cancelled", "completed", "work_finished"]:
+        raise HTTPException(status_code=409, detail=f"Cannot reschedule a booking with status '{curr_status}'")
+
+    start_time = str(payload.get("startTime") or "").strip()
+    end_time = str(payload.get("endTime") or "").strip()
+    if not start_time or not end_time:
+        raise HTTPException(status_code=400, detail="Both startTime and endTime (HH:MM) are required")
+
+    try:
+        s_lbl = datetime.strptime(start_time[:5], "%H:%M").strftime("%I:%M %p").lstrip("0")
+        e_lbl = datetime.strptime(end_time[:5], "%H:%M").strftime("%I:%M %p").lstrip("0")
+        window_label = str(payload.get("confirmedTimeWindow") or f"{s_lbl} - {e_lbl}").strip()
+    except Exception:
+        raise HTTPException(status_code=400, detail="startTime and endTime must be in HH:MM format")
+
+    merged = {**existing, "startTime": start_time, "endTime": end_time}
+    if payload.get("bookingDate"):
+        merged["bookingDate"] = str(payload["bookingDate"]).strip()
+        merged["date"] = merged["bookingDate"]
+    start_utc, end_utc = _normalize_booking_interval(merged)
+
+    canonical_eq_id = existing.get("equipmentId") or existing.get("machineId") or existing.get("equipment_id")
+    if curr_status == "confirmed" and canonical_eq_id:
+        _load_disk_bookings()
+        for b in _in_memory_bookings:
+            if (b.get("id") != booking_id and b.get("bookingId") != booking_id and
+                str(b.get("status", "")).lower() == "confirmed" and
+                (b.get("equipmentId") == canonical_eq_id or b.get("equipment_id") == canonical_eq_id)):
+                b_s, b_e = _normalize_booking_interval(b)
+                if b_s < end_utc and b_e > start_utc:
+                    raise HTTPException(
+                        status_code=409,
+                        detail=f"Time slot collision with confirmed booking #{b.get('id')} ({b.get('confirmedTimeWindow') or b.get('timeSlot')})"
+                    )
+
+    updates: Dict[str, Any] = {
+        "startTime": start_time,
+        "endTime": end_time,
+        "confirmedTimeWindow": window_label,
+        "scheduledTimeWindow": window_label,
+        "start_time": start_utc.isoformat() if db_instance.db is None else start_utc,
+        "end_time": end_utc.isoformat() if db_instance.db is None else end_utc,
+        "start_time_iso": start_utc.isoformat(),
+        "end_time_iso": end_utc.isoformat(),
+        "updatedAt": datetime.now(timezone.utc).isoformat(),
+    }
+    if payload.get("bookingDate"):
+        updates["bookingDate"] = merged["bookingDate"]
+        updates["date"] = merged["bookingDate"]
+    if payload.get("assignedDriverName"):
+        updates["assignedDriverName"] = str(payload["assignedDriverName"]).strip()
+
+    await _persist_booking_fields(booking_id, updates)
+    safe_updates = {**updates, "start_time": start_utc.isoformat(), "end_time": end_utc.isoformat()}
+    updated_doc = {**{k: v for k, v in existing.items() if k != "_id"}, **safe_updates}
+    return {"success": True, "booking": updated_doc}
+
+
+@router.post("/bookings/{booking_id}/farmer-payment-notify")
+async def farmer_report_post_finish_payment(
+    booking_id: str,
+    payload: Dict[str, Any] = Body(...),
+    current_user: Dict[str, Any] = Depends(get_current_user)
+):
+    """
+    Post-Finish Only: Allow the booking farmer to record payment initiation (UPI QR / Cash)
+    STRICTLY AFTER provider marks status='work_finished'.
+    """
+    existing = await _find_booking_by_id(booking_id)
+    if not existing:
+        raise HTTPException(status_code=404, detail="Booking not found")
+
+    if not (_is_admin(current_user) or _user_matches_farmer(existing, current_user)):
+        raise HTTPException(status_code=403, detail="Forbidden: Only the booking farmer can submit payment details")
+
+    curr_status = str(existing.get("status", "pending")).lower()
+    if curr_status != "work_finished":
+        raise HTTPException(
+            status_code=409,
+            detail=f"Payment can only be submitted after the provider taps Finish Work (current status: '{curr_status}')"
+        )
+
+    mode = str(payload.get("paymentMode") or "UPI QR Code").strip()
+    now_iso = datetime.now(timezone.utc).isoformat()
+    payment_report = {
+        "paymentMode": mode,
+        "amount": float(payload.get("amount") or existing.get("totalCost") or 0),
+        "reportedAt": now_iso,
+        "note": str(payload.get("note") or "").strip()[:200],
+    }
+    updates = {
+        "farmerPaymentReported": payment_report,
+        "paymentMode": mode,
+        "paymentStatus": "farmer_paid_pending_confirm",
+        "updatedAt": now_iso,
+    }
     await _persist_booking_fields(booking_id, updates)
     updated_doc = {**{k: v for k, v in existing.items() if k != "_id"}, **updates}
     return {"success": True, "booking": updated_doc}

@@ -138,17 +138,95 @@ async def test_booking_edit_otp_review_and_admin_kyc():
         assert edit_res.status_code == 200
         assert edit_res.json()["booking"]["acres"] == 4
 
-        # 2. Provider confirms booking and completes directly without field OTP friction
-        conf_res = await client.patch("/api/v1/equipment/bookings/BK-OTP-1/status", headers=prov_hdr, json={"status": "confirmed"})
+        # 2. Provider accepts with exact service time window (e.g. 14:00 - 16:00 -> 2:00 PM - 4:00 PM)
+        conf_res = await client.patch(
+            "/api/v1/equipment/bookings/BK-OTP-1/status",
+            headers=prov_hdr,
+            json={
+                "status": "confirmed",
+                "startTime": "14:00",
+                "endTime": "16:00",
+                "confirmedTimeWindow": "2:00 PM - 4:00 PM",
+            },
+        )
         assert conf_res.status_code == 200
+        assert conf_res.json()["booking"]["confirmedTimeWindow"] == "2:00 PM - 4:00 PM"
+
+        # 2b. Adjust time window via /schedule endpoint
+        sched_res = await client.patch(
+            "/api/v1/equipment/bookings/BK-OTP-1/schedule",
+            headers=prov_hdr,
+            json={"startTime": "14:30", "endTime": "16:30"},
+        )
+        assert sched_res.status_code == 200
+        assert "2:30 PM - 4:30 PM" in sched_res.json()["booking"]["confirmedTimeWindow"]
+
+        # 2c. Farmer cannot report payment BEFORE Provider taps Finish Work
+        early_pay_res = await client.post(
+            "/api/v1/equipment/bookings/BK-OTP-1/farmer-payment-notify",
+            headers=farmer_hdr,
+            json={"paymentMode": "Paid via UPI", "amount": 2400},
+        )
+        assert early_pay_res.status_code == 409
+
+        # 2d. Provider taps Finish Work -> status transitions to work_finished and unlocks payment
+        fin_res = await client.patch(
+            "/api/v1/equipment/bookings/BK-OTP-1/status",
+            headers=prov_hdr,
+            json={"status": "work_finished", "providerUpiId": "prov@ybl"},
+        )
+        assert fin_res.status_code == 200
+        assert fin_res.json()["booking"]["status"] == "work_finished"
+        assert fin_res.json()["booking"]["paymentStatus"] == "awaiting_payment"
+
+        # 2e. Farmer can now submit post-finish payment details (UPI / Cash)
+        farmer_pay_res = await client.post(
+            "/api/v1/equipment/bookings/BK-OTP-1/farmer-payment-notify",
+            headers=farmer_hdr,
+            json={"paymentMode": "Paid via UPI", "amount": 2400},
+        )
+        assert farmer_pay_res.status_code == 200
+        assert farmer_pay_res.json()["booking"]["paymentStatus"] == "farmer_paid_pending_confirm"
 
         # 3. Complete booking & submit verified farmer review
-        comp_res = await client.patch("/api/v1/equipment/bookings/BK-OTP-1/status", headers=prov_hdr, json={"status": "completed"})
+        comp_res = await client.patch(
+            "/api/v1/equipment/bookings/BK-OTP-1/status",
+            headers=prov_hdr,
+            json={"status": "completed", "paymentMode": "Paid via Online UPI", "settlementType": "upi", "settledAmount": 2400, "balanceDue": 0},
+        )
         assert comp_res.status_code == 200
 
         rev_res = await client.post("/api/v1/equipment/bookings/BK-OTP-1/review", headers=farmer_hdr, json={"rating": 5, "comment": "On-time work"})
         assert rev_res.status_code == 200
         assert rev_res.json()["farmerReview"]["rating"] == 5
+
+        # 3b. Drone per-tank booking unit & machineSpecs preservation
+        drone_res = await client.post(
+            "/api/v1/equipment/bookings",
+            headers=farmer_hdr,
+            json={
+                "id": "BK-DRONE-1",
+                "equipmentId": "EQ-DRONE-1",
+                "providerId": str(prov_oid),
+                "category": "drone",
+                "unitMode": "tank",
+                "quantity": 6,
+                "unitLabel": "Tanks",
+                "machineSpecs": {
+                    "tankCapacity": "16 Litres Tank",
+                    "sprayMaterial": "Nano Urea / Foliar Micronutrients",
+                    "waterSource": "Farmer Provides Clean Water at Plot",
+                },
+                "date": "2026-12-21",
+                "timeSlot": "Early Morning (6:00 AM - 10:00 AM)",
+                "totalCost": 2700,
+            },
+        )
+        assert drone_res.status_code == 200
+        assert drone_res.json()["booking"]["unitMode"] == "tank"
+        assert drone_res.json()["booking"]["quantity"] == 6
+        assert drone_res.json()["booking"]["paymentStatus"] == "unpaid"
+        assert drone_res.json()["booking"]["machineSpecs"]["tankCapacity"] == "16 Litres Tank"
 
         # 4. Admin KYC approval
         kyc_res = await client.patch(f"/api/admin/users/{str(prov_oid)}/kyc", headers=admin_hdr, json={"kyc_status": "verified"})
