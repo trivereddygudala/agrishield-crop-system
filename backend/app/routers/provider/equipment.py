@@ -504,12 +504,6 @@ async def create_booking(
 
     if not booking_data.get("status"):
         booking_data["status"] = "pending"
-    if not booking_data.get("startOtp"):
-        booking_data["startOtp"] = str(random.randint(1000, 9999))
-    if not booking_data.get("endOtp"):
-        booking_data["endOtp"] = str(random.randint(1000, 9999))
-    booking_data.setdefault("startOtpVerified", False)
-    booking_data.setdefault("endOtpVerified", False)
     if not booking_data.get("createdAt"):
         booking_data["createdAt"] = datetime.now().isoformat()
     booking_data["updatedAt"] = datetime.now().isoformat()
@@ -1508,56 +1502,6 @@ async def modify_pending_booking(
     await _persist_booking_fields(booking_id, updates)
     updated_doc = {**{k: v for k, v in existing.items() if k != "_id"}, **updates}
     return {"success": True, "booking": updated_doc}
-
-
-@router.post("/bookings/{booking_id}/verify-otp")
-async def verify_booking_field_otp(
-    booking_id: str,
-    payload: Dict[str, Any] = Body(...),
-    current_user: Dict[str, Any] = Depends(get_current_user)
-):
-    """
-    Phase 2: Verify 4-digit Start-Work or Completion OTP provided by farmer at the field.
-    Supports explicit offline/no-signal bypass when forceOfflineBypass=true.
-    """
-    existing = await _find_booking_by_id(booking_id)
-    if not existing:
-        raise HTTPException(status_code=404, detail="Booking not found")
-
-    provider_eq_ids = await _get_provider_equipment_ids(current_user) if _is_provider(current_user) else set()
-    if not (_is_admin(current_user) or _user_matches_provider(existing, current_user, provider_eq_ids)):
-        raise HTTPException(status_code=403, detail="Forbidden: Only the assigned provider can verify field OTP")
-
-    stage = str(payload.get("stage", "start")).lower().strip()
-    if stage not in ("start", "end"):
-        raise HTTPException(status_code=400, detail="stage must be 'start' or 'end'")
-
-    provided_otp = str(payload.get("otp") or "").strip()
-    bypass = bool(payload.get("forceOfflineBypass", False))
-    expected_otp = str(existing.get("startOtp") if stage == "start" else existing.get("endOtp") or "").strip()
-
-    if not bypass:
-        if not provided_otp or (expected_otp and provided_otp != expected_otp):
-            raise HTTPException(status_code=400, detail="Invalid 4-digit field OTP code")
-
-    now_iso = datetime.now(timezone.utc).isoformat()
-    if stage == "start":
-        updates = {
-            "startOtpVerified": True,
-            "startedAt": now_iso,
-            "startOtpBypassed": bypass,
-            "updatedAt": now_iso,
-        }
-    else:
-        updates = {
-            "endOtpVerified": True,
-            "completedOtpAt": now_iso,
-            "endOtpBypassed": bypass,
-            "updatedAt": now_iso,
-        }
-
-    await _persist_booking_fields(booking_id, updates)
-    return {"success": True, "booking_id": booking_id, "stage": stage, **updates}
 
 
 @router.post("/bookings/{booking_id}/review")

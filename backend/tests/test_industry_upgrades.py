@@ -122,8 +122,6 @@ async def test_booking_edit_otp_review_and_admin_kyc():
         "totalCost": 1600,
         "bookingDate": "2026-12-12",
         "timeSlot": "Early Morning (6 AM - 10 AM)",
-        "startOtp": "4821",
-        "endOtp": "9314",
     })
 
     farmer_hdr = {"Authorization": f"Bearer {create_access_token(subject=str(farmer_oid), role='farmer')}"}
@@ -140,16 +138,9 @@ async def test_booking_edit_otp_review_and_admin_kyc():
         assert edit_res.status_code == 200
         assert edit_res.json()["booking"]["acres"] == 4
 
-        # 2. Provider confirms booking and verifies invalid/valid Start OTP
+        # 2. Provider confirms booking and completes directly without field OTP friction
         conf_res = await client.patch("/api/v1/equipment/bookings/BK-OTP-1/status", headers=prov_hdr, json={"status": "confirmed"})
         assert conf_res.status_code == 200
-
-        bad_otp = await client.post("/api/v1/equipment/bookings/BK-OTP-1/verify-otp", headers=prov_hdr, json={"stage": "start", "otp": "0000"})
-        assert bad_otp.status_code == 400
-
-        good_otp = await client.post("/api/v1/equipment/bookings/BK-OTP-1/verify-otp", headers=prov_hdr, json={"stage": "start", "otp": "4821"})
-        assert good_otp.status_code == 200
-        assert good_otp.json()["startOtpVerified"] is True
 
         # 3. Complete booking & submit verified farmer review
         comp_res = await client.patch("/api/v1/equipment/bookings/BK-OTP-1/status", headers=prov_hdr, json={"status": "completed"})

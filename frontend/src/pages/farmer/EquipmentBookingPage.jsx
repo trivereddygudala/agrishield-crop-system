@@ -1914,28 +1914,6 @@ export default function EquipmentBookingPage() {
                           </div>
                         )}
 
-                        {/* Phase 2: Field Work 4-Digit Start & Complete OTP Badges */}
-                        {(isPending || isConfirmed) && (b.startOtp || b.endOtp) && (
-                          <div className="mt-2.5 p-2 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200/70 dark:border-indigo-900/60 flex items-center justify-between gap-2 text-[11px]">
-                            <div className="flex items-center gap-1.5 font-bold text-indigo-800 dark:text-indigo-200">
-                              <ShieldCheck className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400 shrink-0" />
-                              <span>{t('equipment_hub.field_work_otps', 'Field OTPs')}:</span>
-                            </div>
-                            <div className="flex items-center gap-2 font-mono font-black">
-                              {b.startOtp && (
-                                <span className={`px-2 py-0.5 rounded-lg border ${b.startOtpVerified ? 'bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 border-emerald-300' : 'bg-white dark:bg-slate-900 text-indigo-700 dark:text-indigo-300 border-indigo-200 dark:border-indigo-800'}`}>
-                                  {t('equipment_hub.otp_start', 'Start')}: {b.startOtp}{b.startOtpVerified ? ' ✓' : ''}
-                                </span>
-                              )}
-                              {b.endOtp && (
-                                <span className={`px-2 py-0.5 rounded-lg border ${b.endOtpVerified ? 'bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 border-emerald-300' : 'bg-white dark:bg-slate-900 text-indigo-700 dark:text-indigo-300 border-indigo-200 dark:border-indigo-800'}`}>
-                                  {t('equipment_hub.otp_end', 'End')}: {b.endOtp}{b.endOtpVerified ? ' ✓' : ''}
-                                </span>
-                              )}
-                            </div>
-                          </div>
-                        )}
-
                         {/* Upgrade 8: Field Work Proof Photos Preview */}
                         {isCompleted && (
                           <div className="mt-2.5 pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs">
@@ -3042,10 +3020,6 @@ function BookEquipmentModal({ equipment, activeFarm, user, serviceLocation, isPr
         : t('equipment_hub.flexible_val', 'Flexible (Cash / UPI)'),
       specialInstructions,
       status: 'pending',
-      startOtp: String(Math.floor(1000 + Math.random() * 9000)),
-      endOtp: String(Math.floor(1000 + Math.random() * 9000)),
-      startOtpVerified: false,
-      endOtpVerified: false,
       createdAt: new Date().toISOString(),
       syncedToKhata: false
     };

@@ -33,15 +33,12 @@ test.describe('AgriShield Multi-Portal Industry E2E Smoke Suite', () => {
           bookingDate: '2026-12-10',
           timeSlot: 'Early Morning (6 AM - 10 AM)',
           status: 'pending',
-          startOtp: '4821',
-          endOtp: '9314',
         },
       ]));
     });
 
     await page.goto('/equipment-booking');
     await page.getByRole('button', { name: /My Bookings|Bookings/i }).first().click();
-    await expect(page.getByText('4821')).toBeVisible();
-    await expect(page.getByText('9314')).toBeVisible();
+    await expect(page.getByText('John Deere 5050D')).toBeVisible();
   });
 });
