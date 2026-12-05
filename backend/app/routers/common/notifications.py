@@ -16,7 +16,7 @@ from backend.app.models.notification import (
 )
 
 from fastapi.encoders import jsonable_encoder
-from backend.app.core.security import decode_access_token
+from backend.app.core.security import decode_access_token, create_ws_ticket, decode_ws_ticket
 
 logger = logging.getLogger(__name__)
 
@@ -74,20 +74,34 @@ ws_manager = WebSocketManager()
 # Register ws manager callback on NotificationService
 NotificationService.register_websocket_manager(ws_manager)
 
-# --- WebSocket Route ---
+# --- WebSocket Ticket & Live Notification Route ---
+@router.post("/api/notifications/ws-ticket")
+@router.post("/api/v1/notifications/ws-ticket")
+async def issue_websocket_ticket(current_user: dict = Depends(get_current_user)):
+    """Issue a short-lived single-use ticket for WebSocket authentication without putting JWTs in URLs."""
+    user_id = str(current_user.get("id") or current_user.get("_id") or "")
+    if not user_id:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid user session")
+    return {"ticket": create_ws_ticket(user_id, expires_seconds=30), "expires_in": 30}
+
+
 @router.websocket("/ws/{user_id}")
 @router.websocket("/ws/notifications/{user_id}")
 @router.websocket("/api/notifications/ws/{user_id}")
 @router.websocket("/api/v1/notifications/ws/{user_id}")
 async def websocket_endpoint(websocket: WebSocket, user_id: str):
     """WebSocket connection handler for real-time multi-device dashboard notifications."""
+    ticket = websocket.query_params.get("ticket")
     token = websocket.query_params.get("token")
-    if not token:
-        await websocket.close(code=4001, reason="Missing authentication token")
+    if ticket:
+        payload = await decode_ws_ticket(ticket)
+    elif token:
+        payload = await decode_access_token(token)
+    else:
+        await websocket.close(code=4001, reason="Missing authentication credential")
         return
-    payload = await decode_access_token(token)
     if not payload:
-        await websocket.close(code=4001, reason="Invalid or expired authentication token")
+        await websocket.close(code=4001, reason="Invalid or expired authentication credential")
         return
     token_user_id = str(payload.get("sub") or "").strip()
     if not token_user_id:

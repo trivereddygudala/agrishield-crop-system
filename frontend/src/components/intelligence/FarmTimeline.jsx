@@ -15,17 +15,27 @@ const CATEGORY_ICONS = {
   "Harvest": Activity
 };
 
+const formatTimelineTimestamp = (rawTs) => {
+  if (!rawTs) return 'Recent';
+  const parsed = new Date(rawTs);
+  if (!Number.isNaN(parsed.getTime())) {
+    return parsed.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Kolkata' });
+  }
+  return typeof rawTs === 'string' && rawTs.trim() ? rawTs.trim() : 'Recent';
+};
+
 export const TimelineItem = ({ event }) => {
   const Icon = CATEGORY_ICONS[event.category] || Activity;
+  const timeText = formatTimelineTimestamp(event.timestamp || event.time_label || event.created_at);
   return (
     <div className="flex items-start gap-3 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200/60 dark:border-slate-800">
       <div className="p-2 rounded-lg bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300 shrink-0 mt-0.5">
         <Icon className="w-4 h-4" />
       </div>
       <div className="space-y-0.5 flex-1">
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-2">
           <h4 className="font-bold text-xs text-slate-900 dark:text-slate-100">{event.title}</h4>
-          <span className="text-[10px] text-slate-400 font-semibold">{new Date(event.timestamp).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' , timeZone: 'Asia/Kolkata'})}</span>
+          <span className="text-[10px] text-slate-400 font-semibold shrink-0">{timeText}</span>
         </div>
         <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed">{event.description}</p>
       </div>

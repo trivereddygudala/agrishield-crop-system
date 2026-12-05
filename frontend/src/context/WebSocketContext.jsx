@@ -57,6 +57,7 @@ export const WebSocketProvider = ({ children }) => {
   const pongTimeoutRef = useRef(null);
   const reconnectAttemptRef = useRef(0);
   const isUnmountedRef = useRef(false);
+  const connectSeqRef = useRef(0);
   const subscribersRef = useRef({});
 
   // B9.5A (B9.5-F02): Authoritative unread count REST hydration
@@ -150,6 +151,7 @@ export const WebSocketProvider = ({ children }) => {
   }, []);
 
   const disconnect = useCallback(() => {
+    connectSeqRef.current += 1;
     clearTimers();
     if (wsRef.current) {
       const socket = wsRef.current;
@@ -165,7 +167,7 @@ export const WebSocketProvider = ({ children }) => {
     setConnectionStatus('offline');
   }, [clearTimers]);
 
-  const connect = useCallback(() => {
+  const connect = useCallback(async () => {
     if (isUnmountedRef.current) return;
     if (!user) {
       disconnect();
@@ -180,6 +182,7 @@ export const WebSocketProvider = ({ children }) => {
       return;
     }
 
+    const seq = ++connectSeqRef.current;
     clearTimers();
 
     if (reconnectAttemptRef.current > 0) {
@@ -200,7 +203,37 @@ export const WebSocketProvider = ({ children }) => {
       return;
     }
 
-    const wsUrl = `${wsBaseUrl}/api/v1/notifications/ws/${userId}?token=${encodeURIComponent(authToken)}&client=react_spa`;
+    let wsQuery = '';
+    try {
+      let ticketRes;
+      try {
+        ticketRes = await API.post('/api/v1/notifications/ws-ticket');
+      } catch (ticketErr) {
+        const statusCode = ticketErr?.response?.status;
+        if (statusCode === 404 || statusCode === 405) {
+          ticketRes = await API.post('/api/notifications/ws-ticket');
+        } else {
+          throw ticketErr;
+        }
+      }
+      if (ticketRes?.data?.ticket) {
+        wsQuery = `ticket=${encodeURIComponent(ticketRes.data.ticket)}&client=react_spa`;
+      }
+    } catch (ticketErr) {
+      const statusCode = ticketErr?.response?.status;
+      if (statusCode === 401) {
+        setConnectionStatus('offline');
+        return;
+      }
+      wsQuery = `token=${encodeURIComponent(authToken)}&client=react_spa`;
+    }
+
+    if (isUnmountedRef.current || connectSeqRef.current !== seq) return;
+    if (wsRef.current && (wsRef.current.readyState === WebSocket.OPEN || wsRef.current.readyState === WebSocket.CONNECTING)) {
+      return;
+    }
+
+    const wsUrl = `${wsBaseUrl}/api/v1/notifications/ws/${userId}?${wsQuery}`;
 
     try {
       const socket = new WebSocket(wsUrl);

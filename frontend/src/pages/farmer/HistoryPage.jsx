@@ -737,10 +737,11 @@ const HistoryPage = () => {
                             alt="Scan"
                             className="w-full h-full object-cover"
                             onError={(e) => {
+                              e.target.onerror = null;
                               if (item.image_data_url && e.target.src !== item.image_data_url) {
                                 e.target.src = item.image_data_url;
                               } else {
-                                e.target.style.display = 'none';
+                                e.target.src = '/samples/chilli_leaf_spot.jpg';
                               }
                             }}
                           />
@@ -878,10 +879,11 @@ const HistoryPage = () => {
                                 alt="Leaf Scan"
                                 className="w-full h-full object-cover"
                                 onError={(e) => {
+                                  e.target.onerror = null;
                                   if (item.image_data_url && e.target.src !== item.image_data_url) {
                                     e.target.src = item.image_data_url;
                                   } else {
-                                    e.target.style.display = 'none';
+                                    e.target.src = '/samples/chilli_leaf_spot.jpg';
                                   }
                                 }}
                               />
@@ -897,11 +899,11 @@ const HistoryPage = () => {
 
                           {/* Card Body */}
                           <div className="p-4 space-y-2.5">
-                            <div className="flex items-center justify-between">
-                              <span className="font-extrabold text-sm text-slate-900 dark:text-slate-100 truncate">
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="font-extrabold text-sm text-slate-900 dark:text-slate-100 truncate min-w-0">
                                 {translateCrop(item.crop_name, i18n.language)}
                               </span>
-                              <span className="text-[10px] text-slate-500 dark:text-slate-400 font-mono font-bold">{item.displayDate || item.prediction_date}</span>
+                              <span className="text-[10px] text-slate-500 dark:text-slate-400 font-mono font-bold shrink-0 whitespace-nowrap">{item.displayDate || item.prediction_date}</span>
                             </div>
 
                             <h3 className="font-bold text-xs text-slate-800 dark:text-slate-300 leading-snug flex items-center gap-1.5 bg-slate-50 dark:bg-slate-800/40 p-2 rounded-xl border border-slate-200 dark:border-slate-800/60">
@@ -1061,10 +1063,11 @@ const HistoryPage = () => {
                                     alt="Scan"
                                     className="w-full h-full object-cover"
                                     onError={(e) => {
+                                      e.target.onerror = null;
                                       if (item.image_data_url && e.target.src !== item.image_data_url) {
                                         e.target.src = item.image_data_url;
                                       } else {
-                                        e.target.style.display = 'none';
+                                        e.target.src = '/samples/chilli_leaf_spot.jpg';
                                       }
                                     }}
                                   />
@@ -1220,10 +1223,11 @@ const HistoryPage = () => {
                       alt="Crop Scan"
                       className="w-full h-full object-cover"
                       onError={(e) => {
+                        e.target.onerror = null;
                         if (inspectRecord.image_data_url && e.target.src !== inspectRecord.image_data_url) {
                           e.target.src = inspectRecord.image_data_url;
                         } else {
-                          e.target.style.display = 'none';
+                          e.target.src = '/samples/chilli_leaf_spot.jpg';
                         }
                       }}
                     />

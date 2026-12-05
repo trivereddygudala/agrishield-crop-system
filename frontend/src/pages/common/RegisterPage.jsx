@@ -232,14 +232,14 @@ const RegisterPage = () => {
 
   return (
     <div 
-      className="relative min-h-screen w-full flex items-center justify-center p-4 sm:p-6 bg-cover bg-center select-none overflow-x-hidden"
+      className="relative min-h-screen w-full flex flex-col sm:flex-row items-center justify-center p-4 sm:p-6 bg-cover bg-center select-none overflow-x-hidden"
       style={{ backgroundImage: `url('/images/farmer_auth_bg.jpg')` }}
     >
       {/* Scenic Darkening Scrim for High Outdoor Contrast & Readability */}
       <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/60 to-slate-950/75 backdrop-blur-[2px] pointer-events-none" />
 
       {/* Top-Right Language Switcher */}
-      <div className="absolute top-4 right-4 sm:top-6 sm:right-6 z-30">
+      <div className="w-full max-w-lg flex justify-end mb-3 sm:mb-0 sm:w-auto sm:absolute sm:top-6 sm:right-6 z-30">
         <button
           type="button"
           onClick={() => setLangModalOpen(true)}
@@ -295,7 +295,7 @@ const RegisterPage = () => {
             </h1>
             <p className="text-xs font-semibold text-slate-300 mt-1">
               {t("auto_te.already_have_an_account_21bdc5689c", "Already have an account?")}{' '}
-              <Link to="/login" className="font-black text-emerald-400 hover:text-emerald-300 underline underline-offset-2">
+              <Link to="/login" className="inline-flex items-center min-h-[24px] font-black text-emerald-400 hover:text-emerald-300 underline underline-offset-2">
                 {t("auto_te.sign_in_f2fdea440d", "Sign In")}
               </Link>
             </p>
@@ -411,7 +411,8 @@ const RegisterPage = () => {
                     <button
                       type="button"
                       onClick={() => setShowPassword(!showPassword)}
-                      className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-500 hover:text-slate-800 cursor-pointer"
+                      aria-label={showPassword ? 'Hide password' : 'Show password'}
+                      className="absolute inset-y-0 right-0 pr-3 min-w-[32px] flex items-center justify-end text-slate-500 hover:text-slate-800 cursor-pointer"
                     >
                       {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                     </button>
@@ -434,7 +435,8 @@ const RegisterPage = () => {
                     <button
                       type="button"
                       onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                      className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-500 hover:text-slate-800 cursor-pointer"
+                      aria-label={showConfirmPassword ? 'Hide confirm password' : 'Show confirm password'}
+                      className="absolute inset-y-0 right-0 pr-3 min-w-[32px] flex items-center justify-end text-slate-500 hover:text-slate-800 cursor-pointer"
                     >
                       {showConfirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                     </button>

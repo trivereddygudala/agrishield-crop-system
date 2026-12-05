@@ -1426,7 +1426,11 @@ export default function EquipmentBookingPage() {
                   {t('equipment_hub.cluster_savings_badge', 'Neighbor Cluster: 5% Transit Savings')}
                 </span>
                 <span className="text-[11px] text-slate-600 dark:text-slate-300">
-                  {t('equipment_hub.cluster_savings_banner', 'Nearby Cluster Active in your sector! Book an adjacent plot on the same date to save 5% transit diesel cost.')}
+                  {t('equipment_hub.cluster_savings_banner', {
+                    village: locationVillage || locationMandal || 'Pasupugallu',
+                    date: new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }),
+                    defaultValue: 'Nearby Cluster Active in {{village}} on {{date}}! Book an adjacent plot to save 5% transit diesel cost.'
+                  })}
                 </span>
               </div>
             </div>

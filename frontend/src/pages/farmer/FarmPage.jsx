@@ -701,6 +701,7 @@ const FarmPage = () => {
           if (contextLoading) {
             return (
               <div className="rounded-3xl p-6 bg-slate-100 dark:bg-slate-800 animate-pulse border border-slate-200 dark:border-slate-700">
+                <h1 className="sr-only">{t('farm_tools.my_farm_default', 'My Farm')}</h1>
                 <div className="flex items-center gap-4">
                   <div className="w-12 h-12 rounded-2xl bg-slate-300 dark:bg-slate-700" />
                   <div className="space-y-2 flex-1">
@@ -717,9 +718,9 @@ const FarmPage = () => {
               <div className="w-14 h-14 mx-auto mb-3 rounded-2xl bg-emerald-500/15 flex items-center justify-center text-3xl">
                 🌾
               </div>
-              <h3 className="text-base font-black text-slate-900 dark:text-slate-100 mb-1">
+              <h1 className="text-base font-black text-slate-900 dark:text-slate-100 mb-1">
                 {t('farm_tools.welcome_title', 'Welcome to Your Farm Hub')}
-              </h3>
+              </h1>
               <p className="text-xs text-slate-500 dark:text-slate-400 max-w-sm mx-auto mb-4">
                 {t('farm_tools.welcome_desc', 'Register your field sector to access AI disease detection, growth timeline tracking, fertilizer calculators, and farm ledger.')}
               </p>
@@ -766,9 +767,9 @@ const FarmPage = () => {
                       {cropEmoji}
                     </div>
                     <div>
-                      <h2 className="text-lg font-black text-white leading-tight">
+                      <h1 className="text-lg font-black text-white leading-tight">
                         {displayFarm.farm_name || t('farm_tools.my_farm_default', 'My Farm')}
-                      </h2>
+                      </h1>
                       <p className="text-xs text-white/70 font-medium mt-0.5">
                         {displayFarm.village && `${displayFarm.village}, `}{displayFarm.district || ''}
                       </p>

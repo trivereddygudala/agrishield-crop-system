@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { Button, Badge } from '../ui/index';
 import { applyAppLanguage } from '../../utils/languageController';
+import { useAuth } from '../../context/AuthContext';
 
 const LANGUAGES = [
   { code: 'te', name: 'తెలుగు', region: 'ఆంధ్రప్రదేశ్ & తెలంగాణ', flag: '🌾', acceptLabel: 'అంగీకరించి కొనసాగించండి' },
@@ -79,19 +80,24 @@ const TUTORIAL_SLIDES = [
 
 const FarmerWelcomeModal = () => {
   const { t, i18n } = useTranslation();
+  const { user } = useAuth();
   const [isOpen, setIsOpen] = useState(false);
   const [stage, setStage] = useState('language'); // 'language' | 'tutorial'
-  const [selectedLang, setSelectedLang] = useState('te');
+  const [selectedLang, setSelectedLang] = useState(() => (i18n.language || 'en').split('-')[0]);
   const [slideIdx, setSlideIdx] = useState(0);
-  const isTe = selectedLang === 'te' || (i18n.language && i18n.language.startsWith('te'));
+  const isTe = (i18n.language || selectedLang || 'en').split('-')[0] === 'te';
 
   useEffect(() => {
-    // Show on first visit, or when explicitly requested via custom event
+    if (!user) {
+      setIsOpen(false);
+      return;
+    }
+    const isFarmerRole = !user.role || user.role.toLowerCase() === 'farmer';
     const completed = localStorage.getItem('agrishield_onboarding_completed');
-    if (!completed) {
+    if (isFarmerRole && !completed) {
       setIsOpen(true);
-      const current = (i18n.language || 'te').split('-')[0];
-      setSelectedLang(['te', 'hi', 'en', 'ta', 'kn', 'ml', 'mr', 'or'].includes(current) ? current : 'te');
+      const current = (i18n.language || 'en').split('-')[0];
+      setSelectedLang(['te', 'hi', 'en', 'ta', 'kn', 'ml', 'mr', 'or'].includes(current) ? current : 'en');
     }
 
     const handleOpenTutorial = () => {
@@ -102,7 +108,7 @@ const FarmerWelcomeModal = () => {
 
     window.addEventListener('open-farmer-guide', handleOpenTutorial);
     return () => window.removeEventListener('open-farmer-guide', handleOpenTutorial);
-  }, [i18n.language]);
+  }, [user, i18n.language]);
 
   const handleLanguageSelect = (code) => {
     setSelectedLang(code);
@@ -251,18 +257,23 @@ const FarmerWelcomeModal = () => {
             </div>
 
             {/* Slide Dots Indicator */}
-            <div className="flex items-center justify-center gap-1.5 pt-1">
+            <div className="flex items-center justify-center gap-1 pt-1">
               {TUTORIAL_SLIDES.map((_, idx) => (
                 <button
                   key={idx}
                   type="button"
+                  aria-label={`Slide ${idx + 1} of ${TUTORIAL_SLIDES.length}`}
                   onClick={() => setSlideIdx(idx)}
-                  className={`h-2 rounded-full transition-all cursor-pointer ${
-                    slideIdx === idx 
-                      ? 'w-7 bg-emerald-600' 
-                      : 'w-2 bg-slate-300 dark:bg-slate-700 hover:bg-slate-400'
-                  }`}
-                />
+                  className="min-w-[24px] min-h-[24px] flex items-center justify-center p-1 cursor-pointer"
+                >
+                  <span
+                    className={`h-2 rounded-full transition-all block ${
+                      slideIdx === idx 
+                        ? 'w-7 bg-emerald-600' 
+                        : 'w-2 bg-slate-300 dark:bg-slate-700 hover:bg-slate-400'
+                    }`}
+                  />
+                </button>
               ))}
             </div>
 

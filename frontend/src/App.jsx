@@ -20,6 +20,7 @@ import { getApiBaseUrl } from './services/api';
 import LandingPage from './pages/common/LandingPage';
 import LoginPage from './pages/common/LoginPage';
 import RegisterPage from './pages/common/RegisterPage';
+import ForgotPasswordPage from './pages/common/ForgotPasswordPage';
 import NotFoundPage from './pages/common/NotFoundPage';
 import ServerErrorPage from './pages/common/ServerErrorPage';
 import FarmerWelcomeModal from './components/onboarding/FarmerWelcomeModal';
@@ -145,6 +146,14 @@ function ThemeInitializer({ children }) {
   useColorTheme(); // Initialize site-wide theme on html tag inside AuthProvider context
 
   React.useEffect(() => {
+    const savedTheme = localStorage.getItem('theme');
+    const prefersDark = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
+      document.documentElement.classList.add('dark');
+    } else if (savedTheme === 'light') {
+      document.documentElement.classList.remove('dark');
+    }
+
     // 1. Initialize permanent multi-device sync engine across all mobile and desktop clients
     const stopSync = initCrossDeviceAutoSync();
 
@@ -201,6 +210,7 @@ function AppRoutesWithBoundary() {
                         <Route path="/" element={<LandingPage />} />
                         <Route path="/login" element={<LoginPage />} />
                         <Route path="/register" element={<RegisterPage />} />
+                        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
 
                         {/* Authenticated Dashboard Views */}
                         <Route element={<ProtectedRoute><DashboardLayout /></ProtectedRoute>}>

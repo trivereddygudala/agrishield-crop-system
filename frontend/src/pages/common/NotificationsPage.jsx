@@ -14,13 +14,13 @@ import API from '../../services/api';
 import axios from 'axios';
 import { useWebSocket } from '../../context/WebSocketContext';
 import { useAuth } from '../../context/AuthContext';
-import { 
-  timeAgo, 
-  formatDateTime, 
-  parseServerDate, 
-  formatGoogleMessagesTime, 
-  formatChatDayDivider, 
-  getISTDateKey 
+import {
+  timeAgo,
+  formatDateTime,
+  parseServerDate,
+  formatGoogleMessagesTime,
+  formatChatDayDivider,
+  getISTDateKey
 } from '../../utils/dateUtils';
 import { useTranslation } from 'react-i18next';
 import { translateNotification } from '../../utils/notificationTranslator';
@@ -49,10 +49,10 @@ function getNotificationChannel(item) {
   const msg = (item.message || item.message_te || '').toLowerCase();
 
   if (
-    cat === 'disease' || cat === 'crop' || cat === 'agro_scan' || cat === 'plant_id' || 
+    cat === 'disease' || cat === 'crop' || cat === 'agro_scan' || cat === 'plant_id' ||
     cat === 'prescription' ||
-    title.includes('disease') || title.includes('diagnosis') || title.includes('leaf') || 
-    title.includes('తెగులు') || title.includes('వ్యాధి') || title.includes('ఆకు') || 
+    title.includes('disease') || title.includes('diagnosis') || title.includes('leaf') ||
+    title.includes('తెగులు') || title.includes('వ్యాధి') || title.includes('ఆకు') ||
     title.includes('cercospora') || title.includes('blight') || title.includes('spot') ||
     title.includes('rot') || title.includes('rust') || title.includes('wilt') ||
     msg.includes('diagnosis') || msg.includes('prescription')
@@ -63,7 +63,7 @@ function getNotificationChannel(item) {
   if (
     cat === 'booking' || cat === 'equipment' || cat === 'machinery' || cat === 'provider' || cat === 'fleet' ||
     item.booking_id || item.bookingId ||
-    title.includes('booking') || title.includes('tractor') || title.includes('machinery') || 
+    title.includes('booking') || title.includes('tractor') || title.includes('machinery') ||
     title.includes('బుకింగ్') || title.includes('యంత్రం') || title.includes('ట్రాక్టర్') ||
     msg.includes('tractor') || msg.includes('harvester') || msg.includes('booking')
   ) {
@@ -72,7 +72,7 @@ function getNotificationChannel(item) {
 
   if (
     cat === 'weather' || cat === 'market' || cat === 'mandi' || cat === 'pest_risk' ||
-    title.includes('weather') || title.includes('rain') || title.includes('mandi') || 
+    title.includes('weather') || title.includes('rain') || title.includes('mandi') ||
     title.includes('మార్కెట్') || title.includes('వాతావరణం') || title.includes('వర్షం') ||
     title.includes('heat') || title.includes('forecast')
   ) {
@@ -81,7 +81,7 @@ function getNotificationChannel(item) {
 
   if (
     cat === 'soil' || cat === 'battery' || cat === 'device' || cat === 'telemetry' || cat === 'hardware' ||
-    title.includes('esp32') || title.includes('battery') || title.includes('moisture') || 
+    title.includes('esp32') || title.includes('battery') || title.includes('moisture') ||
     title.includes('sensor') || title.includes('తేమ') || title.includes('బ్యాటరీ') ||
     title.includes('node')
   ) {
@@ -195,8 +195,8 @@ export function getActionCTA(item, isTe = false) {
   if (cat.includes('weather') || title.includes('weather') || title.includes('rain') || title.includes('heat') || title.includes('వర్ష')) {
     const isRain = title.includes('rain') || title.includes('వర్ష');
     return {
-      label: isTe 
-        ? (isRain ? '💧 పంప్ ఆపండి & వ్యవసాయ సలహా' : 'వ్యవసాయ పనుల వివరాలు చూడండి') 
+      label: isTe
+        ? (isRain ? '💧 పంప్ ఆపండి & వ్యవసాయ సలహా' : 'వ్యవసాయ పనుల వివరాలు చూడండి')
         : (isRain ? '💧 Pause Pump & Spray Advice' : 'View Farm Operations'),
       url: cleanUrl || '/farm?tab=farm-intelligence'
     };
@@ -308,9 +308,9 @@ const THREAD_THEMES = {
 
 const PRIORITY_BADGES = {
   Critical: { bg: 'bg-rose-100 text-rose-700 border-rose-200 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-800', dot: 'bg-rose-500' },
-  High:     { bg: 'bg-amber-100 text-amber-800 border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800', dot: 'bg-amber-500' },
-  Medium:   { bg: 'bg-sky-100 text-sky-800 border-sky-200 dark:bg-sky-950/60 dark:text-sky-300 dark:border-sky-800', dot: 'bg-sky-500' },
-  Low:      { bg: 'bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700', dot: 'bg-slate-400' },
+  High: { bg: 'bg-amber-100 text-amber-800 border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800', dot: 'bg-amber-500' },
+  Medium: { bg: 'bg-sky-100 text-sky-800 border-sky-200 dark:bg-sky-950/60 dark:text-sky-300 dark:border-sky-800', dot: 'bg-sky-500' },
+  Low: { bg: 'bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700', dot: 'bg-slate-400' },
 };
 
 // ── Visual Thumbnail Preview Resolver (Phase 2) ──
@@ -353,8 +353,8 @@ function getNotificationThumbnail(item) {
 // ── 1-Tap WhatsApp Share for Village Rythu Sanghams (Phase 1) ──
 function shareAlertToWhatsApp(item, isTe = false) {
   if (!item) return;
-  const title = item.title_te || item.title || 'AgriShield Farm Advisory';
-  const msg = item.message_te || item.message || '';
+  const title = (isTe ? (item.title_te || item.title) : (item.title || item.title_te)) || 'AgriShield Farm Advisory';
+  const msg = (isTe ? (item.message_te || item.message) : (item.message || item.message_te)) || '';
   const severity = item.priority || 'Normal';
   const text = i18n.t("auto_te.agrishield_farm_advisory_a_31614a46fb", { defaultValue: "🚨 *AgriShield Farm Advisory Alert* 🚨\n\n📌 *Subject:* {{v0}}\n⚡ *Severity:* {{v1}}\n📝 *Details:* {{v2}}\n\n👉 *For immediate diagnosis, cure & spray recommendations, open AgriShield AI:* {{v3}}/notifications", v0: title, v1: severity, v2: msg, v3: window.location.origin });
   window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
@@ -509,7 +509,7 @@ export default function NotificationsPage() {
   const [unreadOnly, setUnreadOnly] = useState(false);
   const [toastMsg, setToastMsg] = useState('');
   const [feedViewMode, setFeedViewMode] = useState('bubbles'); // 'bubbles' | 'compact'
-  
+
   // ─── FARMER MESSAGES APPLICATION (Phase 1, 2, 3) ───
   const [activeChannelId, setActiveChannelId] = useState(null);
   const [channelFilter, setChannelFilter] = useState('all'); // 'all' | 'unread' | 'doctor' | 'equipment' | 'weather' | 'iot'
@@ -689,15 +689,15 @@ export default function NotificationsPage() {
       if (res && res.token) {
         setFcmToken(res.token);
         setFcmStatus(t("auto_te.notification_dispatched_yo_e043fb9fb3", "✅ Notification dispatched! Your device token is ready below."));
-        
+
         // Asynchronously sync device token with backend database
         try {
           const deviceType = typeof navigator !== 'undefined' && /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) ? 'mobile' : 'web';
           API.post('/api/notifications/register-fcm', {
             token: res.token,
             device_type: deviceType
-          }).catch(() => {});
-        } catch (_) {}
+          }).catch(() => { });
+        } catch (_) { }
       } else if (res && res.error) {
         setFcmStatus(`⚠️ ${res.error}`);
       } else {
@@ -723,8 +723,8 @@ export default function NotificationsPage() {
         soil_alerts: Boolean(newSettings.irrigation),
         device_alerts: Boolean(newSettings.sound),
         recommendation_alerts: true
-      }).catch(() => {});
-    } catch (_) {}
+      }).catch(() => { });
+    } catch (_) { }
   };
 
   // Phase 3: Mark Notification as Resolved
@@ -736,7 +736,7 @@ export default function NotificationsPage() {
       ids.forEach(itemId => next.add(String(itemId)));
       try {
         localStorage.setItem('agrishield_resolved_notifications', JSON.stringify(Array.from(next)));
-      } catch (_) {}
+      } catch (_) { }
       return next;
     });
     setToastMsg(t("auto_te.alert_marked_as_resolved_4bafaccf73", "Alert marked as resolved ✅"));
@@ -808,7 +808,7 @@ export default function NotificationsPage() {
   const emergencyAlert = useMemo(() => {
     return notifications.find(n => {
       const sId = String(n.notification_id || n.id);
-      const isUrgent = (n.priority === 'Critical' || n.priority === 'High');
+      const cat = String(n.category || n.type || '').toLowerCase(); if (cat.includes('booking') || cat.includes('machinery') || cat.includes('equipment') || cat === 'payment' || n.booking_id) return false; const isUrgent = (n.priority === 'Critical' || n.priority === 'Emergency' || n.priority === 'High');
       const isUnread = !n.read;
       const isResolved = resolvedIds.has(sId);
       const notDismissed = sId !== dismissedEmergencyId;
@@ -889,10 +889,10 @@ export default function NotificationsPage() {
               const title = (n.title || '').toLowerCase();
               const msg = (n.message || '').toLowerCase();
               const isIncomingOrder = title.includes('కొత్త యంత్ర బుకింగ్') ||
-                                     title.includes('new machinery booking') ||
-                                     title.includes('booking request') ||
-                                     msg.includes('booked your') ||
-                                     msg.includes('బుక్ చేసుకున్నారు');
+                title.includes('new machinery booking') ||
+                title.includes('booking request') ||
+                msg.includes('booked your') ||
+                msg.includes('బుక్ చేసుకున్నారు');
               return !isIncomingOrder;
             });
           } else {
@@ -907,7 +907,7 @@ export default function NotificationsPage() {
               return !isAgronomic;
             });
             if (cleaned.length !== savedUserNotifs.length) {
-              try { setUserNotificationCache(user, cleaned); } catch (_) {}
+              try { setUserNotificationCache(user, cleaned); } catch (_) { }
             }
 
             // Display notifications intended for equipment providers (strictly exclude farmer soil, disease, and weather alerts)
@@ -944,7 +944,7 @@ export default function NotificationsPage() {
             return isRead ? { ...ln, read: true } : ln;
           });
         }
-      } catch (e) {}
+      } catch (e) { }
 
       // If equipment provider, synthesize notifications from cached machinery bookings (With Blacklist Protection)
       // B8 Phase 2B: Use cached bookings from localStorage instead of redundant API.get('/api/v1/equipment/bookings') on every poll
@@ -989,7 +989,7 @@ export default function NotificationsPage() {
               }
             });
           }
-        } catch (e) {}
+        } catch (e) { }
       }
 
       // If farmer, synthesize notifications ONLY for provider Accept or Decline status decisions (With Blacklist Protection)
@@ -1009,11 +1009,11 @@ export default function NotificationsPage() {
                 }
                 const alreadyExists = localNotifs.some(n => n.id === notifKey || n.notification_id === notifKey);
                 const isAlreadyRead = readIds.has(notifKey) ||
-                                     readIds.has(bId) ||
-                                     readIds.has(`booking-${bId}`) ||
-                                     readIds.has(`farmer-notif-${bId}-confirmed`) ||
-                                     readIds.has(`farmer-notif-${bId}-rejected`) ||
-                                     readIds.has(`farmer-notif-${bId}-declined`);
+                  readIds.has(bId) ||
+                  readIds.has(`booking-${bId}`) ||
+                  readIds.has(`farmer-notif-${bId}-confirmed`) ||
+                  readIds.has(`farmer-notif-${bId}-rejected`) ||
+                  readIds.has(`farmer-notif-${bId}-declined`);
                 if (!alreadyExists) {
                   const isRejected = b.status === 'rejected' || b.status === 'declined';
                   const providerPhoneNum = b.providerPhone || b.provider_phone || '9876543210';
@@ -1056,7 +1056,7 @@ export default function NotificationsPage() {
               }
             });
           }
-        } catch (e) {}
+        } catch (e) { }
       }
 
       // If administrator, platform activity notices and audit logs are authoritatively delivered
@@ -1081,7 +1081,7 @@ export default function NotificationsPage() {
           });
           setUserNotificationCache(user, updatedRaw);
         }
-      } catch (_) {}
+      } catch (_) { }
 
       // Merge local and server without duplicates
       const rawMerged = [...localNotifs];
@@ -1137,13 +1137,13 @@ export default function NotificationsPage() {
         }
 
         const isBookingOrChat = item.category === 'booking' ||
-                               item.category === 'equipment_booking' ||
-                               item.type === 'booking' ||
-                               item.type === 'booking_chat' ||
-                               item.type === 'booking_status' ||
-                               Boolean(item.isFarmerDecision) ||
-                               (item.title && (item.title.includes('New Message') || item.title.includes('యంత్ర') || item.title.includes('Machinery Booking') || item.title.includes('🚜'))) ||
-                               (item.id && (String(item.id).startsWith('notif-chat-') || String(item.id).startsWith('notif-stat-') || String(item.id).startsWith('farmer-notif-')));
+          item.category === 'equipment_booking' ||
+          item.type === 'booking' ||
+          item.type === 'booking_chat' ||
+          item.type === 'booking_status' ||
+          Boolean(item.isFarmerDecision) ||
+          (item.title && (item.title.includes('New Message') || item.title.includes('యంత్ర') || item.title.includes('Machinery Booking') || item.title.includes('🚜'))) ||
+          (item.id && (String(item.id).startsWith('notif-chat-') || String(item.id).startsWith('notif-stat-') || String(item.id).startsWith('farmer-notif-')));
 
         // Determine thread grouping key
         let threadKey = null;
@@ -1307,7 +1307,7 @@ export default function NotificationsPage() {
           }
         };
       }
-    } catch (_) {}
+    } catch (_) { }
 
     return () => {
       window.removeEventListener('agrishield_new_notification', handleNewNotif);
@@ -1339,7 +1339,7 @@ export default function NotificationsPage() {
       const idsToMark = Array.isArray(threadItemIds) && threadItemIds.length > 0 ? threadItemIds : [id];
       const readIds = getReadIds();
       idsToMark.forEach(itemId => {
-        API.put(`/api/v1/notifications/${itemId}/read`).catch(() => {});
+        API.put(`/api/v1/notifications/${itemId}/read`).catch(() => { });
         readIds.add(itemId);
         readIds.add(String(itemId));
       });
@@ -1358,7 +1358,7 @@ export default function NotificationsPage() {
             return match ? { ...n, read: true } : n;
           }));
         }
-      } catch (e) {}
+      } catch (e) { }
 
       if (typeof setUnreadCount === 'function') {
         setUnreadCount(prev => (prev > 0 ? prev - 1 : 0));
@@ -1387,7 +1387,7 @@ export default function NotificationsPage() {
 
         API.delete(`/api/v1/notifications/${itemId}`).catch(() => {
           if (cleanId !== itemId) {
-            API.delete(`/api/v1/notifications/${cleanId}`).catch(() => {});
+            API.delete(`/api/v1/notifications/${cleanId}`).catch(() => { });
           }
         });
       });
@@ -1407,7 +1407,7 @@ export default function NotificationsPage() {
             return !idsToDelete.includes(nId) && !idsToDelete.includes(bId) && !idsToDelete.includes(n.id);
           }));
         }
-      } catch (e) {}
+      } catch (e) { }
       if (selectedMessage && (idsToDelete.includes(selectedMessage.notification_id) || idsToDelete.includes(selectedMessage.id) || idsToDelete.includes(selectedMessage.booking_id))) {
         setSelectedMessage(null);
       }
@@ -1419,7 +1419,7 @@ export default function NotificationsPage() {
 
   const handleReadAll = async () => {
     try {
-      await API.post('/api/v1/notifications/read-all').catch(() => {});
+      await API.post('/api/v1/notifications/read-all').catch(() => { });
       // Note: /api/notifications/read-all is an alias of the above — removed duplicate call (ISSUE-13)
 
       const readIds = getReadIds();
@@ -1439,7 +1439,7 @@ export default function NotificationsPage() {
           n.threadItemIds.forEach(subId => {
             if (subId) {
               readIds.add(String(subId));
-              API.put(`/api/v1/notifications/${subId}/read`).catch(() => {});
+              API.put(`/api/v1/notifications/${subId}/read`).catch(() => { });
             }
           });
         }
@@ -1448,7 +1448,7 @@ export default function NotificationsPage() {
             const itId = it.notification_id || it.id || it._id;
             if (itId) {
               readIds.add(String(itId));
-              API.put(`/api/v1/notifications/${itId}/read`).catch(() => {});
+              API.put(`/api/v1/notifications/${itId}/read`).catch(() => { });
             }
           });
         }
@@ -1465,7 +1465,7 @@ export default function NotificationsPage() {
         const stored = getUserNotificationCache(user);
         const updated = (Array.isArray(stored) ? stored : []).map(n => ({ ...n, read: true }));
         setUserNotificationCache(user, updated);
-      } catch (e) {}
+      } catch (e) { }
 
       if (typeof setUnreadCount === 'function') {
         setUnreadCount(0);
@@ -1516,8 +1516,8 @@ export default function NotificationsPage() {
         }
       });
 
-      await API.delete('/api/v1/notifications/clear?preserve_booking=false').catch(() => {});
-      await API.delete('/api/notifications/clear?preserve_booking=false').catch(() => {});
+      await API.delete('/api/v1/notifications/clear?preserve_booking=false').catch(() => { });
+      await API.delete('/api/notifications/clear?preserve_booking=false').catch(() => { });
       setNotifications([]);
       setTotal(0);
       setSelectedMessage(null);
@@ -1528,7 +1528,7 @@ export default function NotificationsPage() {
     }
   };
 
-  
+
   // ─── Phase 1: Dynamic Channel Aggregation Engine (Unified 'All' + Specific Channels) ───
   const channels = useMemo(() => {
     const channelDefinitions = [
@@ -2022,10 +2022,9 @@ export default function NotificationsPage() {
         </div>
       )}
 
-                        {/* ─── LEFT PANE: MOBILE MESSAGES INBOX (THREAD LIST) ─── */}
-      <div className={`w-full lg:w-[400px] xl:w-[440px] shrink-0 border-r border-slate-200/80 dark:border-slate-800/80 flex flex-col h-full min-h-0 bg-white dark:bg-[#0e131b] ${
-        selectedMessage ? 'hidden lg:flex' : 'flex'
-      }`}>
+      {/* ─── LEFT PANE: MOBILE MESSAGES INBOX (THREAD LIST) ─── */}
+      <div className={`w-full lg:w-[400px] xl:w-[440px] shrink-0 border-r border-slate-200/80 dark:border-slate-800/80 flex flex-col h-full min-h-0 bg-white dark:bg-[#0e131b] ${selectedMessage ? 'hidden lg:flex' : 'flex'
+        }`}>
         {/* Top App Bar */}
         <div className="p-3.5 sm:p-4 border-b border-slate-100 dark:border-slate-800/80 bg-white/95 dark:bg-[#0e131b]/95 backdrop-blur-md sticky top-0 z-10 space-y-3">
           <div className="flex items-center justify-between gap-2">
@@ -2056,11 +2055,10 @@ export default function NotificationsPage() {
               <button
                 type="button"
                 onClick={handlePlayBriefing}
-                className={`p-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                  speakingId === 'today_briefing'
-                    ? 'bg-rose-500 text-white animate-pulse'
-                    : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
-                }`}
+                className={`p-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${speakingId === 'today_briefing'
+                  ? 'bg-rose-500 text-white animate-pulse'
+                  : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+                  }`}
                 title={t("auto_te.daily_audio_briefing_9e64028540", "Daily audio briefing")}
               >
                 {speakingId === 'today_briefing' ? <Square className="w-4 h-4 fill-current text-white" /> : <Volume2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />}
@@ -2070,11 +2068,10 @@ export default function NotificationsPage() {
               <button
                 type="button"
                 onClick={() => setShowSearchInput(!showSearchInput)}
-                className={`p-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                  showSearchInput || search
-                    ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400'
-                    : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
-                }`}
+                className={`p-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${showSearchInput || search
+                  ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400'
+                  : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+                  }`}
                 title="Search"
               >
                 <Search className="w-4 h-4" />
@@ -2178,11 +2175,10 @@ export default function NotificationsPage() {
                       setUnreadOnly(false);
                     }
                   }}
-                  className={`px-3 py-1 rounded-full text-[11px] font-bold whitespace-nowrap transition-all cursor-pointer shrink-0 border ${
-                    isActive
-                      ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs'
-                      : 'bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 border-transparent hover:bg-slate-200 dark:hover:bg-slate-700/80'
-                  }`}
+                  className={`px-3 py-1 rounded-full text-[11px] font-bold whitespace-nowrap transition-all cursor-pointer shrink-0 border ${isActive
+                    ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs'
+                    : 'bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 border-transparent hover:bg-slate-200 dark:hover:bg-slate-700/80'
+                    }`}
                 >
                   {pill.label}
                 </button>
@@ -2210,10 +2206,10 @@ export default function NotificationsPage() {
               </span>
             </div>
             <h4 className="text-xs font-black text-rose-950 dark:text-rose-200 truncate">
-              {emergencyAlert.title_te || emergencyAlert.title}
+              {translateNotification(isTe ? (emergencyAlert.title_te || emergencyAlert.title) : (emergencyAlert.title || emergencyAlert.title_te), isTe ? (emergencyAlert.message_te || emergencyAlert.message) : (emergencyAlert.message || emergencyAlert.message_te), currentLang).title}
             </h4>
             <p className="text-[11px] text-slate-600 dark:text-slate-300 line-clamp-1 mt-0.5">
-              {emergencyAlert.message_te || emergencyAlert.message}
+              {translateNotification(isTe ? (emergencyAlert.title_te || emergencyAlert.title) : (emergencyAlert.title || emergencyAlert.title_te), isTe ? (emergencyAlert.message_te || emergencyAlert.message) : (emergencyAlert.message || emergencyAlert.message_te), currentLang).message}
             </p>
           </div>
         )}
@@ -2242,8 +2238,8 @@ export default function NotificationsPage() {
               const isUnread = !item.read;
               const isSelected = selectedMessage && (selectedMessage.id === item.id || selectedMessage.notification_id === item.notification_id);
               const { title: displayTitle, message: displayMessage } = translateNotification(
-                item.title_te || item.title,
-                item.message_te || item.message,
+                isTe ? (item.title_te || item.title) : (item.title || item.title_te),
+                isTe ? (item.message_te || item.message) : (item.message || item.message_te),
                 currentLang
               );
 
@@ -2254,13 +2250,12 @@ export default function NotificationsPage() {
                     setSelectedMessage(item);
                     if (isUnread) handleMarkRead(msgId, null, item.threadItemIds);
                   }}
-                  className={`p-3.5 flex items-start gap-3 transition-colors cursor-pointer group ${
-                    isSelected
-                      ? 'bg-emerald-500/10 dark:bg-emerald-950/40 border-l-4 border-emerald-600'
-                      : isUnread
-                        ? 'bg-emerald-50/40 dark:bg-slate-900/40 hover:bg-slate-50 dark:hover:bg-slate-800/50'
-                        : 'hover:bg-slate-50 dark:hover:bg-slate-800/40'
-                  }`}
+                  className={`p-3.5 flex items-start gap-3 transition-colors cursor-pointer group ${isSelected
+                    ? 'bg-emerald-500/10 dark:bg-emerald-950/40 border-l-4 border-emerald-600'
+                    : isUnread
+                      ? 'bg-emerald-50/40 dark:bg-slate-900/40 hover:bg-slate-50 dark:hover:bg-slate-800/50'
+                      : 'hover:bg-slate-50 dark:hover:bg-slate-800/40'
+                    }`}
                 >
                   {/* Category Avatar Squircle */}
                   <div className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 text-white relative shadow-xs ${meta.avatarBg}`}>
@@ -2315,14 +2310,13 @@ export default function NotificationsPage() {
       </div>
 
       {/* ─── RIGHT PANE: CONVERSATIONAL DETAIL VIEW ─── */}
-      <div className={`flex-1 min-w-0 h-full flex flex-col bg-slate-50/50 dark:bg-[#070a0f] overflow-hidden ${
-        selectedMessage ? 'fixed inset-0 z-50 lg:relative lg:inset-auto flex' : 'hidden lg:flex'
-      }`}>
+      <div className={`flex-1 min-w-0 h-full flex flex-col bg-slate-50/50 dark:bg-[#070a0f] overflow-hidden ${selectedMessage ? 'fixed inset-0 z-50 lg:relative lg:inset-auto flex' : 'hidden lg:flex'
+        }`}>
         {selectedMessage ? (
           <GoogleMessageReader
             message={selectedMessage}
-            translatedTitle={translateNotification(selectedMessage.title_te || selectedMessage.title, selectedMessage.message_te || selectedMessage.message, currentLang).title}
-            translatedBody={translateNotification(selectedMessage.title_te || selectedMessage.title, selectedMessage.message_te || selectedMessage.message, currentLang).message}
+            translatedTitle={translateNotification(isTe ? (selectedMessage.title_te || selectedMessage.title) : (selectedMessage.title || selectedMessage.title_te), isTe ? (selectedMessage.message_te || selectedMessage.message) : (selectedMessage.message || selectedMessage.message_te), currentLang).title}
+            translatedBody={translateNotification(isTe ? (selectedMessage.title_te || selectedMessage.title) : (selectedMessage.title || selectedMessage.title_te), isTe ? (selectedMessage.message_te || selectedMessage.message) : (selectedMessage.message || selectedMessage.message_te), currentLang).message}
             lang={currentLang}
             onBack={() => setSelectedMessage(null)}
             onDelete={(id) => handleDelete(id, null, selectedMessage.threadItemIds)}
@@ -2543,7 +2537,7 @@ export default function NotificationsPage() {
                           onChange={(e) => {
                             const val = e.target.value.trim();
                             setCustomVapidKey(val);
-                            try { localStorage.setItem('agrishield_vapid_key', val); } catch (_) {}
+                            try { localStorage.setItem('agrishield_vapid_key', val); } catch (_) { }
                           }}
                           placeholder="e.g. BKa..."
                           className="flex-1 px-2.5 py-1 text-[11px] font-mono rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white"

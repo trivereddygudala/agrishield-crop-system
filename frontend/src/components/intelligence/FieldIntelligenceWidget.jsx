@@ -9,8 +9,9 @@ import { Card, Badge, Skeleton } from '../ui/index';
 import API from '../../services/api';
 import { useFarm } from '../../context/FarmContext';
 
-// Module-level in-memory cache to guarantee 0ms instant display on page revisit
+// Module-level in-memory cache & deduplicated in-flight request promise
 let _cachedWeather = null;
+const _inFlightWeather = new Map();
 
 const FieldIntelligenceWidget = ({ farmId, lat, lon }) => {
   const { t, i18n } = useTranslation();
@@ -29,18 +30,40 @@ const FieldIntelligenceWidget = ({ farmId, lat, lon }) => {
 
   const fetchWeather = useCallback(async (bypassCache = false, customCoords = null) => {
     if (bypassCache) setRefreshing(true);
+    let settled = false;
+    // Prevent weather widget from staying stuck in gray loading skeleton on cold backend starts
+    const fallbackTimer = setTimeout(() => {
+      if (!settled) setLoading(false);
+    }, 3000);
+
     try {
       const activeCoords = customCoords || (useLiveGps ? liveGpsCoords : null);
       const queryLat = activeCoords ? activeCoords.lat : (activeFarm?.latitude ? Number(activeFarm.latitude) : (lat && lat !== 28.6139 ? lat : 16.5062));
       const queryLon = activeCoords ? activeCoords.lon : (activeFarm?.longitude ? Number(activeFarm.longitude) : (lon && lon !== 77.209 ? lon : 80.6480));
 
       const targetId = activeCoords ? 'live_device_gps' : (farmId || activeFarm?.id || 'default');
+      if (targetId === 'default' && !activeCoords) {
+        // Avoid redundant default fetch while FarmContext hydrates activeFarm
+        settled = true;
+        clearTimeout(fallbackTimer);
+        setLoading(false);
+        return;
+      }
+
       let query = `farm_id=${targetId}`;
       if (queryLat && queryLon) query += `&lat=${queryLat}&lon=${queryLon}`;
       if (bypassCache || activeCoords) query += `&bypass_cache=true`;
 
-      const res = await API.get(`/api/intelligence/weather?${query}`);
-      if (res.data) {
+      let reqPromise = !bypassCache ? _inFlightWeather.get(query) : null;
+      if (!reqPromise) {
+        reqPromise = API.get(`/api/intelligence/weather?${query}`).finally(() => {
+          _inFlightWeather.delete(query);
+        });
+        if (!bypassCache) _inFlightWeather.set(query, reqPromise);
+      }
+
+      const res = await reqPromise;
+      if (res?.data) {
         if (!activeCoords) {
           _cachedWeather = res.data;
         }
@@ -49,6 +72,8 @@ const FieldIntelligenceWidget = ({ farmId, lat, lon }) => {
     } catch (err) {
       console.error("Field intelligence weather load error:", err);
     } finally {
+      settled = true;
+      clearTimeout(fallbackTimer);
       setLoading(false);
       setRefreshing(false);
     }

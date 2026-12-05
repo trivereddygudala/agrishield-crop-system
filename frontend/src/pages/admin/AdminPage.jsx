@@ -77,9 +77,10 @@ import AdminAIChatbot from '../../components/admin/AdminAIChatbot';
 import AdminScanAuditTable from '../../components/admin/AdminScanAuditTable';
 import DailyActivityDashboard from '../../components/admin/DailyActivityDashboard';
 import { parseServerDate, formatDateTime, timeAgo } from '../../utils/dateUtils';
+import { resolveLocalizedCrop } from '../../utils/notificationTranslator';
 
 export default function AdminPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { user } = useAuth();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -119,6 +120,7 @@ export default function AdminPage() {
   const [logLevelFilter, setLogLevelFilter] = useState('all'); // 'all', 'INFO', 'WARNING', 'ERROR'
   const [logSearchTerm, setLogSearchTerm] = useState('');
   const [logViewMode, setLogViewMode] = useState('grouped'); // 'grouped' or 'table'
+  const [auditLogPage, setAuditLogPage] = useState(1);
 
   // Firmware & OTA state
   const [firmwareList, setFirmwareList] = useState([]);
@@ -1415,7 +1417,7 @@ export default function AdminPage() {
     return true;
   });
 
-  const totalUsers = usersList.length;
+  const totalUsers = userStats.total || totalUsersCount || usersList.length;
   const totalAdmins = usersList.filter(u => u.role === 'admin').length;
   const totalFarmers = usersList.filter(u => u.role === 'farmer').length;
   const totalProviders = usersList.filter(u => u.role === 'equipment_provider').length;
@@ -1602,8 +1604,10 @@ export default function AdminPage() {
             </div>
 
             <button
+              type="button"
               onClick={fetchTickerEvents}
-              className="text-[10px] font-mono text-slate-400 hover:text-white shrink-0 p-1 transition-colors"
+              aria-label="Refresh Operations Stream"
+              className="text-[10px] font-mono text-slate-400 hover:text-white shrink-0 p-1 min-w-[24px] min-h-[24px] flex items-center justify-center transition-colors"
               title="Refresh Operations Stream"
             >
               <RefreshCw className="w-3 h-3" />
@@ -1900,7 +1904,7 @@ export default function AdminPage() {
               </div>
               <div>
                 <p className="text-[10px] font-bold text-slate-400 uppercase">{t('admin.metric_system_status', 'System Status')}</p>
-                <p className="text-lg font-black text-emerald-600 dark:text-emerald-400">{t('admin.metric_operational', '100% Operational')}</p>
+                <p className="text-base sm:text-lg leading-tight font-black text-emerald-600 dark:text-emerald-400">{t('admin.metric_operational', '100% Operational')}</p>
               </div>
             </div>
           </div>
@@ -1930,7 +1934,7 @@ export default function AdminPage() {
                     <span>{t('admin.overview_callbacks_title', 'Farmer Support Callbacks')}</span>
                   </span>
                   <span className="px-1.5 py-0.2 rounded-full bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300 text-[10px] font-bold">
-                    {supportStats?.urgent_callbacks || 2} {t('admin.urgent_label', 'Urgent')}
+                    {supportStats?.urgent_callbacks ?? 0} {t('admin.urgent_label', 'Urgent')}
                   </span>
                 </div>
                 <p className="text-[11px] text-slate-500">{t('admin.overview_callbacks_desc', '15-minute phone consultation SLA active.')}</p>
@@ -2122,23 +2126,23 @@ export default function AdminPage() {
             {/* Card 1: Total Registered */}
             <button
               onClick={() => { setRoleFilter('all'); setProfileFilter('all'); setUserPage(1); }}
-              className={`p-5 rounded-2xl bg-white dark:bg-slate-900 border text-left transition-all duration-200 cursor-pointer flex items-center justify-between card-lift ${
+              className={`p-5 rounded-2xl bg-white dark:bg-slate-900 border text-left transition-all duration-200 cursor-pointer flex items-center justify-between gap-2 card-lift ${
                 roleFilter === 'all' && profileFilter === 'all'
                   ? 'border-emerald-500 shadow-md ring-2 ring-emerald-500/30 dark:bg-emerald-950/20'
                   : 'border-slate-200 dark:border-slate-800 shadow-sm hover:border-emerald-300 dark:hover:border-emerald-800'
               }`}
             >
-              <div className="flex items-center gap-4">
-                <div className="p-3.5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="p-3 rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 shrink-0">
                   <Users className="w-6 h-6" />
                 </div>
-                <div>
-                  <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider">{t('admin.total_registered', 'Total Registered')}</p>
+                <div className="min-w-0">
+                  <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider truncate">{t('admin.total_registered', 'Total Registered')}</p>
                   <h3 className="text-xl font-black text-slate-900 dark:text-slate-100">{totalUsersCount || totalUsers} Users</h3>
                 </div>
               </div>
               {roleFilter === 'all' && profileFilter === 'all' && (
-                <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-900 text-emerald-700 dark:text-emerald-300">
+                <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-900 text-emerald-700 dark:text-emerald-300 shrink-0">
                   Active
                 </span>
               )}
@@ -2797,13 +2801,13 @@ export default function AdminPage() {
                   </label>
                   <div className="flex flex-wrap gap-2">
                     {[
-                      { id: 'all', label: 'All Crops' },
-                      { id: 'chilli', label: 'Chilli (మిర్చి)' },
-                      { id: 'rice', label: 'Paddy / Rice (వరి)' },
-                      { id: 'cotton', label: 'Cotton (ప్రత్తి)' },
-                      { id: 'tomato', label: 'Tomato (టమోటా)' },
-                      { id: 'groundnut', label: 'Groundnut (వేరుశనగ)' },
-                      { id: 'maize', label: 'Maize (మొక్కజొన్న)' }
+                      { id: 'all', label: t('market_page.all_crops', 'All Crops') },
+                      { id: 'chilli', label: resolveLocalizedCrop('chilli', i18n.language) },
+                      { id: 'rice', label: resolveLocalizedCrop('rice', i18n.language) },
+                      { id: 'cotton', label: resolveLocalizedCrop('cotton', i18n.language) },
+                      { id: 'tomato', label: resolveLocalizedCrop('tomato', i18n.language) },
+                      { id: 'groundnut', label: resolveLocalizedCrop('groundnut', i18n.language) },
+                      { id: 'maize', label: resolveLocalizedCrop('maize', i18n.language) }
                     ].map((crop) => {
                       const isSelected = broadcastTargetCrop === crop.id;
                       return (
@@ -3471,8 +3475,14 @@ export default function AdminPage() {
           return true;
         });
 
-        // Group by Date Key (Descending order)
-        const groupedLogs = filteredAuditLogs.reduce((acc, log) => {
+        const AUDIT_LOGS_PER_PAGE = 25;
+        const totalAuditPages = Math.max(1, Math.ceil(filteredAuditLogs.length / AUDIT_LOGS_PER_PAGE));
+        const currentAuditPage = Math.min(auditLogPage, totalAuditPages);
+        const auditStartIdx = (currentAuditPage - 1) * AUDIT_LOGS_PER_PAGE;
+        const paginatedAuditLogs = filteredAuditLogs.slice(auditStartIdx, auditStartIdx + AUDIT_LOGS_PER_PAGE);
+
+        // Group paginated logs by Date Key (Descending order)
+        const groupedLogs = paginatedAuditLogs.reduce((acc, log) => {
           const key = getLogDateKey(log.timestamp);
           if (!acc[key]) acc[key] = [];
           acc[key].push(log);
@@ -3562,7 +3572,7 @@ export default function AdminPage() {
                   </span>
 
                   <button
-                    onClick={() => { setLogDateFilter('all'); setCustomLogDate(''); }}
+                    onClick={() => { setLogDateFilter('all'); setCustomLogDate(''); setAuditLogPage(1); }}
                     className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                       logDateFilter === 'all'
                         ? 'bg-emerald-600 text-white shadow-sm'
@@ -3573,7 +3583,7 @@ export default function AdminPage() {
                   </button>
 
                   <button
-                    onClick={() => { setLogDateFilter('today'); setCustomLogDate(''); }}
+                    onClick={() => { setLogDateFilter('today'); setCustomLogDate(''); setAuditLogPage(1); }}
                     className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                       logDateFilter === 'today'
                         ? 'bg-emerald-600 text-white shadow-sm'
@@ -3584,7 +3594,7 @@ export default function AdminPage() {
                   </button>
 
                   <button
-                    onClick={() => { setLogDateFilter('yesterday'); setCustomLogDate(''); }}
+                    onClick={() => { setLogDateFilter('yesterday'); setCustomLogDate(''); setAuditLogPage(1); }}
                     className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                       logDateFilter === 'yesterday'
                         ? 'bg-emerald-600 text-white shadow-sm'
@@ -3595,7 +3605,7 @@ export default function AdminPage() {
                   </button>
 
                   <button
-                    onClick={() => { setLogDateFilter('week'); setCustomLogDate(''); }}
+                    onClick={() => { setLogDateFilter('week'); setCustomLogDate(''); setAuditLogPage(1); }}
                     className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                       logDateFilter === 'week'
                         ? 'bg-emerald-600 text-white shadow-sm'
@@ -3613,6 +3623,7 @@ export default function AdminPage() {
                       value={customLogDate}
                       onChange={(e) => {
                         setCustomLogDate(e.target.value);
+                        setAuditLogPage(1);
                         if (e.target.value) setLogDateFilter('custom');
                         else setLogDateFilter('all');
                       }}
@@ -3650,11 +3661,11 @@ export default function AdminPage() {
                     type="text"
                     placeholder="Search by event type, IP, or user details..."
                     value={logSearchTerm}
-                    onChange={(e) => setLogSearchTerm(e.target.value)}
+                    onChange={(e) => { setLogSearchTerm(e.target.value); setAuditLogPage(1); }}
                     className="w-full pl-9 pr-4 py-1.5 rounded-xl text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-slate-900 dark:text-slate-100"
                   />
                   {logSearchTerm && (
-                    <button onClick={() => setLogSearchTerm('')} className="absolute right-2.5 top-2 text-slate-400 hover:text-slate-600">
+                    <button onClick={() => { setLogSearchTerm(''); setAuditLogPage(1); }} className="absolute right-2.5 top-2 text-slate-400 hover:text-slate-600">
                       <X className="w-3.5 h-3.5" />
                     </button>
                   )}
@@ -3664,7 +3675,7 @@ export default function AdminPage() {
                   <span className="text-xs font-bold text-slate-400">Severity:</span>
                   <select
                     value={logLevelFilter}
-                    onChange={(e) => setLogLevelFilter(e.target.value)}
+                    onChange={(e) => { setLogLevelFilter(e.target.value); setAuditLogPage(1); }}
                     className="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 cursor-pointer focus:outline-none focus:ring-2 focus:ring-emerald-500"
                   >
                     <option value="all">All Severities</option>
@@ -3805,7 +3816,7 @@ export default function AdminPage() {
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60 font-medium">
-                      {filteredAuditLogs.map((log, idx) => {
+                      {paginatedAuditLogs.map((log, idx) => {
                         const colors = getLogColor(log.level, log.event_type);
                         const d = parseServerDate(log.timestamp);
                         const dateBadge = d ? d.toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', year: 'numeric' }) : 'N/A';
@@ -3841,6 +3852,37 @@ export default function AdminPage() {
                     </tbody>
                   </table>
                 </div>
+              </div>
+            )}
+
+            {filteredAuditLogs.length > 0 && (
+              <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs">
+                <span className="text-slate-500 dark:text-slate-400 font-semibold">
+                  Showing {auditStartIdx + 1}–{Math.min(auditStartIdx + AUDIT_LOGS_PER_PAGE, filteredAuditLogs.length)} of {filteredAuditLogs.length} audit events
+                </span>
+                {totalAuditPages > 1 && (
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      disabled={currentAuditPage <= 1}
+                      onClick={() => setAuditLogPage(p => Math.max(1, p - 1))}
+                      className="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold disabled:opacity-40 cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors"
+                    >
+                      Previous
+                    </button>
+                    <span className="font-mono font-bold text-slate-700 dark:text-slate-200 px-2">
+                      Page {currentAuditPage} / {totalAuditPages}
+                    </span>
+                    <button
+                      type="button"
+                      disabled={currentAuditPage >= totalAuditPages}
+                      onClick={() => setAuditLogPage(p => Math.min(totalAuditPages, p + 1))}
+                      className="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold disabled:opacity-40 cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors"
+                    >
+                      Next
+                    </button>
+                  </div>
+                )}
               </div>
             )}
           </div>

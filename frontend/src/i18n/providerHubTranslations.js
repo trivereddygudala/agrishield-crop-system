@@ -31,7 +31,7 @@ export const providerHubResources = {
       "advance_received_label": "Advance Paid (₹)",
       "balance_due_label": "Balance Due (₹)",
       "confirm_settlement_btn": "Confirm Settlement & Complete Service",
-      "back_to_overview": "← Back to Hub Overview",
+      "back_to_overview": "Back to Hub Overview",
       "workstation_tab_fleet": "Fleet",
       "workstation_tab_orders": "Orders",
       "workstation_tab_calendar": "Calendar",
@@ -214,7 +214,7 @@ export const providerHubResources = {
       "advance_received_label": "చెల్లించిన అడ్వాన్స్ (₹)",
       "balance_due_label": "మిగిలిన బకాయి (₹)",
       "confirm_settlement_btn": "సెటిల్మెంట్ నిర్ధారించి పూర్తి చేయండి",
-      "back_to_overview": "← హబ్ అవలోకనానికి తిరిగి వెళ్లండి",
+      "back_to_overview": "హబ్ అవలోకనానికి తిరిగి వెళ్లండి",
       "workstation_tab_fleet": "యంత్రాల శ్రేణి",
       "workstation_tab_orders": "బుకింగ్ ఆర్డర్లు",
       "workstation_tab_calendar": "క్యాలెండర్",
@@ -368,7 +368,7 @@ export const providerHubResources = {
       "diesel_benchmark_title": "డీజిల్ వినియోగం & ఇంధన దొంగతనం నిరోధక ప్రమాణం",
       "diesel_benchmark_norm": "ప్రామాణికం: 3.5 – 5.2 లీటర్లు/ఎకరా",
       "fuel_alarm_high": "⚠️ డీజిల్ హెచ్చరిక: {{rate}} లీ/ఎకరా సాధారణ ప్రమాణం ({{norm}} లీ/ఎకరా) కంటే ఎక్కువ. లీకేజీ లేదా చోరీని పరిశీలించండి.",
-      "fuel_alarm_normal": "✓ డీజిల్ సామర్థ్యం సరైనది: {{rate}} లీ/ఎకరా (ప్రామాణిక పరిధిలో ఉంది)."
+      "fuel_alarm_normal": "✓ డీజిల్ సామర్థ్యం సరైనది: {{rate}} లీ/ఎకరా (ప్రామాణిక పరిధి {{norm}} లీ/ఎకరా లోపు ఉంది)."
     }
   },
   "hi": {
@@ -397,7 +397,7 @@ export const providerHubResources = {
       "advance_received_label": "प्राप्त अग्रिम (₹)",
       "balance_due_label": "शेष बकाया (₹)",
       "confirm_settlement_btn": "निपटान की पुष्टि करें और सेवा पूर्ण करें",
-      "back_to_overview": "← मुख्य हब अवलोकन पर लौटें",
+      "back_to_overview": "मुख्य हब अवलोकन पर लौटें",
       "workstation_tab_fleet": "मशीनरी बेड़ा",
       "workstation_tab_orders": "बुकिंग ऑर्डर",
       "workstation_tab_calendar": "किराया कैलेंडर",
@@ -551,7 +551,7 @@ export const providerHubResources = {
       "diesel_benchmark_title": "डीजल खपत व ईंधन चोरी रोकथाम मानक",
       "diesel_benchmark_norm": "मानक: 3.5 – 5.2 लीटर/एकड़",
       "fuel_alarm_high": "⚠️ डीजल चेतावनी: {{rate}} ली/एकड़ सामान्य मानक ({{norm}} ली/एकड़) से अधिक है। लीकेज या चोरी की जांच करें।",
-      "fuel_alarm_normal": "✓ डीजल दक्षता सामान्य: {{rate}} ली/एकड़ (मानक सीमा के भीतर)।"
+      "fuel_alarm_normal": "✓ डीजल दक्षता सामान्य: {{rate}} ली/एकड़ (मानक सीमा {{norm}} ली/एकड़ के भीतर)।"
     }
   },
   "ta": {
@@ -580,7 +580,7 @@ export const providerHubResources = {
       "advance_received_label": "பெறப்பட்ட முன்பணம் (₹)",
       "balance_due_label": "மீதமுள்ள நிலுவை (₹)",
       "confirm_settlement_btn": "தீர்வை உறுதிசெய்து சேவையை முடிக்கவும்",
-      "back_to_overview": "← முகப்பு மேலோட்டத்திற்குத் திரும்பு",
+      "back_to_overview": "முகப்பு மேலோட்டத்திற்குத் திரும்பு",
       "workstation_tab_fleet": "இயந்திரங்கள்",
       "workstation_tab_orders": "முன்பதிவு ஆர்டர்கள்",
       "workstation_tab_calendar": "நாள்காட்டி",
@@ -734,7 +734,7 @@ export const providerHubResources = {
       "diesel_benchmark_title": "டீசல் நுகர்வு & எரிபொருள் திருட்டு தடுப்பு தரம்",
       "diesel_benchmark_norm": "தரம்: 3.5 – 5.2 லிட்டர்/ஏக்கர்",
       "fuel_alarm_high": "⚠️ டீசல் எச்சரிக்கை: {{rate}} லி/ஏக்கர் சாதாரண தரத்தை ({{norm}} லி/ஏக்கர்) விட அதிகம். கசிவு அல்லது திருட்டை சரிபார்க்கவும்.",
-      "fuel_alarm_normal": "✓ டீசல் திறன் சிறந்தது: {{rate}} லி/ஏக்கர் (தரமான அளவுக்குள்)."
+      "fuel_alarm_normal": "✓ டீசல் திறன் சிறந்தது: {{rate}} லி/ஏக்கர் (தரமான அளவு {{norm}} லி/ஏக்கருக்குள்)."
     }
   },
   "kn": {
@@ -763,7 +763,7 @@ export const providerHubResources = {
       "advance_received_label": "ಪಾವತಿಸಿದ ಮುಂಗಡ (₹)",
       "balance_due_label": "ಉಳಿದ ಬಾಕಿ (₹)",
       "confirm_settlement_btn": "ಇತ್ಯರ್ಥ ದೃಢೀಕರಿಸಿ ಸೇವೆ ಪೂರ್ಣಗೊಳಿಸಿ",
-      "back_to_overview": "← ಹಬ್ ಅವಲೋಕನಕ್ಕೆ ಹಿಂತಿರುಗಿ",
+      "back_to_overview": "ಹಬ್ ಅವಲೋಕನಕ್ಕೆ ಹಿಂತಿರುಗಿ",
       "workstation_tab_fleet": "ಯಂತ್ರಗಳ ಸಮೂಹ",
       "workstation_tab_orders": "ಬುಕಿಂಗ್ ಆರ್ಡರ್‌ಗಳು",
       "workstation_tab_calendar": "ಕ್ಯಾಲೆಂಡರ್",
@@ -917,7 +917,7 @@ export const providerHubResources = {
       "diesel_benchmark_title": "ಡೀಸೆಲ್ ಬಳಕೆ ಮತ್ತು ಇಂಧನ ಕಳ್ಳತನ ತಡೆ ಮಾನದಂಡ",
       "diesel_benchmark_norm": "ಮಾನದಂಡ: 3.5 – 5.2 ಲೀಟರ್/ಎಕರೆ",
       "fuel_alarm_high": "⚠️ ಡೀಸೆಲ್ ಎಚ್ಚರಿಕೆ: {{rate}} ಲೀ/ಎಕರೆ ಸಾಮಾನ್ಯ ಮಾನದಂಡಕ್ಕಿಂತ ({{norm}} ಲೀ/ಎಕರೆ) ಹೆಚ್ಚಾಗಿದೆ. ಸೋರಿಕೆ ಅಥವಾ ಕಳ್ಳತನ ಪರಿಶೀಲಿಸಿ.",
-      "fuel_alarm_normal": "✓ ಡೀಸೆಲ್ ದಕ್ಷತೆ ಸೂಕ್ತವಾಗಿದೆ: {{rate}} ಲೀ/ಎಕರೆ (ಮಾನದಂಡದ ವ್ಯಾಪ್ತಿಯಲ್ಲಿದೆ)."
+      "fuel_alarm_normal": "✓ ಡೀಸೆಲ್ ದಕ್ಷತೆ ಸೂಕ್ತವಾಗಿದೆ: {{rate}} ಲೀ/ಎಕರೆ (ಮಾನದಂಡ {{norm}} ಲೀ/ಎಕರೆ ವ್ಯಾಪ್ತಿಯಲ್ಲಿದೆ)."
     }
   },
   "ml": {
@@ -946,7 +946,7 @@ export const providerHubResources = {
       "advance_received_label": "നൽകിയ മുൻകൂർ തുക (₹)",
       "balance_due_label": "ബാക്കി തുക (₹)",
       "confirm_settlement_btn": "സെറ്റിൽമെന്റ് സ്ഥിരീകരിച്ച് പൂർത്തിയാക്കുക",
-      "back_to_overview": "← ഹബ് അവലോകനത്തിലേക്ക് മടങ്ങുക",
+      "back_to_overview": "ഹബ് അവലോകനത്തിലേക്ക് മടങ്ങുക",
       "workstation_tab_fleet": "മെഷിനറി ഫ്ലീറ്റ്",
       "workstation_tab_orders": "ബുക്കിംഗ് ഓർഡറുകൾ",
       "workstation_tab_calendar": "കലണ്ടർ",
@@ -1100,7 +1100,7 @@ export const providerHubResources = {
       "diesel_benchmark_title": "ഡീസൽ ഉപഭോഗവും ഇന്ധന മോഷണ വിരുദ്ധ മാനദണ്ഡവും",
       "diesel_benchmark_norm": "മാനദണ്ഡം: 3.5 – 5.2 ലിറ്റർ/ഏക്കർ",
       "fuel_alarm_high": "⚠️ ഡീസൽ മുന്നറിയിപ്പ്: {{rate}} ലി/ഏക്കർ സാധാരണ മാനദണ്ഡത്തേക്കാൾ ({{norm}} ലി/ഏക്കർ) കൂടുതലാണ്. ചോർച്ചയോ മോഷണമോ പരിശോധിക്കുക.",
-      "fuel_alarm_normal": "✓ ഡീസൽ കാര്യക്ഷമത മികച്ചതാണ്: {{rate}} ലി/ഏക്കർ (മാനദണ്ഡ പരിധിക്കുള്ളിൽ)."
+      "fuel_alarm_normal": "✓ ഡീസൽ കാര്യക്ഷമത മികച്ചതാണ്: {{rate}} ലി/ഏക്കർ ({{norm}} ലി/ഏക്കർ മാനദണ്ഡ പരിധിക്കുള്ളിൽ)."
     }
   },
   "mr": {
@@ -1129,7 +1129,7 @@ export const providerHubResources = {
       "advance_received_label": "दिलेला अ‍ॅडव्हान्स (₹)",
       "balance_due_label": "उर्वरित बाकी (₹)",
       "confirm_settlement_btn": "सेटलमेंट पुष्टी करा आणि सेवा पूर्ण करा",
-      "back_to_overview": "← मुख्य हब विहंगावलोकन कडे परत जा",
+      "back_to_overview": "मुख्य हब विहंगावलोकन कडे परत जा",
       "workstation_tab_fleet": "यंत्रसामग्री ताफा",
       "workstation_tab_orders": "बुकिंग ऑर्डर्स",
       "workstation_tab_calendar": "कॅलेंडर",
@@ -1257,7 +1257,7 @@ export const providerHubResources = {
       "update_status": "उपलब्धता अपडेट करें",
       "booking_history": "भाडे इतिहास",
       "provider_badge": "सत्यापित स्थानीय पुरवठादार",
-      "verified_provider": "सरकारी सत्यापित एग्रीटेक पुरवठादार",
+      "verified_provider": "सत्यापित पुरवठादार",
       "payout_status": "भरणा स्थिति",
       "bank_account": "संबद्ध बैंक खाता",
       "fleet_utilization": "यंत्रे उपयोग दर",
@@ -1452,7 +1452,7 @@ export const providerHubResources = {
       "diesel_benchmark_title": "डिझेल वापर व इंधन चोरी प्रतिबंध मानक",
       "diesel_benchmark_norm": "मानक: 3.5 – 5.2 लिटर/एकर",
       "fuel_alarm_high": "⚠️ डिझेल इशारा: {{rate}} लि/एकर सामान्य मानकापेक्षा ({{norm}} लि/एकर) जास्त आहे. गळती किंवा चोरी तपासा.",
-      "fuel_alarm_normal": "✓ डिझेल कार्यक्षमता योग्य: {{rate}} लि/एकर (मानक मर्यादेत)."
+      "fuel_alarm_normal": "✓ डिझेल कार्यक्षमता योग्य: {{rate}} लि/एकर ({{norm}} लि/एकर मानक मर्यादेत)."
     }
   },
   "or": {
@@ -1481,7 +1481,7 @@ export const providerHubResources = {
       "advance_received_label": "ଦିଆଯାଇଥିବା ଅଗ୍ରୀମ (₹)",
       "balance_due_label": "ବାକି ଟଙ୍କା (₹)",
       "confirm_settlement_btn": "ଫଇସଲା ନିଶ୍ଚିତ କରି ସେବା ସମାପ୍ତ କରନ୍ତୁ",
-      "back_to_overview": "← ହବ୍ ସମୀକ୍ଷାକୁ ଫେରନ୍ତୁ",
+      "back_to_overview": "ହବ୍ ସମୀକ୍ଷାକୁ ଫେରନ୍ତୁ",
       "workstation_tab_fleet": "ମେସିନାରୀ ତାଲିକା",
       "workstation_tab_orders": "ବୁକିଂ ଅର୍ଡର",
       "workstation_tab_calendar": "କ୍ୟାଲେଣ୍ଡର",
@@ -1635,7 +1635,7 @@ export const providerHubResources = {
       "diesel_benchmark_title": "ଡିଜେଲ ଖର୍ଚ୍ଚ ଏବଂ ଇନ୍ଧନ ଚୋରି ରୋକିବା ମାନଦଣ୍ଡ",
       "diesel_benchmark_norm": "ମାନଦଣ୍ଡ: 3.5 – 5.2 ଲିଟର/ଏକର",
       "fuel_alarm_high": "⚠️ ଡିଜେଲ ସତର୍କତା: {{rate}} ଲି/ଏକର ସାଧାରଣ ମାନଦଣ୍ଡଠାରୁ ({{norm}} ଲି/ଏକର) ଅଧିକ। ଲିକେଜ୍ କିମ୍ବା ଚୋରି ଯାଞ୍ଚ କରନ୍ତୁ।",
-      "fuel_alarm_normal": "✓ ଡିଜେଲ ଦକ୍ଷତା ଉପଯୁକ୍ତ: {{rate}} ଲି/ଏକର (ମାନଦଣ୍ଡ ମଧ୍ୟରେ)।"
+      "fuel_alarm_normal": "✓ ଡିଜେଲ ଦକ୍ଷତା ଉପଯୁକ୍ତ: {{rate}} ଲି/ଏକର ({{norm}} ଲି/ଏକର ମାନଦଣ୍ଡ ମଧ୍ୟରେ)।"
     }
   }
 };

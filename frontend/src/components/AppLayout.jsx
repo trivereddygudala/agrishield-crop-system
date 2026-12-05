@@ -205,7 +205,12 @@ export const Toast = ({ message, type = 'success', onClose, duration = 4000 }) =
   return (
     <div className={`fixed bottom-20 sm:bottom-6 right-4 sm:right-6 z-[110] flex items-center p-4 rounded-2xl border shadow-xl max-w-[calc(100vw-32px)] sm:max-w-sm ${typeStyles[type]}`}>
       <span className="text-sm font-medium mr-6">{message}</span>
-      <button onClick={onClose} className="ml-auto text-slate-400 hover:text-slate-600 rounded-lg p-1">
+      <button
+        type="button"
+        onClick={onClose}
+        aria-label="Dismiss notification"
+        className="ml-auto text-slate-400 hover:text-slate-600 rounded-lg min-w-[24px] min-h-[24px] p-1.5 flex items-center justify-center shrink-0"
+      >
         <X className="h-4 w-4" />
       </button>
     </div>
@@ -294,7 +299,9 @@ export const Navbar = ({ sidebarOpen, setSidebarOpen }) => {
   };
 
   const [isDarkMode, setIsDarkMode] = useState(() => {
-    return localStorage.getItem('theme') === 'dark';
+    const saved = localStorage.getItem('theme');
+    if (saved) return saved === 'dark';
+    return typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
   });
   useEffect(() => {
     if (isDarkMode) {
@@ -723,18 +730,18 @@ export const Navbar = ({ sidebarOpen, setSidebarOpen }) => {
         <div className="flex h-16 items-center justify-between px-2.5 sm:px-6 lg:px-8 w-full gap-2 sm:gap-4">
 
           {/* Left Section: Menu, Brand, Breadcrumb — Hamburger hidden on mobile layout */}
-          <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-shrink">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0 shrink-0">
             <button
               type="button"
               onClick={() => setSidebarOpen(!sidebarOpen)}
-              className="hidden lg:flex p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800/80 border border-slate-200/80 dark:border-slate-800 transition-all"
+              className="hidden lg:flex p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800/80 border border-slate-200/80 dark:border-slate-800 transition-all shrink-0"
               title="Toggle Menu"
               aria-label="Toggle Navigation Menu"
             >
               <Menu className="h-5 w-5" />
             </button>
 
-            <Link to={getHomeRoute()} className="flex items-center gap-2 group min-w-0">
+            <Link to={getHomeRoute()} className="flex items-center gap-2 group min-w-0 shrink-0">
               <div className="bg-emerald-600 text-white p-2 rounded-xl shadow-sm shadow-emerald-600/20 group-hover:scale-105 transition-transform shrink-0">
                 <Leaf className="h-5 w-5" />
               </div>
@@ -779,14 +786,14 @@ export const Navbar = ({ sidebarOpen, setSidebarOpen }) => {
             </Link>
 
             {/* Breadcrumb Hierarchy */}
-            <div className="hidden md:block ml-4 pl-4 border-l border-slate-200 dark:border-slate-800">
+            <div className="hidden xl:block ml-3 pl-3 border-l border-slate-200 dark:border-slate-800 shrink-0">
               <Breadcrumbs />
             </div>
           </div>
 
-          {/* Dynamic Animation Scene (Center) */}
+          {/* Dynamic Animation Scene (Center — shown only on wide viewports to prevent navbar overlap) */}
           {showNavbarScene && (
-            <div className="hidden lg:flex flex-1 min-w-0 justify-center px-4">
+            <div className="hidden 2xl:flex flex-1 min-w-0 max-w-[260px] justify-center px-2 overflow-hidden">
               <NavbarSceneRenderer theme={theme} isCompact={location.pathname !== '/dashboard'} />
             </div>
           )}
@@ -945,10 +952,11 @@ export const Navbar = ({ sidebarOpen, setSidebarOpen }) => {
                 {user?.role?.toLowerCase() === 'admin' && (
                   <Link
                     to="/admin"
-                    className="flex items-center gap-1.5 px-2 sm:px-3 py-1.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white font-extrabold text-xs shadow-md shadow-amber-500/20 transition-all cursor-pointer whitespace-nowrap"
+                    className="flex items-center justify-center gap-1.5 min-w-[32px] min-h-[32px] px-2 sm:px-3 py-1.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white font-extrabold text-xs shadow-md shadow-amber-500/20 transition-all cursor-pointer whitespace-nowrap shrink-0"
                     title={t('nav.admin_panel', 'Admin Control Panel')}
+                    aria-label={t('nav.admin_panel', 'Admin Control Panel')}
                   >
-                    <ShieldCheck className="w-3.5 h-3.5" />
+                    <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
                     <span className="hidden sm:inline">{t('nav.admin_panel', 'Admin Panel')}</span>
                   </Link>
                 )}
@@ -1247,8 +1255,9 @@ export const Navbar = ({ sidebarOpen, setSidebarOpen }) => {
                 </Link>
               </div>
               <button
+                type="button"
                 onClick={() => setLiveAlert(null)}
-                className="text-slate-400 hover:text-slate-600 dark:hover:text-white p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer shrink-0"
+                className="text-slate-400 hover:text-slate-600 dark:hover:text-white min-w-[24px] min-h-[24px] p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer shrink-0 flex items-center justify-center"
                 aria-label="Dismiss notification"
               >
                 <X size={16} />

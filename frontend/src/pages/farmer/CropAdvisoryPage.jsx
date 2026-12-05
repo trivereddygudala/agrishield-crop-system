@@ -23,6 +23,7 @@ const CropAdvisoryPage = () => {
   const farmId = activeFarm?.id || 1;
   const cropName = activeFarm?.crop_name || activeFarm?.crop_type || '';
   const growthStage = activeFarm?.growth_stage || 'Vegetative';
+  const farmArea = activeFarm?.area_acres || activeFarm?.size_acres || activeFarm?.farm_size_acres || activeFarm?.area || null;
 
   return (
     <motion.div 
@@ -39,7 +40,7 @@ const CropAdvisoryPage = () => {
           className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 hover:border-emerald-300 dark:hover:border-emerald-700 hover:text-emerald-700 dark:hover:text-emerald-300 text-xs sm:text-sm font-bold shadow-xs transition-all active:scale-95 group cursor-pointer"
         >
           <ArrowLeft className="w-4 h-4 transition-transform group-hover:-translate-x-1" />
-          <span>{t("auto_te.back_to_field_6bf6806ffc", "← Back to Field")}</span>
+          <span>{t("auto_te.back_to_field_6bf6806ffc", "Back to Field")}</span>
         </button>
       </div>
 
@@ -81,7 +82,7 @@ const CropAdvisoryPage = () => {
       <div className="grid lg:grid-cols-2 gap-6">
         <div>
           <WidgetErrorBoundary name="Daily AI Recommendations">
-            <DailyRecommendations farmId={farmId} cropName={cropName} growthStage={growthStage} />
+            <DailyRecommendations farmId={farmId} cropName={cropName} growthStage={growthStage} farmArea={farmArea} />
           </WidgetErrorBoundary>
         </div>
 

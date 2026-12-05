@@ -2708,11 +2708,11 @@ export default function ProviderDashboardPage() {
               <Truck className="w-7 h-7" />
             </div>
             <div>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <h1 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">
                   {providerDisplayName}
                 </h1>
-                <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider border ${
+                <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider border shrink-0 whitespace-nowrap ${
                   providerKycStatus === 'verified'
                     ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800'
                     : providerKycStatus === 'pending'
@@ -2786,16 +2786,6 @@ export default function ProviderDashboardPage() {
               <Plus className="w-4 h-4" />
               <span>{t('provider_hub.add_machinery_btn', 'Add Machinery')}</span>
             </Button>
-
-            <button
-              type="button"
-              onClick={() => navigate('/support')}
-              className="px-3.5 py-2 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold text-xs flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
-              title="Provider Support & Help Desk"
-            >
-              <Headphones className="w-4 h-4 text-sky-500" />
-              <span className="hidden sm:inline">{t('provider_hub.helpdesk_support', 'Help Desk')}</span>
-            </button>
           </div>
         </div>
 
@@ -3126,15 +3116,15 @@ export default function ProviderDashboardPage() {
               className="inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl bg-slate-100 hover:bg-indigo-50 dark:bg-slate-800 dark:hover:bg-indigo-950/60 text-slate-800 hover:text-indigo-700 dark:text-slate-100 dark:hover:text-indigo-300 font-extrabold text-xs border border-slate-200 dark:border-slate-700 hover:border-indigo-300 dark:hover:border-indigo-700 transition-all cursor-pointer btn-spring shadow-xs"
             >
               <ArrowLeft className="w-4 h-4" />
-              <span>{t('provider_hub.back_to_overview', '← Back to Hub Overview')}</span>
+              <span>{t('provider_hub.back_to_overview', 'Back to Hub Overview')}</span>
             </button>
 
             {/* Direct Horizontal Tab Switcher Pills */}
-            <div className="flex items-center gap-1.5 p-1 bg-slate-100 dark:bg-slate-800/80 rounded-2xl border border-slate-200/80 dark:border-slate-700/80 overflow-x-auto max-w-full">
+            <div className="flex flex-wrap sm:flex-nowrap items-center gap-1.5 p-1 bg-slate-100 dark:bg-slate-800/80 rounded-2xl border border-slate-200/80 dark:border-slate-700/80 w-full sm:w-auto max-w-full">
               <button
                 type="button"
                 onClick={() => switchTab('fleet')}
-                className={`px-3 py-1.5 rounded-xl text-xs font-black flex items-center gap-1.5 transition-all cursor-pointer ${
+                className={`px-3 py-1.5 rounded-xl text-xs font-black flex items-center gap-1.5 shrink-0 whitespace-nowrap transition-all cursor-pointer ${
                   activeTab === 'fleet'
                     ? 'bg-indigo-600 text-white shadow-xs'
                     : 'text-slate-600 dark:text-slate-400 hover:text-indigo-600 hover:bg-white/60 dark:hover:bg-slate-700/60'
@@ -3146,7 +3136,7 @@ export default function ProviderDashboardPage() {
               <button
                 type="button"
                 onClick={() => switchTab('orders')}
-                className={`px-3 py-1.5 rounded-xl text-xs font-black flex items-center gap-1.5 transition-all cursor-pointer ${
+                className={`px-3 py-1.5 rounded-xl text-xs font-black flex items-center gap-1.5 shrink-0 whitespace-nowrap transition-all cursor-pointer ${
                   activeTab === 'orders'
                     ? 'bg-amber-500 text-white shadow-xs'
                     : 'text-slate-600 dark:text-slate-400 hover:text-amber-600 hover:bg-white/60 dark:hover:bg-slate-700/60'
@@ -3161,7 +3151,7 @@ export default function ProviderDashboardPage() {
               <button
                 type="button"
                 onClick={() => switchTab('calendar')}
-                className={`px-3 py-1.5 rounded-xl text-xs font-black flex items-center gap-1.5 transition-all cursor-pointer ${
+                className={`px-3 py-1.5 rounded-xl text-xs font-black flex items-center gap-1.5 shrink-0 whitespace-nowrap transition-all cursor-pointer ${
                   activeTab === 'calendar'
                     ? 'bg-sky-500 text-white shadow-xs'
                     : 'text-slate-600 dark:text-slate-400 hover:text-sky-600 hover:bg-white/60 dark:hover:bg-slate-700/60'
@@ -3173,7 +3163,7 @@ export default function ProviderDashboardPage() {
               <button
                 type="button"
                 onClick={() => switchTab('earnings')}
-                className={`px-3 py-1.5 rounded-xl text-xs font-black flex items-center gap-1.5 transition-all cursor-pointer ${
+                className={`px-3 py-1.5 rounded-xl text-xs font-black flex items-center gap-1.5 shrink-0 whitespace-nowrap transition-all cursor-pointer ${
                   activeTab === 'earnings'
                     ? 'bg-emerald-600 text-white shadow-xs'
                     : 'text-slate-600 dark:text-slate-400 hover:text-emerald-600 hover:bg-white/60 dark:hover:bg-slate-700/60'
@@ -3490,7 +3480,7 @@ export default function ProviderDashboardPage() {
               className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold text-xs border border-slate-200 dark:border-slate-800 transition-all cursor-pointer shadow-xs"
             >
               <ArrowLeft className="w-4 h-4" />
-              <span>{t('provider_hub.back_to_overview', '← Back to Hub Overview')}</span>
+              <span>{t('provider_hub.back_to_overview', 'Back to Hub Overview')}</span>
             </button>
           </div>
         </motion.div>
@@ -3784,7 +3774,7 @@ export default function ProviderDashboardPage() {
                         <div className="flex items-center justify-between text-[11px] pt-1.5 border-t border-slate-200/60 dark:border-slate-800 text-slate-500">
                           <span className="flex items-center gap-1">
                             <Calendar className="w-3 h-3 text-slate-400" />
-                            <span>{date} ({slot})</span>
+                            <span>{date} • {String(slot).replace(/^\((.*)\)$/, '$1')}</span>
                           </span>
                           <span className="flex items-center gap-1">
                             <MapPin className="w-3 h-3 text-slate-400" />
@@ -4139,7 +4129,7 @@ export default function ProviderDashboardPage() {
               className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold text-xs border border-slate-200 dark:border-slate-800 transition-all cursor-pointer shadow-xs"
             >
               <ArrowLeft className="w-4 h-4" />
-              <span>{t('provider_hub.back_to_overview', '← Back to Hub Overview')}</span>
+              <span>{t('provider_hub.back_to_overview', 'Back to Hub Overview')}</span>
             </button>
           </div>
         </motion.div>
@@ -4369,7 +4359,7 @@ export default function ProviderDashboardPage() {
               className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold text-xs border border-slate-200 dark:border-slate-800 transition-all cursor-pointer shadow-xs"
             >
               <ArrowLeft className="w-4 h-4" />
-              <span>{t('provider_hub.back_to_overview', '← Back to Hub Overview')}</span>
+              <span>{t('provider_hub.back_to_overview', 'Back to Hub Overview')}</span>
             </button>
           </div>
         </motion.div>
@@ -4664,7 +4654,7 @@ export default function ProviderDashboardPage() {
               className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold text-xs border border-slate-200 dark:border-slate-800 transition-all cursor-pointer shadow-xs"
             >
               <ArrowLeft className="w-4 h-4" />
-              <span>{t('provider_hub.back_to_overview', '← Back to Hub Overview')}</span>
+              <span>{t('provider_hub.back_to_overview', 'Back to Hub Overview')}</span>
             </button>
           </div>
         </motion.div>

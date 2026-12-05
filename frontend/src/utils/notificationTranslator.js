@@ -5,22 +5,22 @@
  */
 
 export const CROP_TRANSLATIONS = {
-  chilli: { te: 'మిరప', hi: 'मिर्च', ta: 'மிளகாய்', kn: 'ಮೆಣಸಿನಕಾಯಿ', ml: 'മുളക്', or: 'ଲଙ୍କା', en: 'Chilli' },
-  chili: { te: 'మిరప', hi: 'मिर्च', ta: 'மிளகாய்', kn: 'ಮೆಣಸಿನಕಾಯಿ', ml: 'മുളക്', or: 'ଲଙ୍କା', en: 'Chilli' },
-  mirapa: { te: 'మిరప', hi: 'मिर्च', ta: 'மிளகாய்', kn: 'ಮೆಣಸಿನಕಾಯಿ', ml: 'മുളക്', or: 'ଲଙ୍କା', en: 'Chilli' },
-  rice: { te: 'వరి', hi: 'धान', ta: 'நெல்', kn: 'ಭತ್ತ', ml: 'നെല്ല്', or: 'ଧାନ', en: 'Paddy / Rice' },
-  paddy: { te: 'వరి', hi: 'धान', ta: 'நெல்', kn: 'ಭತ್ತ', ml: 'നെല്ല്', or: 'ଧାନ', en: 'Paddy' },
-  corn: { te: 'మొక్కజొన్న', hi: 'मक्का', ta: 'மக்காச்சோளம்', kn: 'ಮೆಕ್ಕೆಜೋಳ', ml: 'ചോളം', or: 'ମକା', en: 'Maize' },
-  maize: { te: 'మొక్కజొన్న', hi: 'मक्का', ta: 'மக்காச்சோளம்', kn: 'ಮೆಕ್ಕೆಜೋಳ', ml: 'ചോളം', or: 'ମକା', en: 'Maize' },
-  tomato: { te: 'టమాటా', hi: 'टमाटर', ta: 'தக்காளி', kn: 'ಟೊಮೆಟೊ', ml: 'തക്കാളി', or: 'ଟମାଟୋ', en: 'Tomato' },
-  cotton: { te: 'పత్తి', hi: 'कपास', ta: 'பருத்தி', kn: 'ಹತ್ತಿ', ml: 'പരുത്തി', or: 'କପା', en: 'Cotton' },
+  chilli: { te: 'మిరప', hi: 'मिर्च', ta: 'மிளகாய்', kn: 'ಮೆಣಸಿನಕಾಯಿ', ml: 'മുളക്', mr: 'मिरची', or: 'ଲଙ୍କା', en: 'Chilli' },
+  chili: { te: 'మిరప', hi: 'मिर्च', ta: 'மிளகாய்', kn: 'ಮೆಣಸಿನಕಾಯಿ', ml: 'മുളക്', mr: 'मिरची', or: 'ଲଙ୍କା', en: 'Chilli' },
+  mirapa: { te: 'మిరప', hi: 'मिर्च', ta: 'மிளகாய்', kn: 'ಮೆಣಸಿನಕಾಯಿ', ml: 'മുളക്', mr: 'मिरची', or: 'ଲଙ୍କା', en: 'Chilli' },
+  rice: { te: 'వరి', hi: 'धान', ta: 'நெல்', kn: 'ಭತ್ತ', ml: 'നെല്ല്', mr: 'भात / तांदूळ', or: 'ଧାନ', en: 'Paddy / Rice' },
+  paddy: { te: 'వరి', hi: 'धान', ta: 'நெல்', kn: 'ಭತ್ತ', ml: 'നെല്ല്', mr: 'भात', or: 'ଧାନ', en: 'Paddy' },
+  corn: { te: 'మొక్కజొన్న', hi: 'मक्का', ta: 'மக்காச்சோளம்', kn: 'ಮೆಕ್ಕೆಜೋಳ', ml: 'ചോളം', mr: 'मका', or: 'ମକା', en: 'Maize' },
+  maize: { te: 'మొక్కజొన్న', hi: 'मक्का', ta: 'மக்காச்சோளம்', kn: 'ಮೆಕ್ಕೆಜೋಳ', ml: 'ചോളം', mr: 'मका', or: 'ମକା', en: 'Maize' },
+  tomato: { te: 'టమాటా', hi: 'टमाटर', ta: 'தக்காளி', kn: 'ಟೊಮೆಟೊ', ml: 'തക്കാളി', mr: 'टोमॅटो', or: 'ଟମାଟୋ', en: 'Tomato' },
+  cotton: { te: 'పత్తి', hi: 'कपास', ta: 'பருத்தி', kn: 'ಹತ್ತಿ', ml: 'പരുത്തി', mr: 'कापूस', or: 'କପା', en: 'Cotton' },
   potato: { te: 'బంగాళాదుంప', hi: 'आलू', ta: 'உருளைக்கிழங்கு', kn: 'ಆಲೂಗಡ್ಡೆ', ml: 'ഉരുളക്കിഴങ്ങ്', or: 'ଆଳୁ', en: 'Potato' },
   apple: { te: 'యాపిల్', hi: 'सेब', ta: 'ஆப்பிள்', kn: 'ಸೇಬು', ml: 'ആപ്പിൾ', or: 'ସେଓ', en: 'Apple' },
   grape: { te: 'ద్రాక్ష', hi: 'अंगूर', ta: 'திராட்சை', kn: 'ದ್ರಾಕ್ಷಿ', ml: 'മുന്തിരി', or: 'ଅଙ୍ଗୁର', en: 'Grape' },
   grapes: { te: 'ద్రాక్ష', hi: 'अंगूर', ta: 'திராட்சை', kn: 'ದ್ರಾಕ್ಷಿ', ml: 'മുന്തിരി', or: 'ଅଙ୍ଗୁର', en: 'Grapes' },
   mango: { te: 'మామిడి', hi: 'आम', ta: 'மாம்பழம்', kn: 'ಮಾವು', ml: 'മാങ്ങ', or: 'ଆମ୍ବ', en: 'Mango' },
-  groundnut: { te: 'వేరుశనగ', hi: 'मूंगफली', ta: 'நிலக்கடலை', kn: 'ಕಡಲೆಕಾಯಿ', ml: 'നിലക്കടല', or: 'ଚିନାବାଦାମ', en: 'Groundnut' },
-  peanut: { te: 'వేరుశనగ', hi: 'मूंगफली', ta: 'நிலக்கடலை', kn: 'ಕಡಲೆಕಾಯಿ', ml: 'നിലക്കടല', or: 'ଚିନାବାଦାମ', en: 'Peanut' },
+  groundnut: { te: 'వేరుశనగ', hi: 'मूंगफली', ta: 'நிலக்கடலை', kn: 'ಕಡಲೆಕಾಯಿ', ml: 'നിലക്കടല', mr: 'भुईमूग', or: 'ଚିନାବାଦାମ', en: 'Groundnut' },
+  peanut: { te: 'వేరుశనగ', hi: 'मूंगफली', ta: 'நிலக்கடலை', kn: 'ಕಡಲೆಕಾಯಿ', ml: 'നിലക്കടല', mr: 'भुईमूग', or: 'ଚିନାବାଦାମ', en: 'Peanut' },
   wheat: { te: 'గోధుమ', hi: 'गेहूं', ta: 'கோதுமை', kn: 'ಗೋಧಿ', ml: 'ഗോതമ്പ്', or: 'ଗହମ', en: 'Wheat' },
   sugarcane: { te: 'చెరకు', hi: 'गन्ना', ta: 'கரும்பு', kn: 'ಕಬ್ಬು', ml: 'കരിമ്പ്', or: 'ଆଖୁ', en: 'Sugarcane' },
   onion: { te: 'ఉల్లిపాయ', hi: 'प्याज', ta: 'வெங்காயம்', kn: 'ಈರುಳ್ಳಿ', ml: 'സവാള', or: 'ପିଆଜ', en: 'Onion' },
@@ -94,18 +94,42 @@ export function resolveLocalizedDisease(rawDis = '', lang = 'en') {
 
 export function translateNotification(title = '', message = '', lang = 'te') {
   const currentLang = (lang || 'en').toLowerCase().slice(0, 2);
-  if (currentLang === 'en') {
-    return { title, message };
+
+  let normalizedTitle = title || '';
+  let normalizedMessage = message || '';
+
+  // Recover readable English from legacy Telugu-only booking notifications when viewing non-Telugu locales
+  if (currentLang !== 'te') {
+    const idMatch = normalizedTitle.match(/#([A-Za-z0-9-]+)/);
+    const bTag = idMatch ? ` (#${idMatch[1]})` : '';
+    if (normalizedTitle.includes('కొత్త యంత్ర బుకింగ్')) {
+      normalizedTitle = `🚜 New Machinery Booking Received${bTag}`;
+    } else if (normalizedTitle.includes('బుకింగ్ ఆమోదించబడింది')) {
+      normalizedTitle = `✅ Machinery Booking Confirmed${bTag}`;
+    } else if (normalizedTitle.includes('బుకింగ్ తిరస్కరించబడింది')) {
+      normalizedTitle = `❌ Machinery Booking Declined${bTag}`;
+    }
+    if (normalizedMessage.includes('బుక్ చేసుకున్నారు')) {
+      normalizedMessage = `New farm machinery booking request received${bTag}. Open booking details to review and respond.`;
+    } else if (normalizedMessage.includes('ఆమోదించారు')) {
+      normalizedMessage = `Your farm machinery booking${bTag} has been accepted and scheduled.`;
+    } else if (normalizedMessage.includes('తిరస్కరించారు')) {
+      normalizedMessage = `Your farm machinery booking${bTag} was declined. Please select another available slot.`;
+    }
   }
 
-  let transTitle = title;
-  let transMessage = message;
+  if (currentLang === 'en') {
+    return { title: normalizedTitle, message: normalizedMessage };
+  }
+
+  let transTitle = normalizedTitle;
+  let transMessage = normalizedMessage;
 
   const locCrop = (crop) => resolveLocalizedCrop(crop, currentLang);
   const locDis = (dis) => resolveLocalizedDisease(dis, currentLang);
 
   // ─── 1. TRANSLATE TITLE ───
-  const trimmedTitle = (title || '').trim();
+  const trimmedTitle = normalizedTitle.trim();
   const matchDet = trimmedTitle.match(/(?:🚨\s*)?(?:Disease Detected|Disease Alert):\s*([^\n.]+?)(?:\s*Detected)?$/i);
   
   if (matchDet) {

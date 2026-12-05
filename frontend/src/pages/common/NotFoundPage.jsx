@@ -44,11 +44,13 @@ const NotFoundPage = () => {
               {t('errors.go_home', 'Go Home')}
             </Button>
           </Link>
-          <Link to="/admin">
-            <button className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs shadow-md transition-all flex items-center gap-1.5 cursor-pointer">
-              {t('errors.admin_panel', '👑 Admin Panel')}
-            </button>
-          </Link>
+          {user?.role?.toLowerCase() === 'admin' && (
+            <Link to="/admin">
+              <button className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs shadow-md transition-all flex items-center gap-1.5 cursor-pointer">
+                {t('errors.admin_panel', '👑 Admin Panel')}
+              </button>
+            </Link>
+          )}
           <Button variant="outline" onClick={() => window.history.back()} leftIcon={<ArrowLeft className="w-4 h-4" />}>
             {t('errors.go_back', 'Go Back')}
           </Button>

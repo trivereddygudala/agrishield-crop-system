@@ -102,6 +102,54 @@ def create_access_token(
     return jwt.encode(to_encode, settings.JWT_SECRET_KEY, algorithm=settings.JWT_ALGORITHM)
 
 
+_USED_WS_TICKETS: dict[str, float] = {}
+
+
+def create_ws_ticket(subject: Union[str, Any], expires_seconds: int = 30) -> str:
+    """Create a short-lived, purpose-scoped JWT ticket for WebSocket upgrades (avoids JWT in URL)."""
+    now = datetime.now(timezone.utc)
+    expire = now + timedelta(seconds=expires_seconds)
+    to_encode = {
+        "iss": settings.JWT_ISSUER,
+        "aud": settings.JWT_AUDIENCE,
+        "sub": str(subject),
+        "type": "ws_ticket",
+        "iat": now,
+        "exp": expire,
+        "jti": str(uuid.uuid4()),
+    }
+    return jwt.encode(to_encode, settings.JWT_SECRET_KEY, algorithm=settings.JWT_ALGORITHM)
+
+
+async def decode_ws_ticket(ticket: str) -> Optional[dict]:
+    """Validate and consume a short-lived single-use WebSocket ticket."""
+    try:
+        payload = jwt.decode(
+            ticket,
+            settings.JWT_SECRET_KEY,
+            algorithms=[settings.JWT_ALGORITHM],
+            issuer=settings.JWT_ISSUER,
+            audience=settings.JWT_AUDIENCE,
+        )
+        if payload.get("type") != "ws_ticket":
+            return None
+        if await is_token_revoked(ticket, payload):
+            return None
+        jti = payload.get("jti")
+        now_ts = datetime.now(timezone.utc).timestamp()
+        expired_keys = [k for k, exp_ts in _USED_WS_TICKETS.items() if exp_ts <= now_ts]
+        for k in expired_keys:
+            _USED_WS_TICKETS.pop(k, None)
+        if jti:
+            if jti in _USED_WS_TICKETS:
+                return None
+            exp_val = float(payload.get("exp") or (now_ts + 30))
+            _USED_WS_TICKETS[jti] = exp_val
+        return payload
+    except JWTError:
+        return None
+
+
 def create_refresh_token(
     subject: Union[str, Any],
     expires_delta: Optional[timedelta] = None

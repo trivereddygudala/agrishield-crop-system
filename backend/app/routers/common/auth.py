@@ -947,3 +947,62 @@ async def google_login(
     )
 
 
+class ForgotPasswordRequest(BaseModel):
+    identifier: str
+    contact_phone: Optional[str] = None
+    notes: Optional[str] = None
+    bot_trap: Optional[str] = None
+
+
+@router.post("/forgot-password", dependencies=[Depends(rate_limit(AUTH_LIMIT, 60))])
+async def request_password_reset(
+    payload: ForgotPasswordRequest,
+    req: Request,
+    db = Depends(get_database)
+):
+    """Non-enumerating password reset request logged to Helpdesk for administrator follow-up."""
+    client_ip = req.client.host if req.client else "127.0.0.1"
+    if not validate_bot_trap(payload.model_dump(), client_ip):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Automated submission blocked by security defense."
+        )
+
+    identifier = (payload.identifier or "").strip()
+    if len(identifier) < 2:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Please enter a valid username or email."
+        )
+
+    lookup_key = identifier.lower()
+    email_guess = lookup_key if "@" in lookup_key else f"{lookup_key}@agrishield.com"
+    matched_user = await db.users.find_one(
+        {"$or": [{"email": lookup_key}, {"email": email_guess}, {"username": lookup_key}]}
+    )
+
+    now_utc = datetime.now(timezone.utc)
+    if matched_user:
+        await db.support_tickets.insert_one({
+            "user_id": str(matched_user["_id"]),
+            "farmer_name": matched_user.get("name") or matched_user.get("username") or identifier,
+            "farmer_email": matched_user.get("email") or email_guess,
+            "user_role": matched_user.get("role", "farmer"),
+            "phone": (payload.contact_phone or "").strip(),
+            "category": "billing_account",
+            "priority": "high",
+            "status": "open",
+            "subject": "Password Reset Request",
+            "description": f"Self-service password reset requested for '{identifier}'. Notes: {(payload.notes or 'None').strip()}",
+            "language": matched_user.get("preferred_language", "en"),
+            "created_at": now_utc,
+            "updated_at": now_utc,
+        })
+
+    log_security_event("PASSWORD_RESET_REQUESTED", {"identifier": lookup_key, "matched": bool(matched_user)}, client_ip=client_ip)
+    return {
+        "status": "accepted",
+        "message": "If an account matches those details, a password-reset request has been logged for AgriShield Support."
+    }
+
+

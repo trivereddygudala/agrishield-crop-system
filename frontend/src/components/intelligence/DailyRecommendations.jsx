@@ -4,7 +4,7 @@ import { Sparkles, CheckCircle2, AlertTriangle, ArrowRight, ShieldCheck, Wind, C
 import { Card, Badge, Skeleton } from '../ui/index';
 import API from '../../services/api';
 
-export const DailyRecommendations = React.memo(({ farmId, cropName = "", growthStage = "Vegetative" }) => {
+export const DailyRecommendations = React.memo(({ farmId, cropName = "", growthStage = "Vegetative", farmArea = null }) => {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
 
@@ -140,8 +140,8 @@ export const DailyRecommendations = React.memo(({ farmId, cropName = "", growthS
               ) : (safety?.dosage_per_litre || item.dosage) ? (
                 <div className="bg-slate-50/80 dark:bg-slate-900/40 border border-slate-200/60 dark:border-slate-800/60 p-2 rounded-lg text-[10px] text-slate-600 dark:text-slate-400 flex flex-wrap items-center gap-x-3 gap-y-1">
                   <span><b>Application rate:</b> {safety?.dosage_per_litre || item.dosage}</span>
-                  {(farmCalc?.farm_size_acres || data?.metadata?.farm_size_acres) && (
-                    <span><b>Farm area:</b> {farmCalc?.farm_size_acres || data?.metadata?.farm_size_acres} acres</span>
+                  {(farmArea || farmCalc?.farm_size_acres || data?.metadata?.farm_size_acres) && (
+                    <span><b>Farm area:</b> {farmArea || farmCalc?.farm_size_acres || data?.metadata?.farm_size_acres} acres</span>
                   )}
                   <span className="text-slate-500 dark:text-slate-400"><b>Total application volume:</b> Not available</span>
                 </div>

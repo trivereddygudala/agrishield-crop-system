@@ -12,8 +12,8 @@ import { AuroraBorealis, LiquidChrome, GlassmorphicOrbs, DeepSpace, AbyssalBlue,
 import { WelcomeFarmer, WelcomeAdmin, WelcomeTester } from './NavbarScenesLibrary';
 
 const SceneWrapper = ({ children, isCompact = false }) => (
-  <div className={`relative h-14 rounded-2xl overflow-hidden shadow-inner flex-shrink-0 border border-slate-200/50 dark:border-slate-700/50 hidden lg:block mx-4 transition-all duration-300 ${
-    isCompact ? 'w-40 xl:w-48' : 'w-64 md:w-80'
+  <div className={`relative h-12 rounded-2xl overflow-hidden shadow-inner flex-shrink-0 border border-slate-200/50 dark:border-slate-700/50 hidden 2xl:block mx-2 transition-all duration-300 ${
+    isCompact ? 'w-36' : 'w-52'
   }`}>
     {children}
   </div>

@@ -14,7 +14,7 @@ firebase.initializeApp({
   measurementId: "G-50LZ1MEJLM"
 });
 
-const CACHE_NAME = 'agrishield-static-v12';
+const CACHE_NAME = 'agrishield-static-v13';
 const OFFLINE_URLS = [
   '/offline.html',
   '/manifest.json',

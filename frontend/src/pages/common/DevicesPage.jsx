@@ -477,11 +477,13 @@ const DevicesPage = () => {
                 <span className={`w-2 h-2 rounded-full ${isOnline ? "bg-emerald-400 animate-pulse" : "bg-rose-500"}`} />
               </div>
               <p className="text-xs font-bold text-white/90">{t("auto_te.rain_detection_db640ae464", "Rain Detection")}</p>
-              <p className="text-lg font-black text-emerald-400">
-                {deviceData.rainDetected ? (t("auto_te.raining_8f9a05ed2f", "Raining 🌧️")) : (t("auto_te.clear_e8ebf6f5c9", "Clear ☀️"))}
+              <p className={`text-lg font-black ${isOnline ? (deviceData.rainDetected ? "text-amber-400" : "text-emerald-400") : "text-slate-400"}`}>
+                {!isOnline ? "--" : (deviceData.rainDetected ? (t("auto_te.raining_8f9a05ed2f", "Raining 🌧️")) : (t("auto_te.clear_e8ebf6f5c9", "Clear ☀️")))}
               </p>
               <p className="text-[10px] text-white/40">
-                {deviceData.rainDetected ? (t("auto_te.hold_spraying_2bb07f6c74", "Hold spraying")) : (t("auto_te.safe_to_spray_11cea3ad3a", "Safe to spray"))}
+                {!isOnline
+                  ? t("common.offline", "Offline")
+                  : (deviceData.rainDetected ? (t("auto_te.hold_spraying_2bb07f6c74", "Hold spraying")) : (t("auto_te.safe_to_spray_11cea3ad3a", "Safe to spray")))}
               </p>
             </div>
 

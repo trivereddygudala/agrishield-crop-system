@@ -470,7 +470,7 @@ export default function FloatingAIAssistant() {
 
   // Hide widget on full assistant page and auth pages
   const cleanPath = location.pathname.replace(/\/+$/, '');
-  const isHidden = cleanPath === '/assistant' || cleanPath === '/login' || cleanPath === '/register';
+  const isHidden = cleanPath === '/assistant' || cleanPath === '/login' || cleanPath === '/register' || cleanPath === '/forgot-password';
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -713,8 +713,7 @@ export default function FloatingAIAssistant() {
 
   return (
     <div 
-      className="fixed z-50 bottom-[85px] right-3.5 sm:bottom-6 sm:right-6"
-      style={{ zIndex: 9999 }}
+      className="fixed z-30 bottom-[85px] right-3.5 sm:bottom-6 sm:right-6 print:hidden"
     >
       <AnimatePresence>
         {isOpen ? (

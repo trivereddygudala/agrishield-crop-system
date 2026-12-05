@@ -12,24 +12,35 @@ import DemoModal from '../../components/DemoModal';
 import { CURATED_FARM_PHOTOS } from '../../services/photoService';
 
 /* ─── Animated Counter ──────────────────────────────────── */
-const AnimatedCounter = ({ to, suffix = '', duration = 2 }) => {
-  const [count, setCount] = useState(0);
+const AnimatedCounter = ({ to, suffix = '', duration = 0.8 }) => {
+  const [count, setCount] = useState(to);
   const ref = useRef(null);
   const inView = useInView(ref, { once: true });
+  const hasAnimatedRef = useRef(false);
 
   useEffect(() => {
-    if (!inView) return;
-    let start = 0;
-    const step = to / (duration * 60);
+    if (!inView || hasAnimatedRef.current) return;
+    hasAnimatedRef.current = true;
+    const isDecimal = !Number.isInteger(to);
+    let current = isDecimal ? Number((to * 0.85).toFixed(1)) : Math.floor(to * 0.85);
+    const totalFrames = Math.max(15, Math.round(duration * 60));
+    const step = (to - current) / totalFrames;
     const timer = setInterval(() => {
-      start += step;
-      if (start >= to) { setCount(to); clearInterval(timer); return; }
-      setCount(Math.floor(start));
+      current += step;
+      if (current >= to) {
+        setCount(to);
+        clearInterval(timer);
+        return;
+      }
+      setCount(isDecimal ? Number(current.toFixed(1)) : Math.floor(current));
     }, 1000 / 60);
     return () => clearInterval(timer);
   }, [inView, to, duration]);
 
-  return <span ref={ref}>{count.toLocaleString()}{suffix}</span>;
+  const formatted = !Number.isInteger(to)
+    ? Number(count).toFixed(1)
+    : Math.round(count).toLocaleString();
+  return <span ref={ref}>{formatted}{suffix}</span>;
 };
 
 /* ─── Floating Orb ──────────────────────────────────── */
@@ -43,14 +54,20 @@ const FeatureCard = ({ icon: Icon, badge, title, description, color, index, prev
     onClick={onClick}
     initial={{ opacity: 0, y: 30 }}
     whileInView={{ opacity: 1, y: 0 }}
-    viewport={{ once: true }}
+    viewport={{ once: true, amount: 'some' }}
     transition={{ delay: index * 0.1, duration: 0.5, ease: [0.25, 0.1, 0.25, 1] }}
     whileHover={{ y: -6, transition: { duration: 0.2 } }}
     className="group relative rounded-2xl bg-white/[0.04] border border-white/10 backdrop-blur-md p-6 flex flex-col gap-4 hover:border-emerald-500/40 hover:bg-white/[0.08] transition-all duration-300 cursor-pointer overflow-hidden h-full shadow-lg"
   >
     {photo && (
       <div className="w-full h-36 -mx-6 -mt-6 mb-1 overflow-hidden relative border-b border-white/10">
-        <img src={photo} alt={title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy" />
+        <img
+          src={photo}
+          alt={title}
+          onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = '/images/farmer_auth_bg.jpg'; }}
+          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+          loading="lazy"
+        />
         <div className="absolute inset-0 bg-gradient-to-t from-[#060a10] via-transparent to-transparent opacity-80" />
       </div>
     )}
@@ -352,6 +369,7 @@ const LandingPage = () => {
                   <img 
                     src={CURATED_FARM_PHOTOS.tomato} 
                     alt="Authentic Tomato Leaf Pathology" 
+                    onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = '/samples/chilli_leaf_spot.jpg'; }}
                     className="absolute inset-0 w-full h-full object-cover object-center opacity-25 filter contrast-125"
                     loading="lazy"
                   />
@@ -447,9 +465,9 @@ const LandingPage = () => {
               </p>
             </div>
             <div className="flex items-center gap-2">
-              <Link to="/upload">
+              <Link to={user ? '/upload' : '/login?redirect=%2Fupload'}>
                 <button className="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black transition-all shadow-lg shadow-emerald-600/20 flex items-center gap-1.5 cursor-pointer active:scale-95">
-                  <span>Try AI Scan Center</span>
+                  <span>{user ? t('nav.scan_center', 'Try AI Scan Center') : `${t('landing.sign_in', 'Sign In')} — ${t('nav.scan_center', 'AI Scan Center')}`}</span>
                   <ArrowUpRight className="w-3.5 h-3.5" />
                 </button>
               </Link>
@@ -508,14 +526,13 @@ const LandingPage = () => {
       {/* ── Features ──────────────────────────── */}
       <section id="features" className="relative py-24 px-4 sm:px-6">
         <div className="max-w-7xl mx-auto space-y-14">
-          <motion.div initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.6 }}
+          <motion.div initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 'some' }} transition={{ duration: 0.6 }}
             className="text-center space-y-4 max-w-2xl mx-auto">
             <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/5 border border-white/10 text-xs font-bold text-white/40 tracking-widest mb-2">
               <Sparkles className="h-3.5 w-3.5 text-emerald-400" /> {t('landing.platform_modules', 'PLATFORM MODULES')}
             </div>
             <h2 className="font-extrabold text-white text-3xl sm:text-5xl leading-tight tracking-tight" style={{ fontFamily: 'var(--font-display)' }}>
-              {t('landing.precision_title', 'Built for Precision')}<br />
-              <span className="bg-gradient-to-r from-emerald-400 to-teal-300 bg-clip-text text-transparent">{t('landing.smart_agriculture', 'Smart Agriculture')}</span>
+              {t('landing.precision_title', 'Designed for Precision Smart Agriculture')}
             </h2>
             <p className="text-white/35 text-sm sm:text-base leading-relaxed">
               {t('landing.precision_desc', 'Comprehensive agronomic tooling combining high-accuracy AI diagnostics, ESP32 telemetry, and personal advisory.')}
@@ -605,7 +622,7 @@ const LandingPage = () => {
       {/* ── Final CTA ──────────────────────────────────── */}
       <section className="relative py-28 px-4 sm:px-6">
         <div className="max-w-3xl mx-auto text-center space-y-8 p-6 sm:p-12 rounded-3xl bg-white/[0.02] border border-white/5">
-          <motion.div initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.6 }}>
+          <motion.div initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 'some' }} transition={{ duration: 0.6 }}>
             <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-xs font-bold text-emerald-400 mb-6 tracking-widest">
               <Star className="h-3.5 w-3.5" /> {t('landing.free_for_farmers', 'FREE FOR FARMERS')}
             </div>
@@ -619,7 +636,7 @@ const LandingPage = () => {
               {t('landing.cta_desc', 'Join thousands of farmers using AI-powered diagnostics and real-time sensor monitoring to protect their crops across India.')}
             </p>
           </motion.div>
-          <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.6, delay: 0.2 }}
+          <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 'some' }} transition={{ duration: 0.6, delay: 0.2 }}
             className="flex flex-col sm:flex-row gap-3 justify-center">
             {user ? (
               <Link to="/dashboard">

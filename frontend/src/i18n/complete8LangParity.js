@@ -85,6 +85,24 @@ export const complete8LangParityResources = {
       "wind": "Wind"
     },
     "auth": {
+      "show_password": "Show password",
+      "hide_password": "Hide password",
+      "forgot": {
+        "portal_subtitle": "Account Recovery",
+        "title": "Reset Password",
+        "subtitle": "Enter your username or email to request a password reset from AgriShield Support.",
+        "identifier_label": "Username or Email",
+        "identifier_placeholder": "e.g. farmer1 or email@agrishield.com",
+        "phone_label": "Callback Phone Number (Optional)",
+        "phone_placeholder": "10-digit mobile number",
+        "notes_label": "Additional Details (Optional)",
+        "notes_placeholder": "Village / District or account notes",
+        "submit_btn": "Request Password Reset",
+        "back_to_login": "Back to Login",
+        "invalid_identifier": "Please enter your username or registered email.",
+        "submitted_msg": "If an account matches those details, a password-reset request has been logged for AgriShield Support.",
+        "failed_msg": "Unable to submit password-reset request right now. Please try again."
+      },
       "register": {
         "google_success": "Account created with Google successfully.",
         "success_toast": "Welcome to AgriShield!"
@@ -103,7 +121,7 @@ export const complete8LangParityResources = {
       "1_irrigation_timing_5022e78416": "1. Irrigation Timing",
       "1_select_field_shape_88ca16e4d7": "1. Select Field Shape:",
       "1_tap_biometric_sign_in_93e92b866a": "1-Tap Biometric Sign In",
-      "1_tap_voice_brief_a62a90e6d6": "🔊 1-Tap Voice Brief",
+      "1_tap_voice_brief_a62a90e6d6": "1-Tap Voice Brief",
       "1_target_crop_6cfc2564fa": "1. Target Crop",
       "1m_gps_ad8ce9c6d0": "1m GPS",
       "20l_knapsack_sprayer_dilut_47a4ec84b3": "20L Knapsack Sprayer Dilution & CIBRC Certified Shop Brands",
@@ -243,7 +261,7 @@ export const complete8LangParityResources = {
       "avoid_high_drift_c2e598ea48": "Avoid high drift",
       "awaiting_sensor_handshake_08b8b0f9c6": "Awaiting sensor handshake",
       "back_0557fa923d": "Back",
-      "back_to_field_6bf6806ffc": "← Back to Field",
+      "back_to_field_6bf6806ffc": "Back to Field",
       "back_to_satellite_map_477ee42684": "← Back to Satellite Map",
       "balanced_npk_a61b17150a": "Balanced NPK",
       "banana_e6f9c34767": "Banana",
@@ -1064,7 +1082,7 @@ export const complete8LangParityResources = {
       "save_sale_56bde6542e": "Save Sale",
       "save_stock_1f7261f070": "Save Stock",
       "save_test_f1fa184f2d": "Save & Test",
-      "scan_crop_leaf_now_ee8af49ad1": "📷 Scan Crop Leaf Now",
+      "scan_crop_leaf_now_ee8af49ad1": "Scan Crop Leaf Now",
       "scan_crop_now_95dd43178c": "Scan Crop Now",
       "scan_leaf_61326344a5": "Scan Leaf",
       "scan_leaf_ca91f140b2": "Scan Leaf 📷",
@@ -1490,6 +1508,7 @@ export const complete8LangParityResources = {
       "whatsapp_diag_sub": "Share or analyze leaf scan prescriptions via WhatsApp"
     },
     "common": {
+      "offline": "Offline",
       "acres": "Acres",
       "phone": "Driver Phone",
       "refresh": "Refresh",
@@ -2008,6 +2027,24 @@ export const complete8LangParityResources = {
       "wind": "గాలి"
     },
     "auth": {
+      "show_password": "పాస్‌వర్డ్ చూపించు",
+      "hide_password": "పాస్‌వర్డ్ దాచు",
+      "forgot": {
+        "portal_subtitle": "ఖాతా పునరుద్ధరణ",
+        "title": "పాస్‌వర్డ్ రీసెట్",
+        "subtitle": "AgriShield సపోర్ట్ నుండి పాస్‌వర్డ్ రీసెట్ అభ్యర్థించడానికి మీ యూజర్‌నేమ్ లేదా ఇమెయిల్ నమోదు చేయండి.",
+        "identifier_label": "యూజర్‌నేమ్ లేదా ఇమెయిల్",
+        "identifier_placeholder": "ఉదా. farmer1 లేదా email@agrishield.com",
+        "phone_label": "కాల్‌బ్యాక్ ఫోన్ నంబర్ (ఐచ్ఛికం)",
+        "phone_placeholder": "10-అంకెల మొబైల్ నంబర్",
+        "notes_label": "అదనపు వివరాలు (ఐచ్ఛికం)",
+        "notes_placeholder": "గ్రామం / జిల్లా లేదా ఖాతా వివరాలు",
+        "submit_btn": "పాస్‌వర్డ్ రీసెట్ అభ్యర్థించండి",
+        "back_to_login": "లాగిన్‌కు తిరిగి వెళ్ళు",
+        "invalid_identifier": "దయచేసి మీ యూజర్‌నేమ్ లేదా రిజిస్టర్డ్ ఇమెయిల్ నమోదు చేయండి.",
+        "submitted_msg": "ఆ వివరాలతో ఖాతా ఉంటే, పాస్‌వర్డ్ రీసెట్ అభ్యర్థన AgriShield సపోర్ట్ కోసం నమోదు చేయబడింది.",
+        "failed_msg": "ప్రస్తుతం పాస్‌వర్డ్ రీసెట్ అభ్యర్థన పంపలేకపోయాము. దయచేసి మళ్ళీ ప్రయత్నించండి."
+      },
       "register": {
         "google_success": "ఖాతా విజయవంతంగా Googleతో సృష్టించబడింది.",
         "success_toast": "అగ్రిషీల్డ్‌కు స్వాగతం!"
@@ -2026,7 +2063,7 @@ export const complete8LangParityResources = {
       "1_irrigation_timing_5022e78416": "1. నీటి పారుదల సమయం",
       "1_select_field_shape_88ca16e4d7": "1. పొలం ఆకారం ఎంచుకోండి:",
       "1_tap_biometric_sign_in_93e92b866a": "1-ట్యాప్ వేలిముద్రతో లాగిన్",
-      "1_tap_voice_brief_a62a90e6d6": "🔊 వినండి (Voice Brief)",
+      "1_tap_voice_brief_a62a90e6d6": "వినండి (Voice Brief)",
       "1_target_crop_6cfc2564fa": "పంటను ఎంచుకోండి",
       "1m_gps_ad8ce9c6d0": "1మీ GPS",
       "20l_knapsack_sprayer_dilut_47a4ec84b3": "20 లీటర్ల న్యాప్‌సాక్ పంపు మోతాదు & CIBRC రిటైల్ బ్రాండ్లు",
@@ -2166,7 +2203,7 @@ export const complete8LangParityResources = {
       "avoid_high_drift_c2e598ea48": "డ్రిఫ్ట్ లేకుండా రక్షణ",
       "awaiting_sensor_handshake_08b8b0f9c6": "డేటా వేచి ఉంది",
       "back_0557fa923d": "వెనుకకు",
-      "back_to_field_6bf6806ffc": "← పొలం పేజీకి తిరిగి వెళ్ళు",
+      "back_to_field_6bf6806ffc": "పొలం పేజీకి తిరిగి వెళ్ళు",
       "back_to_satellite_map_477ee42684": "← శాటిలైట్ మ్యాప్‌కు వెళ్ళు",
       "balanced_npk_a61b17150a": "సమతుల్యం (NPK Profile)",
       "banana_e6f9c34767": "అరటి (Banana)",
@@ -2987,7 +3024,7 @@ export const complete8LangParityResources = {
       "save_sale_56bde6542e": "అమ్మకం భద్రపరచు",
       "save_stock_1f7261f070": "స్టాక్ సేవ్ చేయండి",
       "save_test_f1fa184f2d": "సేవ్ & టెస్ట్",
-      "scan_crop_leaf_now_ee8af49ad1": "📷 ఆకు తెగులు పరీక్ష (Scan Crop Leaf)",
+      "scan_crop_leaf_now_ee8af49ad1": "ఆకు తెగులు పరీక్ష (Scan Crop Leaf)",
       "scan_crop_now_95dd43178c": "పంటను స్కాన్ చేయండి",
       "scan_leaf_61326344a5": "ఆకు పరీక్ష",
       "scan_leaf_ca91f140b2": "ఆకు స్కాన్ చేయండి 📷",
@@ -3413,6 +3450,7 @@ export const complete8LangParityResources = {
       "whatsapp_diag_sub": "WhatsApp ద్వారా లీఫ్ స్కాన్ ప్రిస్క్రిప్షన్‌లను భాగస్వామ్యం చేయండి లేదా విశ్లేషించండి"
     },
     "common": {
+      "offline": "ఆఫ్‌లైన్",
       "acres": "ఎకరాలు",
       "phone": "డ్రైవర్ ఫోన్",
       "refresh": "రిఫ్రెష్ చేయండి",
@@ -3932,6 +3970,24 @@ export const complete8LangParityResources = {
       "wind": "हवा"
     },
     "auth": {
+      "show_password": "पासवर्ड दिखाएं",
+      "hide_password": "पासवर्ड छिपाएं",
+      "forgot": {
+        "portal_subtitle": "खाता रिकवरी",
+        "title": "पासवर्ड रीसेट करें",
+        "subtitle": "AgriShield सहायता से पासवर्ड रीसेट का अनुरोध करने के लिए अपना उपयोगकर्ता नाम या ईमेल दर्ज करें।",
+        "identifier_label": "उपयोगकर्ता नाम या ईमेल",
+        "identifier_placeholder": "उदा. farmer1 या email@agrishield.com",
+        "phone_label": "कॉलबैक फ़ोन नंबर (वैकल्पिक)",
+        "phone_placeholder": "10-अंकीय मोबाइल नंबर",
+        "notes_label": "अतिरिक्त विवरण (वैकल्पिक)",
+        "notes_placeholder": "गाँव / जिला या खाता विवरण",
+        "submit_btn": "पासवर्ड रीसेट अनुरोध भेजें",
+        "back_to_login": "लॉगिन पर वापस जाएं",
+        "invalid_identifier": "कृपया अपना उपयोगकर्ता नाम या पंजीकृत ईमेल दर्ज करें।",
+        "submitted_msg": "यदि इन विवरणों से मेल खाने वाला खाता है, तो AgriShield सहायता के लिए पासवर्ड रीसेट अनुरोध दर्ज कर लिया गया है।",
+        "failed_msg": "अभी पासवर्ड रीसेट अनुरोध सबमिट नहीं हो सका। कृपया पुनः प्रयास करें।"
+      },
       "register": {
         "google_success": "Google पर खाता सफलतापूर्वक बनाया गया.",
         "success_toast": "एग्रीशील्ड में आपका स्वागत है!"
@@ -3950,7 +4006,7 @@ export const complete8LangParityResources = {
       "1_irrigation_timing_5022e78416": "1. सिंचाई का समय",
       "1_select_field_shape_88ca16e4d7": "1. फ़ील्ड आकार चुनें:",
       "1_tap_biometric_sign_in_93e92b866a": "1-बायोमेट्रिक साइन इन पर टैप करें",
-      "1_tap_voice_brief_a62a90e6d6": "🔊 1-वॉइस ब्रीफ पर टैप करें",
+      "1_tap_voice_brief_a62a90e6d6": "1-वॉइस ब्रीफ पर टैप करें",
       "1_target_crop_6cfc2564fa": "1. लक्ष्य फसल",
       "1m_gps_ad8ce9c6d0": "1एम जीपीएस",
       "20l_knapsack_sprayer_dilut_47a4ec84b3": "20L नैपसेक स्प्रेयर डाइल्यूशन और CIBRC प्रमाणित दुकान ब्रांड",
@@ -4090,7 +4146,7 @@ export const complete8LangParityResources = {
       "avoid_high_drift_c2e598ea48": "तेज़ बहाव से बचें",
       "awaiting_sensor_handshake_08b8b0f9c6": "सेंसर हैंडशेक की प्रतीक्षा कर रहा है",
       "back_0557fa923d": "वापस",
-      "back_to_field_6bf6806ffc": "← फ़ील्ड पर वापस जाएँ",
+      "back_to_field_6bf6806ffc": "फ़ील्ड पर वापस जाएँ",
       "back_to_satellite_map_477ee42684": "← सैटेलाइट मानचित्र पर वापस जाएँ",
       "balanced_npk_a61b17150a": "संतुलित एनपीके",
       "banana_e6f9c34767": "केला",
@@ -4911,7 +4967,7 @@ export const complete8LangParityResources = {
       "save_sale_56bde6542e": "बिक्री सहेजें",
       "save_stock_1f7261f070": "स्टॉक सहेजें",
       "save_test_f1fa184f2d": "सहेजें और परीक्षण करें",
-      "scan_crop_leaf_now_ee8af49ad1": "📷 अभी फसल का पत्ता स्कैन करें",
+      "scan_crop_leaf_now_ee8af49ad1": "अभी फसल का पत्ता स्कैन करें",
       "scan_crop_now_95dd43178c": "अभी फसल स्कैन करें",
       "scan_leaf_61326344a5": "पत्ता स्कैन करें",
       "scan_leaf_ca91f140b2": "स्कैन पत्ता 📷",
@@ -5382,6 +5438,7 @@ export const complete8LangParityResources = {
       "whatsapp_diag_sub": "व्हाट्सएप के माध्यम से लीफ स्कैन नुस्खे साझा करें या उनका विश्लेषण करें"
     },
     "common": {
+      "offline": "ऑफ़लाइन",
       "acres": "एकड़",
       "confirm_logout": "क्या आप वाकई लॉग आउट करना चाहते हैं?",
       "new": "नया",
@@ -6166,6 +6223,24 @@ export const complete8LangParityResources = {
       "wind": "காற்று"
     },
     "auth": {
+      "show_password": "கடவுச்சொல்லைக் காட்டு",
+      "hide_password": "கடவுச்சொல்லை மறை",
+      "forgot": {
+        "portal_subtitle": "கணக்கு மீட்பு",
+        "title": "கடவுச்சொல் மீட்டமைப்பு",
+        "subtitle": "AgriShield உதவியிடம் கடவுச்சொல் மீட்டமைப்பைக் கோர உங்கள் பயனர்பெயர் அல்லது மின்னஞ்சலை உள்ளிடவும்.",
+        "identifier_label": "பயனர்பெயர் அல்லது மின்னஞ்சல்",
+        "identifier_placeholder": "எ.கா. farmer1 அல்லது email@agrishield.com",
+        "phone_label": "தொலைபேசி எண் (விருப்பம்)",
+        "phone_placeholder": "10 இலக்க மொபைல் எண்",
+        "notes_label": "கூடுதல் விவரங்கள் (விருப்பம்)",
+        "notes_placeholder": "கிராமம் / மாவட்டம் அல்லது கணக்கு குறிப்புகள்",
+        "submit_btn": "கடவுச்சொல் மீட்டமைப்பைக் கோரவும்",
+        "back_to_login": "உள்நுழைவுக்குத் திரும்பு",
+        "invalid_identifier": "உங்கள் பயனர்பெயர் அல்லது பதிவு செய்த மின்னஞ்சலை உள்ளிடவும்.",
+        "submitted_msg": "அந்த விவரங்களுடன் கணக்கு இருந்தால், கடவுச்சொல் மீட்டமைப்பு கோரிக்கை AgriShield உதவியில் பதிவு செய்யப்பட்டுள்ளது.",
+        "failed_msg": "தற்போது கடவுச்சொல் மீட்டமைப்பு கோரிக்கையைச் சமர்ப்பிக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்."
+      },
       "register": {
         "google_success": "Google மூலம் கணக்கு வெற்றிகரமாக உருவாக்கப்பட்டது.",
         "success_toast": "அக்ரிஷீல்டுக்கு வரவேற்கிறோம்!"
@@ -6184,7 +6259,7 @@ export const complete8LangParityResources = {
       "1_irrigation_timing_5022e78416": "1. நீர்ப்பாசன நேரம்",
       "1_select_field_shape_88ca16e4d7": "1. புல வடிவத்தைத் தேர்ந்தெடுக்கவும்:",
       "1_tap_biometric_sign_in_93e92b866a": "1-பயோமெட்ரிக் உள்நுழைவைத் தட்டவும்",
-      "1_tap_voice_brief_a62a90e6d6": "🔊 1-குரல் சுருக்கத்தைத் தட்டவும்",
+      "1_tap_voice_brief_a62a90e6d6": "1-குரல் சுருக்கத்தைத் தட்டவும்",
       "1_target_crop_6cfc2564fa": "1. இலக்கு பயிர்",
       "1m_gps_ad8ce9c6d0": "1 மீ ஜி.பி.எஸ்",
       "20l_knapsack_sprayer_dilut_47a4ec84b3": "20L நாப்சாக் தெளிப்பான் நீர்த்தல் & CIBRC சான்றளிக்கப்பட்ட கடை பிராண்டுகள்",
@@ -6324,7 +6399,7 @@ export const complete8LangParityResources = {
       "avoid_high_drift_c2e598ea48": "அதிக சறுக்கலை தவிர்க்கவும்",
       "awaiting_sensor_handshake_08b8b0f9c6": "சென்சார் கைகுலுக்கலுக்காக காத்திருக்கிறது",
       "back_0557fa923d": "மீண்டும்",
-      "back_to_field_6bf6806ffc": "← மீண்டும் களத்திற்கு",
+      "back_to_field_6bf6806ffc": "மீண்டும் களத்திற்கு",
       "back_to_satellite_map_477ee42684": "← செயற்கைக்கோள் வரைபடத்திற்குத் திரும்பு",
       "balanced_npk_a61b17150a": "சமச்சீர் NPK",
       "banana_e6f9c34767": "வாழைப்பழம்",
@@ -7145,7 +7220,7 @@ export const complete8LangParityResources = {
       "save_sale_56bde6542e": "விற்பனையை சேமிக்கவும்",
       "save_stock_1f7261f070": "பங்கு சேமிக்கவும்",
       "save_test_f1fa184f2d": "சேமித்து சோதிக்கவும்",
-      "scan_crop_leaf_now_ee8af49ad1": "📷 பயிர் இலையை இப்போது ஸ்கேன் செய்யவும்",
+      "scan_crop_leaf_now_ee8af49ad1": "பயிர் இலையை இப்போது ஸ்கேன் செய்யவும்",
       "scan_crop_now_95dd43178c": "இப்போது க்ராப்பை ஸ்கேன் செய்யவும்",
       "scan_leaf_61326344a5": "இலையை ஸ்கேன் செய்யவும்",
       "scan_leaf_ca91f140b2": "இலையை ஸ்கேன் 📷",
@@ -7616,6 +7691,7 @@ export const complete8LangParityResources = {
       "whatsapp_diag_sub": "வாட்ஸ்அப் வழியாக இலை ஸ்கேன் மருந்துகளைப் பகிரவும் அல்லது பகுப்பாய்வு செய்யவும்"
     },
     "common": {
+      "offline": "ஆஃப்லைன்",
       "acres": "ஏக்கர்",
       "confirm_logout": "நிச்சயமாக வெளியேற விரும்புகிறீர்களா?",
       "new": "புதியது",
@@ -8663,6 +8739,24 @@ export const complete8LangParityResources = {
       "wind": "ಗಾಳಿ"
     },
     "auth": {
+      "show_password": "ಪಾಸ್‌ವರ್ಡ್ ತೋರಿಸಿ",
+      "hide_password": "ಪಾಸ್‌ವರ್ಡ್ ಮರೆಮಾಡಿ",
+      "forgot": {
+        "portal_subtitle": "ಖಾತೆ ಮರುಪಡೆಯುವಿಕೆ",
+        "title": "ಪಾಸ್‌ವರ್ಡ್ ಮರುಹೊಂದಿಸಿ",
+        "subtitle": "AgriShield ಬೆಂಬಲದಿಂದ ಪಾಸ್‌ವರ್ಡ್ ಮರುಹೊಂದಿಸಲು ವಿನಂತಿಸಲು ನಿಮ್ಮ ಬಳಕೆದಾರಹೆಸರು ಅಥವಾ ಇಮೇಲ್ ನಮೂದಿಸಿ.",
+        "identifier_label": "ಬಳಕೆದಾರಹೆಸರು ಅಥವಾ ಇಮೇಲ್",
+        "identifier_placeholder": "ಉದಾ. farmer1 ಅಥವಾ email@agrishield.com",
+        "phone_label": "ಕಾಲ್‌ಬ್ಯಾಕ್ ಫೋನ್ ಸಂಖ್ಯೆ (ಐಚ್ಛಿಕ)",
+        "phone_placeholder": "10-ಅಂಕಿಯ ಮೊಬೈಲ್ ಸಂಖ್ಯೆ",
+        "notes_label": "ಹೆಚ್ಚುವರಿ ವಿವರಗಳು (ಐಚ್ಛಿಕ)",
+        "notes_placeholder": "ಗ್ರಾಮ / ಜಿಲ್ಲೆ ಅಥವಾ ಖಾತೆ ಟಿಪ್ಪಣಿಗಳು",
+        "submit_btn": "ಪಾಸ್‌ವರ್ಡ್ ಮರುಹೊಂದಿಸಲು ವಿನಂತಿಸಿ",
+        "back_to_login": "ಲಾಗಿನ್‌ಗೆ ಹಿಂತಿರುಗಿ",
+        "invalid_identifier": "ದಯವಿಟ್ಟು ನಿಮ್ಮ ಬಳಕೆದಾರಹೆಸರು ಅಥವಾ ನೋಂದಾಯಿತ ಇಮೇಲ್ ನಮೂದಿಸಿ.",
+        "submitted_msg": "ಆ ವಿವರಗಳಿಗೆ ಹೊಂದಾಣಿಕೆಯ ಖಾತೆ ಇದ್ದರೆ, AgriShield ಬೆಂಬಲಕ್ಕಾಗಿ ಪಾಸ್‌ವರ್ಡ್ ಮರುಹೊಂದಿಸುವ ವಿನಂತಿಯನ್ನು ದಾಖಲಿಸಲಾಗಿದೆ.",
+        "failed_msg": "ಇದೀಗ ಪಾಸ್‌ವರ್ಡ್ ಮರುಹೊಂದಿಸುವ ವಿನಂತಿಯನ್ನು ಸಲ್ಲಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ."
+      },
       "register": {
         "google_success": "Google ನೊಂದಿಗೆ ಖಾತೆಯನ್ನು ಯಶಸ್ವಿಯಾಗಿ ರಚಿಸಲಾಗಿದೆ.",
         "success_toast": "AgriShield ಗೆ ಸುಸ್ವಾಗತ!"
@@ -8681,7 +8775,7 @@ export const complete8LangParityResources = {
       "1_irrigation_timing_5022e78416": "1. ನೀರಾವರಿ ಸಮಯ",
       "1_select_field_shape_88ca16e4d7": "1. ಕ್ಷೇತ್ರ ಆಕಾರವನ್ನು ಆಯ್ಕೆಮಾಡಿ:",
       "1_tap_biometric_sign_in_93e92b866a": "1-ಬಯೋಮೆಟ್ರಿಕ್ ಸೈನ್ ಇನ್ ಅನ್ನು ಟ್ಯಾಪ್ ಮಾಡಿ",
-      "1_tap_voice_brief_a62a90e6d6": "🔊 1-ಟ್ಯಾಪ್ ವಾಯ್ಸ್ ಬ್ರೀಫ್",
+      "1_tap_voice_brief_a62a90e6d6": "1-ಟ್ಯಾಪ್ ವಾಯ್ಸ್ ಬ್ರೀಫ್",
       "1_target_crop_6cfc2564fa": "1. ಗುರಿ ಬೆಳೆ",
       "1m_gps_ad8ce9c6d0": "1 ಮೀ ಜಿಪಿಎಸ್",
       "20l_knapsack_sprayer_dilut_47a4ec84b3": "20L ನ್ಯಾಪ್‌ಸಾಕ್ ಸ್ಪ್ರೇಯರ್ ಡೈಲ್ಯೂಷನ್ ಮತ್ತು CIBRC ಪ್ರಮಾಣೀಕೃತ ಅಂಗಡಿ ಬ್ರಾಂಡ್‌ಗಳು",
@@ -8821,7 +8915,7 @@ export const complete8LangParityResources = {
       "avoid_high_drift_c2e598ea48": "ಹೆಚ್ಚಿನ ಡ್ರಿಫ್ಟ್ ಅನ್ನು ತಪ್ಪಿಸಿ",
       "awaiting_sensor_handshake_08b8b0f9c6": "ಸಂವೇದಕ ಹ್ಯಾಂಡ್‌ಶೇಕ್‌ಗಾಗಿ ಕಾಯಲಾಗುತ್ತಿದೆ",
       "back_0557fa923d": "ಹಿಂದೆ",
-      "back_to_field_6bf6806ffc": "← ಕ್ಷೇತ್ರಕ್ಕೆ ಹಿಂತಿರುಗಿ",
+      "back_to_field_6bf6806ffc": "ಕ್ಷೇತ್ರಕ್ಕೆ ಹಿಂತಿರುಗಿ",
       "back_to_satellite_map_477ee42684": "← ಉಪಗ್ರಹ ನಕ್ಷೆಗೆ ಹಿಂತಿರುಗಿ",
       "balanced_npk_a61b17150a": "ಸಮತೋಲಿತ NPK",
       "banana_e6f9c34767": "ಬಾಳೆಹಣ್ಣು",
@@ -9642,7 +9736,7 @@ export const complete8LangParityResources = {
       "save_sale_56bde6542e": "ಸೇಲ್ ಉಳಿಸಿ",
       "save_stock_1f7261f070": "ಸ್ಟಾಕ್ ಉಳಿಸಿ",
       "save_test_f1fa184f2d": "ಉಳಿಸಿ ಮತ್ತು ಪರೀಕ್ಷಿಸಿ",
-      "scan_crop_leaf_now_ee8af49ad1": "📷 ಕ್ರಾಪ್ ಲೀಫ್ ಅನ್ನು ಈಗ ಸ್ಕ್ಯಾನ್ ಮಾಡಿ",
+      "scan_crop_leaf_now_ee8af49ad1": "ಕ್ರಾಪ್ ಲೀಫ್ ಅನ್ನು ಈಗ ಸ್ಕ್ಯಾನ್ ಮಾಡಿ",
       "scan_crop_now_95dd43178c": "ಕ್ರಾಪ್ ಅನ್ನು ಈಗ ಸ್ಕ್ಯಾನ್ ಮಾಡಿ",
       "scan_leaf_61326344a5": "ಎಲೆಯನ್ನು ಸ್ಕ್ಯಾನ್ ಮಾಡಿ",
       "scan_leaf_ca91f140b2": "ಲೀಫ್ 📷 ಸ್ಕ್ಯಾನ್ ಮಾಡಿ",
@@ -10113,6 +10207,7 @@ export const complete8LangParityResources = {
       "whatsapp_diag_sub": "WhatsApp ಮೂಲಕ ಎಲೆ ಸ್ಕ್ಯಾನ್ ಪ್ರಿಸ್ಕ್ರಿಪ್ಷನ್‌ಗಳನ್ನು ಹಂಚಿಕೊಳ್ಳಿ ಅಥವಾ ವಿಶ್ಲೇಷಿಸಿ"
     },
     "common": {
+      "offline": "ಆಫ್‌ಲೈನ್",
       "acres": "ಎಕರೆ",
       "confirm_logout": "ನೀವು ಲಾಗ್ ಔಟ್ ಮಾಡಲು ಖಚಿತವಾಗಿ ಬಯಸುವಿರಾ?",
       "new": "ಹೊಸದು",
@@ -11257,6 +11352,24 @@ export const complete8LangParityResources = {
       "unsupported": "പിന്തുണയ്ക്കാത്ത ഇല അല്ലെങ്കിൽ നോൺ-ക്രോപ്പ് ചിത്രം"
     },
     "auth": {
+      "show_password": "പാസ്‌വേഡ് കാണിക്കുക",
+      "hide_password": "പാസ്‌വേഡ് മറയ്ക്കുക",
+      "forgot": {
+        "portal_subtitle": "അക്കൗണ്ട് വീണ്ടെടുക്കൽ",
+        "title": "പാസ്‌വേഡ് പുനഃസജ്ജമാക്കുക",
+        "subtitle": "AgriShield പിന്തുണയിൽ നിന്ന് പാസ്‌വേഡ് റീസെറ്റ് അഭ്യർത്ഥിക്കാൻ നിങ്ങളുടെ ഉപയോക്തൃനാമമോ ഇമെയിലോ നൽകുക.",
+        "identifier_label": "ഉപയോക്തൃനാമം അല്ലെങ്കിൽ ഇമെയിൽ",
+        "identifier_placeholder": "ഉദാ. farmer1 അല്ലെങ്കിൽ email@agrishield.com",
+        "phone_label": "കോൾബാക്ക് ഫോൺ നമ്പർ (ഓപ്ഷണൽ)",
+        "phone_placeholder": "10 അക്ക മൊബൈൽ നമ്പർ",
+        "notes_label": "കൂടുതൽ വിവരങ്ങൾ (ഓപ്ഷണൽ)",
+        "notes_placeholder": "ഗ്രാമം / ജില്ല അല്ലെങ്കിൽ അക്കൗണ്ട് കുറിപ്പുകൾ",
+        "submit_btn": "പാസ്‌വേഡ് റീസെറ്റ് അഭ്യർത്ഥിക്കുക",
+        "back_to_login": "ലോഗിനിലേക്ക് മടങ്ങുക",
+        "invalid_identifier": "ദയവായി നിങ്ങളുടെ ഉപയോക്തൃനാമമോ രജിസ്റ്റർ ചെയ്ത ഇമെയിലോ നൽകുക.",
+        "submitted_msg": "ഈ വിവരങ്ങളുമായി പൊരുത്തപ്പെടുന്ന അക്കൗണ്ട് ഉണ്ടെങ്കിൽ, AgriShield പിന്തുണയ്ക്കായി പാസ്‌വേഡ് റീസെറ്റ് അഭ്യർത്ഥന രേഖപ്പെടുത്തിയിട്ടുണ്ട്.",
+        "failed_msg": "ഇപ്പോൾ പാസ്‌വേഡ് റീസെറ്റ് അഭ്യർത്ഥന സമർപ്പിക്കാൻ കഴിഞ്ഞില്ല. വീണ്ടും ശ്രമിക്കുക."
+      },
       "register": {
         "google_success": "Google ഉപയോഗിച്ച് അക്കൗണ്ട് സൃഷ്‌ടിച്ചു.",
         "success_toast": "അഗ്രിഷീൽഡിലേക്ക് സ്വാഗതം!"
@@ -11275,7 +11388,7 @@ export const complete8LangParityResources = {
       "1_irrigation_timing_5022e78416": "1. ജലസേചന സമയം",
       "1_select_field_shape_88ca16e4d7": "1. ഫീൽഡ് ആകൃതി തിരഞ്ഞെടുക്കുക:",
       "1_tap_biometric_sign_in_93e92b866a": "1-ബയോമെട്രിക് സൈൻ ഇൻ ടാപ്പ് ചെയ്യുക",
-      "1_tap_voice_brief_a62a90e6d6": "🔊 1-വോയ്സ് ബ്രീഫ് ടാപ്പ് ചെയ്യുക",
+      "1_tap_voice_brief_a62a90e6d6": "1-വോയ്സ് ബ്രീഫ് ടാപ്പ് ചെയ്യുക",
       "1_target_crop_6cfc2564fa": "1. ടാർഗെറ്റ് ക്രോപ്പ്",
       "1m_gps_ad8ce9c6d0": "1മി ജിപിഎസ്",
       "20l_knapsack_sprayer_dilut_47a4ec84b3": "20L നാപ്‌സാക്ക് സ്‌പ്രേയർ ഡില്യൂഷനും CIBRC അംഗീകൃത ഷോപ്പ് ബ്രാൻഡുകളും",
@@ -11415,7 +11528,7 @@ export const complete8LangParityResources = {
       "avoid_high_drift_c2e598ea48": "ഉയർന്ന ഒഴുക്ക് ഒഴിവാക്കുക",
       "awaiting_sensor_handshake_08b8b0f9c6": "സെൻസർ ഹാൻഡ്‌ഷേക്കിനായി കാത്തിരിക്കുന്നു",
       "back_0557fa923d": "തിരികെ",
-      "back_to_field_6bf6806ffc": "← ഫീൽഡിലേക്ക് മടങ്ങുക",
+      "back_to_field_6bf6806ffc": "ഫീൽഡിലേക്ക് മടങ്ങുക",
       "back_to_satellite_map_477ee42684": "← സാറ്റലൈറ്റ് മാപ്പിലേക്ക് മടങ്ങുക",
       "balanced_npk_a61b17150a": "സമതുലിതമായ NPK",
       "banana_e6f9c34767": "വാഴപ്പഴം",
@@ -12236,7 +12349,7 @@ export const complete8LangParityResources = {
       "save_sale_56bde6542e": "വിൽപ്പന സംരക്ഷിക്കുക",
       "save_stock_1f7261f070": "സ്റ്റോക്ക് സംരക്ഷിക്കുക",
       "save_test_f1fa184f2d": "സംരക്ഷിച്ച് പരിശോധിക്കുക",
-      "scan_crop_leaf_now_ee8af49ad1": "📷 ക്രോപ്പ് ലീഫ് ഇപ്പോൾ സ്കാൻ ചെയ്യുക",
+      "scan_crop_leaf_now_ee8af49ad1": "ക്രോപ്പ് ലീഫ് ഇപ്പോൾ സ്കാൻ ചെയ്യുക",
       "scan_crop_now_95dd43178c": "ഇപ്പോൾ ക്രോപ്പ് സ്കാൻ ചെയ്യുക",
       "scan_leaf_61326344a5": "ഇല സ്കാൻ ചെയ്യുക",
       "scan_leaf_ca91f140b2": "ഇല 📷 സ്കാൻ ചെയ്യുക",
@@ -12707,6 +12820,7 @@ export const complete8LangParityResources = {
       "whatsapp_diag_sub": "വാട്ട്‌സ്ആപ്പ് വഴി ഇല സ്കാൻ കുറിപ്പടികൾ പങ്കിടുക അല്ലെങ്കിൽ വിശകലനം ചെയ്യുക"
     },
     "common": {
+      "offline": "ഓഫ്‌ലൈൻ",
       "acres": "ഏക്കറുകൾ",
       "confirm_logout": "ലോഗ് ഔട്ട് ചെയ്യണമെന്ന് തീർച്ചയാണോ?",
       "new": "പുതിയത്",
@@ -13971,7 +14085,7 @@ export const complete8LangParityResources = {
       "btn_save": "बदल जतन करा",
       "click_module_hint": "समर्पित पृष्ठ उघडण्यासाठी कोणत्याही मॉड्यूल बॉक्सवर क्लिक करा",
       "command_center_badge": "एंटरप्राइझ ऍडमिन कमांड सेंटर",
-      "core_modules_title": "11 मुख्य प्रशासकीय मॉड्यूल",
+      "core_modules_title": "9 मुख्य प्रशासकीय मॉड्यूल",
       "delivered_to_count": "{{count}} प्राप्तकर्त्यांना वितरित केले",
       "dispatch_new_broadcast": "नवीन प्रसारण पाठवा",
       "filter_admins": "ॲडमिन्स",
@@ -14100,6 +14214,24 @@ export const complete8LangParityResources = {
       "subtitle": "ऐतिहासिक सेन्सर ट्रेंड, बॅटरी कार्यक्षमता आणि पर्जन्य घटनांचे विश्लेषण करा."
     },
     "auth": {
+      "show_password": "पासवर्ड दाखवा",
+      "hide_password": "पासवर्ड लपवा",
+      "forgot": {
+        "portal_subtitle": "खाते पुनर्प्राप्ती",
+        "title": "पासवर्ड रीसेट करा",
+        "subtitle": "AgriShield समर्थनाकडून पासवर्ड रीसेट विनंती करण्यासाठी तुमचे वापरकर्तानाव किंवा ईमेल प्रविष्ट करा.",
+        "identifier_label": "वापरकर्तानाव किंवा ईमेल",
+        "identifier_placeholder": "उदा. farmer1 किंवा email@agrishield.com",
+        "phone_label": "कॉलबॅक फोन नंबर (पर्यायी)",
+        "phone_placeholder": "10-अंकी मोबाईल नंबर",
+        "notes_label": "अतिरिक्त तपशील (पर्यायी)",
+        "notes_placeholder": "गाव / जिल्हा किंवा खाते नोंदी",
+        "submit_btn": "पासवर्ड रीसेट विनंती पाठवा",
+        "back_to_login": "लॉगिनवर परत जा",
+        "invalid_identifier": "कृपया तुमचे वापरकर्तानाव किंवा नोंदणीकृत ईमेल प्रविष्ट करा.",
+        "submitted_msg": "या तपशीलांशी जुळणारे खाते असल्यास, AgriShield समर्थनासाठी पासवर्ड रीसेट विनंती नोंदवली गेली आहे.",
+        "failed_msg": "सध्या पासवर्ड रीसेट विनंती पाठवता आली नाही. कृपया पुन्हा प्रयत्न करा."
+      },
       "register": {
         "google_success": "Google सह खाते यशस्वीरित्या तयार केले.",
         "success_toast": "AgriShield मध्ये आपले स्वागत आहे!"
@@ -14147,7 +14279,7 @@ export const complete8LangParityResources = {
       "1_irrigation_timing_5022e78416": "1. सिंचन वेळ",
       "1_select_field_shape_88ca16e4d7": "1. फील्ड आकार निवडा:",
       "1_tap_biometric_sign_in_93e92b866a": "1-बायोमेट्रिक साइन इन टॅप करा",
-      "1_tap_voice_brief_a62a90e6d6": "🔊 1-टॅप व्हॉइस ब्रीफ",
+      "1_tap_voice_brief_a62a90e6d6": "1-टॅप व्हॉइस ब्रीफ",
       "1_target_crop_6cfc2564fa": "1. लक्ष्य पीक",
       "1m_gps_ad8ce9c6d0": "1 मी जीपीएस",
       "20l_knapsack_sprayer_dilut_47a4ec84b3": "20L नॅपसॅक स्प्रेअर डायल्युशन आणि CIBRC प्रमाणित शॉप ब्रँड",
@@ -14287,7 +14419,7 @@ export const complete8LangParityResources = {
       "avoid_high_drift_c2e598ea48": "उच्च प्रवाह टाळा",
       "awaiting_sensor_handshake_08b8b0f9c6": "सेन्सर हँडशेकची प्रतीक्षा करत आहे",
       "back_0557fa923d": "मागे",
-      "back_to_field_6bf6806ffc": "← फील्डवर परत",
+      "back_to_field_6bf6806ffc": "फील्डवर परत",
       "back_to_satellite_map_477ee42684": "← उपग्रह नकाशावर परत",
       "balanced_npk_a61b17150a": "संतुलित NPK",
       "banana_e6f9c34767": "केळी",
@@ -15108,7 +15240,7 @@ export const complete8LangParityResources = {
       "save_sale_56bde6542e": "विक्री जतन करा",
       "save_stock_1f7261f070": "स्टॉक जतन करा",
       "save_test_f1fa184f2d": "जतन करा आणि चाचणी करा",
-      "scan_crop_leaf_now_ee8af49ad1": "📷 आता क्रॉप लीफ स्कॅन करा",
+      "scan_crop_leaf_now_ee8af49ad1": "आता क्रॉप लीफ स्कॅन करा",
       "scan_crop_now_95dd43178c": "आता क्रॉप स्कॅन करा",
       "scan_leaf_61326344a5": "स्कॅन लीफ",
       "scan_leaf_ca91f140b2": "स्कॅन लीफ 📷",
@@ -15595,6 +15727,7 @@ export const complete8LangParityResources = {
       "whatsapp_diag_sub": "व्हॉट्सॲपद्वारे लीफ स्कॅन प्रिस्क्रिप्शन शेअर करा किंवा विश्लेषण करा"
     },
     "common": {
+      "offline": "ऑफलाइन",
       "acres": "एकर",
       "all": "सर्व",
       "back": "मागे",
@@ -16966,6 +17099,24 @@ export const complete8LangParityResources = {
       "wind": "ପବନ"
     },
     "auth": {
+      "show_password": "ପାସୱାର୍ଡ ଦେଖାନ୍ତୁ",
+      "hide_password": "ପାସୱାର୍ଡ ଲୁଚାନ୍ତୁ",
+      "forgot": {
+        "portal_subtitle": "ଆକାଉଣ୍ଟ୍ ପୁନରୁଦ୍ଧାର",
+        "title": "ପାସୱାର୍ଡ ରିସେଟ୍ କରନ୍ତୁ",
+        "subtitle": "AgriShield ସହାୟତାରୁ ପାସୱାର୍ଡ ରିସେଟ୍ ଅନୁରୋଧ କରିବାକୁ ଆପଣଙ୍କର ବ୍ୟବହାରକାରୀ ନାମ କିମ୍ବା ଇମେଲ୍ ଦିଅନ୍ତୁ।",
+        "identifier_label": "ବ୍ୟବହାରକାରୀ ନାମ କିମ୍ବା ଇମେଲ୍",
+        "identifier_placeholder": "ଉଦା. farmer1 କିମ୍ବା email@agrishield.com",
+        "phone_label": "କଲବ୍ୟାକ୍ ଫୋନ୍ ନମ୍ବର (ଇଚ୍ଛାଧୀନ)",
+        "phone_placeholder": "10-ଅଙ୍କ ବିଶିଷ୍ଟ ମୋବାଇଲ୍ ନମ୍ବର",
+        "notes_label": "ଅତିରିକ୍ତ ବିବରଣୀ (ଇଚ୍ଛାଧୀନ)",
+        "notes_placeholder": "ଗାଁ / ଜିଲ୍ଲା କିମ୍ବା ଆକାଉଣ୍ଟ୍ ଟିପ୍ପଣୀ",
+        "submit_btn": "ପାସୱାର୍ଡ ରିସେଟ୍ ଅନୁରୋଧ କରନ୍ତୁ",
+        "back_to_login": "ଲଗଇନ୍‌କୁ ଫେରନ୍ତୁ",
+        "invalid_identifier": "ଦୟାକରି ଆପଣଙ୍କର ବ୍ୟବହାରକାରୀ ନାମ କିମ୍ବା ପଞ୍ଜୀକୃତ ଇମେଲ୍ ଦିଅନ୍ତୁ।",
+        "submitted_msg": "ଯଦି ଏହି ବିବରଣୀ ସହିତ କୌଣସି ଆକାଉଣ୍ଟ୍ ଅଛି, ତେବେ AgriShield ସହାୟତା ପାଇଁ ଏକ ପାସୱାର୍ଡ ରିସେଟ୍ ଅନୁରୋଧ ପଞ୍ଜୀକୃତ ହୋଇଛି।",
+        "failed_msg": "ବର୍ତ୍ତମାନ ପାସୱାର୍ଡ ରିସେଟ୍ ଅନୁରୋଧ ଦାଖଲ କରିହେଲା ନାହିଁ। ଦୟାକରି ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।"
+      },
       "register": {
         "google_success": "ଗୁଗୁଲ୍ ସଫଳତାର ସହିତ ସୃଷ୍ଟି ହୋଇଛି |",
         "success_toast": "AgriShield କୁ ସ୍ Welcome ାଗତ!"
@@ -16984,7 +17135,7 @@ export const complete8LangParityResources = {
       "1_irrigation_timing_5022e78416": "ଜଳସେଚନ ସମୟ",
       "1_select_field_shape_88ca16e4d7": "ଫିଲ୍ଡ ଆକୃତି ଚୟନ କରନ୍ତୁ:",
       "1_tap_biometric_sign_in_93e92b866a": "1-ବାୟୋମେଟ୍ରିକ୍ ସାଇନ୍ ଇନ୍ ଟ୍ୟାପ୍ କରନ୍ତୁ |",
-      "1_tap_voice_brief_a62a90e6d6": "🔊 1-ଭଏସ୍ ସଂକ୍ଷିପ୍ତ ଟ୍ୟାପ୍ କରନ୍ତୁ |",
+      "1_tap_voice_brief_a62a90e6d6": "1-ଭଏସ୍ ସଂକ୍ଷିପ୍ତ ଟ୍ୟାପ୍ କରନ୍ତୁ |",
       "1_target_crop_6cfc2564fa": "ଟାର୍ଗେଟ୍ କ୍ରପ୍",
       "1m_gps_ad8ce9c6d0": "1 ମି ଜିପିଏସ୍ |",
       "20l_knapsack_sprayer_dilut_47a4ec84b3": "20L Knapsack Sprayer Dilution & CIBRC ସାର୍ଟିଫାଏଡ୍ ଦୋକାନ ବ୍ରାଣ୍ଡ |",
@@ -18416,6 +18567,7 @@ export const complete8LangParityResources = {
       "whatsapp_diag_sub": "ହ୍ ats ାଟସ୍ ଆପ୍ ମାଧ୍ୟମରେ ପତ୍ର ସ୍କାନ୍ ପ୍ରେସକ୍ରିପସନ୍ ଅଂଶୀଦାର କିମ୍ବା ବିଶ୍ଳେଷଣ କର |"
     },
     "common": {
+      "offline": "ଅଫଲାଇନ୍",
       "acres": "ଏକର",
       "confirm_logout": "ଆପଣ ନିଶ୍ଚିତ କି ଆପଣ ଲଗ୍ ଆଉଟ୍ କରିବାକୁ ଚାହୁଁଛନ୍ତି?",
       "new": "ନୂତନ",

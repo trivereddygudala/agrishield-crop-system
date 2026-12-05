@@ -57,6 +57,12 @@ export const CropCalendar = React.memo(({ cropName = "Tomato", growthStage = "Ve
 
   if (!calendarData) return null;
 
+  const totalDays =
+    calendarData.total_lifecycle_days ??
+    (Array.isArray(calendarData.stages)
+      ? calendarData.stages.reduce((sum, s) => sum + (Number(s.duration_days) || 0), 0)
+      : 0);
+
   return (
     <Card glass className="p-6 border-slate-200/80 dark:border-slate-800 space-y-4">
       <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
@@ -64,7 +70,7 @@ export const CropCalendar = React.memo(({ cropName = "Tomato", growthStage = "Ve
           <Calendar className="w-5 h-5 text-emerald-600" />
           <h3 className="font-bold text-slate-900 dark:text-slate-100 text-base">Crop Lifecycle Calendar & Milestones</h3>
         </div>
-        <Badge variant="healthy">{calendarData.total_lifecycle_days} Days Total</Badge>
+        <Badge variant="healthy">{totalDays > 0 ? `${totalDays} Days Total` : 'Lifecycle Plan'}</Badge>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">

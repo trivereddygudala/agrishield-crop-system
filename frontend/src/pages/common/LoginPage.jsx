@@ -279,14 +279,14 @@ const LoginPage = () => {
 
       {/* Fullscreen Golden Dawn Agricultural Backdrop (Concept 1) */}
       <div 
-        className="relative min-h-screen w-full flex items-center justify-center p-4 sm:p-6 bg-cover bg-center select-none overflow-x-hidden"
+        className="relative min-h-screen w-full flex flex-col sm:flex-row items-center justify-center p-4 sm:p-6 bg-cover bg-center select-none overflow-x-hidden"
         style={{ backgroundImage: `url('/images/farmer_auth_bg.jpg')` }}
       >
         {/* Scenic Darkening Scrim for High Outdoor Contrast & Readability */}
         <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/60 to-slate-950/75 backdrop-blur-[2px] pointer-events-none" />
 
-        {/* Top-Right Language Switcher */}
-        <div className="absolute top-4 right-4 sm:top-6 sm:right-6 z-30">
+        {/* Top-Right Language Switcher (normal flow on narrow mobile to avoid overlapping card) */}
+        <div className="relative self-end mb-2 sm:mb-0 sm:absolute sm:top-6 sm:right-6 z-30">
           <button
             type="button"
             onClick={() => setLangModalOpen(true)}
@@ -344,7 +344,7 @@ const LoginPage = () => {
               </h1>
               <p className="text-xs font-semibold text-slate-300 mt-1">
                 {t("auto_te.don_t_have_an_account_yet_07557093cc", "Don't have an account yet?")}{' '}
-                <Link to="/register" className="font-black text-emerald-400 hover:text-emerald-300 underline underline-offset-2">
+                <Link to="/register" className="inline-flex items-center min-h-[24px] py-0.5 font-black text-emerald-400 hover:text-emerald-300 underline underline-offset-2">
                   {t("auto_te.create_account_739405e73c", "Create Account")}
                 </Link>
               </p>
@@ -456,7 +456,7 @@ const LoginPage = () => {
                   <label className="block text-xs font-extrabold text-white tracking-wide drop-shadow-sm">
                     {t("auto_te.password_dc647eb65e", "Password")}
                   </label>
-                  <Link to="/forgot-password" tabIndex={-1} className="text-xs font-extrabold text-emerald-400 hover:text-emerald-300">
+                  <Link to="/forgot-password" className="inline-flex items-center min-h-[24px] py-0.5 text-xs font-extrabold text-emerald-400 hover:text-emerald-300">
                     {t("auto_te.forgot_password_38c8c1f415", "Forgot Password?")}
                   </Link>
                 </div>
@@ -475,6 +475,7 @@ const LoginPage = () => {
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
+                    aria-label={showPassword ? t('auth.hide_password', 'Hide password') : t('auth.show_password', 'Show password')}
                     className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-500 hover:text-slate-800 cursor-pointer"
                   >
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -484,12 +485,12 @@ const LoginPage = () => {
 
               {/* Remember Me */}
               <div className="flex items-center justify-between pt-1">
-                <label className="flex items-center gap-2 text-xs font-bold text-slate-200 cursor-pointer">
+                <label className="flex items-center gap-2 min-h-[24px] py-1 text-xs font-bold text-slate-200 cursor-pointer">
                   <input
                     type="checkbox"
                     checked={rememberMe}
                     onChange={(e) => setRememberMe(e.target.checked)}
-                    className="w-4 h-4 rounded border-slate-300 text-emerald-500 focus:ring-emerald-400 accent-emerald-500"
+                    className="w-6 h-6 p-1 rounded border-slate-300 text-emerald-500 focus:ring-emerald-400 accent-emerald-500"
                   />
                   <span>{t("auto_te.remember_me_on_this_phone_d19cdd8b04", "Remember me on this phone")}</span>
                 </label>

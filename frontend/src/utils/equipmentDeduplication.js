@@ -11,21 +11,21 @@ export const getEquipmentFallbackImage = (category, title = '') => {
   const t = String(title || '').toLowerCase();
   const c = String(category || '').toLowerCase();
   if (c === 'drone' || t.includes('drone') || t.includes('agras') || t.includes('spray')) {
-    return CURATED_FARM_PHOTOS.drone || 'https://images.unsplash.com/photo-1508614589041-895b88991e3e?auto=format&fit=crop&w=800&q=80';
+    return CURATED_FARM_PHOTOS.drone || '/assets/auth/agrishield_auth_showcase.jpg';
   }
   if (c === 'irrigation' || c === 'pump' || t.includes('pump') || t.includes('solar') || t.includes('water')) {
-    return CURATED_FARM_PHOTOS.solarPump || 'https://images.unsplash.com/photo-1563514227147-6d2ff665a6a0?auto=format&fit=crop&w=800&q=80';
+    return CURATED_FARM_PHOTOS.solarPump || '/images/farmer_auth_bg.jpg';
   }
   if (c === 'harvester' || t.includes('harvester') || t.includes('cutter')) {
-    return CURATED_FARM_PHOTOS.harvester || 'https://images.unsplash.com/photo-1500937386664-56d1dfef3854?auto=format&fit=crop&w=800&q=80';
+    return CURATED_FARM_PHOTOS.harvester || '/images/farmer_auth_bg.jpg';
   }
   if (c === 'implement' || t.includes('rotavator') || t.includes('plough') || t.includes('tiller')) {
-    return CURATED_FARM_PHOTOS.rotavator || 'https://images.unsplash.com/photo-1589923188900-85dae523342b?auto=format&fit=crop&w=800&q=80';
+    return CURATED_FARM_PHOTOS.rotavator || '/images/farmer_auth_bg.jpg';
   }
   if (t.includes('john deere')) {
-    return CURATED_FARM_PHOTOS.tractor || 'https://images.unsplash.com/photo-1592982537447-7440770cbfc9?auto=format&fit=crop&w=800&q=80';
+    return CURATED_FARM_PHOTOS.tractor || '/images/farmer_auth_bg.jpg';
   }
-  return CURATED_FARM_PHOTOS.tractorJohnDeere || CURATED_FARM_PHOTOS.tractorField || 'https://images.unsplash.com/photo-1594771804886-a933bb2d609b?auto=format&fit=crop&w=800&q=80';
+  return CURATED_FARM_PHOTOS.tractorJohnDeere || CURATED_FARM_PHOTOS.tractorField || '/images/farmer_auth_bg.jpg';
 };
 
 // 100% Real User Equipment Fleet (Zero Hardcoded Demo Machinery)

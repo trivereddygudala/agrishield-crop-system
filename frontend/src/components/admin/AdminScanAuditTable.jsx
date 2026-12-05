@@ -252,7 +252,7 @@ export default function AdminScanAuditTable() {
       totalConfidence += conf <= 1.0 ? conf * 100 : conf;
     });
 
-    const avgConf = scans.length > 0 ? (totalConfidence / scans.length).toFixed(1) : '97.2';
+    const avgConf = scans.length > 0 ? (totalConfidence / scans.length).toFixed(1) : '--';
     const outbreakPct = total > 0 ? Math.round((diseasedCount / total) * 100) : 0;
     const healthyPct = total > 0 ? Math.round((healthyCount / total) * 100) : 0;
 

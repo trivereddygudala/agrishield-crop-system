@@ -175,12 +175,13 @@ const DashboardPage = () => {
   const [liveWeather, setLiveWeather] = useState(null);
 
   useEffect(() => {
+    const targetId = farmId || activeFarm?.id;
+    if (!targetId) return;
     let isMounted = true;
     const loadLiveWeather = async () => {
       try {
         const queryLat = coordinates?.lat || 16.5062;
         const queryLon = coordinates?.lon || 80.6480;
-        const targetId = farmId || activeFarm?.id || 'default';
         const res = await API.get(`/api/intelligence/weather?farm_id=${targetId}&lat=${queryLat}&lon=${queryLon}`);
         if (res?.data && isMounted) {
           setLiveWeather(res.data);
@@ -191,7 +192,7 @@ const DashboardPage = () => {
     };
     loadLiveWeather();
     return () => { isMounted = false; };
-  }, [farmId, activeFarm, coordinates]);
+  }, [farmId, activeFarm?.id, coordinates?.lat, coordinates?.lon]);
 
   const { lastTelemetry, deviceStatusMap, connectionStatus } = useWebSocket();
 
@@ -493,6 +494,7 @@ const DashboardPage = () => {
           {[...Array(4)].map((_, i) => <Skeleton key={i} className="h-32 rounded-2xl" />)}
         </div>
         <div className="h-64 rounded-3xl" />
+        <h1 className="sr-only">{t('auto_te.my_farm_overview_d64b6ac7c4', 'My Farm Overview')}</h1>
       </div>
     );
   }
@@ -608,7 +610,7 @@ const DashboardPage = () => {
                 ) : (
                   <>
                     <Volume2 className="w-4 h-4" />
-                    <span>{t("auto_te.1_tap_voice_brief_a62a90e6d6", "🔊 1-Tap Voice Brief")}</span>
+                    <span>{t("auto_te.1_tap_voice_brief_a62a90e6d6", "1-Tap Voice Brief")}</span>
                   </>
                 )}
               </button>
@@ -676,7 +678,7 @@ const DashboardPage = () => {
                   className="w-full sm:w-auto inline-flex items-center justify-center gap-3 py-4 px-8 rounded-2xl bg-gradient-to-r from-emerald-500 via-emerald-600 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-black text-base sm:text-lg shadow-xl shadow-emerald-600/40 border border-emerald-400/50 cursor-pointer transform active:scale-95 transition-all"
                 >
                   <Camera className="w-6 h-6 stroke-[2.5]" />
-                  <span>{t("auto_te.scan_crop_leaf_now_ee8af49ad1", "📷 Scan Crop Leaf Now")}</span>
+                  <span>{t("auto_te.scan_crop_leaf_now_ee8af49ad1", "Scan Crop Leaf Now")}</span>
                 </button>
               </Link>
               <p className="text-xs text-slate-300 font-semibold self-center">
