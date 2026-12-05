@@ -1,0 +1,17 @@
+User-agent: *
+Allow: /
+Allow: /login
+Allow: /register
+Allow: /forgot-password
+Disallow: /api/
+Disallow: /admin
+Disallow: /dashboard
+Disallow: /provider/
+Disallow: /qa
+Disallow: /scan
+Disallow: /ai-scan
+Disallow: /farm
+Disallow: /profile
+Disallow: /settings
+
+Sitemap: https://agrishield-crop-system-rust.vercel.app/sitemap.xml

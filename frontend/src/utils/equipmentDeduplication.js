@@ -11,21 +11,21 @@ export const getEquipmentFallbackImage = (category, title = '') => {
   const t = String(title || '').toLowerCase();
   const c = String(category || '').toLowerCase();
   if (c === 'drone' || t.includes('drone') || t.includes('agras') || t.includes('spray')) {
-    return CURATED_FARM_PHOTOS.drone || '/assets/auth/agrishield_auth_showcase.jpg';
+    return CURATED_FARM_PHOTOS.drone || '/assets/auth/agrishield_auth_showcase.webp';
   }
   if (c === 'irrigation' || c === 'pump' || t.includes('pump') || t.includes('solar') || t.includes('water')) {
-    return CURATED_FARM_PHOTOS.solarPump || '/images/farmer_auth_bg.jpg';
+    return CURATED_FARM_PHOTOS.solarPump || '/images/farmer_auth_bg.webp';
   }
   if (c === 'harvester' || t.includes('harvester') || t.includes('cutter')) {
-    return CURATED_FARM_PHOTOS.harvester || '/images/farmer_auth_bg.jpg';
+    return CURATED_FARM_PHOTOS.harvester || '/images/farmer_auth_bg.webp';
   }
   if (c === 'implement' || t.includes('rotavator') || t.includes('plough') || t.includes('tiller')) {
-    return CURATED_FARM_PHOTOS.rotavator || '/images/farmer_auth_bg.jpg';
+    return CURATED_FARM_PHOTOS.rotavator || '/images/farmer_auth_bg.webp';
   }
   if (t.includes('john deere')) {
-    return CURATED_FARM_PHOTOS.tractor || '/images/farmer_auth_bg.jpg';
+    return CURATED_FARM_PHOTOS.tractor || '/images/farmer_auth_bg.webp';
   }
-  return CURATED_FARM_PHOTOS.tractorJohnDeere || CURATED_FARM_PHOTOS.tractorField || '/images/farmer_auth_bg.jpg';
+  return CURATED_FARM_PHOTOS.tractorJohnDeere || CURATED_FARM_PHOTOS.tractorField || '/images/farmer_auth_bg.webp';
 };
 
 // 100% Real User Equipment Fleet (Zero Hardcoded Demo Machinery)

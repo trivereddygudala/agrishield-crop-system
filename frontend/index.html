@@ -5,88 +5,36 @@
     <link rel="icon" type="image/png" href="/icon-192.png" />
     <link rel="apple-touch-icon" href="/icon-192.png" />
     <link rel="manifest" href="/manifest.json" />
+    <link rel="ai-catalog" href="/.well-known/ai-catalog.json" />
+    <link rel="ard" href="/.well-known/ard.json" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
     <meta name="theme-color" content="#10b981" />
-    <meta name="description" content="AI-powered crop disease diagnosis, weather intelligence, and smart irrigation platform for modern agriculture." />
-    
-    <title>AgriShield AI — Crop Disease Detection & Smart Farming Platform</title>
-    
-    <!-- Preconnect & Google Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    
-    <script>
-      // Clean up legacy non-firebase workers only if obsolete sw.js is detected; never touch firebase-messaging-sw.js
-      if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.getRegistrations().then(function(registrations) {
-          for (var i = 0; i < registrations.length; i++) {
-            var r = registrations[i];
-            var sw = r.active || r.waiting || r.installing;
-            var script = sw ? (sw.scriptURL || '') : '';
-            if (script && script.indexOf('firebase-messaging-sw.js') === -1 && script.indexOf('sw.js') !== -1) {
-              r.unregister();
-            }
-          }
-        }).catch(function() {});
+    <meta name="description" content="AI-powered crop disease diagnosis, CIBRC spray dosages, weather intelligence, and smart irrigation platform for modern agriculture." />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://agrishield-crop-system-rust.vercel.app/" />
 
-        // Explicit PWA Service Worker Registration on Page Boot (PWABuilder & Google Play Store Compliance)
-        window.addEventListener('load', function() {
-          navigator.serviceWorker.register('/firebase-messaging-sw.js', { scope: '/' })
-            .then(function(reg) {
-              console.log('[AgriShield PWA] Service Worker registered with scope:', reg.scope);
-            })
-            .catch(function(err) {
-              console.warn('[AgriShield PWA] Service Worker registration note:', err);
-            });
-        });
-      }
+    <!-- Open Graph & Social Metadata -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="AgriShield AI" />
+    <meta property="og:title" content="AgriShield AI — Crop Disease Detection & Smart Farming Platform" />
+    <meta property="og:description" content="Instant crop disease diagnosis across 40+ diseases, CIBRC-certified spray dosages, IoT field monitoring, and regional advisory in 8 Indian languages." />
+    <meta property="og:url" content="https://agrishield-crop-system-rust.vercel.app/" />
+    <meta property="og:image" content="https://agrishield-crop-system-rust.vercel.app/icon-512.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="AgriShield AI — Crop Disease Detection & Smart Farming Platform" />
+    <meta name="twitter:description" content="Instant crop disease diagnosis, CIBRC spray dosages, and smart farm intelligence in 8 Indian languages." />
+    <meta name="twitter:image" content="https://agrishield-crop-system-rust.vercel.app/icon-512.png" />
 
-      // 2. Global Runtime Error Catcher - Never leave the screen completely blank
-      window.__agrishieldHardRefresh = function() {
-        var finish = function() {
-          var sep = window.location.search ? '&' : '?';
-          window.location.replace(window.location.pathname + window.location.search + sep + '_cb=' + Date.now());
-        };
-        try {
-          var tasks = [];
-          if ('caches' in window) {
-            tasks.push(caches.keys().then(function(keys) {
-              return Promise.all(keys.map(function(k) { return caches.delete(k); }));
-            }));
-          }
-          if ('serviceWorker' in navigator) {
-            tasks.push(navigator.serviceWorker.getRegistrations().then(function(regs) {
-              return Promise.all(regs.map(function(r) { return r.unregister(); }));
-            }));
-          }
-          Promise.all(tasks).then(finish, finish);
-        } catch (_) {
-          finish();
-        }
-      };
+    <title>AgriShield AI — Crop Disease Detection &amp; Smart Farming Platform</title>
 
-      window.addEventListener('error', function(event) {
-        console.error('[AgriShield Global Error]:', event.error || event.message);
-        var root = document.getElementById('root');
-        if (root && (!root.innerHTML || root.innerHTML.trim() === '')) {
-          var errDiv = document.getElementById('global-error-card');
-          if (!errDiv) {
-            errDiv = document.createElement('div');
-            errDiv.id = 'global-error-card';
-            errDiv.style = 'position:fixed;inset:0;background:#090d16;color:#f8fafc;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;font-family:sans-serif;z-index:99999;';
-            errDiv.innerHTML = '<div style="background:#111827;border:1px solid #1f293d;padding:28px;border-radius:16px;max-width:480px;box-shadow:0 10px 30px rgba(0,0,0,0.5);">' +
-              '<h2 style="color:#ef4444;font-size:1.3rem;margin-bottom:8px;font-weight:700;">⚠️ App Reload Required</h2>' +
-              '<p style="color:#94a3b8;font-size:0.9rem;margin-bottom:18px;">Cached service assets were refreshed. Tap below to launch the live interface.</p>' +
-              '<button onclick="window.__agrishieldHardRefresh()" style="background:#10b981;color:#fff;border:none;padding:12px 24px;border-radius:10px;font-weight:700;cursor:pointer;font-size:0.95rem;">' +
-              '🔄 Hard Refresh App' +
-              '</button>' +
-              '</div>';
-            document.body.appendChild(errDiv);
-          }
-        }
-      });
-    </script>
+    <!-- Non-blocking Google Fonts (Inter + Outfit); regional scripts load dynamically -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link id="google-fonts-css" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet" media="print" />
+    <noscript>
+      <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet" />
+    </noscript>
+    <script defer src="/pwa-boot.js"></script>
   </head>
   <body class="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-sans min-h-screen">
     <div id="root"></div>

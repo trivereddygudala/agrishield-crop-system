@@ -1,0 +1,38 @@
+{
+  "specVersion": "1.0",
+  "host": {
+    "displayName": "AgriShield AI",
+    "url": "https://agrishield-crop-system-rust.vercel.app/",
+    "documentationUrl": "https://agrishield-crop-system-rust.vercel.app/llms.txt"
+  },
+  "entries": [
+    {
+      "identifier": "agrishield-llms-guide",
+      "displayName": "AgriShield AI LLMs Guide",
+      "type": "text/markdown",
+      "url": "https://agrishield-crop-system-rust.vercel.app/llms.txt",
+      "description": "Structured Markdown overview of AgriShield AI public routes, user roles, multilingual agricultural capabilities, and open reference datasets."
+    },
+    {
+      "identifier": "agrishield-web-portal",
+      "displayName": "AgriShield AI Web Application",
+      "type": "text/html",
+      "url": "https://agrishield-crop-system-rust.vercel.app/",
+      "description": "Public agricultural intelligence portal featuring crop disease diagnosis previews, CIBRC spray advisory overview, and account access."
+    },
+    {
+      "identifier": "agrishield-crop-disease-catalog",
+      "displayName": "Crop Disease Reference Catalog",
+      "type": "application/json",
+      "url": "https://agrishield-crop-system-rust.vercel.app/datasets/crop_disease_catalog.json",
+      "description": "Public dataset catalog indexing crop leaf pathology specimen metadata supported by AgriShield AI."
+    },
+    {
+      "identifier": "agrishield-agrochemical-catalog",
+      "displayName": "Agrochemical Reference Catalog",
+      "type": "application/json",
+      "url": "https://agrishield-crop-system-rust.vercel.app/datasets/agrochemical_catalog.json",
+      "description": "Public agrochemical formulation metadata catalog used for agricultural spray guidance."
+    }
+  ]
+}

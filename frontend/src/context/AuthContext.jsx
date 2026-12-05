@@ -2,7 +2,6 @@ import React, { createContext, useState, useEffect, useContext } from 'react';
 import API from '../services/api';
 import { clearUserNotificationsStorage } from '../utils/notificationStorage';
 import i18n from '../i18n/config';
-import { signInWithGoogle } from '../services/firebase';
 
 const AuthContext = createContext(null);
 
@@ -69,12 +68,12 @@ export const AuthProvider = ({ children }) => {
             // 1. Optimistic Auth: set state immediately so the user never sees login screen
             setToken(savedToken);
             setUser(parsedUser);
-            
+
             // Respect an explicit local browser language override before falling back to stored user profile
             const explicitLang = localStorage.getItem('agrishield_lang_explicit');
             const targetLang = explicitLang || parsedUser.preferred_language;
             if (targetLang) {
-              try { i18n.changeLanguage(targetLang); } catch (_) {}
+              try { i18n.changeLanguage(targetLang); } catch (_) { }
             }
             if (parsedUser.farmer_mode) {
               document.body.classList.add('farmer-mode');
@@ -146,7 +145,7 @@ export const AuthProvider = ({ children }) => {
 
       setToken(access_token);
       setUser(userData);
-      
+
       const explicitLang = localStorage.getItem('agrishield_lang_explicit');
       if (explicitLang) {
         i18n.changeLanguage(explicitLang);
@@ -164,7 +163,7 @@ export const AuthProvider = ({ children }) => {
       localStorage.setItem('token', access_token);
       if (refresh_token) localStorage.setItem('refresh_token', refresh_token);
       localStorage.setItem('user', JSON.stringify(userData));
-      
+
       return userData;
     } catch (error) {
       throw error;
@@ -221,6 +220,7 @@ export const AuthProvider = ({ children }) => {
   const googleLogin = async (role = 'farmer') => {
     setLoading(true);
     try {
+      const { signInWithGoogle } = await import('../services/firebase');
       const fbResult = await signInWithGoogle();
       if (!fbResult.success) {
         throw new Error(fbResult.error || 'Google Sign-In failed or was cancelled');
@@ -335,11 +335,11 @@ export const AuthProvider = ({ children }) => {
       const res = await API.put('/api/auth/profile', profileData);
       const updatedUser = res.data;
       setUser(updatedUser);
-      
+
       if (updatedUser.preferred_language) {
         i18n.changeLanguage(updatedUser.preferred_language);
       }
-      
+
       if (updatedUser.farmer_mode !== undefined) {
         if (updatedUser.farmer_mode) {
           document.body.classList.add('farmer-mode');
@@ -362,11 +362,11 @@ export const AuthProvider = ({ children }) => {
 
   const updateProfileLocal = (updatedUser) => {
     setUser(updatedUser);
-    
+
     if (updatedUser.preferred_language) {
       i18n.changeLanguage(updatedUser.preferred_language);
     }
-    
+
     if (updatedUser.farmer_mode !== undefined) {
       if (updatedUser.farmer_mode) {
         document.body.classList.add('farmer-mode');

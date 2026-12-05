@@ -18,9 +18,9 @@ const PEXELS_API_KEY = typeof atob !== 'undefined'
 // Curated local agricultural photos (zero-latency bundled assets, immune to external CDN failures)
 export const CURATED_FARM_PHOTOS = {
   // Hero Farm & Landscape
-  farmHero: '/images/farmer_auth_bg.jpg',
-  farmSunrise: '/assets/auth/agrishield_auth_showcase.jpg',
-  farmField: '/images/farmer_auth_bg.jpg',
+  farmHero: '/images/farmer_auth_bg.webp',
+  farmSunrise: '/assets/auth/agrishield_auth_showcase.webp',
+  farmField: '/images/farmer_auth_bg.webp',
 
   // Specific Crops
   corn: '/samples/corn_leaf_blight.jpg',
@@ -37,24 +37,24 @@ export const CURATED_FARM_PHOTOS = {
   groundnut: '/samples/dataset/groundnut/groundnut_groundnut_rosette_virus_01.jpg',
 
   // Produce Market & APMC
-  mandiMarket: '/assets/auth/agrishield_auth_showcase.jpg',
+  mandiMarket: '/assets/auth/agrishield_auth_showcase.webp',
 
   // Soil, Weather & Telemetry
-  soil: '/images/farmer_auth_bg.jpg',
+  soil: '/images/farmer_auth_bg.webp',
   irrigation: '/samples/dataset/rice/rice_bacterial_leaf_blight_01.jpg',
   leafDoctor: '/samples/chilli_leaf_spot.jpg',
   plantSeedling: '/samples/chilli_healthy.jpg',
-  agrochemical: '/products/agrochemical_bottle.jpg',
-  agronomist: '/assets/auth/agrishield_auth_showcase.jpg',
-  tractorField: '/images/farmer_auth_bg.jpg',
-  tractor: '/images/farmer_auth_bg.jpg',
-  tractorJohnDeere: '/images/farmer_auth_bg.jpg',
-  drone: '/assets/auth/agrishield_auth_showcase.jpg',
-  droneSpraying: '/assets/auth/agrishield_auth_showcase.jpg',
-  solarPump: '/images/farmer_auth_bg.jpg',
-  harvester: '/images/farmer_auth_bg.jpg',
-  rotavator: '/images/farmer_auth_bg.jpg',
-  supportTeam: '/assets/auth/agrishield_auth_showcase.jpg'
+  agrochemical: '/products/agrochemical_bottle.webp',
+  agronomist: '/assets/auth/agrishield_auth_showcase.webp',
+  tractorField: '/images/farmer_auth_bg.webp',
+  tractor: '/images/farmer_auth_bg.webp',
+  tractorJohnDeere: '/images/farmer_auth_bg.webp',
+  drone: '/assets/auth/agrishield_auth_showcase.webp',
+  droneSpraying: '/assets/auth/agrishield_auth_showcase.webp',
+  solarPump: '/images/farmer_auth_bg.webp',
+  harvester: '/images/farmer_auth_bg.webp',
+  rotavator: '/images/farmer_auth_bg.webp',
+  supportTeam: '/assets/auth/agrishield_auth_showcase.webp'
 };
 
 const photoCache = new Map();

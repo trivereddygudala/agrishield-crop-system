@@ -35,7 +35,6 @@ import {
   getUserDeletedNotificationIds,
   clearUserNotificationsStorage
 } from '../../utils/notificationStorage';
-import { requestFCMToken } from '../../services/firebase';
 import { recordCrossDeviceDeletion } from '../../services/crossDeviceSync';
 import { popDeviceNotification } from '../../utils/deviceNotification';
 import i18n from '../../i18n/config';
@@ -685,6 +684,7 @@ export default function NotificationsPage() {
       await triggerNativeSystemAlert();
 
       // 3. Request FCM Service Worker registration & token (with auto-retry resilience)
+      const { requestFCMToken } = await import('../../services/firebase');
       const res = await requestFCMToken();
       if (res && res.token) {
         setFcmToken(res.token);

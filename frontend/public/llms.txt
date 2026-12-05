@@ -1,0 +1,19 @@
+# AgriShield AI
+
+> AgriShield AI is a multilingual smart agriculture web platform offering AI-powered crop disease diagnosis, CIBRC-certified spray dosages, soil and weather intelligence, IoT farm telemetry, and farm equipment rental workflows in 8 Indian languages.
+
+AgriShield AI serves three authenticated workspace roles (`Farmer`, `Equipment Provider`, and `Admin`) alongside public landing, interactive demo previews, and onboarding workflows. Public machine-readable catalogs describe verified crop pathology datasets and agrochemical reference directories hosted by the platform.
+
+## Public Entry Points
+
+- [Home & Platform Overview](https://agrishield-crop-system-rust.vercel.app/): Overview of crop disease detection, weather telemetry, CIBRC spray advisory, and 8-language regional support.
+- [Sign In](https://agrishield-crop-system-rust.vercel.app/login): Account login supporting Farmer, Equipment Provider, Admin, and Google Sign-In workflows.
+- [Create Account](https://agrishield-crop-system-rust.vercel.app/register): Guided onboarding for Farmers (crop selection) and Equipment Providers (fleet categories).
+- [Account Recovery](https://agrishield-crop-system-rust.vercel.app/forgot-password): Password reset request submission page.
+
+## Machine-Readable Catalogs & Datasets
+
+- [Agentic Resource Catalog](https://agrishield-crop-system-rust.vercel.app/.well-known/ai-catalog.json): ARD v1.0 JSON manifest indexing public platform entry points and agricultural reference datasets.
+- [XML Sitemap](https://agrishield-crop-system-rust.vercel.app/sitemap.xml): Search engine sitemap of indexable public pages.
+- [Crop Disease Reference Catalog](https://agrishield-crop-system-rust.vercel.app/datasets/crop_disease_catalog.json): Structured reference metadata for supported crop pathology categories.
+- [Agrochemical Reference Catalog](https://agrishield-crop-system-rust.vercel.app/datasets/agrochemical_catalog.json): CIBRC-aligned agrochemical reference dataset.

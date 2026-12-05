@@ -1,5 +1,29 @@
-import i18n from '../i18n/config';
+import i18n, { ensureLanguageLoaded } from '../i18n/config';
 import { normalizeLanguage, SUPPORTED_LANGUAGES } from './localizationHelper';
+
+const REGIONAL_FONT_QUERIES = {
+  te: 'Noto+Sans+Telugu:wght@400;500;600;700;800',
+  hi: 'Noto+Sans+Devanagari:wght@400;500;600;700;800',
+  mr: 'Noto+Sans+Devanagari:wght@400;500;600;700;800',
+  ta: 'Noto+Sans+Tamil:wght@400;500;600;700;800',
+  ml: 'Noto+Sans+Malayalam:wght@400;500;600;700;800',
+  kn: 'Noto+Sans+Kannada:wght@400;500;600;700;800',
+  or: 'Noto+Sans+Oriya:wght@400;500;600;700;800',
+};
+
+export function ensureRegionalFontLoaded(langCode) {
+  if (typeof document === 'undefined') return;
+  const clean = normalizeLanguage(langCode);
+  const familyQuery = REGIONAL_FONT_QUERIES[clean];
+  if (!familyQuery) return;
+  const linkId = `agrishield-font-${clean}`;
+  if (document.getElementById(linkId)) return;
+  const link = document.createElement('link');
+  link.id = linkId;
+  link.rel = 'stylesheet';
+  link.href = `https://fonts.googleapis.com/css2?family=${familyQuery}&display=swap`;
+  document.head.appendChild(link);
+}
 
 export const EXPLICIT_LANG_KEY = 'agrishield_lang_explicit';
 export const PREFERRED_LANGS_KEY = 'agrishield_preferred_languages';
@@ -25,6 +49,8 @@ export async function applyAppLanguage(
     }
   }
 
+  await ensureLanguageLoaded(clean);
+  ensureRegionalFontLoaded(clean);
   await i18n.changeLanguage(clean);
 
   // Maintain 1-to-3 preferred quick-access languages pool when desired

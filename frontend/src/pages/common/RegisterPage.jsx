@@ -231,9 +231,9 @@ const RegisterPage = () => {
   };
 
   return (
-    <div 
+    <main 
       className="relative min-h-screen w-full flex flex-col sm:flex-row items-center justify-center p-4 sm:p-6 bg-cover bg-center select-none overflow-x-hidden"
-      style={{ backgroundImage: `url('/images/farmer_auth_bg.jpg')` }}
+      style={{ backgroundImage: `url('/images/farmer_auth_bg.webp')` }}
     >
       {/* Scenic Darkening Scrim for High Outdoor Contrast & Readability */}
       <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/60 to-slate-950/75 backdrop-blur-[2px] pointer-events-none" />
@@ -636,7 +636,7 @@ const RegisterPage = () => {
           </div>
         </div>
       </motion.div>
-    </div>
+    </main>
   );
 };
 

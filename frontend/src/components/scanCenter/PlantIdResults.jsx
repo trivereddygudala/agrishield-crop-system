@@ -965,7 +965,7 @@ const PlantIdResults = ({ liveResult, data, previewUrl, onScanAnother, onCheckDi
         if (cached && preferred.includes(cached)) return cached;
         return preferred[0];
       }
-    } catch (_) {}
+    } catch (_) { }
     return sessionStorage.getItem('agrishield_tab_lang_plant') || currentLang || 'en';
   });
 
@@ -1103,7 +1103,7 @@ const PlantIdResults = ({ liveResult, data, previewUrl, onScanAnother, onCheckDi
       return [
         { id: 'grs_01', image_url: '/samples/botanical/wild_grass_01.png', stage: t("auto_te.grass_seedling_41f7906e76", "Grass Seedling") },
         { id: 'grs_02', image_url: '/samples/botanical/wild_grass_02.png', stage: t("auto_te.blade_elongation_12ce297a39", "Blade Elongation") },
-        { id: 'grs_03', image_url: '/samples/botanical/wild_grass_03.png', stage: t("auto_te.sedge_tiller_cluster_7e152377c4", "Sedge Tiller Cluster") }
+        { id: 'grs_03', image_url: '/samples/botanical/wild_grass_03.webp', stage: t("auto_te.sedge_tiller_cluster_7e152377c4", "Sedge Tiller Cluster") }
       ];
     }
 
@@ -1227,27 +1227,27 @@ const PlantIdResults = ({ liveResult, data, previewUrl, onScanAnother, onCheckDi
 
     const text = activeLang === 'te'
       ? `*🌾 అగ్రిషీల్డ్ AI - ${typeLabel}*\n\n` +
-        `🌱 *పేరు:* ${info.commonName}\n` +
-        `🔬 *శాస్త్రీయ నామం:* _${info.scientificName || 'N/A'}_\n` +
-        `🏷️ *రకం:* ${info.identifiedType || (isWeedType ? 'హానికరమైన కలుపు' : 'వ్యవసాయ పంట')}\n` +
-        `📊 *కచ్చితత్వం:* ${info.confidence || '98.4%'}\n\n` +
-        (isWeedType
-          ? `⚠️ *కలుపు నివారణ పంపు మోతాదు:* 100ml / 15 లీటర్ల వీపు పంపుకు (గ్లైఫోసేట్ 41% SL లేదా 2,4-D)\n`
-          : `🪴 *అనుకూల నేల:* ${info.suitableSoilType || info.soilpH || 'సారవంతమైన నేల'}\n` +
-            `☀️ *వాతావరణం:* ${info.idealWeatherClimate || info.temperature || '22°C - 35°C'}\n` +
-            `💧 *నీటి తడి:* ${info.waterNeed || 'మధ్యస్థ తడి'}\n`) +
-        `\n📲 *అగ్రిషీల్డ్ AI యాప్‌లో చూడండి:* http://localhost:3000/scan`
+      `🌱 *పేరు:* ${info.commonName}\n` +
+      `🔬 *శాస్త్రీయ నామం:* _${info.scientificName || 'N/A'}_\n` +
+      `🏷️ *రకం:* ${info.identifiedType || (isWeedType ? 'హానికరమైన కలుపు' : 'వ్యవసాయ పంట')}\n` +
+      `📊 *కచ్చితత్వం:* ${info.confidence || '98.4%'}\n\n` +
+      (isWeedType
+        ? `⚠️ *కలుపు నివారణ పంపు మోతాదు:* 100ml / 15 లీటర్ల వీపు పంపుకు (గ్లైఫోసేట్ 41% SL లేదా 2,4-D)\n`
+        : `🪴 *అనుకూల నేల:* ${info.suitableSoilType || info.soilpH || 'సారవంతమైన నేల'}\n` +
+        `☀️ *వాతావరణం:* ${info.idealWeatherClimate || info.temperature || '22°C - 35°C'}\n` +
+        `💧 *నీటి తడి:* ${info.waterNeed || 'మధ్యస్థ తడి'}\n`) +
+      `\n📲 *అగ్రిషీల్డ్ AI యాప్‌లో చూడండి:* http://localhost:3000/scan`
       : `*🌾 AgriShield AI - ${typeLabel}*\n\n` +
-        `🌱 *Specimen:* ${info.commonName}\n` +
-        `🔬 *Botanical:* _${info.scientificName || 'N/A'}_\n` +
-        `🏷️ *Category:* ${info.identifiedType || (isWeedType ? 'Invasive Weed' : 'Agricultural Crop')}\n` +
-        `📊 *Accuracy:* ${info.confidence || '98.4%'}\n\n` +
-        (isWeedType
-          ? `⚠️ *15L Backpack Pump Dosage:* 100ml per 15L spray tank (Glyphosate 41% SL or 2,4-D)\n`
-          : `🪴 *Soil:* ${info.suitableSoilType || info.soilpH || 'Well-drained loam'}\n` +
-            `☀️ *Climate:* ${info.idealWeatherClimate || info.temperature || '22°C - 35°C'}\n` +
-            `💧 *Irrigation:* ${info.waterNeed || 'Moderate moisture'}\n`) +
-        `\n📲 *Open on AgriShield AI:* http://localhost:3000/scan`;
+      `🌱 *Specimen:* ${info.commonName}\n` +
+      `🔬 *Botanical:* _${info.scientificName || 'N/A'}_\n` +
+      `🏷️ *Category:* ${info.identifiedType || (isWeedType ? 'Invasive Weed' : 'Agricultural Crop')}\n` +
+      `📊 *Accuracy:* ${info.confidence || '98.4%'}\n\n` +
+      (isWeedType
+        ? `⚠️ *15L Backpack Pump Dosage:* 100ml per 15L spray tank (Glyphosate 41% SL or 2,4-D)\n`
+        : `🪴 *Soil:* ${info.suitableSoilType || info.soilpH || 'Well-drained loam'}\n` +
+        `☀️ *Climate:* ${info.idealWeatherClimate || info.temperature || '22°C - 35°C'}\n` +
+        `💧 *Irrigation:* ${info.waterNeed || 'Moderate moisture'}\n`) +
+      `\n📲 *Open on AgriShield AI:* http://localhost:3000/scan`;
 
     window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`, '_blank');
   };
@@ -1278,24 +1278,23 @@ const PlantIdResults = ({ liveResult, data, previewUrl, onScanAnother, onCheckDi
         {/* Top Status & Audio Row */}
         <div className="flex items-center justify-between flex-wrap gap-2.5">
           <div className="flex items-center gap-2 flex-wrap">
-            <span className={`px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider flex items-center gap-1.5 shadow-xs ${
-              isWeed
-                ? 'bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/30'
-                : isMedicinal
+            <span className={`px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider flex items-center gap-1.5 shadow-xs ${isWeed
+              ? 'bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/30'
+              : isMedicinal
                 ? 'bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border border-cyan-500/30'
                 : isTree
-                ? 'bg-teal-500/15 text-teal-700 dark:text-teal-300 border border-teal-500/30'
-                : 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30'
-            }`}>
+                  ? 'bg-teal-500/15 text-teal-700 dark:text-teal-300 border border-teal-500/30'
+                  : 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30'
+              }`}>
               <span className={`w-2 h-2 rounded-full ${isWeed ? 'bg-rose-500 animate-pulse' : isMedicinal ? 'bg-cyan-500' : 'bg-emerald-500'}`} />
               <span>
                 {isWeed
                   ? (activeLang === 'te' ? '🚨 హానికరమైన కలుపు (Invasive Weed)' : '🚨 Invasive Weed')
                   : isMedicinal
-                  ? (activeLang === 'te' ? '💊 ఔషధ మొక్క (Medicinal)' : '💊 Medicinal Flora')
-                  : isTree
-                  ? (activeLang === 'te' ? '🌳 వృక్ష జాతి (Tree Species)' : '🌳 Tree Species')
-                  : (activeLang === 'te' ? '🌿 వ్యవసాయ పంట (Crop Specimen)' : '🌿 Agricultural Crop')}
+                    ? (activeLang === 'te' ? '💊 ఔషధ మొక్క (Medicinal)' : '💊 Medicinal Flora')
+                    : isTree
+                      ? (activeLang === 'te' ? '🌳 వృక్ష జాతి (Tree Species)' : '🌳 Tree Species')
+                      : (activeLang === 'te' ? '🌿 వ్యవసాయ పంట (Crop Specimen)' : '🌿 Agricultural Crop')}
               </span>
             </span>
 
@@ -1326,11 +1325,10 @@ const PlantIdResults = ({ liveResult, data, previewUrl, onScanAnother, onCheckDi
                 speak(fullSpeciesSummary, 'plant_summary', activeLang);
               }
             }}
-            className={`px-3.5 py-1.5 rounded-full text-xs font-black flex items-center gap-2 transition-all cursor-pointer shadow-xs ${
-              speakingId === 'plant_summary'
-                ? 'bg-rose-600 text-white animate-pulse'
-                : 'bg-teal-600 hover:bg-teal-500 text-white'
-            }`}
+            className={`px-3.5 py-1.5 rounded-full text-xs font-black flex items-center gap-2 transition-all cursor-pointer shadow-xs ${speakingId === 'plant_summary'
+              ? 'bg-rose-600 text-white animate-pulse'
+              : 'bg-teal-600 hover:bg-teal-500 text-white'
+              }`}
           >
             <Volume2 className="w-3.5 h-3.5" />
             <span>
@@ -1444,11 +1442,10 @@ const PlantIdResults = ({ liveResult, data, previewUrl, onScanAnother, onCheckDi
                   key={ref.id || idx}
                   type="button"
                   onClick={() => setSelectedBotRefIdx(idx)}
-                  className={`group relative flex flex-col items-center p-1.5 rounded-xl border text-center transition-all cursor-pointer ${
-                    isSelected
-                      ? 'border-teal-500 bg-teal-500/10 shadow-xs ring-2 ring-teal-500/40'
-                      : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-teal-400'
-                  }`}
+                  className={`group relative flex flex-col items-center p-1.5 rounded-xl border text-center transition-all cursor-pointer ${isSelected
+                    ? 'border-teal-500 bg-teal-500/10 shadow-xs ring-2 ring-teal-500/40'
+                    : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-teal-400'
+                    }`}
                 >
                   <div className="relative w-full aspect-4/3 rounded-lg overflow-hidden bg-slate-200 dark:bg-slate-800 mb-1">
                     <img
@@ -1556,11 +1553,10 @@ const PlantIdResults = ({ liveResult, data, previewUrl, onScanAnother, onCheckDi
                   key={size}
                   type="button"
                   onClick={() => setSelectedTankSize(size)}
-                  className={`px-2.5 py-1 rounded-lg text-xs font-black transition-all cursor-pointer ${
-                    selectedTankSize === size
-                      ? 'bg-rose-600 text-white shadow-xs'
-                      : 'bg-slate-200/80 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-rose-100'
-                  }`}
+                  className={`px-2.5 py-1 rounded-lg text-xs font-black transition-all cursor-pointer ${selectedTankSize === size
+                    ? 'bg-rose-600 text-white shadow-xs'
+                    : 'bg-slate-200/80 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-rose-100'
+                    }`}
                 >
                   {size === 200 ? `${size}L (Acre Drum)` : `${size}L Pump`}
                 </button>

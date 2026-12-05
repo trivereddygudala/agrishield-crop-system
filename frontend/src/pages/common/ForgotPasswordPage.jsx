@@ -55,7 +55,7 @@ const ForgotPasswordPage = () => {
   return (
     <main
       className="relative min-h-screen w-full flex items-center justify-center p-4 sm:p-6 bg-cover bg-center overflow-x-hidden"
-      style={{ backgroundImage: `url('/images/farmer_auth_bg.jpg')` }}
+      style={{ backgroundImage: `url('/images/farmer_auth_bg.webp')` }}
     >
       <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/65 to-slate-950/80 backdrop-blur-[2px] pointer-events-none" />
 

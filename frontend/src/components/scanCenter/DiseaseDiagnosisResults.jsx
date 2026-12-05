@@ -83,7 +83,7 @@ const getBaselineICARReferences = (crop, disease, lang = 'en') => {
     } else if (cLow.includes('rice') || cLow.includes('paddy') || cLow.includes('వరి')) {
       healthyImg1 = '/samples/botanical/wild_grass_01.png';
       healthyImg2 = '/samples/botanical/wild_grass_02.png';
-      healthyImg3 = '/samples/botanical/wild_grass_03.png';
+      healthyImg3 = '/samples/botanical/wild_grass_03.webp';
     } else if (cLow.includes('citrus') || cLow.includes('నిమ్మ')) {
       healthyImg1 = '/samples/botanical/citrus_01.jpg';
       healthyImg2 = '/samples/botanical/citrus_02.jpg';
@@ -294,7 +294,7 @@ export default function DiseaseDiagnosisResults({
         if (cached && preferred.includes(cached)) return cached;
         return preferred[0];
       }
-    } catch (_) {}
+    } catch (_) { }
     return sessionStorage.getItem('agrishield_tab_lang_disease') || currentLang || 'en';
   });
 
@@ -354,7 +354,7 @@ export default function DiseaseDiagnosisResults({
         localStorage.setItem('i18nextLng', clean);
         window.dispatchEvent(new CustomEvent('agrishield-language-changed', { detail: { language: clean } }));
       }
-    } catch (_) {}
+    } catch (_) { }
   };
 
   // Safe State Variables & Speech Reader Hook (prevents ReferenceError)
@@ -478,10 +478,10 @@ export default function DiseaseDiagnosisResults({
           const iCropHi = (item.crop_hi || '').toLowerCase().trim();
           const normICrop = CROP_ALIASES[iCrop] || iCrop;
           return normICrop === normCrop ||
-                 normCrop.includes(normICrop) ||
-                 normICrop.includes(normCrop) ||
-                 (iCropTe && (rawC.includes(iCropTe) || iCropTe.includes(rawC))) ||
-                 (iCropHi && (rawC.includes(iCropHi) || iCropHi.includes(rawC)));
+            normCrop.includes(normICrop) ||
+            normICrop.includes(normCrop) ||
+            (iCropTe && (rawC.includes(iCropTe) || iCropTe.includes(rawC))) ||
+            (iCropHi && (rawC.includes(iCropHi) || iCropHi.includes(rawC)));
         });
 
         const activePool = cropPool.length > 0 ? cropPool : catalog;
@@ -606,8 +606,8 @@ export default function DiseaseDiagnosisResults({
   const chemicalsList = isNonChemicalState
     ? []
     : (overrides.chemical_treatment
-        ? [overrides.chemical_treatment, ...baseChemicalsList.filter(c => c !== overrides.chemical_treatment)]
-        : baseChemicalsList);
+      ? [overrides.chemical_treatment, ...baseChemicalsList.filter(c => c !== overrides.chemical_treatment)]
+      : baseChemicalsList);
 
   let baseOrganicList = [];
   if (isUnsupported || isUncertain) {
@@ -639,8 +639,8 @@ export default function DiseaseDiagnosisResults({
   const displayOriginalImg = previewUrl || (
     liveResult?.image_path
       ? (liveResult.image_path.startsWith('http') || liveResult.image_path.startsWith('/')
-          ? liveResult.image_path
-          : `/${liveResult.image_path}`)
+        ? liveResult.image_path
+        : `/${liveResult.image_path}`)
       : ''
   );
   const gradCamImg = liveResult?.gradcam_base64 || null;
@@ -682,11 +682,11 @@ export default function DiseaseDiagnosisResults({
     <div className="space-y-4 max-w-3xl mx-auto pb-12">
       {/* 1. Multi-Lingual Quick Bar */}
       <div className="flex items-center justify-between gap-2 px-1">
-        <ScanLanguageBar 
-          activeLang={activeLang} 
-          currentLang={activeLang} 
-          onLanguageSelect={handleLanguageSelect} 
-          onSelectLanguage={handleLanguageSelect} 
+        <ScanLanguageBar
+          activeLang={activeLang}
+          currentLang={activeLang}
+          onLanguageSelect={handleLanguageSelect}
+          onSelectLanguage={handleLanguageSelect}
         />
         <button
           type="button"
@@ -706,20 +706,19 @@ export default function DiseaseDiagnosisResults({
         {/* Top Header: Severity Pill + Accuracy Gauge + Voice Doctor Button */}
         <div className="flex flex-wrap items-center justify-between gap-2.5">
           <div className="flex items-center gap-2">
-            <span className={`px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider flex items-center gap-1.5 shadow-xs ${
-              isHealthy
-                ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30'
-                : isUncertain
+            <span className={`px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider flex items-center gap-1.5 shadow-xs ${isHealthy
+              ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30'
+              : isUncertain
                 ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30'
                 : 'bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/30'
-            }`}>
+              }`}>
               <span className={`w-2 h-2 rounded-full ${isHealthy ? 'bg-emerald-500' : isUncertain ? 'bg-amber-500' : 'bg-rose-500 animate-pulse'}`} />
               <span>
                 {isHealthy
                   ? (activeLang === 'te' ? 'ఆరోగ్యకరమైన పైరు' : activeLang === 'hi' ? 'स्वस्थ फसल' : activeLang === 'ta' ? 'ஆரோக்கியமான பயிர்' : activeLang === 'kn' ? 'ಆರೋಗ್ಯಕರ ಬೆಳೆ' : activeLang === 'ml' ? 'ആരോഗ്യമുള്ള വിള' : activeLang === 'or' ? 'ସୁସ୍ଥ ଫସଲ' : 'Healthy Crop')
                   : isUncertain
-                  ? (activeLang === 'te' ? 'సందేహాస్పద నిర్ధారణ' : activeLang === 'hi' ? 'अनिश्चित स्कैन' : activeLang === 'ta' ? 'நிச்சயமற்ற ஸ்கேன்' : activeLang === 'kn' ? 'ಅನಿಶ್ಚಿತ ಸ್ಕ್ಯಾನ್' : activeLang === 'ml' ? 'അനിശ്ചിത സ്കാൻ' : activeLang === 'or' ? 'ଅନିଶ୍ଚିତ ସ୍କାନ୍' : 'Uncertain Scan')
-                  : (activeLang === 'te' ? 'తీవ్రమైన తెగులు (High Severity)' : activeLang === 'hi' ? 'गंभीर रोग (High Severity)' : activeLang === 'ta' ? 'தீவிர நோய் (High Severity)' : activeLang === 'kn' ? 'ತೀವ್ರ ರೋಗ (High Severity)' : activeLang === 'ml' ? 'തീവ്ര രോഗം' : activeLang === 'or' ? 'ଗୁରୁତର ରୋଗ' : 'High Severity')}
+                    ? (activeLang === 'te' ? 'సందేహాస్పద నిర్ధారణ' : activeLang === 'hi' ? 'अनिश्चित स्कैन' : activeLang === 'ta' ? 'நிச்சயமற்ற ஸ்கேன்' : activeLang === 'kn' ? 'ಅನಿಶ್ಚಿತ ಸ್ಕ್ಯಾನ್' : activeLang === 'ml' ? 'അനിശ്ചിത സ്കാൻ' : activeLang === 'or' ? 'ଅନିଶ୍ଚିତ ସ୍କାନ୍' : 'Uncertain Scan')
+                    : (activeLang === 'te' ? 'తీవ్రమైన తెగులు (High Severity)' : activeLang === 'hi' ? 'गंभीर रोग (High Severity)' : activeLang === 'ta' ? 'தீவிர நோய் (High Severity)' : activeLang === 'kn' ? 'ತೀವ್ರ ರೋಗ (High Severity)' : activeLang === 'ml' ? 'തീവ്ര രോഗം' : activeLang === 'or' ? 'ଗୁରୁତର ରୋଗ' : 'High Severity')}
               </span>
             </span>
 
@@ -796,11 +795,10 @@ export default function DiseaseDiagnosisResults({
           <button
             type="button"
             onClick={handlePlaySymptomsAudio}
-            className={`px-3.5 py-1.5 rounded-full text-xs font-black flex items-center gap-2 transition-all cursor-pointer shadow-xs ${
-              speakingId === 'plantix_symptoms_audio'
-                ? 'bg-rose-600 text-white animate-pulse'
-                : 'bg-emerald-600 hover:bg-emerald-500 text-white'
-            }`}
+            className={`px-3.5 py-1.5 rounded-full text-xs font-black flex items-center gap-2 transition-all cursor-pointer shadow-xs ${speakingId === 'plantix_symptoms_audio'
+              ? 'bg-rose-600 text-white animate-pulse'
+              : 'bg-emerald-600 hover:bg-emerald-500 text-white'
+              }`}
           >
             <Volume2 className="w-3.5 h-3.5" />
             <span>
@@ -926,19 +924,18 @@ export default function DiseaseDiagnosisResults({
                   const stageLabel = ref.stage || (idx === 0
                     ? (activeLang === 'te' ? 'ప్రారంభ దశ' : 'Early Stage')
                     : idx === 1
-                    ? (activeLang === 'te' ? 'మధ్యస్థ దశ' : 'Mid Stage')
-                    : (activeLang === 'te' ? 'తీవ్ర దశ' : 'Advanced Stage'));
+                      ? (activeLang === 'te' ? 'మధ్యస్థ దశ' : 'Mid Stage')
+                      : (activeLang === 'te' ? 'తీవ్ర దశ' : 'Advanced Stage'));
 
                   return (
                     <button
                       key={ref.id || idx}
                       type="button"
                       onClick={() => setSelectedRefIdx(idx)}
-                      className={`group relative flex flex-col items-center p-1.5 rounded-xl border text-center transition-all cursor-pointer ${
-                        isSelected
-                          ? 'border-emerald-500 bg-emerald-500/10 shadow-xs ring-2 ring-emerald-500/40'
-                          : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-emerald-400'
-                      }`}
+                      className={`group relative flex flex-col items-center p-1.5 rounded-xl border text-center transition-all cursor-pointer ${isSelected
+                        ? 'border-emerald-500 bg-emerald-500/10 shadow-xs ring-2 ring-emerald-500/40'
+                        : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-emerald-400'
+                        }`}
                     >
                       <div className="relative w-full aspect-4/3 rounded-lg overflow-hidden bg-slate-200 dark:bg-slate-800 mb-1">
                         <img
@@ -1070,11 +1067,10 @@ export default function DiseaseDiagnosisResults({
               <div>
                 <h3 className="text-xs font-black tracking-wide text-white uppercase flex items-center gap-1.5">
                   <span>{activeLang === 'te' ? 'డ్యూయల్-ఇంజిన్ నిర్ధారణ పోలిక' : 'Dual-Engine Diagnostic Consensus'}</span>
-                  <span className={`text-[10px] px-2 py-0.5 rounded-full border ${
-                    liveResult.engine_comparison.match
-                      ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30'
-                      : 'bg-blue-500/20 text-blue-300 border-blue-500/30'
-                  }`}>
+                  <span className={`text-[10px] px-2 py-0.5 rounded-full border ${liveResult.engine_comparison.match
+                    ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30'
+                    : 'bg-blue-500/20 text-blue-300 border-blue-500/30'
+                    }`}>
                     {liveResult.engine_comparison.match
                       ? (activeLang === 'te' ? '100% మ్యాచ్' : '100% Agreement')
                       : (activeLang === 'te' ? 'పరిష్కరించబడిన ఏకాభిప్రాయం' : 'Consensus Resolved')}
@@ -1135,11 +1131,10 @@ export default function DiseaseDiagnosisResults({
           </div>
 
           {/* Verdict Banner */}
-          <div className={`p-3 rounded-2xl border text-xs leading-relaxed flex items-start gap-2.5 ${
-            liveResult.engine_comparison.match
-              ? 'bg-emerald-950/40 border-emerald-500/30 text-emerald-200'
-              : 'bg-blue-950/40 border-blue-500/30 text-blue-200'
-          }`}>
+          <div className={`p-3 rounded-2xl border text-xs leading-relaxed flex items-start gap-2.5 ${liveResult.engine_comparison.match
+            ? 'bg-emerald-950/40 border-emerald-500/30 text-emerald-200'
+            : 'bg-blue-950/40 border-blue-500/30 text-blue-200'
+            }`}>
             <span className="mt-0.5 text-sm">
               {liveResult.engine_comparison.match ? '✓' : '🛡️'}
             </span>
@@ -1267,11 +1262,10 @@ export default function DiseaseDiagnosisResults({
                   key={tank.size}
                   type="button"
                   onClick={() => setSelectedTankSize(tank.size)}
-                  className={`px-3 py-1 rounded-xl text-[11px] font-extrabold transition-all cursor-pointer ${
-                    selectedTankSize === tank.size
-                      ? 'bg-emerald-600 text-white shadow-xs scale-102'
-                      : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-800 hover:border-emerald-500'
-                  }`}
+                  className={`px-3 py-1 rounded-xl text-[11px] font-extrabold transition-all cursor-pointer ${selectedTankSize === tank.size
+                    ? 'bg-emerald-600 text-white shadow-xs scale-102'
+                    : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-800 hover:border-emerald-500'
+                    }`}
                 >
                   {tank.label}
                 </button>

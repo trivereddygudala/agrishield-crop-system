@@ -1,29 +1,43 @@
-import React, { useState, Suspense, lazy } from 'react';
-import { BrowserRouter, Routes, Route, Outlet, Navigate, useLocation } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
-import { AuthProvider } from './context/AuthContext';
+import React, { Suspense, useEffect } from 'react';
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { AuthProvider, useAuth } from './context/AuthContext';
 import { FarmProvider } from './context/FarmContext';
 import { WebSocketProvider } from './context/WebSocketContext';
 import ProtectedRoute from './components/ProtectedRoute';
 import ErrorBoundary from './components/ErrorBoundary';
-import PageSkeleton from './components/PageSkeleton';
-import { Sidebar, Navbar, BottomNav, Footer, Skeleton, ToastProvider } from './components/AppLayout';
-import OfflineStatusBar from './components/common/OfflineStatusBar';
-import MaintenanceModeBanner from './components/common/MaintenanceModeBanner';
-import PWAInstallPrompt from './components/common/PWAInstallPrompt';
+import { ToastProvider } from './components/ui/toast';
 import { useColorTheme } from './hooks/useColorTheme';
 import { lazyWithRetry } from './utils/lazyWithRetry';
 import { getApiBaseUrl } from './services/api';
+import i18n, { ensureLanguageLoaded } from './i18n/config';
 
-
-// Critical-path authentication pages — loaded eagerly for instant first-paint
+// Critical-path Landing page — loaded eagerly for instant first-paint
 import LandingPage from './pages/common/LandingPage';
-import LoginPage from './pages/common/LoginPage';
-import RegisterPage from './pages/common/RegisterPage';
-import ForgotPasswordPage from './pages/common/ForgotPasswordPage';
-import NotFoundPage from './pages/common/NotFoundPage';
-import ServerErrorPage from './pages/common/ServerErrorPage';
-import FarmerWelcomeModal from './components/onboarding/FarmerWelcomeModal';
+
+// Auth, error, and layout shells — lazily loaded so `/` avoids heavy dashboard dependencies
+const DashboardLayout = lazyWithRetry(() => import('./components/DashboardLayout'));
+const LoginPage = lazyWithRetry(() => import('./pages/common/LoginPage'));
+const RegisterPage = lazyWithRetry(() => import('./pages/common/RegisterPage'));
+const ForgotPasswordPage = lazyWithRetry(() => import('./pages/common/ForgotPasswordPage'));
+const NotFoundPage = lazyWithRetry(() => import('./pages/common/NotFoundPage'));
+const ServerErrorPage = lazyWithRetry(() => import('./pages/common/ServerErrorPage'));
+const FarmerWelcomeModal = lazyWithRetry(() => import('./components/onboarding/FarmerWelcomeModal'));
+
+const RouteSuspenseFallback = () => (
+  <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-slate-950 text-slate-600 dark:text-slate-300">
+    <div className="h-8 w-8 animate-spin rounded-full border-4 border-emerald-500 border-t-transparent" role="status" aria-label="Loading page" />
+  </div>
+);
+
+const AuthenticatedWelcomeModal = () => {
+  const { user } = useAuth();
+  if (!user) return null;
+  return (
+    <Suspense fallback={null}>
+      <FarmerWelcomeModal />
+    </Suspense>
+  );
+};
 
 // Lazily loaded pages (with auto-recovery on new deployment chunk hash mismatch)
 const DashboardPage = lazyWithRetry(() => import('./pages/farmer/DashboardPage'));
@@ -52,100 +66,10 @@ const EquipmentBookingPage = lazyWithRetry(() => import('./pages/farmer/Equipmen
 const ProviderDashboardPage = lazyWithRetry(() => import('./pages/provider/ProviderDashboardPage'));
 const QAWorkbenchPage = lazyWithRetry(() => import('./pages/tester/QAWorkbenchPage'));
 
-// Layout wrapper for internal dashboard views
-const DashboardLayout = () => {
-  const location = useLocation();
-  const isAssistant = location.pathname.startsWith('/assistant');
-  const isFieldArea = location.pathname.startsWith('/field-calculator') || 
-                      location.pathname.startsWith('/area-calculator') || 
-                      location.pathname.startsWith('/field-area');
-  const isFullViewportPage = isAssistant || isFieldArea;
-
-  const [sidebarOpen, setSidebarOpen] = useState(() => {
-    return typeof window !== 'undefined' ? window.innerWidth >= 1024 : false;
-  });
-
-  React.useEffect(() => {
-    const handleResize = () => {
-      if (window.innerWidth < 1024) {
-        setSidebarOpen(false);
-      } else {
-        setSidebarOpen(true);
-      }
-    };
-    handleResize();
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
-  }, []);
-
-  React.useEffect(() => {
-    if (window.innerWidth < 1024) {
-      setSidebarOpen(false);
-    }
-  }, [location.pathname, location.search]);
-
-  return (
-    <div className={`${isFullViewportPage ? 'h-[100dvh] max-h-[100dvh] overflow-hidden' : 'min-h-screen'} pt-16 bg-slate-100/90 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col transition-colors duration-200`}>
-      {/* Top Floating Offline Status & Auto-Sync Bar */}
-      <OfflineStatusBar />
-
-      {/* Top Navbar */}
-      <Navbar sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
-      
-      {/* Platform Maintenance Mode Alert Banner */}
-      <MaintenanceModeBanner />
-      
-      <div className={`flex flex-1 ${isFullViewportPage ? 'min-h-0 h-full max-h-full overflow-hidden' : ''}`}>
-        {/* Left Navigation Sidebar */}
-        <Sidebar sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
-        
-        {/* Main Content Area — full width on mobile (sidebar is overlay), indent only on lg+ */}
-        <main
-          className={`flex-1 w-full min-w-0 ${sidebarOpen ? 'lg:pl-64' : 'lg:pl-0'} transition-all duration-300 ${
-            isFullViewportPage 
-              ? 'full-viewport-main' 
-              : 'min-h-[calc(100vh-4rem)] flex flex-col justify-between overflow-x-hidden'
-          }`}
-          role="main"
-        >
-          <div className={isFullViewportPage ? 'p-0 h-full max-h-full flex flex-col flex-1 min-h-0 overflow-hidden' : 'p-3 sm:p-6 lg:p-8 pb-[calc(6.5rem+env(safe-area-inset-bottom,0px))] lg:pb-8 w-full flex-1'}>
-            <ErrorBoundary locationKey={location.pathname}>
-              <Suspense fallback={<PageSkeleton />}>
-                <AnimatePresence mode="wait" initial={false}>
-                  <motion.div
-                    key={location.pathname}
-                    initial={{ opacity: 0, y: 6 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -6 }}
-                    transition={{ duration: 0.18, ease: 'easeOut' }}
-                    className={`w-full ${isFullViewportPage ? 'h-full max-h-full flex-1 flex flex-col min-h-0 overflow-hidden' : ''}`}
-                    style={isFullViewportPage ? { height: '100%', minHeight: '100%' } : undefined}
-                  >
-                    <Outlet />
-                  </motion.div>
-                </AnimatePresence>
-              </Suspense>
-            </ErrorBoundary>
-          </div>
-          {!isFullViewportPage && <Footer />}
-        </main>
-      </div>
-
-      {/* Mobile Bottom Navigation */}
-      <BottomNav />
-
-      {/* 1-Click PWA Install Prompt (Android & iOS Home Screen) */}
-      <PWAInstallPrompt />
-    </div>
-  );
-};
-
-import { initCrossDeviceAutoSync } from './services/crossDeviceSync';
-
 function ThemeInitializer({ children }) {
   useColorTheme(); // Initialize site-wide theme on html tag inside AuthProvider context
 
-  React.useEffect(() => {
+  useEffect(() => {
     const savedTheme = localStorage.getItem('theme');
     const prefersDark = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
     if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
@@ -154,28 +78,46 @@ function ThemeInitializer({ children }) {
       document.documentElement.classList.remove('dark');
     }
 
-    // 1. Initialize permanent multi-device sync engine across all mobile and desktop clients
-    const stopSync = initCrossDeviceAutoSync();
+    let stopSync = () => { };
+    let cancelled = false;
 
-    // 2. Proactively pre-warm cluster nodes and backend services on initial page load & keep them hot
-    const warmUp = () => {
+    const startSyncAndWarmup = () => {
+      if (cancelled) return;
+      import('./services/crossDeviceSync')
+        .then(({ initCrossDeviceAutoSync }) => {
+          if (!cancelled) {
+            stopSync = initCrossDeviceAutoSync();
+          }
+        })
+        .catch(() => { });
+
       try {
         const baseUrl = getApiBaseUrl();
         const mainHealth = baseUrl ? `${baseUrl}/health` : '/health';
         const mainCluster = baseUrl ? `${baseUrl}/cluster/status` : '/cluster/status';
-
-        fetch(mainHealth).catch(() => {});
-        fetch(mainCluster).catch(() => {});
-      } catch (_) {}
+        fetch(mainHealth).catch(() => { });
+        fetch(mainCluster).catch(() => { });
+      } catch (_) { }
     };
 
-    warmUp();
-    // Keep alive pulse every 4 minutes while farmer tab is open
-    const interval = setInterval(warmUp, 240000);
+    const hasSession = Boolean(localStorage.getItem('token'));
+    const initDelay = hasSession ? 100 : 2500;
+    const initTimer = setTimeout(startSyncAndWarmup, initDelay);
 
-
+    // Keep alive pulse every 4 minutes while tab is open
+    const interval = setInterval(() => {
+      try {
+        const baseUrl = getApiBaseUrl();
+        const mainHealth = baseUrl ? `${baseUrl}/health` : '/health';
+        const mainCluster = baseUrl ? `${baseUrl}/cluster/status` : '/cluster/status';
+        fetch(mainHealth).catch(() => { });
+        fetch(mainCluster).catch(() => { });
+      } catch (_) { }
+    }, 240000);
 
     return () => {
+      cancelled = true;
+      clearTimeout(initTimer);
       stopSync();
       clearInterval(interval);
     };
@@ -187,93 +129,112 @@ function ThemeInitializer({ children }) {
 function AppRoutesWithBoundary() {
   const location = useLocation();
 
+  // Ensure full i18n dictionary is loaded on non-landing routes or after idle on `/`
+  useEffect(() => {
+    if (location.pathname !== '/') {
+      ensureLanguageLoaded(i18n.language).catch(() => { });
+      return;
+    }
+    const timer = setTimeout(() => {
+      ensureLanguageLoaded(i18n.language).catch(() => { });
+    }, 3000);
+    return () => clearTimeout(timer);
+  }, [location.pathname]);
+
   // Phase 1: Automated Background Keep-Alive Ping (Anti-Sleep for Render Free-Tier)
-  React.useEffect(() => {
+  useEffect(() => {
     if (typeof window === 'undefined') return;
     const pingWarmup = () => {
       if (navigator.onLine) {
         try {
           const base = getApiBaseUrl();
-          fetch(`${base}/health/warmup`, { method: 'GET', keepalive: true }).catch(() => {});
-        } catch (_) {}
+          fetch(`${base}/health/warmup`, { method: 'GET', keepalive: true }).catch(() => { });
+        } catch (_) { }
       }
     };
-    pingWarmup();
+    const hasSession = Boolean(localStorage.getItem('token'));
+    const warmupDelay = hasSession ? 250 : 2800;
+    const initialTimer = setTimeout(pingWarmup, warmupDelay);
     const interval = setInterval(pingWarmup, 420000); // 7 minutes
-    return () => clearInterval(interval);
+    return () => {
+      clearTimeout(initialTimer);
+      clearInterval(interval);
+    };
   }, []);
 
   return (
     <ErrorBoundary locationKey={location.pathname}>
-      <Routes>
-                        {/* Public Views */}
-                        <Route path="/" element={<LandingPage />} />
-                        <Route path="/login" element={<LoginPage />} />
-                        <Route path="/register" element={<RegisterPage />} />
-                        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+      <Suspense fallback={<RouteSuspenseFallback />}>
+        <Routes>
+          {/* Public Views */}
+          <Route path="/" element={<LandingPage />} />
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/register" element={<RegisterPage />} />
+          <Route path="/forgot-password" element={<ForgotPasswordPage />} />
 
-                        {/* Authenticated Dashboard Views */}
-                        <Route element={<ProtectedRoute><DashboardLayout /></ProtectedRoute>}>
-                          <Route path="/dashboard" element={<DashboardPage />} />
-                          <Route path="/more" element={<MorePage />} />
-                          <Route path="/node-control" element={<NodeControlPage />} />
-                          <Route path="/farm" element={<FarmPage />} />
-                          <Route path="/field-calculator" element={<FieldAreaCalculatorPage />} />
-                          <Route path="/equipment-booking" element={<EquipmentBookingPage />} />
-                          <Route path="/provider/dashboard" element={<ProtectedRoute allowedRoles={['equipment_provider', 'provider', 'admin']}><ProviderDashboardPage /></ProtectedRoute>} />
-                          <Route path="/provider/fleet" element={<ProtectedRoute allowedRoles={['equipment_provider', 'provider', 'admin']}><Navigate to="/provider/dashboard?tab=fleet" replace /></ProtectedRoute>} />
-                          <Route path="/provider/orders" element={<ProtectedRoute allowedRoles={['equipment_provider', 'provider', 'admin']}><Navigate to="/provider/dashboard?tab=orders" replace /></ProtectedRoute>} />
-                          <Route path="/provider/earnings" element={<ProtectedRoute allowedRoles={['equipment_provider', 'provider', 'admin']}><Navigate to="/provider/dashboard?tab=earnings" replace /></ProtectedRoute>} />
-                          <Route path="/provider" element={<ProtectedRoute allowedRoles={['equipment_provider', 'provider', 'admin']}><Navigate to="/provider/dashboard" replace /></ProtectedRoute>} />
-                          <Route path="/tractor-booking" element={<Navigate to="/equipment-booking" replace />} />
-                          <Route path="/drone-booking" element={<Navigate to="/equipment-booking" replace />} />
-                          <Route path="/area-calculator" element={<Navigate to="/field-calculator" replace />} />
-                          <Route path="/farm-settings" element={<Navigate to="/farm" replace />} />
-                          <Route path="/farm-info" element={<Navigate to="/farm" replace />} />
-                          <Route path="/crop-advisory" element={<CropAdvisoryPage />} />
-                          <Route path="/market" element={<MarketPricesPage />} />
-                          <Route path="/crop-prices" element={<Navigate to="/market" replace />} />
-                          <Route path="/upload" element={<UploadImagePage />} />
-                          <Route path="/upload/:tab" element={<UploadImagePage />} />
-                          <Route path="/result" element={<PredictionResultPage />} />
-                          <Route path="/history" element={<HistoryPage />} />
-                          <Route path="/devices" element={<DevicesPage />} />
-                          <Route path="/device" element={<Navigate to="/devices" replace />} />
-                          <Route path="/sdcard" element={<SDCardPage />} />
-                          <Route path="/notifications" element={<NotificationsPage />} />
-                          <Route path="/reports" element={<ReportsPage />} />
-                          <Route path="/assistant" element={<AIAssistantPage />} />
-                          <Route path="/analytics" element={<AnalyticsPage />} />
-                          <Route path="/telemetry" element={<Navigate to="/analytics" replace />} />
-                          <Route path="/farm-analytics" element={<FarmAnalyticsPage />} />
-                          <Route path="/profile" element={<ProfilePage />} />
-                          <Route path="/settings" element={<SettingsPage />} />
-                          <Route path="/languages" element={<LanguagesPage />} />
-                          <Route path="/language" element={<Navigate to="/languages" replace />} />
-                          <Route path="/support" element={<HelpSupportPage />} />
-                          <Route path="/help" element={<Navigate to="/support" replace />} />
-                          <Route path="/helpdesk" element={<Navigate to="/support" replace />} />
-                          <Route path="/qa" element={<ProtectedRoute allowedRoles={['tester', 'admin']}><QAWorkbenchPage /></ProtectedRoute>} />
-                          <Route path="/admin" element={<ProtectedRoute allowedRoles={['admin']}><AdminPage /></ProtectedRoute>} />
-                          <Route path="/equipment" element={<Navigate to="/equipment-booking" replace />} />
-                          <Route path="/equipment/*" element={<Navigate to="/equipment-booking" replace />} />
-                          <Route path="/my-bookings" element={<Navigate to="/equipment-booking" replace />} />
-                          <Route path="/disease-detection" element={<Navigate to="/scan" replace />} />
-                          <Route path="/disease-detection/*" element={<Navigate to="/scan" replace />} />
-                          <Route path="/scan-leaf" element={<Navigate to="/scan" replace />} />
-                          <Route path="/sensors" element={<Navigate to="/devices" replace />} />
-                          <Route path="/sensor" element={<Navigate to="/devices" replace />} />
-                          <Route path="/scan" element={<UploadImagePage />} />
-                          <Route path="/scan/:tab" element={<UploadImagePage />} />
-                          <Route path="/ai-scan" element={<UploadImagePage />} />
-                          <Route path="/ai-scan/:tab" element={<UploadImagePage />} />
-                        </Route>
+          {/* Authenticated Dashboard Views */}
+          <Route element={<ProtectedRoute><DashboardLayout /></ProtectedRoute>}>
+            <Route path="/dashboard" element={<DashboardPage />} />
+            <Route path="/more" element={<MorePage />} />
+            <Route path="/node-control" element={<NodeControlPage />} />
+            <Route path="/farm" element={<FarmPage />} />
+            <Route path="/field-calculator" element={<FieldAreaCalculatorPage />} />
+            <Route path="/equipment-booking" element={<EquipmentBookingPage />} />
+            <Route path="/provider/dashboard" element={<ProtectedRoute allowedRoles={['equipment_provider', 'provider', 'admin']}><ProviderDashboardPage /></ProtectedRoute>} />
+            <Route path="/provider/fleet" element={<ProtectedRoute allowedRoles={['equipment_provider', 'provider', 'admin']}><Navigate to="/provider/dashboard?tab=fleet" replace /></ProtectedRoute>} />
+            <Route path="/provider/orders" element={<ProtectedRoute allowedRoles={['equipment_provider', 'provider', 'admin']}><Navigate to="/provider/dashboard?tab=orders" replace /></ProtectedRoute>} />
+            <Route path="/provider/earnings" element={<ProtectedRoute allowedRoles={['equipment_provider', 'provider', 'admin']}><Navigate to="/provider/dashboard?tab=earnings" replace /></ProtectedRoute>} />
+            <Route path="/provider" element={<ProtectedRoute allowedRoles={['equipment_provider', 'provider', 'admin']}><Navigate to="/provider/dashboard" replace /></ProtectedRoute>} />
+            <Route path="/tractor-booking" element={<Navigate to="/equipment-booking" replace />} />
+            <Route path="/drone-booking" element={<Navigate to="/equipment-booking" replace />} />
+            <Route path="/area-calculator" element={<Navigate to="/field-calculator" replace />} />
+            <Route path="/farm-settings" element={<Navigate to="/farm" replace />} />
+            <Route path="/farm-info" element={<Navigate to="/farm" replace />} />
+            <Route path="/crop-advisory" element={<CropAdvisoryPage />} />
+            <Route path="/market" element={<MarketPricesPage />} />
+            <Route path="/crop-prices" element={<Navigate to="/market" replace />} />
+            <Route path="/upload" element={<UploadImagePage />} />
+            <Route path="/upload/:tab" element={<UploadImagePage />} />
+            <Route path="/result" element={<PredictionResultPage />} />
+            <Route path="/history" element={<HistoryPage />} />
+            <Route path="/devices" element={<DevicesPage />} />
+            <Route path="/device" element={<Navigate to="/devices" replace />} />
+            <Route path="/sdcard" element={<SDCardPage />} />
+            <Route path="/notifications" element={<NotificationsPage />} />
+            <Route path="/reports" element={<ReportsPage />} />
+            <Route path="/assistant" element={<AIAssistantPage />} />
+            <Route path="/analytics" element={<AnalyticsPage />} />
+            <Route path="/telemetry" element={<Navigate to="/analytics" replace />} />
+            <Route path="/farm-analytics" element={<FarmAnalyticsPage />} />
+            <Route path="/profile" element={<ProfilePage />} />
+            <Route path="/settings" element={<SettingsPage />} />
+            <Route path="/languages" element={<LanguagesPage />} />
+            <Route path="/language" element={<Navigate to="/languages" replace />} />
+            <Route path="/support" element={<HelpSupportPage />} />
+            <Route path="/help" element={<Navigate to="/support" replace />} />
+            <Route path="/helpdesk" element={<Navigate to="/support" replace />} />
+            <Route path="/qa" element={<ProtectedRoute allowedRoles={['tester', 'admin']}><QAWorkbenchPage /></ProtectedRoute>} />
+            <Route path="/admin" element={<ProtectedRoute allowedRoles={['admin']}><AdminPage /></ProtectedRoute>} />
+            <Route path="/equipment" element={<Navigate to="/equipment-booking" replace />} />
+            <Route path="/equipment/*" element={<Navigate to="/equipment-booking" replace />} />
+            <Route path="/my-bookings" element={<Navigate to="/equipment-booking" replace />} />
+            <Route path="/disease-detection" element={<Navigate to="/scan" replace />} />
+            <Route path="/disease-detection/*" element={<Navigate to="/scan" replace />} />
+            <Route path="/scan-leaf" element={<Navigate to="/scan" replace />} />
+            <Route path="/sensors" element={<Navigate to="/devices" replace />} />
+            <Route path="/sensor" element={<Navigate to="/devices" replace />} />
+            <Route path="/scan" element={<UploadImagePage />} />
+            <Route path="/scan/:tab" element={<UploadImagePage />} />
+            <Route path="/ai-scan" element={<UploadImagePage />} />
+            <Route path="/ai-scan/:tab" element={<UploadImagePage />} />
+          </Route>
 
-                        {/* Error Pages */}
-                        <Route path="/error" element={<ServerErrorPage />} />
-                        <Route path="*" element={<NotFoundPage />} />
-                      </Routes>
-                    </ErrorBoundary>
+          {/* Error Pages */}
+          <Route path="/error" element={<ServerErrorPage />} />
+          <Route path="*" element={<NotFoundPage />} />
+        </Routes>
+      </Suspense>
+    </ErrorBoundary>
   );
 }
 
@@ -286,7 +247,7 @@ function App() {
             <WebSocketProvider>
               <ToastProvider>
                 <BrowserRouter>
-                  <FarmerWelcomeModal />
+                  <AuthenticatedWelcomeModal />
                   <AppRoutesWithBoundary />
                 </BrowserRouter>
               </ToastProvider>

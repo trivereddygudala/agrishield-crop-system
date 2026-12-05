@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import React from 'react';
 import { motion } from 'framer-motion';
 import { Sparkles, ShieldCheck, Zap, Activity, CheckCircle2 } from 'lucide-react';
-import authIllustrationImg from '../../assets/agrishield_auth_showcase.jpg';
+import authIllustrationImg from '../../assets/agrishield_auth_showcase.webp';
 
 export default function AuthWorkstationIllustration({ role = 'farmer', isTe = false }) {
   const { t } = useTranslation();

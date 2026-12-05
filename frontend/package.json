@@ -4,9 +4,10 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
+    "predev": "node scripts/split_i18n_locales.mjs",
     "dev": "vite --port 3000",
     "dev:https": "vite --port 3000 --https",
-    "build": "vite build",
+    "build": "node scripts/split_i18n_locales.mjs && vite build",
     "lint": "eslint . --ext js,jsx --report-unused-disable-directives --max-warnings 0",
     "preview": "vite preview"
   },
