@@ -1,23 +1,34 @@
 import asyncio
+import os
 import re
 import hashlib
+import secrets
 from typing import Optional, List, Dict, Any
 from datetime import datetime, timezone
 from bson import ObjectId
 from pydantic import BaseModel
 from pymongo.errors import PyMongoError
 from fastapi import APIRouter, Depends, HTTPException, status, Request, Query
+from backend.app.core.config import settings
 from backend.app.db.mongodb import get_database
 from backend.app.core.security import (
     hash_password,
     verify_password,
     create_access_token,
     create_refresh_token,
+    create_password_reset_token,
+    decode_password_reset_token,
     decode_access_token,
     decode_refresh_token,
     revoke_token,
     validate_password_strength,
     oauth2_scheme
+)
+from backend.app.services.email_service import (
+    send_email,
+    is_deliverable_email,
+    build_password_reset_link_email,
+    resolve_password_reset_tickets,
 )
 from backend.app.core.lockout_manager import (
     is_account_locked,
@@ -954,13 +965,51 @@ class ForgotPasswordRequest(BaseModel):
     bot_trap: Optional[str] = None
 
 
+class ResetPasswordConfirmRequest(BaseModel):
+    token: str
+    new_password: str
+
+
+async def _find_user_for_password_reset(db, identifier: str) -> Optional[dict]:
+    """Match registered account by email, derived @agrishield email, username, name, or full_name."""
+    lookup_key = identifier.lower()
+    email_guess = lookup_key if "@" in lookup_key else f"{lookup_key}@agrishield.com"
+
+    # First attempt exact/indexed fields (also compatible with unit-test MockDatabase)
+    matched = await db.users.find_one({
+        "$or": [
+            {"email": lookup_key},
+            {"email": email_guess},
+            {"username": lookup_key},
+            {"name": identifier},
+            {"full_name": identifier},
+        ]
+    })
+    if matched:
+        return matched
+
+    # Case-insensitive MongoDB fallback for mixed-case names/emails
+    safe_id = re.escape(identifier)
+    safe_lower = re.escape(lookup_key)
+    safe_guess = re.escape(email_guess)
+    return await db.users.find_one({
+        "$or": [
+            {"email": {"$regex": f"^{safe_lower}$", "$options": "i"}},
+            {"email": {"$regex": f"^{safe_guess}$", "$options": "i"}},
+            {"username": {"$regex": f"^{safe_lower}$", "$options": "i"}},
+            {"name": {"$regex": f"^{safe_id}$", "$options": "i"}},
+            {"full_name": {"$regex": f"^{safe_id}$", "$options": "i"}},
+        ]
+    })
+
+
 @router.post("/forgot-password", dependencies=[Depends(rate_limit(AUTH_LIMIT, 60))])
 async def request_password_reset(
     payload: ForgotPasswordRequest,
     req: Request,
     db = Depends(get_database)
 ):
-    """Non-enumerating password reset request logged to Helpdesk for administrator follow-up."""
+    """Non-enumerating password reset request: logs an Admin Helpdesk ticket and dispatches a signed reset link via Resend when deliverable email exists."""
     client_ip = req.client.host if req.client else "127.0.0.1"
     if not validate_bot_trap(payload.model_dump(), client_ip):
         raise HTTPException(
@@ -977,32 +1026,144 @@ async def request_password_reset(
 
     lookup_key = identifier.lower()
     email_guess = lookup_key if "@" in lookup_key else f"{lookup_key}@agrishield.com"
-    matched_user = await db.users.find_one(
-        {"$or": [{"email": lookup_key}, {"email": email_guess}, {"username": lookup_key}]}
-    )
+    matched_user = await _find_user_for_password_reset(db, identifier)
 
     now_utc = datetime.now(timezone.utc)
     if matched_user:
+        user_id_str = str(matched_user["_id"])
+        user_display = matched_user.get("name") or matched_user.get("full_name") or matched_user.get("username") or identifier
+        user_email = matched_user.get("email") or email_guess
+        farmer_phone = (payload.contact_phone or matched_user.get("phone") or matched_user.get("mobile") or "").strip()
+        ticket_num = f"PWD-{secrets.randbelow(9000) + 1000}"
+
         await db.support_tickets.insert_one({
-            "user_id": str(matched_user["_id"]),
-            "farmer_name": matched_user.get("name") or matched_user.get("username") or identifier,
-            "farmer_email": matched_user.get("email") or email_guess,
+            "ticket_number": ticket_num,
+            "user_id": user_id_str,
+            "farmer_name": user_display,
+            "farmer_email": user_email,
             "user_role": matched_user.get("role", "farmer"),
-            "phone": (payload.contact_phone or "").strip(),
-            "category": "billing_account",
+            "phone": farmer_phone,
+            "contact_phone": farmer_phone,
+            "category": "account_profile",
+            "is_password_reset": True,
+            "reset_requested_identifier": identifier,
             "priority": "high",
             "status": "open",
             "subject": "Password Reset Request",
-            "description": f"Self-service password reset requested for '{identifier}'. Notes: {(payload.notes or 'None').strip()}",
+            "description": (
+                f"Self-service password reset requested using '{identifier}' "
+                f"(Account: {user_email}). Notes: {(payload.notes or 'None').strip()}"
+            ),
             "language": matched_user.get("preferred_language", "en"),
             "created_at": now_utc,
             "updated_at": now_utc,
         })
 
+        # Alert active administrators via in-app notification bell without blocking response
+        try:
+            admin_cursor = db.users.find({"role": "admin"}, {"_id": 1})
+            admin_docs = await admin_cursor.to_list(20)
+            for adm in admin_docs:
+                adm_id = str(adm.get("_id") or "")
+                if adm_id:
+                    await db.notifications.insert_one({
+                        "user_id": adm_id,
+                        "category": "support_tickets",
+                        "type": "info",
+                        "priority": "high",
+                        "title": f"Password Reset Request ({ticket_num})",
+                        "message": f"{user_display} ({user_email}) requested a password reset. Open Helpdesk to reset or verify.",
+                        "read": False,
+                        "created_at": now_utc,
+                    })
+        except Exception:
+            pass
+
+        # Option B: Dispatch signed self-service reset link via Resend/SMTP for real external email addresses
+        if is_deliverable_email(user_email):
+            pwd_hash = str(matched_user.get("password_hash") or "")
+            pwd_fp = hashlib.sha256(pwd_hash.encode("utf-8")).hexdigest()[:16]
+            reset_token = create_password_reset_token(user_id_str, pwd_fp, expires_minutes=15)
+            frontend_base = (os.environ.get("FRONTEND_APP_URL") or settings.FRONTEND_APP_URL or "https://agrishield-crop-system-rust.vercel.app").rstrip("/")
+            reset_url = f"{frontend_base}/reset-password?token={reset_token}"
+            subj, html_b, text_b = build_password_reset_link_email(user_display, reset_url)
+            email_res = await send_email(user_email, subj, html_b, text_b)
+            log_security_event(
+                "PASSWORD_RESET_EMAIL_DISPATCHED",
+                {"user_id": user_id_str, "sent": email_res.get("sent"), "provider": email_res.get("provider")},
+                client_ip=client_ip,
+            )
+
     log_security_event("PASSWORD_RESET_REQUESTED", {"identifier": lookup_key, "matched": bool(matched_user)}, client_ip=client_ip)
     return {
         "status": "accepted",
-        "message": "If an account matches those details, a password-reset request has been logged for AgriShield Support."
+        "message": "If an account matches those details, a password-reset link or support ticket has been processed for your account."
+    }
+
+
+@router.post("/reset-password-confirm", dependencies=[Depends(rate_limit(AUTH_LIMIT, 60))])
+async def confirm_password_reset(
+    payload: ResetPasswordConfirmRequest,
+    req: Request,
+    db = Depends(get_database),
+):
+    """Consume a signed 15-minute password reset link and update the user's password."""
+    client_ip = req.client.host if req.client else "127.0.0.1"
+    decoded = await decode_password_reset_token((payload.token or "").strip())
+    if not decoded:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Reset link is invalid or has expired. Please request a new password reset."
+        )
+
+    is_valid, msg = validate_password_strength(payload.new_password)
+    if not is_valid:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=msg)
+
+    user_id_str = decoded.get("sub")
+    token_fp = decoded.get("pwd_fp", "")
+    try:
+        user_obj_id = ObjectId(user_id_str)
+    except Exception:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid reset token subject.")
+
+    user = await db.users.find_one({"_id": user_obj_id})
+    if not user:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Account no longer exists.")
+
+    current_fp = hashlib.sha256(str(user.get("password_hash") or "").encode("utf-8")).hexdigest()[:16]
+    if token_fp != current_fp:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="This password reset link has already been used. Please request a fresh one if needed."
+        )
+
+    now_utc = datetime.now(timezone.utc)
+    new_hash = hash_password(payload.new_password)
+    await db.users.update_one(
+        {"_id": user_obj_id},
+        {"$set": {
+            "password_hash": new_hash,
+            "password_history": [new_hash],
+            "failed_login_attempts": 0,
+            "account_locked_until": None,
+            "must_change_password": False,
+            "updated_at": now_utc,
+        }},
+    )
+    await revoke_token(payload.token.strip())
+
+    # Resolve open password reset tickets for this user automatically
+    await resolve_password_reset_tickets(
+        db,
+        user_id_str,
+        "Resolved via verified self-service email reset link.",
+    )
+
+    log_security_event("SELF_PASSWORD_RESET_COMPLETED", {"user_id": user_id_str}, client_ip=client_ip)
+    return {
+        "status": "ok",
+        "message": "Your password has been updated successfully. You can now sign in."
     }
 
 

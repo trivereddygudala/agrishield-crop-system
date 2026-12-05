@@ -19,6 +19,7 @@ const DashboardLayout = lazyWithRetry(() => import('./components/DashboardLayout
 const LoginPage = lazyWithRetry(() => import('./pages/common/LoginPage'));
 const RegisterPage = lazyWithRetry(() => import('./pages/common/RegisterPage'));
 const ForgotPasswordPage = lazyWithRetry(() => import('./pages/common/ForgotPasswordPage'));
+const ResetPasswordPage = lazyWithRetry(() => import('./pages/common/ResetPasswordPage'));
 const NotFoundPage = lazyWithRetry(() => import('./pages/common/NotFoundPage'));
 const ServerErrorPage = lazyWithRetry(() => import('./pages/common/ServerErrorPage'));
 const FarmerWelcomeModal = lazyWithRetry(() => import('./components/onboarding/FarmerWelcomeModal'));
@@ -171,6 +172,7 @@ function AppRoutesWithBoundary() {
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
           <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+          <Route path="/reset-password" element={<ResetPasswordPage />} />
 
           {/* Authenticated Dashboard Views */}
           <Route element={<ProtectedRoute><DashboardLayout /></ProtectedRoute>}>

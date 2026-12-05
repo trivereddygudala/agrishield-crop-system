@@ -37,7 +37,7 @@ const ForgotPasswordPage = () => {
         res?.data?.message ||
           t(
             'auth.forgot.submitted_msg',
-            'If an account matches those details, a password-reset request has been logged for AgriShield Support.'
+            'If an account matches those details, a password-reset link or support ticket has been processed for AgriShield Support.'
           )
       );
     } catch (err) {
@@ -147,7 +147,7 @@ const ForgotPasswordPage = () => {
 
             <div className="space-y-1.5">
               <label htmlFor="forgot-phone" className="block text-xs font-extrabold text-white">
-                {t('auth.forgot.phone_label', 'Callback Phone Number (Optional)')}
+                {t('auth.forgot.phone_label', 'WhatsApp / Callback Phone (Recommended)')}
               </label>
               <div className="relative">
                 <Phone className="w-4 h-4 text-emerald-600 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />

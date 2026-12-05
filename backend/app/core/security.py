@@ -279,6 +279,46 @@ async def decode_refresh_token(token: str) -> Optional[dict]:
         return None
 
 
+def create_password_reset_token(
+    subject: Union[str, Any],
+    pwd_fingerprint: str,
+    expires_minutes: int = 15,
+) -> str:
+    """Create a 15-minute signed JWT for single-use self-service password reset."""
+    now = datetime.now(timezone.utc)
+    expire = now + timedelta(minutes=expires_minutes)
+    to_encode = {
+        "iss": settings.JWT_ISSUER,
+        "aud": settings.JWT_AUDIENCE,
+        "sub": str(subject),
+        "pwd_fp": pwd_fingerprint,
+        "type": "password_reset",
+        "iat": now,
+        "exp": expire,
+        "jti": str(uuid.uuid4()),
+    }
+    return jwt.encode(to_encode, settings.JWT_SECRET_KEY, algorithm=settings.JWT_ALGORITHM)
+
+
+async def decode_password_reset_token(token: str) -> Optional[dict]:
+    """Validate signature, expiry, purpose claim, and revocation state for a reset token."""
+    try:
+        payload = jwt.decode(
+            token,
+            settings.JWT_SECRET_KEY,
+            algorithms=[settings.JWT_ALGORITHM],
+            issuer=settings.JWT_ISSUER,
+            audience=settings.JWT_AUDIENCE,
+        )
+        if payload.get("type") != "password_reset":
+            return None
+        if await is_token_revoked(token, payload):
+            return None
+        return payload
+    except JWTError:
+        return None
+
+
 def require_role(*allowed_roles: str):
     """
     FastAPI dependency guard for Role-Based Access Control (RBAC).

@@ -343,6 +343,13 @@ async def list_admin_tickets(
                 {"category": "callback_request"},
                 {"is_callback_request": True}
             ]
+        elif category_filter == "account_profile":
+            query["category"] = {"$in": ["account_profile", "billing_account"]}
+        elif category_filter == "password_reset":
+            query["$or"] = [
+                {"is_password_reset": True},
+                {"subject": "Password Reset Request"},
+            ]
         else:
             query["category"] = category_filter
     if priority_filter and priority_filter != "all":

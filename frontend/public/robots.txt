@@ -8,6 +8,7 @@ Disallow: /admin
 Disallow: /dashboard
 Disallow: /provider/
 Disallow: /qa
+Disallow: /reset-password
 Disallow: /scan
 Disallow: /ai-scan
 Disallow: /farm

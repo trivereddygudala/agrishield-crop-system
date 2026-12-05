@@ -2,15 +2,15 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'framer-motion';
-import { 
-  Sparkles, 
-  X, 
-  Maximize2, 
-  Send, 
-  Mic, 
-  MicOff, 
-  Bot, 
-  Loader2, 
+import {
+  Sparkles,
+  X,
+  Maximize2,
+  Send,
+  Mic,
+  MicOff,
+  Bot,
+  Loader2,
   TrendingUp,
   Droplets,
   Building2,
@@ -332,7 +332,7 @@ export default function FloatingAIAssistant() {
     const acres = dosageAcreage[msgId] || 1;
     const detectedCrop = /tomato|paddy|rice|cotton|chilli|groundnut|maize|wheat|potato|onion|grape|banana/i.exec(content)?.[0] || 'Field Crop';
     const detectedDisease = /early blight|late blight|leaf spot|blast|powdery mildew|downy mildew|wilt|armyworm|stem borer|bollworm|aphid|whitefly|thrips/i.exec(content)?.[0] || 'Crop Pathology Condition';
-    
+
     const chemicals = [];
     const lines = (content || '').split('\n');
     for (const line of lines) {
@@ -433,7 +433,7 @@ export default function FloatingAIAssistant() {
       setIsSyncing(false);
       return;
     }
-    
+
     try {
       const res = await api.get('/api/ai/chat/sessions');
       if (res.data) {
@@ -470,7 +470,7 @@ export default function FloatingAIAssistant() {
 
   // Hide widget on full assistant page and auth pages
   const cleanPath = location.pathname.replace(/\/+$/, '');
-  const isHidden = cleanPath === '/assistant' || cleanPath === '/login' || cleanPath === '/register' || cleanPath === '/forgot-password';
+  const isHidden = cleanPath === '/assistant' || cleanPath === '/login' || cleanPath === '/register' || cleanPath === '/forgot-password' || cleanPath === '/reset-password';
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -607,7 +607,7 @@ export default function FloatingAIAssistant() {
       // Real-time synchronization to MongoDB backend
       let currentId = activeSessionId;
       const title = text.slice(0, 30);
-      
+
       const sanitizedMessages = finalMessages.map((m, idx) => {
         let msgId = typeof m.id === 'number' ? m.id : parseFloat(m.id);
         if (isNaN(msgId) || !msgId) msgId = Date.now() + idx;
@@ -621,7 +621,7 @@ export default function FloatingAIAssistant() {
       if (!currentId) {
         currentId = 'chat_' + Date.now();
         setActiveSessionId(currentId);
-        
+
         const newSession = {
           id: currentId,
           title: title,
@@ -667,7 +667,7 @@ export default function FloatingAIAssistant() {
       let targetSessionId = activeSessionId;
       const firstUserMsg = messages.find(m => m.role === 'user')?.content || "Floating Consultation";
       const title = firstUserMsg.slice(0, 30);
-      
+
       // Ensure all message IDs are strictly floats/numbers for database schema compliance
       const sanitizedMessages = messages.map((m, idx) => {
         let msgId = typeof m.id === 'number' ? m.id : parseFloat(m.id);
@@ -697,7 +697,7 @@ export default function FloatingAIAssistant() {
           messages: sanitizedMessages
         });
       }
-      
+
       // Keep the chat in the floating window, just close it and navigate
       setIsOpen(false);
       navigate(`/assistant?session_id=${targetSessionId}`);
@@ -712,7 +712,7 @@ export default function FloatingAIAssistant() {
   if (isHidden) return null;
 
   return (
-    <div 
+    <div
       className="fixed z-30 bottom-[85px] right-3.5 sm:bottom-6 sm:right-6 print:hidden"
     >
       <AnimatePresence>
@@ -751,11 +751,10 @@ export default function FloatingAIAssistant() {
                       return next;
                     });
                   }}
-                  className={`p-1.5 rounded-lg transition-colors flex items-center gap-1 ${
-                    autoSpeak
-                      ? 'bg-emerald-600 text-white shadow-xs animate-pulse'
-                      : 'text-slate-400 hover:text-white hover:bg-slate-800'
-                  }`}
+                  className={`p-1.5 rounded-lg transition-colors flex items-center gap-1 ${autoSpeak
+                    ? 'bg-emerald-600 text-white shadow-xs animate-pulse'
+                    : 'text-slate-400 hover:text-white hover:bg-slate-800'
+                    }`}
                   title={autoSpeak ? "Auto-speak is ON (Answers read aloud)" : "Enable Kisan Voice (Read answers aloud)"}
                 >
                   <Volume2 className="w-3.5 h-3.5" />
@@ -818,7 +817,7 @@ export default function FloatingAIAssistant() {
                         {
                           id: 1,
                           role: 'assistant',
-                          content: isAdmin 
+                          content: isAdmin
                             ? `### 🛡️ Hello Administrator ${user?.name ? user.name.split(' ')[0] : ''}!\nI am your **AgriShield System Copilot**. I can assist with server health, broadcast dispatch, audit logs, and farmer analytics.`
                             : `### 🌾 Hello ${user?.name ? user.name.split(' ')[0] : 'Farmer'}!\nI am your **AgriShield AI Assistant**. How can I help your farm today?`,
                           timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
@@ -832,7 +831,7 @@ export default function FloatingAIAssistant() {
                     <Plus className="w-3 h-3" /> New Chat
                   </button>
                 </div>
-                
+
                 {sessions.length === 0 ? (
                   <div className="flex-1 flex flex-col items-center justify-center p-6 text-slate-500 text-center space-y-2">
                     <Bot className="w-8 h-8 opacity-40 animate-pulse" />
@@ -887,18 +886,17 @@ export default function FloatingAIAssistant() {
                       )}
 
                       <div
-                        className={`max-w-[88%] p-3 rounded-2xl text-xs leading-relaxed ${
-                          isUser
-                            ? 'bg-gradient-to-br from-emerald-600 to-teal-700 text-white rounded-br-xs shadow-md shadow-emerald-600/20'
-                            : 'bg-slate-800/90 text-slate-200 border border-slate-700/80 rounded-bl-xs shadow-md'
-                        }`}
+                        className={`max-w-[88%] p-3 rounded-2xl text-xs leading-relaxed ${isUser
+                          ? 'bg-gradient-to-br from-emerald-600 to-teal-700 text-white rounded-br-xs shadow-md shadow-emerald-600/20'
+                          : 'bg-slate-800/90 text-slate-200 border border-slate-700/80 rounded-bl-xs shadow-md'
+                          }`}
                       >
                         {isUser ? (
                           <p className="whitespace-pre-wrap">{m.content}</p>
                         ) : (
                           <>
                             <MarkdownMessage text={m.content} />
-                            
+
                             {/* 1. Feature 4 & 5: Knapsack Spray Calibration + Acreage Calculator + Prescription Slip */}
                             {isAgronomyAdvice && (() => {
                               const currentAcres = dosageAcreage[m.id] || 1.0;
@@ -1019,16 +1017,14 @@ export default function FloatingAIAssistant() {
                               const isUnsafe = /సురక్షితం కాదు|చేయకూడదు|ఆపండి|వద్దు|వాయిదా|not safe|unsafe|do not spray|avoid spraying|వర్షం పడే|వర్ష సూచన|వర్ష సెన్సార్\s*=\s*1/i.test(m.content);
 
                               return (
-                                <div className={`mt-2 p-2 rounded-xl border space-y-1 text-[10px] ${
-                                  isUnsafe ? 'bg-rose-950/60 border-rose-500/40 text-rose-200' : 'bg-sky-950/60 border-sky-500/40 text-sky-200'
-                                }`}>
+                                <div className={`mt-2 p-2 rounded-xl border space-y-1 text-[10px] ${isUnsafe ? 'bg-rose-950/60 border-rose-500/40 text-rose-200' : 'bg-sky-950/60 border-sky-500/40 text-sky-200'
+                                  }`}>
                                   <div className="flex items-center justify-between font-extrabold">
                                     <span className="flex items-center gap-1">
                                       {isUnsafe ? '🌧️ పిచికారీ హెచ్చరిక' : '🌤️ Spraying Safety Window'}
                                     </span>
-                                    <span className={`px-1.5 py-0.5 rounded text-white text-[9px] font-bold ${
-                                      isUnsafe ? 'bg-rose-600' : 'bg-emerald-600'
-                                    }`}>
+                                    <span className={`px-1.5 py-0.5 rounded text-white text-[9px] font-bold ${isUnsafe ? 'bg-rose-600' : 'bg-emerald-600'
+                                      }`}>
                                       {isUnsafe ? '⚠️ DO NOT SPRAY' : '✓ SAFE TO SPRAY'}
                                     </span>
                                   </div>
@@ -1153,7 +1149,7 @@ export default function FloatingAIAssistant() {
             )}
 
             {/* Quick Suggestion Chips */}
-            <div 
+            <div
               onWheel={(e) => {
                 if (e.deltaY !== 0) {
                   e.currentTarget.scrollLeft += e.deltaY;
@@ -1188,11 +1184,10 @@ export default function FloatingAIAssistant() {
                     <div className="min-w-0">
                       <div className="flex items-center gap-1">
                         <span className="text-[10px] text-slate-200 font-bold truncate">Photo ready</span>
-                        <span className={`px-1.5 py-0.2 rounded-full text-[8px] font-black uppercase tracking-wider ${
-                          inspectionMode === 'pest' ? 'bg-amber-900/80 text-amber-300' :
+                        <span className={`px-1.5 py-0.2 rounded-full text-[8px] font-black uppercase tracking-wider ${inspectionMode === 'pest' ? 'bg-amber-900/80 text-amber-300' :
                           inspectionMode === 'bottle' ? 'bg-purple-900/80 text-purple-300' :
-                          'bg-emerald-900/80 text-emerald-300'
-                        }`}>
+                            'bg-emerald-900/80 text-emerald-300'
+                          }`}>
                           {inspectionMode === 'pest' ? '🐛 Pest' : inspectionMode === 'bottle' ? '🧪 Bottle' : '🌿 Leaf'}
                         </span>
                       </div>
@@ -1238,7 +1233,7 @@ export default function FloatingAIAssistant() {
               <input type="file" accept="image/*" capture="environment" ref={cameraInputRef} onChange={handlePhotoSelected} className="hidden" />
 
               <div className="flex items-center gap-1.5 bg-slate-950 border border-slate-800 focus-within:border-emerald-500/50 rounded-xl px-2.5 py-1.5 transition-all">
-                
+
                 {/* Camera Shutter */}
                 <button
                   type="button"
@@ -1263,11 +1258,10 @@ export default function FloatingAIAssistant() {
                 <button
                   type="button"
                   onClick={toggleVoice}
-                  className={`p-1 rounded-lg transition-colors ${
-                    isListening
-                      ? 'bg-rose-500/20 text-rose-400 animate-pulse'
-                      : 'text-slate-400 hover:text-emerald-400'
-                  }`}
+                  className={`p-1 rounded-lg transition-colors ${isListening
+                    ? 'bg-rose-500/20 text-rose-400 animate-pulse'
+                    : 'text-slate-400 hover:text-emerald-400'
+                    }`}
                   title={isListening ? 'Stop Listening' : 'Voice Input (Telugu, Hindi, English)'}
                 >
                   {isListening ? <MicOff className="w-3.5 h-3.5" /> : <Mic className="w-3.5 h-3.5" />}
@@ -1287,11 +1281,10 @@ export default function FloatingAIAssistant() {
                   type="button"
                   onClick={() => handleSend()}
                   disabled={(!inputValue.trim() && !attachedPhoto) || loading}
-                  className={`p-1.5 rounded-lg transition-all ${
-                    (inputValue.trim() || attachedPhoto) && !loading
-                      ? 'bg-emerald-500 text-white shadow-md shadow-emerald-500/30 hover:scale-105'
-                      : 'text-slate-600 cursor-not-allowed'
-                  }`}
+                  className={`p-1.5 rounded-lg transition-all ${(inputValue.trim() || attachedPhoto) && !loading
+                    ? 'bg-emerald-500 text-white shadow-md shadow-emerald-500/30 hover:scale-105'
+                    : 'text-slate-600 cursor-not-allowed'
+                    }`}
                   title="Send"
                 >
                   <Send className="w-3.5 h-3.5" />
@@ -1312,7 +1305,7 @@ export default function FloatingAIAssistant() {
           >
             {/* Glowing Ring Effect */}
             <span className="absolute -inset-0.5 rounded-full bg-gradient-to-r from-emerald-400 to-teal-400 opacity-40 blur group-hover:opacity-75 transition duration-500 animate-pulse" />
-            
+
             <div className="relative flex items-center gap-1.5">
               <div className="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-white/20 flex items-center justify-center">
                 <Sparkles className="w-3.5 h-3.5 text-white animate-pulse" />

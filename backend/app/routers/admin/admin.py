@@ -14,7 +14,15 @@ import logging
 import asyncio
 import json
 import hashlib
+import os
 from pymongo.errors import DuplicateKeyError
+from backend.app.core.config import settings
+from backend.app.services.email_service import (
+    send_email,
+    send_sms_webhook,
+    build_admin_reset_notice_email,
+    resolve_password_reset_tickets,
+)
 from backend.app.services.translation_service import TranslationService
 from backend.app.routers.auth import get_current_user
 
@@ -195,6 +203,9 @@ class UserEditRequest(BaseModel):
 
 class AdminPasswordResetRequest(BaseModel):
     new_password: str
+    notify_user: bool = True
+    ticket_id: Optional[str] = None
+    send_sms: bool = False
 
 @router.put("/users/{user_id}", dependencies=[Depends(require_role("admin"))])
 async def edit_user_details(
@@ -511,30 +522,68 @@ async def get_daily_activity_stats(
 
 @router.post("/users/{user_id}/reset-password", dependencies=[Depends(require_role("admin"))])
 async def reset_user_password(user_id: str, payload: AdminPasswordResetRequest, db = Depends(get_database)):
-    """Admin Endpoint: Force reset password for any user account."""
+    """Admin Endpoint: Force reset password for any user account, notify via Resend/SMTP, and resolve reset ticket."""
     is_valid, msg = validate_password_strength(payload.new_password)
     if not is_valid:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=f"Weak password: {msg}")
 
-    pwd_hash = hash_password(payload.new_password)
     try:
-        result = await db.users.update_one(
-            {"_id": ObjectId(user_id)},
-            {"$set": {
-                "password_hash": pwd_hash,
-                "password_history": [pwd_hash],
-                "failed_login_attempts": 0,
-                "account_locked_until": None
-            }}
-        )
+        user_obj_id = ObjectId(user_id)
     except Exception:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid User ID format")
 
-    if result.matched_count == 0:
+    target_user = await db.users.find_one({"_id": user_obj_id})
+    if not target_user:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
 
-    log_security_event("ADMIN_PASSWORD_RESET", {"target_user_id": user_id}, level="WARNING")
-    return {"message": "User password successfully reset."}
+    now_utc = datetime.now(timezone.utc)
+    pwd_hash = hash_password(payload.new_password)
+    await db.users.update_one(
+        {"_id": user_obj_id},
+        {"$set": {
+            "password_hash": pwd_hash,
+            "password_history": [pwd_hash],
+            "failed_login_attempts": 0,
+            "account_locked_until": None,
+            "must_change_password": True,
+            "updated_at": now_utc,
+        }}
+    )
+
+    user_email = str(target_user.get("email") or "").strip()
+    user_display = target_user.get("name") or target_user.get("full_name") or target_user.get("username") or "Farmer"
+    login_id = target_user.get("username") or user_email or user_display
+    target_phone = str(target_user.get("phone") or target_user.get("mobile") or "").strip()
+
+    # Resolve any open password reset ticket(s) cleanly without persisting plaintext passwords in ticket notes
+    ticket_note = "Temporary password issued by administrator (credentials delivered out-of-band / via email)."
+    ticket_resolved = await resolve_password_reset_tickets(db, user_id, ticket_note, ticket_id=payload.ticket_id)
+
+    email_res = {"attempted": False, "sent": False, "provider": None, "detail": "Email notification disabled by admin."}
+    if payload.notify_user:
+        frontend_base = (os.environ.get("FRONTEND_APP_URL") or settings.FRONTEND_APP_URL or "https://agrishield-crop-system-rust.vercel.app").rstrip("/")
+        subj, html_b, text_b = build_admin_reset_notice_email(user_display, login_id, payload.new_password, f"{frontend_base}/login")
+        email_res = await send_email(user_email, subj, html_b, text_b)
+
+    sms_res = {"attempted": False, "sent": False, "detail": "SMS not requested."}
+    if payload.send_sms and target_phone:
+        sms_msg = f"AgriShield AI: Your password for {login_id} was reset. Temporary password: {payload.new_password}. Sign in at https://agrishield-crop-system-rust.vercel.app/login"
+        sms_res = await send_sms_webhook(target_phone, sms_msg)
+
+    log_security_event(
+        "ADMIN_PASSWORD_RESET",
+        {"target_user_id": user_id, "email_sent": email_res.get("sent"), "ticket_resolved": ticket_resolved},
+        level="WARNING",
+    )
+    return {
+        "message": "User password successfully reset.",
+        "email_notification": email_res,
+        "sms_notification": sms_res,
+        "ticket_resolved": ticket_resolved,
+        "recipient_email": user_email,
+        "contact_phone": target_phone,
+        "login_id": login_id,
+    }
 
 
 class AdminCreateUserRequest(BaseModel):

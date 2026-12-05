@@ -147,6 +147,9 @@ export default function AdminPage() {
   const [editForm, setEditForm] = useState({ name: '', email: '', role: 'farmer', preferred_language: 'en', farm_location: '' });
   const [resetPwdUser, setResetPwdUser] = useState(null);
   const [newPasswordInput, setNewPasswordInput] = useState('');
+  const [resetNotifyEmail, setResetNotifyEmail] = useState(true);
+  const [resetResultCard, setResetResultCard] = useState(null);
+  const [copiedResetCreds, setCopiedResetCreds] = useState(false);
   const [deleteUserTarget, setDeleteUserTarget] = useState(null);
   const [actionLoading, setActionLoading] = useState(false);
 
@@ -1055,26 +1058,70 @@ export default function AdminPage() {
     }
   };
 
+  const generateStrongTempPassword = () => {
+    const upper = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+    const lower = 'abcdefghijkmnpqrstuvwxyz';
+    const digits = '23456789';
+    const symbols = '!@#$%&*';
+    const all = upper + lower + digits + symbols;
+    const pick = (pool) => pool[Math.floor(Math.random() * pool.length)];
+    const chars = [
+      pick(upper), pick(upper),
+      pick(lower), pick(lower), pick(lower),
+      pick(digits), pick(digits),
+      pick(symbols),
+      ...Array.from({ length: 4 }, () => pick(all)),
+    ];
+    for (let i = chars.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [chars[i], chars[j]] = [chars[j], chars[i]];
+    }
+    return chars.join('');
+  };
+
+  const openPasswordResetModal = (target) => {
+    setResetResultCard(null);
+    setCopiedResetCreds(false);
+    setNewPasswordInput('');
+    setResetNotifyEmail(true);
+    setResetPwdUser(target);
+  };
+
   const handlePasswordResetSubmit = async (e) => {
     e.preventDefault();
     if (!resetPwdUser || !newPasswordInput) return;
     setActionLoading(true);
     setError('');
     setSuccessMsg('');
+    const payload = {
+      new_password: newPasswordInput,
+      notify_user: resetNotifyEmail,
+      ticket_id: resetPwdUser.ticketId || undefined,
+    };
     try {
-      await API.post(`/api/v1/admin/users/${resetPwdUser.id}/reset-password`, { new_password: newPasswordInput });
-      setSuccessMsg(`Password for ${resetPwdUser.email} reset successfully!`);
-      setResetPwdUser(null);
-      setNewPasswordInput('');
-    } catch (err) {
+      let res;
       try {
-        await API.post(`/api/admin/users/${resetPwdUser.id}/reset-password`, { new_password: newPasswordInput });
-        setSuccessMsg(`Password for ${resetPwdUser.email} reset successfully!`);
-        setResetPwdUser(null);
-        setNewPasswordInput('');
-      } catch (err2) {
-        setError(err2.response?.data?.detail || err.response?.data?.detail || 'Password reset failed. Ensure it is 12+ chars with uppercase, number & symbol.');
+        res = await API.post(`/api/v1/admin/users/${resetPwdUser.id}/reset-password`, payload);
+      } catch (err) {
+        if (err?.response?.status && err.response.status !== 404) throw err;
+        res = await API.post(`/api/admin/users/${resetPwdUser.id}/reset-password`, payload);
       }
+      const data = res?.data || {};
+      setSuccessMsg(`Password for ${resetPwdUser.email || resetPwdUser.name} reset successfully!`);
+      setResetResultCard({
+        name: resetPwdUser.name || 'Farmer',
+        email: data.recipient_email || resetPwdUser.email || '',
+        loginId: data.login_id || resetPwdUser.email || '',
+        phone: data.contact_phone || resetPwdUser.phone || '',
+        tempPassword: newPasswordInput,
+        emailNotification: data.email_notification || null,
+        ticketResolved: Boolean(data.ticket_resolved),
+      });
+      if (activeTab === 'support' || resetPwdUser.ticketId) {
+        fetchSupportTickets();
+      }
+    } catch (err2) {
+      setError(err2.response?.data?.detail || 'Password reset failed. Ensure password meets minimum requirements.');
     } finally {
       setActionLoading(false);
     }
@@ -1394,6 +1441,11 @@ export default function AdminPage() {
     if (supportCategoryFilter !== 'all') {
       if (supportCategoryFilter === 'urgent_callback' || supportCategoryFilter === 'callback_request') {
         if (!ticket.is_callback_request && ticket.category !== 'urgent_callback' && ticket.category !== 'callback_request') return false;
+      } else if (supportCategoryFilter === 'account_profile') {
+        if (ticket.category !== 'account_profile' && ticket.category !== 'billing_account') return false;
+      } else if (supportCategoryFilter === 'password_reset') {
+        const isPwd = Boolean(ticket.is_password_reset) || (ticket.subject || '').toLowerCase().includes('password reset');
+        if (!isPwd) return false;
       } else if (ticket.category !== supportCategoryFilter) {
         return false;
       }
@@ -2545,7 +2597,7 @@ export default function AdminPage() {
 
                             {/* Reset Password Button */}
                             <button
-                              onClick={() => { setResetPwdUser(u); setNewPasswordInput(''); }}
+                              onClick={() => openPasswordResetModal(u)}
                               title="Reset User Password"
                               className="p-1.5 rounded-lg bg-amber-50 dark:bg-amber-950/80 text-amber-600 dark:text-amber-400 hover:bg-amber-100 border border-amber-200 dark:border-amber-800 transition-all cursor-pointer"
                             >
@@ -4918,11 +4970,12 @@ export default function AdminPage() {
                   className="px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 font-bold text-xs focus:outline-hidden focus:border-emerald-500 cursor-pointer"
                 >
                   <option value="all">All Categories</option>
+                  <option value="password_reset">🔑 Password Reset Requests</option>
                   <option value="urgent_callback">⚡ 15-Minute Emergency Callback</option>
                   <option value="hardware_iot">Hardware & IoT Sensor Nodes</option>
                   <option value="crop_scan">AI Crop Disease Diagnostics</option>
                   <option value="maps_gis">Farm Boundary & Satellite Maps</option>
-                  <option value="account_profile">Farmer Account & Setup</option>
+                  <option value="account_profile">Farmer Account, Password & Setup</option>
                   <option value="general">General Advisory & Assistance</option>
                 </select>
               </div>
@@ -5028,12 +5081,23 @@ export default function AdminPage() {
 
                           {/* Category Badge */}
                           <span className="text-[11px] font-extrabold px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
-                            {ticket.category === 'hardware_iot' && 'Hardware & IoT'}
-                            {ticket.category === 'crop_scan' && 'Crop Disease Scan'}
-                            {ticket.category === 'maps_gis' && 'Maps & Coordinates'}
-                            {ticket.category === 'account_profile' && 'Account & Farm'}
-                            {(ticket.category === 'urgent_callback' || ticket.category === 'callback_request') && '⚡ 15-Min Phone Callback'}
-                            {ticket.category === 'general' && 'General Inquiry'}
+                            {(ticket.is_password_reset || (ticket.subject || '').toLowerCase().includes('password reset'))
+                              ? '🔑 Password Reset Request'
+                              : ticket.category === 'billing_account'
+                              ? '🔑 Account & Billing'
+                              : ticket.category === 'hardware_iot'
+                              ? 'Hardware & IoT'
+                              : ticket.category === 'crop_scan'
+                              ? 'Crop Disease Scan'
+                              : ticket.category === 'maps_gis'
+                              ? 'Maps & Coordinates'
+                              : ticket.category === 'account_profile'
+                              ? 'Account & Farm'
+                              : (ticket.category === 'urgent_callback' || ticket.category === 'callback_request')
+                              ? '⚡ 15-Min Phone Callback'
+                              : ticket.category === 'general'
+                              ? 'General Inquiry'
+                              : (ticket.category || 'Support Ticket')}
                           </span>
 
                           {/* Priority Badge */}
@@ -5138,6 +5202,22 @@ export default function AdminPage() {
 
                         {/* Direct One-Click Communication Actions (Lush Glow Buttons) */}
                         <div className="flex flex-wrap items-center gap-2.5">
+                          {ticket.user_id && (ticket.is_password_reset || (ticket.subject || '').toLowerCase().includes('password reset')) && (
+                            <button
+                              type="button"
+                              onClick={() => openPasswordResetModal({
+                                id: ticket.user_id,
+                                email: ticket.contact_email || ticket.farmer_email || '',
+                                name: ticket.farmer_name || 'Farmer',
+                                phone: farmerPhone,
+                                ticketId: ticket.id,
+                              })}
+                              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs shadow-lg shadow-amber-500/20 active:scale-95 transition-all cursor-pointer"
+                            >
+                              <Key className="w-3.5 h-3.5" />
+                              <span>Reset Password</span>
+                            </button>
+                          )}
                           {farmerPhone ? (
                             <>
                               <a
@@ -5468,44 +5548,146 @@ export default function AdminPage() {
                 <Key className="w-4 h-4 text-amber-500" />
                 <span>Admin Password Reset</span>
               </h3>
-              <button onClick={() => setResetPwdUser(null)} className="text-slate-400 hover:text-slate-600 font-bold">✕</button>
+              <button
+                type="button"
+                onClick={() => { setResetPwdUser(null); setResetResultCard(null); setCopiedResetCreds(false); }}
+                className="text-slate-400 hover:text-slate-600 font-bold"
+              >
+                ✕
+              </button>
             </div>
 
-            <form onSubmit={handlePasswordResetSubmit} className="space-y-3">
-              <p className="text-xs text-slate-500">
-                Set a new password for <strong className="text-slate-800 dark:text-slate-200">{resetPwdUser.email}</strong>:
-              </p>
+            {resetResultCard ? (
+              <div className="space-y-4">
+                <div className="p-3.5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-xs text-emerald-900 dark:text-emerald-200 space-y-1">
+                  <p className="font-black">Password updated for {resetResultCard.name}</p>
+                  <p>
+                    <span className="font-bold">Login ID:</span> <span className="font-mono">{resetResultCard.loginId}</span>
+                  </p>
+                  <p>
+                    <span className="font-bold">Temporary Password:</span>{' '}
+                    <span className="font-mono font-black select-all">{resetResultCard.tempPassword}</span>
+                  </p>
+                  {resetResultCard.ticketResolved && (
+                    <p className="text-[11px] font-bold text-emerald-700 dark:text-emerald-300 pt-1">
+                      ✓ Linked support ticket automatically marked Resolved.
+                    </p>
+                  )}
+                </div>
 
-              <div>
-                <label className="text-[11px] font-bold text-slate-500 uppercase">New Password</label>
-                <input
-                  type="text"
-                  placeholder="e.g. AgriShield#2026!"
-                  value={newPasswordInput}
-                  onChange={e => setNewPasswordInput(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 font-mono"
-                  required
-                />
-                <span className="text-[10px] text-slate-400 mt-1 block">Must be 12+ chars with uppercase, lowercase, number & special char.</span>
-              </div>
+                {resetResultCard.emailNotification && (
+                  <div className={`p-3 rounded-xl border text-[11px] font-semibold ${
+                    resetResultCard.emailNotification.sent
+                      ? 'bg-sky-50 dark:bg-sky-950/40 border-sky-200 dark:border-sky-800 text-sky-800 dark:text-sky-200'
+                      : 'bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-200'
+                  }`}>
+                    {resetResultCard.emailNotification.sent
+                      ? `✓ Emailed temporary credentials via ${resetResultCard.emailNotification.provider || 'email'} to ${resetResultCard.email}.`
+                      : `ℹ️ Email delivery status: ${resetResultCard.emailNotification.detail || 'Not sent'} — share using Copy or WhatsApp below.`}
+                  </div>
+                )}
 
-              <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
-                <button
-                  type="button"
-                  onClick={() => setResetPwdUser(null)}
-                  className="px-4 py-2 rounded-xl text-xs font-bold text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
-                >
-                  {t('admin.btn_cancel', 'Cancel')}
-                </button>
-                <button
-                  type="submit"
-                  disabled={actionLoading || !newPasswordInput}
-                  className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-md disabled:opacity-50"
-                >
-                  {actionLoading ? "Resetting..." : t('admin.btn_reset_pwd', 'Reset Password')}
-                </button>
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const creds = `AgriShield AI Login\nUsername/Email: ${resetResultCard.loginId}\nTemporary Password: ${resetResultCard.tempPassword}\nSign in: https://agrishield-crop-system-rust.vercel.app/login`;
+                      if (navigator.clipboard?.writeText) {
+                        navigator.clipboard.writeText(creds).catch(() => {});
+                      }
+                      setCopiedResetCreds(true);
+                    }}
+                    className="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-slate-800 text-white text-xs font-bold hover:opacity-90 cursor-pointer"
+                  >
+                    {copiedResetCreds ? '✓ Copied Details' : '📋 Copy Login Details'}
+                  </button>
+
+                  {resetResultCard.phone && (() => {
+                    const digits = String(resetResultCard.phone).replace(/[^0-9]/g, '');
+                    const waPhone = digits.length === 10 ? `91${digits}` : digits;
+                    const waText = encodeURIComponent(
+                      `Hello ${resetResultCard.name}, your AgriShield AI password has been reset.\nLogin ID: ${resetResultCard.loginId}\nTemporary Password: ${resetResultCard.tempPassword}\nSign in here: https://agrishield-crop-system-rust.vercel.app/login`
+                    );
+                    return (
+                      <a
+                        href={`https://wa.me/${waPhone}?text=${waText}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#25D366] hover:bg-[#20bd5a] text-white text-xs font-black shadow-md"
+                      >
+                        <MessageCircle className="w-4 h-4" />
+                        <span>Send via WhatsApp</span>
+                      </a>
+                    );
+                  })()}
+                </div>
+
+                <div className="flex justify-end pt-2 border-t border-slate-100 dark:border-slate-800">
+                  <button
+                    type="button"
+                    onClick={() => { setResetPwdUser(null); setResetResultCard(null); setNewPasswordInput(''); setCopiedResetCreds(false); }}
+                    className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold cursor-pointer"
+                  >
+                    Done
+                  </button>
+                </div>
               </div>
-            </form>
+            ) : (
+              <form onSubmit={handlePasswordResetSubmit} className="space-y-3">
+                <p className="text-xs text-slate-500">
+                  Set a new temporary password for <strong className="text-slate-800 dark:text-slate-200">{resetPwdUser.email || resetPwdUser.name}</strong>:
+                </p>
+
+                <div>
+                  <div className="flex items-center justify-between mb-1">
+                    <label className="text-[11px] font-bold text-slate-500 uppercase">New Password</label>
+                    <button
+                      type="button"
+                      onClick={() => setNewPasswordInput(generateStrongTempPassword())}
+                      className="text-[11px] font-extrabold text-emerald-600 dark:text-emerald-400 hover:underline cursor-pointer"
+                    >
+                      ⚡ Generate Temp Password
+                    </button>
+                  </div>
+                  <input
+                    type="text"
+                    placeholder="e.g. AgriShield#2026!"
+                    value={newPasswordInput}
+                    onChange={e => setNewPasswordInput(e.target.value)}
+                    className="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 font-mono"
+                    required
+                  />
+                  <span className="text-[10px] text-slate-400 mt-1 block">Recommended 10+ chars with uppercase, lowercase, number &amp; symbol.</span>
+                </div>
+
+                <label className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300 font-medium cursor-pointer pt-1">
+                  <input
+                    type="checkbox"
+                    checked={resetNotifyEmail}
+                    onChange={(e) => setResetNotifyEmail(e.target.checked)}
+                    className="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
+                  />
+                  <span>Email temporary credentials to user via Resend (when deliverable)</span>
+                </label>
+
+                <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
+                  <button
+                    type="button"
+                    onClick={() => { setResetPwdUser(null); setResetResultCard(null); }}
+                    className="px-4 py-2 rounded-xl text-xs font-bold text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
+                  >
+                    {t('admin.btn_cancel', 'Cancel')}
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={actionLoading || !newPasswordInput}
+                    className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-md disabled:opacity-50"
+                  >
+                    {actionLoading ? "Resetting..." : t('admin.btn_reset_pwd', 'Reset Password')}
+                  </button>
+                </div>
+              </form>
+            )}
           </div>
         </div>
       )}

@@ -153,6 +153,18 @@ class Settings(BaseSettings):
     SUPABASE_KEY: Optional[str] = None
     SUPABASE_BUCKET: Optional[str] = None
 
+    # Email Delivery (Resend primary + optional SMTP fallback) & SMS Gateway Webhook
+    RESEND_API_KEY: str = ""
+    RESEND_FROM_EMAIL: str = "AgriShield Support <onboarding@resend.dev>"
+    FRONTEND_APP_URL: str = "https://agrishield-crop-system-rust.vercel.app"
+    SMTP_HOST: str = ""
+    SMTP_PORT: int = 587
+    SMTP_USER: str = ""
+    SMTP_PASS: str = ""
+    SMTP_FROM: str = ""
+    SMS_GATEWAY_URL: str = ""
+    SMS_GATEWAY_API_KEY: str = ""
+
     @property
     def canonical_upload_dir(self) -> str:
         """Absolute path to the canonical backend/uploads directory, with container fallback."""
