@@ -454,6 +454,7 @@ const MorePage = () => {
       {showLogoutOverlay && (
         <LogoutOverlay
           userName={user?.name || 'Farmer'}
+          userRole={user?.role || 'farmer'}
           onDone={handleLogoutDone}
         />
       )}

@@ -12953,3 +12953,32 @@ etPocketProfit (fully resolved to 	otalNetPocketProfit).
   - Removed `agroRefList`, `selectedAgroRefIdx`, `displayReferenceImg`, the `"Dual Visual Match"` fake right-hand `"Verified CIB&RC Profile"` card (which fell back to unrelated `A-GUARD` / `agrochemical_bottle.webp` thumbnails), and the entire `"3 Verified Chemical Dossier Views (Tap to Compare)"` strip.
   - Replaced with a single clean hero displaying ONLY the farmer's scanned bottle/pack photo alongside full identified details, dynamic tank dosage calculation (`parseDoseForTank` for 15L/20L/200L tanks using actual `dilution_rate_per_litre` values and ranges), Step-by-Step Mixing Guide, Fertilizer Crop Growth Stage Nutrition Benefits (`Vegetative`, `Flowering`, `Fruiting/Grain`), conditional pack specs (no fake `₹350 - ₹450` / `~₹250 - ₹350 / acre` or unverified calculator clutter), and bumped `sw.js` cache to `agrishield-v321-live`.
 - **Verification:** `BABEL_ALL_FILES_CLEAN` (261 files), `verify_i18n_parity.mjs` (`3377/3377` keys, `missing=0, broken_vars=0`), `npm.cmd --prefix frontend run build` (`vite build` exit 0 in `18.90s`), `unittest` (`test_d2_5_safety` + `test_b30_ai_reliability`: 30/30 OK), `verify_scan_center_upgrades.py` (6/6 including offline/mocked OCR checks for `19:19:19 NPK`, `Indofil M-45`, `Admire`, and `Neem Oil`), `verify_backend_fixes.py` (18/18), `verify_reset_resend_flow.py` (7/7), `node scratch/verify_scan_center_ui.mjs` (6/6 including absence of `"3 Verified Chemical Dossier Views"` and dynamic `75 g` 15L dose verification), `node scratch/verify_reset_ui.mjs` (3/3), `node scratch/verify_all_roles_routes_security.mjs` (9/9), and `node scratch/verify_local_ui_fixes.mjs` (14/14).
+
+---
+
+## [2026-12-06 13:58:30] Feature Upgrade #1: Login, Signup & Logout Animations Activated & Polished
+
+### Summary of Changes
+1. **React Portal & Role-Aware `LoginSuccessOverlay` (`frontend/src/components/animations/LoginSuccessOverlay.jsx`)**:
+   - Upgraded rendering via `createPortal(..., document.body)` at `z-[99999]` with `data-testid="login-success-overlay"` so the celebratory overlay sits cleanly above backdrop-blur headers/modals.
+   - Added role-specific themes and multilingual copy (`ROLE_THEMES`) across `farmer`, `equipment_provider`, and `admin` across all 8 languages, plus `isRegistration` and `isBiometric` badges, `playSuccessChime?.()`, `onDone || onAnimationDone` callback support with a `doneFiredRef` guard, and crisp `1350ms` duration with a `"Continue Now"` skip button.
+2. **React Portal & Deterministic `LogoutOverlay` (`frontend/src/components/animations/LogoutOverlay.jsx`)**:
+   - Upgraded rendering via `createPortal(..., document.body)` at `z-[99999]` with `data-testid="logout-overlay"`.
+   - Replaced `Math.random()` inside the SVG stalk render with deterministic sway math (`((i * 7) % 5) - 2`), added `GOODBYE_BY_LANG` and `SUBTITLE_BY_ROLE_AND_LANG` multi-role/8-language copy, `doneFiredRef` guard, `1250ms` timing, and a `"Sign Out Now"` quick button.
+3. **Activated Auth Overlays & Polished Micro-Interactions**:
+   - **`frontend/src/pages/common/LoginPage.jsx`**: Activated `setShowSuccess(true)` across credential login, biometric passkey login, and Google sign-in; fixed prop mismatch (`onDone`), added shared-element `layoutId="login-role-pill"` sliding pill on the Farmer/Equipment Provider toggle, and added `AnimatePresence` horizontal shake animation on `errorMsg`.
+   - **`frontend/src/pages/common/RegisterPage.jsx`**: Added `isRegisteringRef`, `showSuccess`, `registeredUser`, `handleRegisterSuccessDone`, and `<LoginSuccessOverlay isRegistration ... />` across credential and Google registration, `layoutId="register-role-pill"` sliding selector, error shake animation, and `<AnimatePresence mode="wait">` step transitions between `Step 1` and `Step 2`.
+   - **`frontend/src/components/AppLayout.jsx`**: Wired `loggingOut` state and `finishLogout` in `Navbar` to render `<LogoutOverlay>` prior to calling `logout()` and navigating to `/login`, and wrapped the user profile dropdown menu in `<AnimatePresence><motion.div .../></AnimatePresence>`.
+   - **`frontend/src/pages/common/MorePage.jsx`**: Passed `userRole={user?.role || 'farmer'}` to `<LogoutOverlay>`.
+   - **`frontend/src/App.jsx`**: Wrapped `<BrowserRouter>` inside `<MotionConfig reducedMotion="user">` from `'framer-motion'` to honor OS reduced-motion accessibility settings globally.
+   - **`frontend/public/sw.js`**: Bumped `CACHE_NAME` from `'agrishield-v321-live'` to `'agrishield-v322-live'`.
+
+### Verification Results
+- `@babel/parser`: `BABEL_ALL_FILES_CLEAN 261`
+- `node frontend\scripts\verify_i18n_parity.mjs`: `100% 8-LANGUAGE COVERAGE PASSED across all 3377 UI keys! (Broken vars: 0)`
+- `npm.cmd --prefix frontend run build`: `vite build` exit `0` (`3233 modules transformed`, built in `19.47s`)
+- `node scratch\verify_auth_animations.mjs`: 3/3 passed (`ALL AUTH ANIMATION E2E TESTS PASSED!`)
+- `node scratch\verify_scan_center_ui.mjs`: 6/6 passed
+- `node scratch\verify_reset_ui.mjs`: 3/3 passed
+- `node scratch\verify_all_roles_routes_security.mjs`: 9/9 passed
+- `node scratch\verify_local_ui_fixes.mjs`: 14/14 passed

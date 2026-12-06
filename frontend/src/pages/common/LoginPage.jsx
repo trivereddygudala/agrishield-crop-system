@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { User, Lock, Eye, EyeOff, ShieldCheck, Globe, Fingerprint, ScanFace, Truck, Sprout } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { Button } from '../../components/ui/index';
@@ -126,7 +126,7 @@ const LoginPage = () => {
         t('auth.login.welcome_back_toast', 'Welcome Back!'),
         t('auth.login.login_success', 'Authentication successful.')
       );
-      navigateToDestination(loggedUser);
+      setShowSuccess(true);
     } catch (err) {
       isLoggingInRef.current = false;
       console.error(err);
@@ -229,7 +229,7 @@ const LoginPage = () => {
         t('auth.login.welcome_back_toast', 'Welcome Back!'),
         t('auth.login.login_success', 'Biometric identity verified successfully.')
       );
-      navigateToDestination(loggedUser);
+      setShowSuccess(true);
     } catch (err) {
       isLoggingInRef.current = false;
       console.error('Biometric authentication failed:', err);
@@ -254,7 +254,7 @@ const LoginPage = () => {
         t('auth.login.welcome_back_toast', 'Welcome Back!'),
         t('auth.login.login_success', 'Google identity verified successfully.')
       );
-      navigateToDestination(loggedUser);
+      setShowSuccess(true);
     } catch (err) {
       isLoggingInRef.current = false;
       console.error('Google sign-in error:', err);
@@ -270,10 +270,10 @@ const LoginPage = () => {
     <>
       {showSuccess && (
         <LoginSuccessOverlay
-          userName={successUser?.username || email.split('@')[0]}
+          userName={successUser?.name || successUser?.username || email.split('@')[0] || 'Farmer'}
           userRole={successUser?.role || role}
           isBiometric={Boolean(bioModalAccount)}
-          onAnimationDone={handleSuccessDone}
+          onDone={handleSuccessDone}
         />
       )}
 
@@ -350,33 +350,34 @@ const LoginPage = () => {
               </p>
             </div>
 
-            {/* ── ROLE SWITCHER WITH COLOR GLOW (Farmer vs Equipment Provider) ── */}
-            <div className="mb-5 p-1.5 rounded-2xl bg-black/40 border border-white/15 grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={() => setRole('farmer')}
-                className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs font-black transition-all cursor-pointer ${
-                  role === 'farmer'
-                    ? 'bg-gradient-to-r from-emerald-600 to-teal-600 text-white border-2 border-emerald-300 shadow-[0_0_25px_rgba(16,185,129,0.7)] scale-[1.02]'
-                    : 'bg-white/5 hover:bg-white/10 text-slate-300 hover:text-white border border-white/10'
-                }`}
-              >
-                <Sprout className={`w-4 h-4 ${role === 'farmer' ? 'text-white' : 'text-slate-400'}`} />
-                <span>{t("auto_te.farmer_8bf7aa45ee", "Farmer")}</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setRole('equipment_provider')}
-                className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs font-black transition-all cursor-pointer ${
-                  role === 'equipment_provider'
-                    ? 'bg-gradient-to-r from-indigo-600 to-purple-600 text-white border-2 border-indigo-300 shadow-[0_0_25px_rgba(99,102,241,0.7)] scale-[1.02]'
-                    : 'bg-white/5 hover:bg-white/10 text-slate-300 hover:text-white border border-white/10'
-                }`}
-              >
-                <Truck className={`w-4 h-4 ${role === 'equipment_provider' ? 'text-white' : 'text-slate-400'}`} />
-                <span>{t("auto_te.equipment_provider_2777bb7427", "Equipment Provider")}</span>
-              </button>
+            {/* ── ROLE SWITCHER WITH SMOOTH SLIDING PILL (Farmer vs Equipment Provider) ── */}
+            <div className="mb-5 p-1.5 rounded-2xl bg-black/40 border border-white/15 grid grid-cols-2 gap-2 relative">
+              {[
+                { id: 'farmer', label: t("auto_te.farmer_8bf7aa45ee", "Farmer"), Icon: Sprout, activeClass: 'from-emerald-600 to-teal-600 border-emerald-300 shadow-[0_0_25px_rgba(16,185,129,0.7)]' },
+                { id: 'equipment_provider', label: t("auto_te.equipment_provider_2777bb7427", "Equipment Provider"), Icon: Truck, activeClass: 'from-indigo-600 to-purple-600 border-indigo-300 shadow-[0_0_25px_rgba(99,102,241,0.7)]' }
+              ].map(({ id, label, Icon, activeClass }) => {
+                const isSelected = role === id;
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => setRole(id)}
+                    className={`relative flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs font-black transition-colors cursor-pointer z-10 ${
+                      isSelected ? 'text-white' : 'text-slate-300 hover:text-white'
+                    }`}
+                  >
+                    {isSelected && (
+                      <motion.span
+                        layoutId="login-role-pill"
+                        transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                        className={`absolute inset-0 rounded-xl bg-gradient-to-r border-2 -z-10 ${activeClass}`}
+                      />
+                    )}
+                    <Icon className={`w-4 h-4 ${isSelected ? 'text-white' : 'text-slate-400'}`} />
+                    <span>{label}</span>
+                  </button>
+                );
+              })}
             </div>
 
             {/* Quick Biometric 1-Tap Sign-In Box (If Device Supports) */}
@@ -410,12 +411,21 @@ const LoginPage = () => {
               </div>
             )}
 
-            {/* Error Message Alert */}
-            {errorMsg && (
-              <div className="mb-4 p-3 rounded-2xl bg-rose-500/20 border-2 border-rose-500/50 text-rose-200 text-xs font-bold leading-relaxed">
-                {errorMsg}
-              </div>
-            )}
+            {/* Error Message Alert with Shake Micro-Interaction */}
+            <AnimatePresence>
+              {errorMsg && (
+                <motion.div
+                  key={errorMsg}
+                  initial={{ opacity: 0, x: -10 }}
+                  animate={{ opacity: 1, x: [0, -8, 8, -5, 5, 0] }}
+                  exit={{ opacity: 0, y: -6 }}
+                  transition={{ duration: 0.36 }}
+                  className="mb-4 p-3 rounded-2xl bg-rose-500/20 border-2 border-rose-500/50 text-rose-200 text-xs font-bold leading-relaxed"
+                >
+                  {errorMsg}
+                </motion.div>
+              )}
+            </AnimatePresence>
 
             {/* Credentials Form */}
             <form onSubmit={handleSubmit} className="space-y-4">

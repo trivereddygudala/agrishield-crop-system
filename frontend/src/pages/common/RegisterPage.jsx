@@ -1,6 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { User, Lock, Eye, EyeOff, MapPin, ShieldCheck, Globe, Sprout, Truck, ArrowRight, ArrowLeft, Check, Phone } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { Button } from '../../components/ui/index';
@@ -10,6 +10,7 @@ import LanguageSelectModal from '../../components/common/LanguageSelectModal';
 import { getLanguageByCode } from '../../data/languages';
 import FarmerCropPicker from '../../components/auth/FarmerCropPicker';
 import AgriShieldWatermark from '../../components/auth/AgriShieldWatermark';
+import LoginSuccessOverlay from '../../components/animations/LoginSuccessOverlay';
 
 const PROVIDER_EQUIPMENT_OPTIONS = [
   { id: 'tractor', name: 'Tractor & Implements', teluguName: 'ట్రాక్టర్ & నాగలి', icon: '🚜', desc: 'Ploughing, rotavating, sowing & hauling' },
@@ -52,6 +53,9 @@ const RegisterPage = () => {
 
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
+  const [showSuccess, setShowSuccess] = useState(false);
+  const [registeredUser, setRegisteredUser] = useState(null);
+  const isRegisteringRef = useRef(false);
 
   const currentLang = getLanguageByCode(i18n.language);
 
@@ -62,16 +66,23 @@ const RegisterPage = () => {
     }
   }, [i18n.language]);
 
-  // Redirect if user is already logged in
+  // Redirect only if user was ALREADY logged in before visiting /register
   useEffect(() => {
-    if (user) {
+    if (user && !isRegisteringRef.current && !showSuccess) {
       if (user.role === 'equipment_provider') {
         navigate('/provider/dashboard', { replace: true });
       } else {
         navigate('/dashboard', { replace: true });
       }
     }
-  }, [user, navigate]);
+  }, [user, navigate, showSuccess]);
+
+  const handleRegisterSuccessDone = useCallback(() => {
+    const destRole = (registeredUser?.role || role || 'farmer').toLowerCase();
+    setShowSuccess(false);
+    isRegisteringRef.current = false;
+    navigate(destRole === 'equipment_provider' ? '/provider/dashboard' : '/dashboard', { replace: true });
+  }, [registeredUser, role, navigate]);
 
   const toggleEquipmentType = (typeId) => {
     if (equipmentTypes.includes(typeId)) {
@@ -123,13 +134,16 @@ const RegisterPage = () => {
   const handleGoogleSignUp = async () => {
     setGoogleLoading(true);
     try {
+      isRegisteringRef.current = true;
       const loggedUser = await googleLogin(role);
+      setRegisteredUser(loggedUser);
       toast.success(
         t('auth.register.success_toast', 'Welcome to AgriShield!'),
         t('auth.register.google_success', 'Account created with Google successfully.')
       );
-      navigate(role === 'equipment_provider' ? '/provider/dashboard' : '/dashboard');
+      setShowSuccess(true);
     } catch (err) {
+      isRegisteringRef.current = false;
       console.error('Google sign-up error:', err);
       const msg = err.response?.data?.detail || err.message || (t("auto_te.google_sign_up_failed_320ffea52f", "Google sign-up failed."));
       toast.error('Google Sign-Up', msg);
@@ -173,11 +187,12 @@ const RegisterPage = () => {
     }
 
     setLoading(true);
+    isRegisteringRef.current = true;
 
     try {
       const farmLocationStr = [village, district, 'Andhra Pradesh'].filter(Boolean).join(', ');
 
-      await register(
+      const createdUser = await register(
         trimmedName,
         email,
         password,
@@ -205,19 +220,16 @@ const RegisterPage = () => {
         localStorage.setItem('agrishield_selected_crops', JSON.stringify(selectedCrops));
       }
 
+      setRegisteredUser(createdUser || { name: trimmedName, role });
       toast.success(
         t('auth.register.success_title', 'Account Created!'),
         role === 'equipment_provider'
           ? (t("auto_te.welcome_to_the_equipment_p_9072531256", "Welcome to the Equipment Provider Hub!"))
           : (t("auto_te.welcome_to_agrishield_ai_269a058e68", "Welcome to AgriShield AI!"))
       );
-
-      if (role === 'equipment_provider') {
-        navigate('/provider/dashboard', { replace: true });
-      } else {
-        navigate('/dashboard', { replace: true });
-      }
+      setShowSuccess(true);
     } catch (err) {
+      isRegisteringRef.current = false;
       console.error(err);
       const raw = err.response?.data?.detail;
       const detail = Array.isArray(raw)
@@ -231,8 +243,17 @@ const RegisterPage = () => {
   };
 
   return (
-    <main 
-      className="relative min-h-screen w-full flex flex-col sm:flex-row items-center justify-center p-4 sm:p-6 bg-cover bg-center select-none overflow-x-hidden"
+    <>
+      {showSuccess && (
+        <LoginSuccessOverlay
+          userName={registeredUser?.name || name || 'Farmer'}
+          userRole={registeredUser?.role || role}
+          isRegistration
+          onDone={handleRegisterSuccessDone}
+        />
+      )}
+      <main
+        className="relative min-h-screen w-full flex flex-col sm:flex-row items-center justify-center p-4 sm:p-6 bg-cover bg-center select-none overflow-x-hidden"
       style={{ backgroundImage: `url('/images/farmer_auth_bg.webp')` }}
     >
       {/* Scenic Darkening Scrim for High Outdoor Contrast & Readability */}
@@ -301,47 +322,66 @@ const RegisterPage = () => {
             </p>
           </div>
 
-          {/* ── ROLE SWITCHER WITH COLOR GLOW (Step 1) ── */}
+          {/* ── ROLE SWITCHER WITH SMOOTH SLIDING PILL (Step 1) ── */}
           {step === 1 && (
-            <div className="mb-4 p-1.5 rounded-2xl bg-black/40 border border-white/15 grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={() => setRole('farmer')}
-                className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs font-black transition-all cursor-pointer ${
-                  role === 'farmer'
-                    ? 'bg-gradient-to-r from-emerald-600 to-teal-600 text-white border-2 border-emerald-300 shadow-[0_0_25px_rgba(16,185,129,0.7)] scale-[1.02]'
-                    : 'bg-white/5 hover:bg-white/10 text-slate-300 hover:text-white border border-white/10'
-                }`}
-              >
-                <Sprout className={`w-4 h-4 ${role === 'farmer' ? 'text-white' : 'text-slate-400'}`} />
-                <span>{t("auto_te.farmer_8bf7aa45ee", "Farmer")}</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setRole('equipment_provider')}
-                className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs font-black transition-all cursor-pointer ${
-                  role === 'equipment_provider'
-                    ? 'bg-gradient-to-r from-indigo-600 to-purple-600 text-white border-2 border-indigo-300 shadow-[0_0_25px_rgba(99,102,241,0.7)] scale-[1.02]'
-                    : 'bg-white/5 hover:bg-white/10 text-slate-300 hover:text-white border border-white/10'
-                }`}
-              >
-                <Truck className={`w-4 h-4 ${role === 'equipment_provider' ? 'text-white' : 'text-slate-400'}`} />
-                <span>{t("auto_te.equipment_provider_2777bb7427", "Equipment Provider")}</span>
-              </button>
+            <div className="mb-4 p-1.5 rounded-2xl bg-black/40 border border-white/15 grid grid-cols-2 gap-2 relative">
+              {[
+                { id: 'farmer', label: t("auto_te.farmer_8bf7aa45ee", "Farmer"), Icon: Sprout, activeClass: 'from-emerald-600 to-teal-600 border-emerald-300 shadow-[0_0_25px_rgba(16,185,129,0.7)]' },
+                { id: 'equipment_provider', label: t("auto_te.equipment_provider_2777bb7427", "Equipment Provider"), Icon: Truck, activeClass: 'from-indigo-600 to-purple-600 border-indigo-300 shadow-[0_0_25px_rgba(99,102,241,0.7)]' }
+              ].map(({ id, label, Icon, activeClass }) => {
+                const isSelected = role === id;
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => setRole(id)}
+                    className={`relative flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs font-black transition-colors cursor-pointer z-10 ${
+                      isSelected ? 'text-white' : 'text-slate-300 hover:text-white'
+                    }`}
+                  >
+                    {isSelected && (
+                      <motion.span
+                        layoutId="register-role-pill"
+                        transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                        className={`absolute inset-0 rounded-xl bg-gradient-to-r border-2 -z-10 ${activeClass}`}
+                      />
+                    )}
+                    <Icon className={`w-4 h-4 ${isSelected ? 'text-white' : 'text-slate-400'}`} />
+                    <span>{label}</span>
+                  </button>
+                );
+              })}
             </div>
           )}
 
-          {/* Error Banner */}
-          {errorMsg && (
-            <div className="mb-4 p-3 rounded-2xl bg-rose-500/20 border-2 border-rose-500/50 text-rose-200 text-xs font-bold leading-relaxed">
-              {errorMsg}
-            </div>
-          )}
+          {/* Error Banner with Shake Micro-Interaction */}
+          <AnimatePresence>
+            {errorMsg && (
+              <motion.div
+                key={errorMsg}
+                initial={{ opacity: 0, x: -10 }}
+                animate={{ opacity: 1, x: [0, -8, 8, -5, 5, 0] }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.36 }}
+                className="mb-4 p-3 rounded-2xl bg-rose-500/20 border-2 border-rose-500/50 text-rose-200 text-xs font-bold leading-relaxed"
+              >
+                {errorMsg}
+              </motion.div>
+            )}
+          </AnimatePresence>
 
           {/* ══ STEP 1: Account Credentials & Farm Location ══ */}
+          <AnimatePresence mode="wait">
           {step === 1 && (
-            <form onSubmit={handleNextStep} className="space-y-3.5">
+            <motion.form
+              key="reg-step-1"
+              initial={{ opacity: 0, x: -14 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -14 }}
+              transition={{ duration: 0.22, ease: 'easeOut' }}
+              onSubmit={handleNextStep}
+              className="space-y-3.5"
+            >
               {/* Honeypot Bot Trap */}
               <input
                 type="text"
@@ -519,12 +559,20 @@ const RegisterPage = () => {
                     : (t("auto_te.sign_up_instantly_with_goo_7ef0c61e09", "Sign up instantly with Google"))}
                 </span>
               </button>
-            </form>
+            </motion.form>
           )}
 
           {/* ══ STEP 2: Role Configuration ══ */}
           {step === 2 && (
-            <form onSubmit={handleSubmit} className="space-y-4">
+            <motion.form
+              key="reg-step-2"
+              initial={{ opacity: 0, x: 16 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: 16 }}
+              transition={{ duration: 0.22, ease: 'easeOut' }}
+              onSubmit={handleSubmit}
+              className="space-y-4"
+            >
               {/* 2A: For Farmer -> 8 Selected Crops Picker */}
               {role === 'farmer' ? (
                 <div>
@@ -624,8 +672,9 @@ const RegisterPage = () => {
                     : (t("auto_te.complete_registration_aa4bc3749e", "COMPLETE REGISTRATION"))}
                 </Button>
               </div>
-            </form>
+            </motion.form>
           )}
+          </AnimatePresence>
 
           {/* Bottom Footer Info (Cleaned: removed '256-bit Secure') */}
           <div className="mt-6 pt-4 border-t border-white/10 flex items-center justify-center text-xs font-bold text-slate-300">
@@ -637,6 +686,7 @@ const RegisterPage = () => {
         </div>
       </motion.div>
     </main>
+    </>
   );
 };
 

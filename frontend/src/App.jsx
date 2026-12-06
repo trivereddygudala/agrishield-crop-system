@@ -1,5 +1,6 @@
 import React, { Suspense, useEffect } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { MotionConfig } from 'framer-motion';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { FarmProvider } from './context/FarmContext';
 import { WebSocketProvider } from './context/WebSocketContext';
@@ -248,10 +249,12 @@ function App() {
           <FarmProvider>
             <WebSocketProvider>
               <ToastProvider>
-                <BrowserRouter>
-                  <AuthenticatedWelcomeModal />
-                  <AppRoutesWithBoundary />
-                </BrowserRouter>
+                <MotionConfig reducedMotion="user">
+                  <BrowserRouter>
+                    <AuthenticatedWelcomeModal />
+                    <AppRoutesWithBoundary />
+                  </BrowserRouter>
+                </MotionConfig>
               </ToastProvider>
             </WebSocketProvider>
           </FarmProvider>

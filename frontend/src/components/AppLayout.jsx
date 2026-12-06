@@ -253,6 +253,7 @@ export const Navbar = ({ sidebarOpen, setSidebarOpen }) => {
   // Local states
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
 
   // Sync HTML lang attribute to activate regional fallback fonts in index.css
   useEffect(() => {
@@ -683,8 +684,13 @@ export const Navbar = ({ sidebarOpen, setSidebarOpen }) => {
     return '/dashboard';
   };
 
-  const handleLogout = async () => {
+  const handleLogout = () => {
     setUserMenuOpen(false);
+    setLoggingOut(true);
+  };
+
+  const finishLogout = useCallback(async () => {
+    setLoggingOut(false);
     try {
       await logout();
     } catch (e) {
@@ -692,10 +698,17 @@ export const Navbar = ({ sidebarOpen, setSidebarOpen }) => {
     } finally {
       navigate('/login', { replace: true });
     }
-  };
+  }, [logout, navigate]);
 
   return (
     <>
+      {loggingOut && (
+        <LogoutOverlay
+          userName={user?.name || user?.username || 'Farmer'}
+          userRole={user?.role || 'farmer'}
+          onDone={finishLogout}
+        />
+      )}
       <header className="fixed top-0 left-0 right-0 z-50 w-full h-16 border-b border-slate-200/80 dark:border-slate-800 bg-white/95 dark:bg-[#050911]/95 backdrop-blur-xl transition-colors">
         <div className="flex h-16 items-center justify-between px-2.5 sm:px-6 lg:px-8 w-full gap-2 sm:gap-4">
 
@@ -1102,87 +1115,95 @@ export const Navbar = ({ sidebarOpen, setSidebarOpen }) => {
                     <ChevronDown className="w-3.5 h-3.5 text-slate-400 group-hover:text-slate-600 dark:group-hover:text-slate-200 transition-colors" />
                   </button>
 
-                  {userMenuOpen && (
-                    <div className="absolute right-0 mt-2 z-50 w-56 max-w-[calc(100vw-24px)] bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl p-2 space-y-1">
-                      <div className="px-3 py-2 border-b border-slate-100 dark:border-slate-800">
-                        <p className="text-xs font-bold text-slate-900 dark:text-slate-100 truncate">{user.name}</p>
-                        <p className="text-[11px] text-slate-400 truncate">{user.email}</p>
-                      </div>
-
-                      <Link
-                        to="/profile"
-                        onClick={() => setUserMenuOpen(false)}
-                        className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
+                  <AnimatePresence>
+                    {userMenuOpen && (
+                      <motion.div
+                        initial={{ opacity: 0, y: -8, scale: 0.96 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        exit={{ opacity: 0, y: -6, scale: 0.96 }}
+                        transition={{ duration: 0.16, ease: 'easeOut' }}
+                        className="absolute right-0 mt-2 z-50 w-56 max-w-[calc(100vw-24px)] bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl p-2 space-y-1 origin-top-right"
                       >
-                        <User className="w-3.5 h-3.5 text-slate-400" />
-                        <span>{user?.role?.toLowerCase() === 'admin' ? t('nav.admin_profile', 'Admin Profile & Security') : user?.role?.toLowerCase() === 'equipment_provider' ? t('nav.provider_profile', 'My Profile') : t('nav.profile', 'User Profile')}</span>
-                      </Link>
+                        <div className="px-3 py-2 border-b border-slate-100 dark:border-slate-800">
+                          <p className="text-xs font-bold text-slate-900 dark:text-slate-100 truncate">{user.name}</p>
+                          <p className="text-[11px] text-slate-400 truncate">{user.email}</p>
+                        </div>
 
-                      {user?.role?.toLowerCase() !== 'admin' && user?.role?.toLowerCase() !== 'equipment_provider' && (
                         <Link
-                          to="/farm"
+                          to="/profile"
                           onClick={() => setUserMenuOpen(false)}
                           className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
                         >
-                          <Sprout className="w-3.5 h-3.5 text-emerald-500" />
-                          <span>{t('nav.farm_operations', 'My Farm & Operations')}</span>
+                          <User className="w-3.5 h-3.5 text-slate-400" />
+                          <span>{user?.role?.toLowerCase() === 'admin' ? t('nav.admin_profile', 'Admin Profile & Security') : user?.role?.toLowerCase() === 'equipment_provider' ? t('nav.provider_profile', 'My Profile') : t('nav.profile', 'User Profile')}</span>
                         </Link>
-                      )}
 
-                      {user?.role?.toLowerCase() !== 'equipment_provider' && (
+                        {user?.role?.toLowerCase() !== 'admin' && user?.role?.toLowerCase() !== 'equipment_provider' && (
+                          <Link
+                            to="/farm"
+                            onClick={() => setUserMenuOpen(false)}
+                            className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
+                          >
+                            <Sprout className="w-3.5 h-3.5 text-emerald-500" />
+                            <span>{t('nav.farm_operations', 'My Farm & Operations')}</span>
+                          </Link>
+                        )}
+
+                        {user?.role?.toLowerCase() !== 'equipment_provider' && (
+                          <Link
+                            to="/notifications"
+                            onClick={() => setUserMenuOpen(false)}
+                            className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
+                          >
+                            <Bell className="w-3.5 h-3.5 text-slate-400" />
+                            <span>{t('nav.notification_inbox', 'Notification Inbox')}</span>
+                          </Link>
+                        )}
+
                         <Link
-                          to="/notifications"
+                          to="/settings"
                           onClick={() => setUserMenuOpen(false)}
                           className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
                         >
-                          <Bell className="w-3.5 h-3.5 text-slate-400" />
-                          <span>{t('nav.notification_inbox', 'Notification Inbox')}</span>
+                          <SettingsIcon className="w-3.5 h-3.5 text-slate-400" />
+                          <span>{t('nav.settings', 'Settings')}</span>
                         </Link>
-                      )}
 
-                      <Link
-                        to="/settings"
-                        onClick={() => setUserMenuOpen(false)}
-                        className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
-                      >
-                        <SettingsIcon className="w-3.5 h-3.5 text-slate-400" />
-                        <span>{t('nav.settings', 'Settings')}</span>
-                      </Link>
-
-                      <Link
-                        to="/settings"
-                        onClick={() => setUserMenuOpen(false)}
-                        className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 transition-colors"
-                      >
-                        <Fingerprint className="w-3.5 h-3.5 text-emerald-500" />
-                        <span>{t('nav.passkey_biometrics', '1-Tap Passkeys & Biometrics')}</span>
-                      </Link>
-
-                      {(user?.role?.toLowerCase() === 'admin') && (
                         <Link
-                          to="/admin"
+                          to="/settings"
                           onClick={() => setUserMenuOpen(false)}
-                          className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-bold text-amber-600 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/50 transition-colors border border-amber-200 dark:border-amber-900/50 my-1"
+                          className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 transition-colors"
                         >
-                          <ShieldCheck className="w-3.5 h-3.5 text-amber-500" />
-                          <span>{t('nav.admin_panel', 'Admin Control Panel')}</span>
+                          <Fingerprint className="w-3.5 h-3.5 text-emerald-500" />
+                          <span>{t('nav.passkey_biometrics', '1-Tap Passkeys & Biometrics')}</span>
                         </Link>
-                      )}
 
-                      <div className="border-t border-slate-100 dark:border-slate-800 pt-1 mt-1">
-                        <button
-                          onClick={() => {
-                            setUserMenuOpen(false);
-                            handleLogout();
-                          }}
-                          className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition-colors cursor-pointer"
-                        >
-                          <LogOut className="w-3.5 h-3.5" />
-                          <span>{t('nav.log_out', 'Log Out')}</span>
-                        </button>
-                      </div>
-                    </div>
-                  )}
+                        {(user?.role?.toLowerCase() === 'admin') && (
+                          <Link
+                            to="/admin"
+                            onClick={() => setUserMenuOpen(false)}
+                            className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-bold text-amber-600 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/50 transition-colors border border-amber-200 dark:border-amber-900/50 my-1"
+                          >
+                            <ShieldCheck className="w-3.5 h-3.5 text-amber-500" />
+                            <span>{t('nav.admin_panel', 'Admin Control Panel')}</span>
+                          </Link>
+                        )}
+
+                        <div className="border-t border-slate-100 dark:border-slate-800 pt-1 mt-1">
+                          <button
+                            onClick={() => {
+                              setUserMenuOpen(false);
+                              handleLogout();
+                            }}
+                            className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition-colors cursor-pointer"
+                          >
+                            <LogOut className="w-3.5 h-3.5" />
+                            <span>{t('nav.log_out', 'Log Out')}</span>
+                          </button>
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
                 </div>
               </>
             )}
