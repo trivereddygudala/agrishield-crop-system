@@ -592,13 +592,13 @@ async def cross_verify_disease_with_vision(
             }
         }
 
-        # Updated active Google Gemini model identifiers with dynamic fallback & cache
+        # Updated active live Google Gemini model identifiers (fastest verified models first)
         models_to_try = [
-            "gemini-3.5-flash-lite",
+            "gemini-flash-lite-latest",
             "gemini-3.1-flash-lite",
+            "gemini-3.1-flash-lite-preview",
             "gemini-3-flash-preview",
-            "gemini-3.5-flash",
-            "gemini-3.8-flash"
+            "gemini-flash-latest"
         ]
         fast_timeout = httpx.Timeout(connect=3.5, read=18.0, write=5.0, pool=3.5)
         async with httpx.AsyncClient(timeout=fast_timeout) as client:
@@ -644,58 +644,62 @@ async def extract_agrochemical_label_vision(image_path: str) -> Optional[Dict[st
         return None
 
     try:
-        b64_img = _optimize_to_b64(image_path, max_dim=1024)
+        b64_img = _optimize_to_b64(image_path, max_dim=768)
         if not b64_img:
             return None
 
         prompt = """You are an expert agricultural scientist, chemist, and agrochemical packaging inspector.
 Analyze this photo of an agricultural chemical container, bottle, carton, sachet, or fertilizer bag.
-Read all visible text, logos, formulations, and Indian regional scripts (Hindi, Telugu, Tamil, Marathi, English).
+Read all visible text, logos, NPK ratios (like 19:19:19, 00:52:34, 13:00:45, 10:26:26), formulations (WP, WG, EC, SC, SL), and Indian regional scripts (Hindi, Telugu, Tamil, Marathi, English).
 
 Accurately classify the product into one of the following exact categories:
-- 'Fertilizer' (e.g., Urea, DAP 18-46-0, MOP 0-0-60, NPK complexes, Nano Urea, Nano DAP, Chelated Micronutrients, Zinc, Boron)
+- 'Fertilizer' (e.g., Urea, DAP 18-46-0, MOP 0-0-60, NPK complexes like Mahadhan/IFFCO 19:19:19, MKP 00:52:34, Nano Urea, Nano DAP, Chelated Micronutrients, Zinc, Boron)
 - 'Insecticide' (e.g., Coragen, Actara, Confidor, Admire, Regent, Tracer, Chlorpyrifos, Profenofos, Monocrotophos)
 - 'Fungicide' (e.g., SAAF, Bavistin, Indofil M-45, Blitox 50, Contaf Plus, Tilt, Score, Nativo, Amistar Top, Ridomil Gold)
 - 'Herbicide' (e.g., Roundup / Glyphosate, Gramoxone / Paraquat, Stomp / Pendimethalin, Nominee Gold, 2,4-D, Rifit)
 - 'Plant Growth Regulator' (e.g., Gibberellic Acid GA3, Cultar / Paclobutrazol, Planofix NAA, Lihocin)
-- 'Bio-Pesticide' (e.g., Neem Oil, Azadirachtin, Trichoderma, Pseudomonas)
+- 'Bio-Pesticide' (e.g., Neem Oil 10000 PPM, Azadirachtin, Trichoderma, Pseudomonas)
 
-Extract and return ONLY a valid JSON object matching this structure:
+Extract and return ONLY a valid JSON object matching this structure (use null for optional label codes not clearly printed on the photo):
 {
-  "brand_name": "<Commercial Brand Name & numeric ratio on the package, e.g. Bharat NPK 19:19:19, Coragen, SAAF, Amistar Top>",
-  "manufacturer": "<Company / Manufacturer name & location if visible, e.g. Bharat Rasayan / PMBJP New Delhi, FMC, UPL, Syngenta>",
-  "active_ingredients": "<Active ingredients, NPK percentages, or chemical active compounds, e.g. Total Nitrogen 19% + Available Phosphate 19% + Potash 19%>",
+  "brand_name": "<Full Commercial Brand Name + Variant/Ratio printed on package, e.g. Mahadhan NPK 19:19:19, Indofil M-45, Bayer Admire, UPL SAAF, Coragen>",
+  "manufacturer": "<Company / Manufacturer name if visible, e.g. Mahadhan AgriTech Limited, IFFCO, Indofil Industries, Bayer CropScience, UPL, Syngenta>",
+  "active_ingredients": "<Active ingredients, NPK percentages, or chemical active compounds, e.g. Nitrogen 19% + Phosphate 19% + Potash 19% (100% Water Soluble)>",
+  "formulation_type": "<Formulation printed on pack e.g. 100% Water Soluble Fertilizer, 75% WP, 70% WG, 18.5% SC, 10000 PPM EC, or null>",
   "product_type": "<Fertilizer / Insecticide / Fungicide / Herbicide / Plant Growth Regulator / Bio-Pesticide>",
-  "primary_function": "<Short 1-sentence explanation of what it does for crops, e.g. Provides balanced macronutrients for vegetative vigor, root expansion, and fruit formation>",
-  "detailed_description": "<A medium 5 to 10 sentence overview of what this product is, its primary agricultural purpose, and the target crops it benefits based on its composition>",
-  "target_crops": ["<Crop 1>", "<Crop 2>", "<Crop 3>"],
-  "target_diseases_and_pests": ["<Target pest, disease, or deficiency 1>", "<Target pest, disease, or deficiency 2>"],
-  "dilution_rate_per_litre": "<Exact dilution per 1 Litre of clean water only, e.g. 5.0 g / L or 2.0 mL / L. Do NOT write per acre or 20L pump>",
-  "spray_interval": "<Repeat spray frequency, e.g. Repeat after 10 to 14 days if disease or pest pressure continues, or at critical growth stages for fertilizer>",
+  "primary_function": "<Clear 1-sentence farmer explanation of what this product does for crops>",
+  "detailed_description": "<Concise 4 to 6 sentence overview of what this product is, its primary agricultural purpose, and the target crops it benefits>",
+  "target_crops": ["<Crop 1>", "<Crop 2>", "<Crop 3>", "<Crop 4>"],
+  "target_diseases_and_pests": ["<Target pest, disease, or nutrient deficiency 1>", "<Target 2>", "<Target 3>"],
+  "dilution_rate_per_litre": "<Exact dilution per 1 Litre of clean water only, e.g. 5.0 g / L or 2.5 g / L or 3.0 ml / L. Do NOT write per acre or 20L pump>",
+  "spray_interval": "<Repeat application interval or crop stage frequency>",
   "preharvest_interval_days": 14,
   "fertilizer_growth_stages": {
-    "vegetative": "<How it helps in vegetative stage, e.g. rapid root expansion, vigorous tillering, and healthy foliage growth>",
-    "flowering": "<How it helps in flowering stage, e.g. prevents flower drop, stimulates bud initiation, and enhances pollination>",
-    "fruiting_grain": "<How it helps in fruiting/grain filling stage, e.g. accelerates fruit sizing, uniform color, brix sweetness, and grain weight>"
+    "vegetative": "<How it helps in vegetative stage, or null if not a fertilizer>",
+    "flowering": "<How it helps in flowering stage, or null if not a fertilizer>",
+    "fruiting_grain": "<How it helps in fruiting/grain filling stage, or null if not a fertilizer>"
   },
   "step_by_step_mixing": [
-    "Measure the exact chemical dose needed using a clean measuring scoop or cup.",
-    "Pre-dilute by stirring thoroughly into 2 to 3 litres of clean water in a plastic mixing bucket to form a uniform primary slurry.",
-    "Pour the pre-mixed suspension into the spray tank filled halfway with clean water through the inlet filter strainer.",
-    "Fill the remaining water to the calibrated mark, agitate gently, and spray uniformly over both upper and lower leaf surfaces."
+    "Measure the exact dose using a clean measuring scoop or cap.",
+    "Dissolve thoroughly in 2 to 3 litres of clean water in a mixing bucket.",
+    "Pour into a half-filled spray tank through the strainer.",
+    "Top up remaining clean water, agitate gently, and spray evenly over upper and lower leaf surfaces."
   ],
   "ppe_guidelines": [
     "Wear chemical-resistant rubber/nitrile gloves when handling and mixing concentrate.",
-    "Wear protective safety goggles or transparent shield to protect eyes from accidental splashes.",
-    "Wear an N95 particulate / vapor respirator mask while spraying to avoid inhaling fine chemical mist.",
-    "Wear full-sleeve protective clothing and rubber boots during application.",
-    "Wash hands, face, and spray equipment thoroughly with clean water and soap immediately after spraying."
+    "Wear protective safety goggles to protect eyes from splashes.",
+    "Wear an N95 particulate or vapor mask during spraying.",
+    "Wear long-sleeved clothes and wash hands thoroughly with soap after application."
   ],
-  "toxicity_hazard": "<Green (Caution) / Blue (Warning) / Yellow (Danger) / Red (Poison)>",
-  "mrp_price": "<Retail Price (MRP) with currency symbol, e.g. ₹1,470 or Not visible on label>",
-  "government_subsidy": "<Government subsidy amount if visible or applicable, e.g. Subsidized under PMBJP / ₹2,200 per bag>",
-  "net_weight": "<Net Weight or volume, e.g. 50 kg, 45 kg, 1 Litre, 500 g>",
-  "extracted_text_summary": "<Key visible words, numbers, and text extracted from the label>"
+  "toxicity_hazard": "<Green (Non-Hazardous / Caution) / Blue (Moderately Toxic) / Yellow (Highly Toxic) / Red (Extremely Toxic)>",
+  "mrp_price": "<Retail Price (MRP) with currency symbol ONLY if clearly printed on pack, otherwise null>",
+  "government_subsidy": "<Government subsidy text if visible, otherwise null>",
+  "net_weight": "<Net Weight or volume ONLY if clearly visible on pack e.g. 1 kg, 500 g, 250 ml, otherwise null>",
+  "registration_number": "<Printed CIR/CIB/FCO registration number ONLY if clearly visible, otherwise null>",
+  "batch_number": "<Printed batch number ONLY if clearly visible, otherwise null>",
+  "mfg_date": "<Printed MFG date ONLY if clearly visible, otherwise null>",
+  "exp_date": "<Printed EXP date ONLY if clearly visible, otherwise null>",
+  "extracted_text_summary": "<Key visible words, ratios, numbers, and text extracted from the label>"
 }
 Do NOT output any markdown blocks or conversational text outside the JSON object."""
 
@@ -708,18 +712,19 @@ Do NOT output any markdown blocks or conversational text outside the JSON object
             }],
             "generationConfig": {
                 "temperature": 0.1,
-                "maxOutputTokens": 2048
+                "maxOutputTokens": 1536
             }
         }
 
         models_to_try = [
-            "gemini-3.5-flash-lite",
+            "gemini-flash-lite-latest",
             "gemini-3.1-flash-lite",
+            "gemini-3.1-flash-lite-preview",
             "gemini-3-flash-preview",
-            "gemini-3.5-flash",
-            "gemini-3.8-flash"
+            "gemini-flash-latest"
         ]
-        async with httpx.AsyncClient(timeout=12.0) as client:
+        fast_agro_timeout = httpx.Timeout(connect=3.5, read=10.0, write=4.0, pool=3.5)
+        async with httpx.AsyncClient(timeout=fast_agro_timeout) as client:
             for model_name in models_to_try:
                 try:
                     url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent?key={gemini_key}"

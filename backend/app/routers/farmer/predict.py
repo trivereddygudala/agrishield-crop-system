@@ -1552,10 +1552,11 @@ async def agrochemical_scan_endpoint(
             history_saved = False
 
         # Backwards compatible & structured frontend fields (never fabricate missing batch/expiry/CIR strings)
-        target_crops = info.get("target_crops", ["All Crops"])
-        target_diseases = info.get("target_diseases", ["Fungal Pathogens", "Insect Pests"])
-        target_pests = info.get("target_pests", ["Agricultural Pests"])
         pd_dict = agro_res.get("product_details", info.get("product_details", {})) or {}
+        is_fert = bool(pd_dict.get("is_fertilizer") or info.get("is_fertilizer") or agro_res.get("is_fertilizer"))
+        target_crops = info.get("target_crops") or ["All Crops"]
+        target_diseases = info.get("target_diseases") or (["Nutrient Deficiency", "Vegetative Vigor"] if is_fert else ["Fungal Pathogens", "Insect Pests"])
+        target_pests = info.get("target_pests") or ([] if is_fert else ["Agricultural Pests"])
         reg_val = pd_dict.get("registration_number") or info.get("registration_number")
         exp_val = pd_dict.get("exp_date") or info.get("exp_date")
 
@@ -1566,14 +1567,21 @@ async def agrochemical_scan_endpoint(
             "history_saved": history_saved,
             "confidence": agro_res.get("confidence", 95.0),
             "productName": info.get("product_name", "Agricultural Product"),
+            "product_name": info.get("product_name", "Agricultural Product"),
             "category": info.get("product_type", "Agrochemical"),
+            "category_type": pd_dict.get("category_type") or info.get("category_type"),
+            "is_fertilizer": is_fert,
+            "verification_status": agro_res.get("verification_status", "verified"),
             "brand": info.get("brand"),
             "activeIngredient": info.get("active_ingredients"),
+            "active_ingredients": info.get("active_ingredients"),
             "formulation": pd_dict.get("formulation") or info.get("formulation"),
             "batchNumber": pd_dict.get("batch_number") or info.get("batch_number"),
             "mfgDate": pd_dict.get("mfg_date") or info.get("mfg_date"),
             "expDate": exp_val,
             "netQuantity": pd_dict.get("net_quantity") or info.get("net_qty"),
+            "net_quantity": pd_dict.get("net_quantity") or info.get("net_qty"),
+            "mrp_price": pd_dict.get("mrp_price"),
             "registrationNumber": reg_val,
             "back_label_merged": back_label_merged,
             "is_expired": _is_expiry_past(exp_val),

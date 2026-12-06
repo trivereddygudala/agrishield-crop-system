@@ -438,8 +438,8 @@ const AgrochemicalResults = ({ data = {}, previewUrl, lastDiseaseContext = null,
         type: 'Fertilizer',
         label: ({ te: 'ఎరువు & మొక్కల పోషణ', ta: 'உரம் & தாவர ஊட்டச்சத்து', hi: 'उर्वरक एवं पादप पोषण', kn: 'ಗೊಬ್ಬರ ಮತ್ತು ಸಸ್ಯ ಪೋಷಣೆ', ml: 'വളവും സസ്യപോഷണവും', or: 'ଖତ ଏବଂ ଉଦ୍ଭିଦ ପୋଷଣ', en: 'Fertilizer & Plant Nutrition' })[activeLang] || 'Fertilizer & Plant Nutrition',
         icon: '🌱',
-        badgeColor: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40 shadow-emerald-950/40',
-        textColor: 'text-emerald-400'
+        badgeColor: 'bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border-emerald-500/35',
+        textColor: 'text-emerald-700 dark:text-emerald-400'
       };
     }
     if (rawCategory === 'Fungicide' || text.includes('fungicid') || text.includes('blight') || text.includes('mancozeb') || text.includes('saaf') || text.includes('copper') || text.includes('mildew') || text.includes('శిలీంధ్ర') || text.includes('తెగులు')) {
@@ -447,8 +447,8 @@ const AgrochemicalResults = ({ data = {}, previewUrl, lastDiseaseContext = null,
         type: 'Fungicide',
         label: ({ te: 'శిలీంద్ర సంహారిణి (తెగుళ్ల నివారణ)', ta: 'பூஞ்சைக்கொல்லி (பூஞ்சை நோய் தடுப்பு)', hi: 'कवकनाशी (फफूंद रोग नियंत्रण)', kn: 'ಶಿಲೀಂಧ್ರನಾಶಕ (ರೋಗ ನಿಯಂತ್ರಣ)', ml: 'കുമിൾനാശിനി (രോഗ നിയന്ത്രണം)', or: 'କବକନାଶକ (ରୋଗ ନିୟନ୍ତ୍ରଣ)', en: 'Fungicide (Fungal Disease Control)' })[activeLang] || 'Fungicide (Fungal Disease Control)',
         icon: '🍄',
-        badgeColor: 'bg-rose-500/20 text-rose-300 border-rose-500/40 shadow-rose-950/40',
-        textColor: 'text-rose-400'
+        badgeColor: 'bg-rose-500/15 text-rose-800 dark:text-rose-300 border-rose-500/35',
+        textColor: 'text-rose-700 dark:text-rose-400'
       };
     }
     if (rawCategory === 'Insecticide' || text.includes('insecticid') || text.includes('coragen') || text.includes('confidor') || text.includes('imidacloprid') || text.includes('pest') || text.includes('thrips') || text.includes('పురుగు') || text.includes('కీటక')) {
@@ -456,8 +456,8 @@ const AgrochemicalResults = ({ data = {}, previewUrl, lastDiseaseContext = null,
         type: 'Insecticide',
         label: activeLang === 'te' ? 'పురుగుమందు (కీటకాల నివారణ)' : activeLang === 'ta' ? 'பூச்சிக்கொல்லி (பூச்சி கட்டுப்பாடு)' : activeLang === 'hi' ? 'कीटनाशक (कीट नियंत्रण)' : 'Insecticide (Pest & Insect Control)',
         icon: '🐛',
-        badgeColor: 'bg-amber-500/20 text-amber-300 border-amber-500/40 shadow-amber-950/40',
-        textColor: 'text-amber-400'
+        badgeColor: 'bg-amber-500/15 text-amber-800 dark:text-amber-300 border-amber-500/35',
+        textColor: 'text-amber-700 dark:text-amber-400'
       };
     }
     if (rawCategory === 'Herbicide' || text.includes('herbicid') || text.includes('weed') || text.includes('glyphosate') || text.includes('కలుపు')) {
@@ -465,8 +465,8 @@ const AgrochemicalResults = ({ data = {}, previewUrl, lastDiseaseContext = null,
         type: 'Herbicide',
         label: activeLang === 'te' ? 'కలుపు మందు (కలుపు మొక్కల నివారణ)' : activeLang === 'ta' ? 'களைக்கொல்லி (களை கட்டுப்பாடு)' : activeLang === 'hi' ? 'शाकनाशी (खरपतवार नियंत्रण)' : 'Herbicide (Weed & Grass Control)',
         icon: '🌿',
-        badgeColor: 'bg-purple-500/20 text-purple-300 border-purple-500/40 shadow-purple-950/40',
-        textColor: 'text-purple-400'
+        badgeColor: 'bg-purple-500/15 text-purple-800 dark:text-purple-300 border-purple-500/35',
+        textColor: 'text-purple-700 dark:text-purple-400'
       };
     }
     if (rawCategory === 'Plant Growth Regulator' || text.includes('growth regulator') || text.includes('pgr') || text.includes('వృద్ధి')) {
@@ -474,16 +474,16 @@ const AgrochemicalResults = ({ data = {}, previewUrl, lastDiseaseContext = null,
         type: 'Plant Growth Regulator',
         label: activeLang === 'te' ? 'మొక్కల వృద్ధి నియంత్రకం (PGR)' : activeLang === 'ta' ? 'தாவர வளர்ச்சி சீராக்கி (PGR)' : activeLang === 'hi' ? 'पादप वृद्धि नियामक (PGR)' : 'Plant Growth Regulator (PGR)',
         icon: '📈',
-        badgeColor: 'bg-cyan-500/20 text-cyan-300 border-cyan-400/40 shadow-cyan-950/40',
-        textColor: 'text-cyan-400'
+        badgeColor: 'bg-cyan-500/15 text-cyan-800 dark:text-cyan-300 border-cyan-500/35',
+        textColor: 'text-cyan-700 dark:text-cyan-400'
       };
     }
     return {
       type: 'Pesticide',
       label: activeLang === 'te' ? 'వ్యవసాయ పంట సంరక్షణ మందు' : activeLang === 'ta' ? 'பயிர் பாதுகாப்பு மருந்து' : activeLang === 'hi' ? 'कृषि फसल सुरक्षा उत्पाद' : 'Agricultural Crop Protection / Pesticide',
       icon: '🧪',
-      badgeColor: 'bg-blue-500/20 text-blue-300 border-blue-500/40 shadow-blue-950/40',
-      textColor: 'text-blue-400'
+      badgeColor: 'bg-blue-500/15 text-blue-800 dark:text-blue-300 border-blue-500/35',
+      textColor: 'text-blue-700 dark:text-blue-400'
     };
   };
 
@@ -542,66 +542,44 @@ const AgrochemicalResults = ({ data = {}, previewUrl, lastDiseaseContext = null,
 
   const displayOriginalImg = previewUrl || data?.image_data_url || data?.image_path || data?.imageUrl;
 
-  const [selectedAgroRefIdx, setSelectedAgroRefIdx] = useState(0);
-
-  const agroRefList = useMemo(() => {
-    const isTe = activeLang === 'te';
-    const brandLow = (productDetails.brand_name || '').toLowerCase();
-    const actLow = (productDetails.active_ingredient || '').toLowerCase();
-
-    // Map authentic primary bottle image ONLY when product matches; neutral showcase image otherwise
-    let primary = '/images/agrochemical_bottle.webp';
-    let secondaryImg = '/products/saaf_upl.jpg';
-    let tertiaryImg = '/products/iffco_19_19_19.jpg';
-
-    if (brandLow.includes('guard') || brandLow.includes('a-guard') || actLow.includes('abamectin')) {
-      primary = '/products/aguard_bottle.jpg';
-      secondaryImg = '/products/solomon_bayer.jpg';
-      tertiaryImg = '/products/alika_syngenta.jpg';
-    } else if (brandLow.includes('mancozeb') || brandLow.includes('indofil') || actLow.includes('mancozeb')) {
-      primary = '/products/indofil_m45.webp';
-      secondaryImg = '/products/saaf_upl.jpg';
-      tertiaryImg = '/products/ridomil_gold_syngenta.jpg';
-    } else if (brandLow.includes('admire') || brandLow.includes('confidor') || actLow.includes('imidacloprid')) {
-      primary = '/products/confidor_bayer.jpg';
-      secondaryImg = '/products/admire_bayer.webp';
-      tertiaryImg = '/products/actara_syngenta.jpg';
-    } else if (brandLow.includes('coragen') || actLow.includes('chlorantraniliprole')) {
-      primary = '/products/coragen_fmc.jpg';
-      secondaryImg = '/products/benevia_fmc.jpg';
-      tertiaryImg = '/products/exponus_basf.jpg';
-    } else if (brandLow.includes('actara') || actLow.includes('thiamethoxam')) {
-      primary = '/products/actara_syngenta.jpg';
-      secondaryImg = '/products/alika_syngenta.jpg';
-      tertiaryImg = '/products/jump_bayer.jpg';
-    } else if (brandLow.includes('proclaim') || actLow.includes('emamectin')) {
-      primary = '/products/proclaim_syngenta.webp';
-      secondaryImg = '/products/tracer_corteva.jpg';
-      tertiaryImg = '/products/coragen_fmc.jpg';
-    } else if (brandLow.includes('saaf') || actLow.includes('carbendazim')) {
-      primary = '/products/saaf_upl.jpg';
-      secondaryImg = '/products/bavistin_crystal.jpg';
-      tertiaryImg = '/products/custodia_adama.jpg';
-    } else if (brandLow.includes('nativo') || actLow.includes('tebuconazole')) {
-      primary = '/products/nativo_bayer.jpg';
-      secondaryImg = '/products/amistar_top_syngenta.jpg';
-      tertiaryImg = '/products/score_syngenta.webp';
-    } else if (brandLow.includes('fertilizer') || brandLow.includes('npk') || actLow.includes('npk') || brandLow.includes('urea') || brandLow.includes('dap')) {
-      primary = '/products/iffco_19_19_19.jpg';
-      secondaryImg = '/products/iffco_nano_urea.jpg';
-      tertiaryImg = '/products/iffco_nano_dap.jpg';
-    } else if (productDetails.image_url && productDetails.image_url.startsWith('/products/')) {
-      primary = productDetails.image_url;
+  const parseDoseForTank = (rateStr, tankLitres) => {
+    const raw = String(rateStr || '').trim();
+    if (!raw || /soil application|not applicable|do not spray/i.test(raw)) {
+      return { display: raw || t('agro_res.check_label_dose', 'Follow printed bottle label dose'), detail: null };
     }
+    const nums = raw.match(/\d+(?:\.\d+)?/g)?.map(Number).filter((n) => !Number.isNaN(n) && n > 0 && n < 500) || [];
+    if (nums.length === 0) {
+      return { display: raw, detail: null };
+    }
+    const unit = /\b(?:ml|millilit)/i.test(raw) ? 'ml' : 'g';
+    const fmt = (val) => {
+      const rounded = Math.round(val * 10) / 10;
+      if (rounded >= 1000 && unit === 'g') return `${(rounded / 1000).toFixed(2).replace(/\.00$/, '')} kg`;
+      if (rounded >= 1000 && unit === 'ml') return `${(rounded / 1000).toFixed(2).replace(/\.00$/, '')} L`;
+      return `${Number.isInteger(rounded) ? rounded : rounded.toFixed(1)} ${unit}`;
+    };
+    const minDose = nums[0] * tankLitres;
+    if (nums.length >= 2 && nums[1] > nums[0]) {
+      const maxDose = nums[1] * tankLitres;
+      return {
+        display: `${fmt(minDose)} – ${fmt(maxDose)}`,
+        detail: `(${nums[0]}–${nums[1]} ${unit}/L × ${tankLitres}L)`
+      };
+    }
+    return {
+      display: fmt(minDose),
+      detail: `(${nums[0]} ${unit}/L × ${tankLitres}L water)`
+    };
+  };
 
-    return [
-      { id: 'agro_01', image_url: primary, stage: t("auto_te.official_bottle_label_49573be35d", "Official Bottle Label") },
-      { id: 'agro_02', image_url: secondaryImg, stage: t("auto_te.registered_pack_spec_80822e9ec7", "Registered Pack Spec") },
-      { id: 'agro_03', image_url: tertiaryImg, stage: t("auto_te.official_registry_record_11687b9fdc", "Official Registry Record") }
-    ];
-  }, [productDetails, activeLang]);
-
-  const displayReferenceImg = agroRefList[selectedAgroRefIdx]?.image_url || agroRefList[0].image_url;
+  const tankDose = parseDoseForTank(userInstructions.dilution_rate_per_litre, selectedTankSize);
+  const hasRealReg = Boolean(
+    rawDetails.registration_number || activeData?.registrationNumber || activeData?.info?.registration_number
+  );
+  const hasRealMrp = Boolean(rawDetails.mrp_price || activeData?.mrp_price || activeData?.info?.mrp_price);
+  const hasRealWeight = Boolean(rawDetails.net_quantity || activeData?.netQuantity || activeData?.info?.net_qty);
+  const hasRealBatch = Boolean(rawDetails.batch_number || activeData?.batchNumber || activeData?.info?.batch_number);
+  const hasRealExp = Boolean(rawDetails.exp_date || activeData?.expDate || activeData?.info?.exp_date);
 
   const handleDownloadPDF = () => {
     window.print();
@@ -615,7 +593,7 @@ const AgrochemicalResults = ({ data = {}, previewUrl, lastDiseaseContext = null,
       `📦 *Product:* ${productDetails.brand_name}\n` +
       `🧪 *Active Chemical:* ${productDetails.active_ingredient}\n` +
       `🏷️ *Category:* ${categoryMeta.type}\n` +
-      `💧 *Recommended Dose (${selectedTankSize}L Pump):* ${doseStr}\n` +
+      `💧 *Recommended Dose (${selectedTankSize}L Pump):* ${tankDose.display} (${doseStr})\n` +
       `⏱️ *PHI Waiting Period:* ${chemicalExplanation?.preharvest_interval || 'Check label'}\n` +
       `🛡️ *Company:* ${productDetails.company}\n\n` +
       `📲 *Open on AgriShield AI:* ${appScanUrl}`;
@@ -764,399 +742,408 @@ const AgrochemicalResults = ({ data = {}, previewUrl, lastDiseaseContext = null,
           </button>
         </div>
 
-        {/* Dual Visual Match: Farmer Scanned Bottle vs CIB&RC Official Record */}
-        <div className="grid grid-cols-2 gap-2.5 sm:gap-3.5">
-          {/* Left: Farmer Scanned Bottle */}
-          <div className="flex flex-col space-y-1.5">
-            <span className="text-[11px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1">
-              <span>📸</span>
-              <span>{activeLang === 'te' ? 'మీరు తీసిన లేబుల్' : 'Your Scanned Label'}</span>
-            </span>
+        {/* Scanned Product Photo + Verified Results Hero */}
+        <div className={`grid gap-4 items-center ${displayOriginalImg ? 'grid-cols-1 sm:grid-cols-[180px_1fr]' : 'grid-cols-1'}`}>
+          {displayOriginalImg && (
             <div
-              className="relative aspect-4/3 rounded-2xl overflow-hidden bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-inner group cursor-pointer"
-              onClick={() => setZoomImageModal({ src: displayOriginalImg || displayReferenceImg, title: productDetails.brand_name })}
-            >
-              {displayOriginalImg ? (
-                <img
-                  src={displayOriginalImg}
-                  alt="Scanned bottle label"
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                />
-              ) : (
-                <div className="w-full h-full flex flex-col items-center justify-center text-slate-400 p-2 text-center">
-                  <FlaskConical className="w-8 h-8 text-slate-400 mb-1" />
-                  <span className="text-xs font-bold">Scanned Bottle</span>
-                </div>
-              )}
-              <div className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                <span className="px-2 py-1 rounded-lg bg-black/75 text-white text-[10px] font-black flex items-center gap-1">
-                  <ZoomIn className="w-3 h-3" />
-                  <span>{activeLang === 'te' ? 'జూమ్' : 'Zoom'}</span>
-                </span>
-              </div>
-            </div>
-          </div>
-
-          {/* Right: Verified CIB&RC Chemical Record */}
-          <div className="flex flex-col space-y-1.5">
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-black uppercase tracking-wider text-indigo-600 dark:text-indigo-400 flex items-center gap-1">
-                <span>🔬</span>
-                <span>{activeLang === 'te' ? 'ధృవీకరించబడిన రికార్డు' : 'Verified CIB&RC Profile'}</span>
-              </span>
-              <span className="text-[10px] text-indigo-600 dark:text-indigo-400 font-bold">
-                {selectedAgroRefIdx + 1} / {agroRefList.length}
-              </span>
-            </div>
-            <div
-              className="relative aspect-4/3 rounded-2xl overflow-hidden bg-slate-100 dark:bg-slate-800 border border-indigo-500/40 shadow-inner group cursor-pointer"
-              onClick={() => {
-                const curImg = agroRefList[selectedAgroRefIdx] || agroRefList[0];
-                setZoomImageModal({ src: curImg.image_url, title: `Verified: ${productDetails.brand_name} (${curImg.stage || ''})` });
-              }}
+              className="relative aspect-square w-full max-w-[180px] mx-auto sm:mx-0 rounded-2xl overflow-hidden bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-inner group cursor-pointer"
+              onClick={() => setZoomImageModal({ src: displayOriginalImg, title: productDetails.brand_name })}
             >
               <img
-                src={displayReferenceImg}
-                alt="Verified chemical profile"
-                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                onError={(e) => {
-                  e.currentTarget.onerror = null;
-                  e.currentTarget.src = '/products/aguard_bottle.jpg';
-                }}
+                src={displayOriginalImg}
+                alt={productDetails.brand_name || 'Scanned Agrochemical'}
+                className="w-full h-full object-contain p-1.5 group-hover:scale-105 transition-transform duration-300"
               />
-              <div className="absolute top-1.5 right-1.5 px-2 py-0.5 rounded-md bg-indigo-600 text-white text-[9px] font-black shadow-xs flex items-center gap-1">
-                <Check className="w-2.5 h-2.5 stroke-[3]" />
-                <span>{activeLang === 'te' ? 'CIB&RC రికార్డు #' + (selectedAgroRefIdx + 1) : 'CIB&RC Record #' + (selectedAgroRefIdx + 1)}</span>
+              <div className="absolute inset-0 bg-black/25 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                <span className="px-2.5 py-1 rounded-full bg-black/75 text-white text-[10px] font-black flex items-center gap-1">
+                  <ZoomIn className="w-3 h-3" /> {activeLang === 'te' ? 'జూమ్' : 'Zoom'}
+                </span>
               </div>
-              <div className="absolute bottom-1.5 inset-x-1.5 px-2 py-1 rounded-lg bg-black/75 backdrop-blur-xs text-white text-[10px] font-bold truncate">
-                {agroRefList[selectedAgroRefIdx]?.stage || (activeLang === 'te' ? 'అధికారిక రికార్డు' : 'Official Record')}
+              <span className="absolute bottom-2 left-2 px-2 py-0.5 rounded-lg bg-slate-900/80 text-white text-[10px] font-bold">
+                {activeLang === 'te' ? '📸 మీ స్కాన్' : '📸 Scanned'}
+              </span>
+            </div>
+          )}
+
+          {/* Product Names, Composition & Summary */}
+          <div className="space-y-2">
+            <div>
+              <h2 className="font-display font-black text-2xl sm:text-3xl text-slate-900 dark:text-white leading-tight">
+                {productDetails.brand_name}
+              </h2>
+              <p className="text-sm font-bold text-indigo-700 dark:text-indigo-400 mt-1">
+                🧪 {productDetails.active_ingredient}
+              </p>
+            </div>
+
+            <div className="flex items-center gap-2 flex-wrap text-xs text-slate-600 dark:text-slate-300 font-medium">
+              <span className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 font-bold text-slate-800 dark:text-slate-200 border border-slate-200/80 dark:border-slate-700">
+                🏛️ {productDetails.company}
+              </span>
+              {productDetails.formulation && !/check bottle label/i.test(productDetails.formulation) && (
+                <span className="px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 font-bold border border-indigo-200/70 dark:border-indigo-800/60">
+                  ⚗️ {productDetails.formulation}
+                </span>
+              )}
+              {hasRealWeight && (
+                <span className="px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 font-bold border border-emerald-200/70 dark:border-emerald-800/60">
+                  ⚖️ {productDetails.net_quantity}
+                </span>
+              )}
+              {hasRealReg && (
+                <span className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 font-bold border border-slate-200 dark:border-slate-700">
+                  📜 Reg: {productDetails.registration_number}
+                </span>
+              )}
+            </div>
+
+            {isVerifiedProduct && detailedDescription && (
+              <div className="pt-1">
+                <p className={`text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed ${isDescriptionExpanded ? '' : 'line-clamp-3'}`}>
+                  {detailedDescription}
+                </p>
+                {detailedDescription.length > 180 && (
+                  <button
+                    type="button"
+                    onClick={() => setIsDescriptionExpanded((prev) => !prev)}
+                    className="mt-1 text-xs font-black text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer"
+                  >
+                    {isDescriptionExpanded
+                      ? (activeLang === 'te' ? 'తక్కువ చూపించు ▲' : 'Show Less ▲')
+                      : (activeLang === 'te' ? 'పూర్తిగా చదవండి ▼' : 'Read Full Overview ▼')}
+                  </button>
+                )}
               </div>
-              <div className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                <span className="px-2 py-1 rounded-lg bg-black/75 text-white text-[10px] font-black flex items-center gap-1">
-                  <ZoomIn className="w-3 h-3" />
-                  <span>{activeLang === 'te' ? 'జూమ్' : 'Zoom'}</span>
+            )}
+          </div>
+        </div>
+      </Card>
+
+      {isVerifiedProduct && (
+        <>
+          {/* ==================== CARD 2: DYNAMIC TANK DOSAGE & MIXING GUIDE ==================== */}
+          <Card className="p-5 sm:p-6 bg-white dark:bg-slate-900 border border-indigo-200 dark:border-indigo-900/60 rounded-3xl shadow-xl space-y-4">
+            <div className="flex items-center justify-between flex-wrap gap-2">
+              <div className="flex items-center gap-2 text-indigo-700 dark:text-indigo-400 font-black text-sm uppercase tracking-wider">
+                <Droplets className="w-5 h-5 shrink-0 text-cyan-500" />
+                <span>{activeLang === 'te' ? 'ఖచ్చితమైన స్ప్రే పంపు మోతాదు & వాడే సమయం' : 'Spray Mixing Dose & Backpack Pump Calculator'}</span>
+              </div>
+              <span className="px-2.5 py-0.5 rounded-full text-xs font-black bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-500/30">
+                {selectedTankSize}L Tank
+              </span>
+            </div>
+
+            <div className="p-4 rounded-2xl bg-gradient-to-br from-indigo-50 via-cyan-50/40 to-slate-50 dark:from-indigo-950/40 dark:via-slate-900 dark:to-slate-900 border border-indigo-200 dark:border-indigo-800/60 space-y-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
+                <div>
+                  <span className="text-xs font-black uppercase text-indigo-900 dark:text-indigo-300 block mb-0.5">
+                    {activeLang === 'te' ? 'సిఫార్సు చేసిన మోతాదు (లీటరు నీటికి)' : 'Recommended Manufacturer Dilution'}
+                  </span>
+                  <p className="text-base font-black text-slate-900 dark:text-white">
+                    {userInstructions.dilution_rate_per_litre || t('agro_res.check_label_dose', 'Follow printed bottle label dose')}
+                  </p>
+                  <p className="text-xs text-slate-600 dark:text-slate-300 mt-1">
+                    ⏱️ <strong>{activeLang === 'te' ? 'పిచికారీ సమయం:' : 'Timing:'}</strong> {userInstructions.best_spray_timing}
+                  </p>
+                  {userInstructions.spray_interval && (
+                    <p className="text-xs text-slate-600 dark:text-slate-300 mt-1">
+                      🔁 <strong>{activeLang === 'te' ? 'పునరావృత వ్యవధి:' : 'Interval:'}</strong> {userInstructions.spray_interval}
+                    </p>
+                  )}
+                </div>
+
+                {/* Dynamic Tank Dose Gauge */}
+                <div className="p-3.5 rounded-xl bg-white dark:bg-slate-800 border border-indigo-300 dark:border-indigo-700 text-center shadow-xs">
+                  <span className="text-[10px] font-black uppercase text-indigo-600 dark:text-indigo-400 block tracking-wider">
+                    {activeLang === 'te' ? `${selectedTankSize} లీటర్ల పంపు మోతాదు` : `${selectedTankSize}L Tank Dose`}
+                  </span>
+                  <span className="text-2xl font-black text-indigo-700 dark:text-indigo-300 font-display block mt-0.5">
+                    {tankDose.display}
+                  </span>
+                  {tankDose.detail && (
+                    <span className="text-[10px] font-bold text-slate-500 block mt-0.5">
+                      {tankDose.detail}
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              {/* Tank Size Chips */}
+              <div className="flex items-center gap-2 pt-1 flex-wrap">
+                <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400">
+                  {activeLang === 'te' ? 'పంపు పరిమాణం:' : 'Pump Tank:'}
+                </span>
+                {[15, 20, 200].map((size) => (
+                  <button
+                    key={size}
+                    type="button"
+                    onClick={() => setSelectedTankSize(size)}
+                    className={`px-2.5 py-1 rounded-lg text-xs font-black transition-all cursor-pointer ${selectedTankSize === size
+                      ? 'bg-indigo-600 text-white shadow-xs'
+                      : 'bg-slate-200/80 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-indigo-100'
+                      }`}
+                  >
+                    {size === 200 ? `${size}L (Acre Drum)` : `${size}L Pump`}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {Array.isArray(userInstructions.mixing_guide) && userInstructions.mixing_guide.length > 0 && (
+              <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800 space-y-1.5">
+                <span className="text-[11px] font-black uppercase tracking-wider text-slate-700 dark:text-slate-300 block">
+                  🥣 {activeLang === 'te' ? 'మందు కలపడం ఎలా (దశల వారీగా)' : 'Step-by-Step Preparation'}
+                </span>
+                <ul className="space-y-1 text-xs text-slate-700 dark:text-slate-300">
+                  {userInstructions.mixing_guide.map((step, i) => (
+                    <li key={`mix-${i}`} className="leading-snug">{step}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            {/* Pre-Harvest Interval (PHI) Callout */}
+            {chemicalExplanation.preharvest_interval && (
+              <div className="p-3.5 rounded-2xl bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60 flex items-center justify-between gap-3 flex-wrap">
+                <div className="flex items-center gap-2.5">
+                  <Clock className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0" />
+                  <div>
+                    <span className="text-[11px] font-black uppercase text-amber-900 dark:text-amber-300 block">
+                      {activeLang === 'te' ? 'వేచి ఉండే సమయం (PHI Waiting Period)' : 'Pre-Harvest Interval (PHI)'}
+                    </span>
+                    <p className="text-xs font-bold text-slate-800 dark:text-slate-200">
+                      {chemicalExplanation.preharvest_interval}
+                    </p>
+                  </div>
+                </div>
+                <span className="text-[10px] font-black px-2.5 py-1 rounded-full bg-amber-200/80 dark:bg-amber-900/60 text-amber-900 dark:text-amber-200">
+                  {activeLang === 'te' ? 'ఆహార భద్రతా ప్రమాణం' : 'Food Safety Standard'}
+                </span>
+              </div>
+            )}
+          </Card>
+
+          {/* ==================== FERTILIZER CROP GROWTH STAGES (ONLY WHEN FERTILIZER) ==================== */}
+          {isFertilizer && growthStages && (
+            <Card className="p-5 sm:p-6 bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-900/60 rounded-3xl shadow-xl space-y-3">
+              <span className="text-xs font-black uppercase tracking-wider text-emerald-700 dark:text-emerald-400 flex items-center gap-2">
+                <Sprout className="w-4 h-4" />
+                <span>{activeLang === 'te' ? 'పంట దశల వారీగా ఎరువు ప్రయోజనాలు' : 'Crop Growth Stage Nutrition Benefits'}</span>
+              </span>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                <div className="p-3.5 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200/80 dark:border-emerald-800/50 space-y-1">
+                  <span className="font-black text-emerald-800 dark:text-emerald-300 flex items-center gap-1.5">
+                    <Sprout className="w-3.5 h-3.5" /> {activeLang === 'te' ? 'ఎదుగుదల దశ' : 'Vegetative Stage'}
+                  </span>
+                  <p className="text-slate-700 dark:text-slate-300 leading-relaxed">{growthStages.vegetative_stage}</p>
+                </div>
+                <div className="p-3.5 rounded-2xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-800/50 space-y-1">
+                  <span className="font-black text-amber-800 dark:text-amber-300 flex items-center gap-1.5">
+                    <Flower2 className="w-3.5 h-3.5" /> {activeLang === 'te' ? 'పూత దశ' : 'Flowering Stage'}
+                  </span>
+                  <p className="text-slate-700 dark:text-slate-300 leading-relaxed">{growthStages.flowering_stage}</p>
+                </div>
+                <div className="p-3.5 rounded-2xl bg-rose-50/70 dark:bg-rose-950/30 border border-rose-200/80 dark:border-rose-800/50 space-y-1">
+                  <span className="font-black text-rose-800 dark:text-rose-300 flex items-center gap-1.5">
+                    <Apple className="w-3.5 h-3.5" /> {activeLang === 'te' ? 'కాయ / గింజ దశ' : 'Fruiting / Grain Stage'}
+                  </span>
+                  <p className="text-slate-700 dark:text-slate-300 leading-relaxed">{growthStages.fruiting_stage}</p>
+                </div>
+              </div>
+            </Card>
+          )}
+
+          {/* ==================== CARD 3: CHEMICAL TOXICITY & PPE SAFETY ==================== */}
+          <Card className="p-5 sm:p-6 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl shadow-xl space-y-4">
+            <div className="flex items-center justify-between flex-wrap gap-2">
+              <span className="text-xs font-black uppercase tracking-wider text-slate-700 dark:text-slate-300 flex items-center gap-2">
+                <ShieldAlert className="w-4 h-4 text-rose-500" />
+                <span>{activeLang === 'te' ? 'విషపూరిత స్థాయి & భద్రతా రక్షణ సూచనలు (PPE)' : 'Toxicity Classification & Safety PPE Guide'}</span>
+              </span>
+              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-black bg-rose-500/10 text-rose-700 dark:text-rose-300 border border-rose-500/20">
+                {productDetails.toxicity_class}
+              </span>
+            </div>
+
+            {/* 4 PPE Icons */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 text-center space-y-1">
+                <span className="text-xl">🧤</span>
+                <span className="text-[11px] font-black text-slate-800 dark:text-slate-200 block">
+                  {activeLang === 'te' ? 'చేతి తొడుగులు' : 'Rubber Gloves'}
+                </span>
+              </div>
+              <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 text-center space-y-1">
+                <span className="text-xl">😷</span>
+                <span className="text-[11px] font-black text-slate-800 dark:text-slate-200 block">
+                  {activeLang === 'te' ? 'ముఖ మాస్క్' : 'N95 Face Mask'}
+                </span>
+              </div>
+              <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 text-center space-y-1">
+                <span className="text-xl">🥽</span>
+                <span className="text-[11px] font-black text-slate-800 dark:text-slate-200 block">
+                  {activeLang === 'te' ? 'కళ్లద్దాలు' : 'Eye Goggles'}
+                </span>
+              </div>
+              <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 text-center space-y-1">
+                <span className="text-xl">👢</span>
+                <span className="text-[11px] font-black text-slate-800 dark:text-slate-200 block">
+                  {activeLang === 'te' ? 'రబ్బరు బూట్లు' : 'Rubber Boots'}
                 </span>
               </div>
             </div>
-          </div>
-        </div>
 
-        {/* 3-Image Agrochemical Reference Strip */}
-        <div className="p-3 rounded-2xl bg-indigo-50/60 dark:bg-slate-800/60 border border-indigo-200/80 dark:border-slate-800 space-y-2">
-          <div className="flex items-center justify-between">
-            <span className="text-[10px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1">
-              <span>🧪</span>
-              <span>{activeLang === 'te' ? '3 ధృవీకరించబడిన రికార్డు ఫోటోలు (వివిధ కోణాలు)' : '3 Verified Chemical Dossier Views (Tap to Compare)'}</span>
-            </span>
-            <span className="text-[10px] text-indigo-600 dark:text-indigo-400 font-bold">
-              {activeLang === 'te' ? 'పోల్చడానికి ట్యాప్ చేయండి' : 'Tap to inspect'}
-            </span>
-          </div>
+            {/* First Aid & Handling Note */}
+            <div className="p-3.5 rounded-2xl bg-rose-50/70 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/60 text-xs space-y-1">
+              <span className="font-black text-rose-800 dark:text-rose-300 uppercase text-[10px] tracking-wider flex items-center gap-1.5">
+                <span>🚨</span>
+                <span>{activeLang === 'te' ? 'ప్రథమ చికిత్స & భద్రతా సూచన' : 'First Aid & Safety Handling'}</span>
+              </span>
+              <p className="text-slate-800 dark:text-slate-200 font-medium leading-relaxed">
+                {activeLang === 'te'
+                  ? 'కళ్లలో లేదా చర్మంపై పడితే 15 నిమిషాల పాటు మంచి నీటితో కడగాలి. ప్రమాదవశాత్తు మింగితే వాంతి చేయించవద్దు. వెంటనే వైద్యుడిని సంప్రదించండి.'
+                  : 'In case of skin or eye contact, flush with clean running water for at least 15 minutes. If ingested, seek immediate medical attention.'}
+              </p>
+            </div>
+          </Card>
 
-          <div className="grid grid-cols-3 gap-2">
-            {agroRefList.map((ref, idx) => {
-              const isSelected = selectedAgroRefIdx === idx;
-              return (
-                <button
-                  key={ref.id || idx}
-                  type="button"
-                  onClick={() => setSelectedAgroRefIdx(idx)}
-                  className={`group relative flex flex-col items-center p-1.5 rounded-xl border text-center transition-all cursor-pointer ${isSelected
-                    ? 'border-indigo-500 bg-indigo-500/10 shadow-xs ring-2 ring-indigo-500/40'
-                    : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-indigo-400'
-                    }`}
-                >
-                  <div className="relative w-full aspect-4/3 rounded-lg overflow-hidden bg-slate-200 dark:bg-slate-800 mb-1">
-                    <img
-                      src={ref.image_url}
-                      alt={ref.stage || `Record ${idx + 1}`}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform"
-                      onError={(e) => {
-                        e.currentTarget.onerror = null;
-                        e.currentTarget.src = '/products/aguard_bottle.jpg';
-                      }}
-                    />
-                    {isSelected && (
-                      <div className="absolute top-1 right-1 w-4 h-4 rounded-full bg-indigo-600 text-white flex items-center justify-center text-[9px] font-black">
-                        ✓
-                      </div>
-                    )}
-                  </div>
-                  <span className="text-[10px] font-black text-slate-800 dark:text-slate-200 block truncate w-full">
-                    {ref.stage || `Record ${idx + 1}`}
+          {/* ==================== CARD 4: APPROVED CROPS & TARGETS ==================== */}
+          <Card className="p-5 sm:p-6 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl shadow-xl space-y-4">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-black uppercase tracking-wider text-slate-700 dark:text-slate-300 flex items-center gap-2">
+                <Sprout className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                <span>
+                  {isFertilizer
+                    ? (activeLang === 'te' ? 'సిఫార్సు చేసిన పంటలు & పోషక ప్రయోజనాలు' : 'Recommended Crops & Deficiencies Addressed')
+                    : (activeLang === 'te' ? 'ఆమోదిత పంటలు & నియంత్రించే తెగుళ్లు' : 'Approved Target Crops & Controlled Pests')}
+                </span>
+              </span>
+            </div>
+
+            {/* Approved Crops Chips */}
+            <div>
+              <span className="text-[11px] font-black uppercase text-slate-500 dark:text-slate-400 block mb-2">
+                🌾 {activeLang === 'te' ? 'సిఫార్సు చేయబడిన పంటలు' : 'Recommended Crops'}:
+              </span>
+              <div className="flex flex-wrap gap-2">
+                {(Array.isArray(chemicalExplanation.approved_crops) && chemicalExplanation.approved_crops.length > 0
+                  ? chemicalExplanation.approved_crops
+                  : ['Tomato', 'Chilli', 'Paddy', 'Cotton', 'Vegetables']
+                ).map((c, i) => (
+                  <span key={`crop-${i}`} className="px-3 py-1.5 rounded-xl bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 border border-emerald-500/25 text-xs font-bold">
+                    🌱 {c}
                   </span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
+                ))}
+              </div>
+            </div>
 
-        {/* Product Names & Chemical Formulation */}
-        <div className="pt-1">
-          <h2 className="font-display font-black text-2xl sm:text-3xl text-slate-900 dark:text-white leading-tight">
-            {productDetails.brand_name}
-          </h2>
-          <p className="text-sm font-bold text-indigo-700 dark:text-indigo-400 mt-0.5">
-            🧪 {productDetails.active_ingredient}
-          </p>
-          <p className="text-xs text-slate-500 dark:text-slate-400 font-medium mt-1 flex items-center gap-2 flex-wrap">
-            <span className="font-bold text-slate-700 dark:text-slate-300">🏛️ {productDetails.company}</span>
-            <span>•</span>
-            <span>📜 CIB Reg: {productDetails.registration_number}</span>
-          </p>
-        </div>
-      </Card>
-
-      {/* ==================== CARD 2: 15L BACKPACK PUMP DOSAGE CALCULATOR ==================== */}
-      <Card className="p-5 sm:p-6 bg-white dark:bg-slate-900 border border-indigo-200 dark:border-indigo-900/60 rounded-3xl shadow-xl space-y-4">
-        <div className="flex items-center justify-between flex-wrap gap-2">
-          <div className="flex items-center gap-2 text-indigo-700 dark:text-indigo-400 font-black text-sm uppercase tracking-wider">
-            <Droplets className="w-5 h-5 shrink-0 text-cyan-500" />
-            <span>{activeLang === 'te' ? 'ఖచ్చితమైన స్ప్రే పంపు మోతాదు & వాడే సమయం' : 'Spray Mixing Dose & Backpack Pump Calculator'}</span>
-          </div>
-          <span className="px-2.5 py-0.5 rounded-full text-xs font-black bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-500/30">
-            {selectedTankSize}L Tank
-          </span>
-        </div>
-
-        <div className="p-4 rounded-2xl bg-gradient-to-br from-indigo-50 via-cyan-50/40 to-slate-50 dark:from-indigo-950/40 dark:via-slate-900 dark:to-slate-900 border border-indigo-200 dark:border-indigo-800/60 space-y-3">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
+            {/* Controlled Pests / Deficiencies */}
             <div>
-              <span className="text-xs font-black uppercase text-indigo-900 dark:text-indigo-300 block mb-0.5">
-                {activeLang === 'te' ? 'సిఫార్సు చేసిన మోతాదు (లీటరు నీటికి)' : 'Recommended Manufacturer Dilution'}
+              <span className="text-[11px] font-black uppercase text-slate-500 dark:text-slate-400 block mb-2">
+                🩺 {isFertilizer
+                  ? (activeLang === 'te' ? 'తగ్గించే పోషక లోపాలు & సమస్యలు' : 'Target Nutrient Deficiencies & Vigor Goals')
+                  : (activeLang === 'te' ? 'నియంత్రించే తెగుళ్లు & పురుగులు' : 'Controlled Pests & Pathogens')}:
               </span>
-              <p className="text-base font-black text-slate-900 dark:text-white">
-                {userInstructions.dilution_rate_per_litre || '2.0 ml or 2.5 g / లీటరు నీటికి'}
-              </p>
-              <p className="text-xs text-slate-600 dark:text-slate-300 mt-1">
-                ⏱️ <strong>{activeLang === 'te' ? 'పిచికారీ సమయం:' : 'Timing:'}</strong> {userInstructions.best_spray_timing}
-              </p>
+              <div className="flex flex-wrap gap-2">
+                {(Array.isArray(chemicalExplanation.target_diseases_and_pests) && chemicalExplanation.target_diseases_and_pests.length > 0
+                  ? chemicalExplanation.target_diseases_and_pests
+                  : (isFertilizer ? ['NPK Nutrient Deficiency', 'Vegetative Stunting', 'Flower Drop'] : ['Fungal Leaf Spots', 'Sucking Pests'])
+                ).map((p, i) => (
+                  <span key={`pest-${i}`} className={`px-3 py-1.5 rounded-xl text-xs font-bold border ${isFertilizer
+                    ? 'bg-cyan-500/10 text-cyan-800 dark:text-cyan-300 border-cyan-500/25'
+                    : 'bg-rose-500/10 text-rose-800 dark:text-rose-300 border-rose-500/25'
+                    }`}>
+                    {isFertilizer ? '🌿' : '🐛'} {p}
+                  </span>
+                ))}
+              </div>
             </div>
+          </Card>
 
-            {/* Bold 15L Backpack Pump Gauge */}
-            <div className="p-3.5 rounded-xl bg-white dark:bg-slate-800 border border-indigo-300 dark:border-indigo-700 text-center shadow-xs">
-              <span className="text-[10px] font-black uppercase text-indigo-600 dark:text-indigo-400 block tracking-wider">
-                {activeLang === 'te' ? '15 లీటర్ల వీపు పంపు మోతాదు' : '15L Backpack Pump Dosage'}
-              </span>
-              <span className="text-2xl font-black text-indigo-700 dark:text-indigo-300 font-display">
-                {selectedTankSize === 20 ? '40 ml / g' : selectedTankSize === 200 ? '400 ml / g' : '30 ml / g'}
-              </span>
-              <span className="text-[10px] font-bold text-slate-500 block mt-0.5">
-                ({(selectedTankSize * 2.0).toFixed(0)} ml per {selectedTankSize}L water)
-              </span>
-            </div>
-          </div>
+          {/* ==================== CARD 5: PACK SPECS & RETAIL DETAILS ==================== */}
+          {(hasRealMrp || hasRealWeight || hasRealBatch || hasRealExp || productDetails.government_subsidy) && (
+            <Card className="p-5 sm:p-6 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl shadow-xl space-y-3">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-black uppercase tracking-wider text-slate-700 dark:text-slate-300 flex items-center gap-2">
+                  <IndianRupee className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                  <span>{activeLang === 'te' ? 'ప్యాక్ వివరాలు & రిటైల్ ధర' : 'Pack Specifications & Retail Info'}</span>
+                </span>
+              </div>
 
-          {/* Tank Size Chips */}
-          <div className="flex items-center gap-2 pt-1">
-            <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400">
-              {activeLang === 'te' ? 'పంపు పరిమాణం:' : 'Pump Tank:'}
-            </span>
-            {[15, 20, 200].map((size) => (
-              <button
-                key={size}
-                type="button"
-                onClick={() => setSelectedTankSize(size)}
-                className={`px-2.5 py-1 rounded-lg text-xs font-black transition-all cursor-pointer ${selectedTankSize === size
-                  ? 'bg-indigo-600 text-white shadow-xs'
-                  : 'bg-slate-200/80 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-indigo-100'
-                  }`}
-              >
-                {size === 200 ? `${size}L (Acre Drum)` : `${size}L Pump`}
-              </button>
-            ))}
-          </div>
-        </div>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 space-y-1">
+                  <span className="text-[10px] font-black uppercase text-slate-500 dark:text-slate-400">
+                    {activeLang === 'te' ? 'మార్కెట్ ధర (MRP)' : 'Indicative / Label MRP'}
+                  </span>
+                  <p className="text-base font-black text-slate-900 dark:text-white">
+                    {hasRealMrp ? productDetails.mrp_price : (activeLang === 'te' ? 'ప్యాక్ వెనుక చూడండి' : 'Check pack back label')}
+                  </p>
+                </div>
 
-        {/* Pre-Harvest Interval (PHI) Callout */}
-        <div className="p-3.5 rounded-2xl bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60 flex items-center justify-between gap-3 flex-wrap">
-          <div className="flex items-center gap-2.5">
-            <Clock className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0" />
-            <div>
-              <span className="text-[11px] font-black uppercase text-amber-900 dark:text-amber-300 block">
-                {activeLang === 'te' ? 'వేచి ఉండే సమయం (PHI Waiting Period)' : 'Pre-Harvest Interval (PHI)'}
-              </span>
-              <p className="text-xs font-bold text-slate-800 dark:text-slate-200">
-                {chemicalExplanation.preharvest_interval}
-              </p>
-            </div>
-          </div>
-          <span className="text-[10px] font-black px-2.5 py-1 rounded-full bg-amber-200/80 dark:bg-amber-900/60 text-amber-900 dark:text-amber-200">
-            {activeLang === 'te' ? 'ఆహార భద్రతా ప్రమాణం' : 'Food Safety Standard'}
-          </span>
-        </div>
-      </Card>
+                <div className="p-3.5 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/60 space-y-1">
+                  <span className="text-[10px] font-black uppercase text-emerald-800 dark:text-emerald-400">
+                    {activeLang === 'te' ? 'నికర బరువు / పరిమాణం' : 'Pack Weight / Volume'}
+                  </span>
+                  <p className="text-base font-black text-emerald-700 dark:text-emerald-300">
+                    {hasRealWeight ? productDetails.net_quantity : (activeLang === 'te' ? 'ప్యాక్‌పై గమనించండి' : 'Verify on container')}
+                  </p>
+                </div>
 
-      {/* ==================== CARD 3: CHEMICAL TOXICITY & PPE SAFETY ==================== */}
-      <Card className="p-5 sm:p-6 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl shadow-xl space-y-4">
-        <div className="flex items-center justify-between">
-          <span className="text-xs font-black uppercase tracking-wider text-slate-700 dark:text-slate-300 flex items-center gap-2">
-            <ShieldAlert className="w-4 h-4 text-rose-500" />
-            <span>{activeLang === 'te' ? 'విషపూరిత స్థాయి & భద్రతా రక్షణ సూచనలు (PPE)' : 'Toxicity Classification & Safety PPE Guide'}</span>
-          </span>
-          <span className="px-2.5 py-0.5 rounded-full text-[11px] font-black bg-rose-500/10 text-rose-700 dark:text-rose-300 border border-rose-500/20">
-            {productDetails.toxicity_class}
-          </span>
-        </div>
-
-        {/* 4 PPE Icons */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-          <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 text-center space-y-1">
-            <span className="text-xl">🧤</span>
-            <span className="text-[11px] font-black text-slate-800 dark:text-slate-200 block">
-              {activeLang === 'te' ? 'చేతి తొడుగులు' : 'Rubber Gloves'}
-            </span>
-          </div>
-          <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 text-center space-y-1">
-            <span className="text-xl">😷</span>
-            <span className="text-[11px] font-black text-slate-800 dark:text-slate-200 block">
-              {activeLang === 'te' ? 'ముఖ మాస్క్' : 'N95 Face Mask'}
-            </span>
-          </div>
-          <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 text-center space-y-1">
-            <span className="text-xl">🥽</span>
-            <span className="text-[11px] font-black text-slate-800 dark:text-slate-200 block">
-              {activeLang === 'te' ? 'కళ్లద్దాలు' : 'Eye Goggles'}
-            </span>
-          </div>
-          <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 text-center space-y-1">
-            <span className="text-xl">👢</span>
-            <span className="text-[11px] font-black text-slate-800 dark:text-slate-200 block">
-              {activeLang === 'te' ? 'రబ్బరు బూట్లు' : 'Rubber Boots'}
-            </span>
-          </div>
-        </div>
-
-        {/* First Aid & Antidote Alert */}
-        <div className="p-3.5 rounded-2xl bg-rose-50/70 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/60 text-xs space-y-1">
-          <span className="font-black text-rose-800 dark:text-rose-300 uppercase text-[10px] tracking-wider block flex items-center gap-1.5">
-            <span>🚨</span>
-            <span>{activeLang === 'te' ? 'ప్రథమ చికిత్స & విరుగుడు (First Aid & Antidote)' : 'First Aid & Antidote'}</span>
-          </span>
-          <p className="text-slate-800 dark:text-slate-200 font-medium leading-relaxed">
-            {activeLang === 'te'
-              ? 'కళ్లలో లేదా చర్మంపై పడితే 15 నిమిషాల పాటు మంచి నీటితో కడగాలి. ప్రమాదవశాత్తు మింగితే వాంతి చేయించవద్దు. వెంటనే వైద్యుడిని సంప్రదించండి.'
-              : 'In case of skin or eye contact, flush with clean running water for at least 15 minutes. If ingested, do not induce vomiting. Seek immediate medical attention.'}
-          </p>
-        </div>
-      </Card>
-
-      {/* ==================== CARD 4: APPROVED CROPS & CONTROLLED PESTS ==================== */}
-      <Card className="p-5 sm:p-6 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl shadow-xl space-y-4">
-        <div className="flex items-center justify-between">
-          <span className="text-xs font-black uppercase tracking-wider text-slate-700 dark:text-slate-300 flex items-center gap-2">
-            <Sprout className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-            <span>{activeLang === 'te' ? 'ఆమోదిత పంటలు & నియంత్రించే తెగుళ్లు' : 'Approved Target Crops & Controlled Pests'}</span>
-          </span>
-        </div>
-
-        {/* Approved Crops Chips */}
-        <div>
-          <span className="text-[11px] font-black uppercase text-slate-500 dark:text-slate-400 block mb-2">
-            🌾 {activeLang === 'te' ? 'సిఫార్సు చేయబడిన పంటలు' : 'Approved Target Crops'}:
-          </span>
-          <div className="flex flex-wrap gap-2">
-            {(Array.isArray(chemicalExplanation.approved_crops)
-              ? chemicalExplanation.approved_crops
-              : ['వరి (Paddy)', 'పత్తి (Cotton)', 'మిరప (Chilli)', 'టమాటా (Tomato)', 'మొక్కజొన్న (Maize)']
-            ).map((c, i) => (
-              <span key={`crop-${i}`} className="px-3 py-1.5 rounded-xl bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 border border-emerald-500/25 text-xs font-bold">
-                🌱 {c}
-              </span>
-            ))}
-          </div>
-        </div>
-
-        {/* Controlled Pests / Diseases */}
-        <div>
-          <span className="text-[11px] font-black uppercase text-slate-500 dark:text-slate-400 block mb-2">
-            🩺 {activeLang === 'te' ? 'నియంత్రించే తెగుళ్లు & పురుగులు' : 'Controlled Pests & Pathogens'}:
-          </span>
-          <div className="flex flex-wrap gap-2">
-            {(Array.isArray(chemicalExplanation.target_diseases_and_pests)
-              ? chemicalExplanation.target_diseases_and_pests
-              : ['కాండం తొలుచు పురుగు', 'ఆకుముడత', 'తెల్లదోమ', 'శిలీంధ్ర ఆకుమచ్చ']
-            ).map((p, i) => (
-              <span key={`pest-${i}`} className="px-3 py-1.5 rounded-xl bg-rose-500/10 text-rose-800 dark:text-rose-300 border border-rose-500/25 text-xs font-bold">
-                🐛 {p}
-              </span>
-            ))}
-          </div>
-        </div>
-      </Card>
-
-      {/* ==================== CARD 5: PRICING & ACRE COST ESTIMATE ==================== */}
-      <Card className="p-5 sm:p-6 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl shadow-xl space-y-3">
-        <div className="flex items-center justify-between">
-          <span className="text-xs font-black uppercase tracking-wider text-slate-700 dark:text-slate-300 flex items-center gap-2">
-            <IndianRupee className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-            <span>{activeLang === 'te' ? 'ధర & ఎకరాకు అయ్యే ఖర్చు అంచనా' : 'Pricing & Cost per Acre Breakdown'}</span>
-          </span>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 space-y-1">
-            <span className="text-[10px] font-black uppercase text-slate-500 dark:text-slate-400">
-              {activeLang === 'te' ? 'మార్కెట్ రిటైల్ ధర (MRP)' : 'Retail MRP'}
-            </span>
-            <p className="text-base font-black text-slate-900 dark:text-white">
-              {productDetails.mrp_price || '₹350 - ₹450'}
-            </p>
-          </div>
-
-          <div className="p-3.5 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/60 space-y-1">
-            <span className="text-[10px] font-black uppercase text-emerald-800 dark:text-emerald-400">
-              {activeLang === 'te' ? 'ఎకరాకు అయ్యే ఖర్చు' : 'Estimated Cost / Acre'}
-            </span>
-            <p className="text-base font-black text-emerald-700 dark:text-emerald-300">
-              ~₹250 - ₹350 / acre
-            </p>
-          </div>
-
-          <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 space-y-1">
-            <span className="text-[10px] font-black uppercase text-slate-500 dark:text-slate-400">
-              {activeLang === 'te' ? 'ప్రభుత్వ రాయితీ / స్కీమ్' : 'Subsidy Status'}
-            </span>
-            <p className="text-xs font-bold text-slate-800 dark:text-slate-200">
-              {productDetails.government_subsidy || 'Standard Registered'}
-            </p>
-          </div>
-        </div>
-      </Card>
+                <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 space-y-1">
+                  <span className="text-[10px] font-black uppercase text-slate-500 dark:text-slate-400">
+                    {hasRealExp
+                      ? (activeLang === 'te' ? 'గడువు తేదీ (Expiry)' : 'Batch / Expiry Date')
+                      : (activeLang === 'te' ? 'రాయితీ / నమోదు స్థితి' : 'Subsidy / Registry Info')}
+                  </span>
+                  <p className="text-xs font-bold text-slate-800 dark:text-slate-200">
+                    {hasRealExp
+                      ? `${hasRealBatch ? `${productDetails.batch_number} • ` : ''}${productDetails.exp_date}`
+                      : productDetails.government_subsidy}
+                  </p>
+                </div>
+              </div>
+            </Card>
+          )}
+        </>
+      )}
 
       {/* ==================== CARD 6: PROFESSIONAL ACTION BAR ==================== */}
       <div className="p-4 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xl flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2 flex-wrap">
-          {/* 1-Click WhatsApp Share */}
-          <button
-            type="button"
-            onClick={handleShareWhatsAppLocalized}
-            className="px-4 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs flex items-center gap-2 shadow-md shadow-emerald-600/30 transition-all cursor-pointer active:scale-98"
-          >
-            <Share2 className="w-4 h-4" />
-            <span>{activeLang === 'te' ? 'వాట్సాప్‌లో షేర్ చేయండి' : 'Share WhatsApp'}</span>
-          </button>
+          {isVerifiedProduct && (
+            <>
+              {/* 1-Click WhatsApp Share */}
+              <button
+                type="button"
+                onClick={handleShareWhatsAppLocalized}
+                className="px-4 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs flex items-center gap-2 shadow-md shadow-emerald-600/30 transition-all cursor-pointer active:scale-98"
+              >
+                <Share2 className="w-4 h-4" />
+                <span>{activeLang === 'te' ? 'వాట్సాప్‌లో షేర్ చేయండి' : 'Share WhatsApp'}</span>
+              </button>
 
-          {/* Download PDF */}
-          <button
-            type="button"
-            onClick={handleDownloadPDF}
-            className="px-4 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-bold text-xs flex items-center gap-2 border border-slate-200 dark:border-slate-700 transition-all cursor-pointer active:scale-98"
-          >
-            <FileText className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-            <span>{activeLang === 'te' ? 'సర్టిఫికేట్ ప్రింట్ (PDF)' : 'Print Certificate (PDF)'}</span>
-          </button>
+              {/* Download PDF */}
+              <button
+                type="button"
+                onClick={handleDownloadPDF}
+                className="px-4 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-bold text-xs flex items-center gap-2 border border-slate-200 dark:border-slate-700 transition-all cursor-pointer active:scale-98"
+              >
+                <FileText className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                <span>{activeLang === 'te' ? 'సర్టిఫికేట్ ప్రింట్ (PDF)' : 'Print Certificate (PDF)'}</span>
+              </button>
 
-          {/* Add to Farm Inventory */}
-          <button
-            type="button"
-            onClick={handleAddToInventory}
-            disabled={addingToInv}
-            className="px-4 py-2.5 rounded-2xl bg-teal-600 hover:bg-teal-500 text-white font-black text-xs flex items-center gap-2 shadow-md shadow-teal-600/30 transition-all cursor-pointer active:scale-98 disabled:opacity-50"
-          >
-            <Package className="w-4 h-4" />
-            <span>{invSuccess ? (activeLang === 'te' ? '✓ ఇన్వెంటరీలో చేర్చబడింది' : '✓ Added to Inventory') : (activeLang === 'te' ? 'వ్యవసాయ ఇన్వెంటరీకి జోడించండి' : 'Add to Farm Inventory')}</span>
-          </button>
+              {/* Add to Farm Inventory */}
+              <button
+                type="button"
+                onClick={handleAddToInventory}
+                disabled={addingToInv}
+                className="px-4 py-2.5 rounded-2xl bg-teal-600 hover:bg-teal-500 text-white font-black text-xs flex items-center gap-2 shadow-md shadow-teal-600/30 transition-all cursor-pointer active:scale-98 disabled:opacity-50"
+              >
+                <Package className="w-4 h-4" />
+                <span>{invSuccess ? (activeLang === 'te' ? '✓ ఇన్వెంటరీలో చేర్చబడింది' : '✓ Added to Inventory') : (activeLang === 'te' ? 'వ్యవసాయ ఇన్వెంటరీకి జోడించండి' : 'Add to Farm Inventory')}</span>
+              </button>
+            </>
+          )}
         </div>
 
         <div className="flex items-center gap-2 flex-wrap">
@@ -1204,15 +1191,13 @@ const AgrochemicalResults = ({ data = {}, previewUrl, lastDiseaseContext = null,
               </button>
             </div>
             <div className="rounded-2xl overflow-hidden bg-black flex items-center justify-center max-h-[75vh]">
-              <img
-                src={zoomImageModal.src || '/images/agrochemical_bottle.webp'}
-                alt="Enlarged view"
-                className="max-h-[70vh] w-auto object-contain rounded-xl"
-                onError={(e) => {
-                  e.currentTarget.onerror = null;
-                  e.currentTarget.src = '/images/agrochemical_bottle.webp';
-                }}
-              />
+              {zoomImageModal.src && (
+                <img
+                  src={zoomImageModal.src}
+                  alt="Enlarged label view"
+                  className="max-h-[70vh] w-auto object-contain rounded-xl"
+                />
+              )}
             </div>
           </div>
         </div>
