@@ -958,16 +958,89 @@ async def google_login(
     )
 
 
+class ForgotPasswordCheckRequest(BaseModel):
+    identifier: str
+    verify_phone: Optional[str] = None
+    contact_phone: Optional[str] = None
+    bot_trap: Optional[str] = None
+
+
 class ForgotPasswordRequest(BaseModel):
     identifier: str
     contact_phone: Optional[str] = None
     notes: Optional[str] = None
+    new_password: Optional[str] = None
     bot_trap: Optional[str] = None
 
 
 class ResetPasswordConfirmRequest(BaseModel):
     token: str
     new_password: str
+
+
+def _last_10_digits(phone: str) -> str:
+    digits = re.sub(r"\D", "", str(phone or ""))
+    return digits[-10:] if len(digits) >= 10 else digits
+
+
+def _assess_reset_risk(matched_user: dict, submitted_phone: str, notes: str) -> tuple[Dict[str, Any], Dict[str, Any]]:
+    """Compute deterministic profile verification signals and advisory risk score for Admin review."""
+    reg_phone_raw = str(matched_user.get("phone") or matched_user.get("mobile") or "").strip()
+    reg_digits = _last_10_digits(reg_phone_raw)
+    sub_digits = _last_10_digits(submitted_phone)
+
+    if reg_digits and sub_digits:
+        phone_match: Optional[bool] = (reg_digits == sub_digits)
+    else:
+        phone_match = None
+
+    location_str = str(matched_user.get("farm_location") or matched_user.get("district") or matched_user.get("location") or "").strip().lower()
+    notes_lower = (notes or "").strip().lower()
+    if location_str and notes_lower:
+        tokens = [w for w in re.split(r"[\s,/-]+", location_str) if len(w) >= 3]
+        location_match: Optional[bool] = any(t in notes_lower for t in tokens) if tokens else None
+    else:
+        location_match = None
+
+    has_email = is_deliverable_email(str(matched_user.get("email") or ""))
+
+    if phone_match is True:
+        risk = {
+            "level": "low",
+            "score": 92,
+            "summary": "Phone number matches registered account profile.",
+            "recommended_action": "Verified phone match — safe to approve after quick review.",
+        }
+    elif phone_match is False:
+        risk = {
+            "level": "high",
+            "score": 25,
+            "summary": "Submitted mobile number differs from registered profile phone.",
+            "recommended_action": "Call or WhatsApp the registered phone before approving.",
+        }
+    elif location_match is True:
+        risk = {
+            "level": "medium",
+            "score": 72,
+            "summary": "No registered phone to compare, but farm location notes match profile.",
+            "recommended_action": "Confirm via WhatsApp/Call if phone provided before approving.",
+        }
+    else:
+        risk = {
+            "level": "medium",
+            "score": 50,
+            "summary": "Account has no matching phone or location hint on file.",
+            "recommended_action": "Verify farmer identity via phone or email before approving.",
+        }
+
+    signals = {
+        "phone_match": phone_match,
+        "location_match": location_match,
+        "has_deliverable_email": has_email,
+        "submitted_phone": submitted_phone,
+        "registered_phone": reg_phone_raw,
+    }
+    return signals, risk
 
 
 async def _find_user_for_password_reset(db, identifier: str) -> Optional[dict]:
@@ -1003,13 +1076,66 @@ async def _find_user_for_password_reset(db, identifier: str) -> Optional[dict]:
     })
 
 
+@router.post("/forgot-password/check", dependencies=[Depends(rate_limit(AUTH_LIMIT, 60))])
+async def check_forgot_password_account(
+    payload: ForgotPasswordCheckRequest,
+    req: Request,
+    db = Depends(get_database),
+):
+    """
+    Two-factor account lookup check before entering desired new password.
+    Verifies username/email + registered phone together to avoid open username enumeration.
+    """
+    client_ip = req.client.host if req.client else "127.0.0.1"
+    if not validate_bot_trap(payload.model_dump(), client_ip):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Automated submission blocked by security defense.",
+        )
+
+    identifier = (payload.identifier or "").strip()
+    if len(identifier) < 2:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Please enter your username or email.",
+        )
+
+    matched_user = await _find_user_for_password_reset(db, identifier)
+    sub_digits = _last_10_digits(payload.contact_phone or payload.verify_phone or "")
+    verified = False
+    if matched_user:
+        reg_digits = _last_10_digits(str(matched_user.get("phone") or matched_user.get("mobile") or ""))
+        if reg_digits and sub_digits and reg_digits == sub_digits:
+            verified = True
+
+    if verified:
+        display = matched_user.get("name") or matched_user.get("username") or identifier
+        has_email = is_deliverable_email(str(matched_user.get("email") or ""))
+        return {
+            "verified": True,
+            "review_mode": False,
+            "display_name": display,
+            "has_deliverable_email": has_email,
+            "message": "Account identity verified. Enter your desired new password below for Admin approval or email link confirmation.",
+        }
+
+    # Neutral non-enumerating response: allows continuing to Step 2 under manual Admin review
+    return {
+        "verified": False,
+        "review_mode": True,
+        "display_name": None,
+        "has_deliverable_email": False,
+        "message": "Continue below to choose your new password and submit a verification request to AgriShield Admin.",
+    }
+
+
 @router.post("/forgot-password", dependencies=[Depends(rate_limit(AUTH_LIMIT, 60))])
 async def request_password_reset(
     payload: ForgotPasswordRequest,
     req: Request,
     db = Depends(get_database)
 ):
-    """Non-enumerating password reset request: logs an Admin Helpdesk ticket and dispatches a signed reset link via Resend when deliverable email exists."""
+    """Non-enumerating password reset request: stores pending hashed password if supplied, logs Admin Helpdesk ticket, and dispatches Resend link when deliverable email exists."""
     client_ip = req.client.host if req.client else "127.0.0.1"
     if not validate_bot_trap(payload.model_dump(), client_ip):
         raise HTTPException(
@@ -1024,6 +1150,13 @@ async def request_password_reset(
             detail="Please enter a valid username or email."
         )
 
+    pending_pwd_hash = None
+    if payload.new_password is not None and payload.new_password != "":
+        is_valid, msg = validate_password_strength(payload.new_password)
+        if not is_valid:
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=msg)
+        pending_pwd_hash = hash_password(payload.new_password)
+
     lookup_key = identifier.lower()
     email_guess = lookup_key if "@" in lookup_key else f"{lookup_key}@agrishield.com"
     matched_user = await _find_user_for_password_reset(db, identifier)
@@ -1033,10 +1166,12 @@ async def request_password_reset(
         user_id_str = str(matched_user["_id"])
         user_display = matched_user.get("name") or matched_user.get("full_name") or matched_user.get("username") or identifier
         user_email = matched_user.get("email") or email_guess
-        farmer_phone = (payload.contact_phone or matched_user.get("phone") or matched_user.get("mobile") or "").strip()
+        submitted_phone = (payload.contact_phone or "").strip()
+        farmer_phone = submitted_phone or str(matched_user.get("phone") or matched_user.get("mobile") or "").strip()
         ticket_num = f"PWD-{secrets.randbelow(9000) + 1000}"
+        verification_signals, ai_risk_triage = _assess_reset_risk(matched_user, submitted_phone, payload.notes or "")
 
-        await db.support_tickets.insert_one({
+        ticket_doc = {
             "ticket_number": ticket_num,
             "user_id": user_id_str,
             "farmer_name": user_display,
@@ -1046,18 +1181,26 @@ async def request_password_reset(
             "contact_phone": farmer_phone,
             "category": "account_profile",
             "is_password_reset": True,
+            "has_pending_password": bool(pending_pwd_hash),
+            "pending_password_hash": pending_pwd_hash,
+            "approval_status": "pending_admin" if pending_pwd_hash else "pending_reset",
+            "verification_signals": verification_signals,
+            "ai_risk_triage": ai_risk_triage,
             "reset_requested_identifier": identifier,
             "priority": "high",
             "status": "open",
             "subject": "Password Reset Request",
             "description": (
                 f"Self-service password reset requested using '{identifier}' "
-                f"(Account: {user_email}). Notes: {(payload.notes or 'None').strip()}"
+                f"(Account: {user_email}). "
+                f"{'Farmer submitted a chosen new password awaiting Admin approval.' if pending_pwd_hash else 'Requesting Admin password assistance.'} "
+                f"Notes: {(payload.notes or 'None').strip()}"
             ),
             "language": matched_user.get("preferred_language", "en"),
             "created_at": now_utc,
             "updated_at": now_utc,
-        })
+        }
+        await db.support_tickets.insert_one(ticket_doc)
 
         # Alert active administrators via in-app notification bell without blocking response
         try:
@@ -1097,7 +1240,12 @@ async def request_password_reset(
     log_security_event("PASSWORD_RESET_REQUESTED", {"identifier": lookup_key, "matched": bool(matched_user)}, client_ip=client_ip)
     return {
         "status": "accepted",
-        "message": "If an account matches those details, a password-reset link or support ticket has been processed for your account."
+        "approval_required": bool(pending_pwd_hash),
+        "message": (
+            "If an account matches those details, your new password has been encrypted and sent to AgriShield Admin for approval."
+            if pending_pwd_hash
+            else "If an account matches those details, a password-reset link or support ticket has been processed for your account."
+        ),
     }
 
 

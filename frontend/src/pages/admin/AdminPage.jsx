@@ -167,6 +167,7 @@ export default function AdminPage() {
   const [supportUserTypeFilter, setSupportUserTypeFilter] = useState('all'); // 'all' | 'farmer' | 'equipment_provider'
   const [supportSearchTerm, setSupportSearchTerm] = useState('');
   const [updatingTicketId, setUpdatingTicketId] = useState(null);
+  const [processingResetTicketId, setProcessingResetTicketId] = useState(null);
   const [ticketResolutionInputs, setTicketResolutionInputs] = useState({});
   const [supportConfig, setSupportConfig] = useState({
     whatsapp_number: '+91 98765 43210',
@@ -1124,6 +1125,87 @@ export default function AdminPage() {
       setError(err2.response?.data?.detail || 'Password reset failed. Ensure password meets minimum requirements.');
     } finally {
       setActionLoading(false);
+    }
+  };
+
+  const handleApprovePasswordReset = async (ticket) => {
+    if (!ticket?.id) return;
+    setProcessingResetTicketId(ticket.id);
+    setError('');
+    setSuccessMsg('');
+    try {
+      let res;
+      try {
+        res = await API.post(`/api/v1/admin/support/tickets/${ticket.id}/approve-password-reset`, {});
+      } catch (err) {
+        if (err?.response?.status && err.response.status !== 404) throw err;
+        res = await API.post(`/api/admin/support/tickets/${ticket.id}/approve-password-reset`, {});
+      }
+      const data = res?.data || {};
+      const emailDelivered = Boolean(data?.email_notification?.sent || data?.email_notification?.delivered);
+      const emailRecipient = data?.recipient_email || ticket.contact_email || ticket.farmer_email;
+      setSuccessMsg(
+        emailDelivered && emailRecipient
+          ? `Approved new password for ${data.farmer_name || ticket.farmer_name || 'Farmer'} and sent confirmation email to ${emailRecipient}.`
+          : `Approved new password for ${data.farmer_name || ticket.farmer_name || 'Farmer'}. Ticket resolved.`
+      );
+      setSupportTickets((prev) =>
+        prev.map((item) =>
+          item.id === ticket.id
+            ? {
+                ...item,
+                status: 'resolved',
+                approval_status: 'approved',
+                has_pending_password: false,
+                resolved_at: new Date().toISOString(),
+              }
+            : item
+        )
+      );
+      fetchSupportTickets();
+    } catch (err2) {
+      setError(err2?.response?.data?.detail || 'Failed to approve password reset request.');
+    } finally {
+      setProcessingResetTicketId(null);
+    }
+  };
+
+  const handleRejectPasswordReset = async (ticket) => {
+    if (!ticket?.id) return;
+    setProcessingResetTicketId(ticket.id);
+    setError('');
+    setSuccessMsg('');
+    const customReason = (ticketResolutionInputs[ticket.id] || '').trim();
+    const payload = {
+      reason: customReason || 'Identity could not be verified. Please submit a new request or contact AgriShield Support.',
+    };
+    try {
+      let res;
+      try {
+        res = await API.post(`/api/v1/admin/support/tickets/${ticket.id}/reject-password-reset`, payload);
+      } catch (err) {
+        if (err?.response?.status && err.response.status !== 404) throw err;
+        res = await API.post(`/api/admin/support/tickets/${ticket.id}/reject-password-reset`, payload);
+      }
+      setSuccessMsg(res?.data?.message || `Rejected password reset request for ${ticket.farmer_name || 'Farmer'}.`);
+      setSupportTickets((prev) =>
+        prev.map((item) =>
+          item.id === ticket.id
+            ? {
+                ...item,
+                status: 'resolved',
+                approval_status: 'rejected',
+                has_pending_password: false,
+                resolved_at: new Date().toISOString(),
+              }
+            : item
+        )
+      );
+      fetchSupportTickets();
+    } catch (err2) {
+      setError(err2?.response?.data?.detail || 'Failed to reject password reset request.');
+    } finally {
+      setProcessingResetTicketId(null);
     }
   };
 
@@ -5035,6 +5117,12 @@ export default function AdminPage() {
                 const waMessage = encodeURIComponent(
                   `Hello ${ticket.farmer_name || 'Farmer'}, this is the AgriShield Support Team responding to your request (Ref #${ticket.id.slice(0, 8)}: "${ticket.subject}"). How can we assist you with your field or device today?`
                 );
+                const isPasswordResetTicket = Boolean(
+                  ticket.is_password_reset || (ticket.subject || '').toLowerCase().includes('password reset')
+                );
+                const waApprovedMessage = encodeURIComponent(
+                  `Hello ${ticket.farmer_name || 'Farmer'}, your AgriShield password reset request (Ref #${ticket.id.slice(0, 8)}) has been APPROVED by Admin. You can now log in at ${window.location.origin}/login using your newly chosen password.`
+                );
                 const isCallback = ticket.category === 'urgent_callback' || ticket.category === 'callback_request' || ticket.is_callback_request;
                 const currentResNote = ticketResolutionInputs[ticket.id] !== undefined
                   ? ticketResolutionInputs[ticket.id]
@@ -5202,7 +5290,40 @@ export default function AdminPage() {
 
                         {/* Direct One-Click Communication Actions (Lush Glow Buttons) */}
                         <div className="flex flex-wrap items-center gap-2.5">
-                          {ticket.user_id && (ticket.is_password_reset || (ticket.subject || '').toLowerCase().includes('password reset')) && (
+                          {isPasswordResetTicket && ticket.has_pending_password && ticket.approval_status === 'pending_admin' && (
+                            <>
+                              <button
+                                type="button"
+                                disabled={processingResetTicketId === ticket.id}
+                                onClick={() => handleApprovePasswordReset(ticket)}
+                                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-60 text-white font-black text-xs shadow-lg shadow-emerald-600/25 active:scale-95 transition-all cursor-pointer"
+                              >
+                                <CheckCircle2 className="w-3.5 h-3.5" />
+                                <span>{processingResetTicketId === ticket.id ? 'Processing...' : 'Approve New Password'}</span>
+                              </button>
+                              <button
+                                type="button"
+                                disabled={processingResetTicketId === ticket.id}
+                                onClick={() => handleRejectPasswordReset(ticket)}
+                                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-2xl bg-rose-600 hover:bg-rose-500 disabled:opacity-60 text-white font-black text-xs shadow-lg shadow-rose-600/25 active:scale-95 transition-all cursor-pointer"
+                              >
+                                <X className="w-3.5 h-3.5" />
+                                <span>Reject</span>
+                              </button>
+                            </>
+                          )}
+                          {isPasswordResetTicket && ticket.approval_status === 'approved' && farmerPhone && (
+                            <a
+                              href={`https://wa.me/${cleanedPhone}?text=${waApprovedMessage}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-emerald-700 hover:bg-emerald-600 text-white font-black text-xs shadow-lg shadow-emerald-700/25 active:scale-95 transition-all cursor-pointer"
+                            >
+                              <MessageCircle className="w-4 h-4" />
+                              <span>Notify Approved via WhatsApp</span>
+                            </a>
+                          )}
+                          {ticket.user_id && isPasswordResetTicket && (
                             <button
                               type="button"
                               onClick={() => openPasswordResetModal({
@@ -5248,6 +5369,90 @@ export default function AdminPage() {
                           ) : null}
                         </div>
                       </div>
+
+                      {/* Password Reset Identity & AI Risk Triage Card */}
+                      {isPasswordResetTicket && (ticket.ai_risk_triage || ticket.verification_signals || ticket.approval_status) && (
+                        <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-xs space-y-2.5">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <div className="flex items-center gap-2 font-black text-slate-900 dark:text-slate-100">
+                              <ShieldAlert className="w-4 h-4 text-amber-500 shrink-0" />
+                              <span>AI Identity & Risk Triage</span>
+                              {ticket.ai_risk_triage?.level && (
+                                <span
+                                  className={`px-2.5 py-0.5 rounded-full text-[11px] font-black uppercase border ${
+                                    ticket.ai_risk_triage.level === 'low'
+                                      ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800'
+                                      : ticket.ai_risk_triage.level === 'medium'
+                                      ? 'bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800'
+                                      : 'bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-800'
+                                  }`}
+                                >
+                                  {ticket.ai_risk_triage.level} risk
+                                  {typeof ticket.ai_risk_triage.score === 'number' ? ` (${ticket.ai_risk_triage.score}/100)` : ''}
+                                </span>
+                              )}
+                            </div>
+                            {ticket.approval_status && (
+                              <span
+                                className={`px-2.5 py-0.5 rounded-full text-[11px] font-black border ${
+                                  ticket.approval_status === 'approved'
+                                    ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800'
+                                    : ticket.approval_status === 'rejected'
+                                    ? 'bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-800'
+                                    : 'bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800'
+                                }`}
+                              >
+                                {ticket.approval_status === 'approved'
+                                  ? '✅ Password Approved'
+                                  : ticket.approval_status === 'rejected'
+                                  ? '❌ Request Rejected'
+                                  : ticket.has_pending_password
+                                  ? '🔐 Waiting Admin Approval'
+                                  : 'Pending Admin Reset'}
+                              </span>
+                            )}
+                          </div>
+
+                          {ticket.ai_risk_triage?.summary && (
+                            <p className="text-slate-700 dark:text-slate-300 leading-relaxed">
+                              {ticket.ai_risk_triage.summary}
+                            </p>
+                          )}
+
+                          <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold">
+                            {ticket.verification_signals && (
+                              <>
+                                <span
+                                  className={`px-2.5 py-1 rounded-lg border ${
+                                    ticket.verification_signals.phone_match
+                                      ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800'
+                                      : 'bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-800'
+                                  }`}
+                                >
+                                  Phone Match: {ticket.verification_signals.phone_match ? 'Verified ✓' : 'Unverified'}
+                                </span>
+                                <span
+                                  className={`px-2.5 py-1 rounded-lg border ${
+                                    ticket.verification_signals.location_match
+                                      ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800'
+                                      : 'bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-700'
+                                  }`}
+                                >
+                                  Farm Location: {ticket.verification_signals.location_match ? 'Matched ✓' : 'Not matched'}
+                                </span>
+                                <span className="px-2.5 py-1 rounded-lg border bg-slate-100 dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700">
+                                  Inbox: {ticket.verification_signals.has_deliverable_email ? 'Deliverable ✉️' : 'No deliverable email'}
+                                </span>
+                              </>
+                            )}
+                            {ticket.ai_risk_triage?.recommended_action && (
+                              <span className="px-2.5 py-1 rounded-lg border bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 border-indigo-200 dark:border-indigo-800">
+                                Advice: {ticket.ai_risk_triage.recommended_action}
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                      )}
 
                       {/* Resolution Summary if already resolved */}
                       {ticket.status === 'resolved' && ticket.resolution_notes && (

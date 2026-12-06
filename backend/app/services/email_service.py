@@ -282,6 +282,44 @@ def build_admin_reset_notice_email(
     return subject, html_body, text_body
 
 
+def build_reset_approved_email(
+    user_name: str,
+    login_id: str,
+    login_url: str,
+) -> Tuple[str, str, str]:
+    """Notify user via Resend/SMTP that Admin approved their self-chosen password reset."""
+    safe_name = html.escape(user_name or "Farmer")
+    safe_login = html.escape(login_id)
+    safe_url = html.escape(login_url, quote=True)
+    subject = "Your AgriShield AI Password Change Is Approved"
+    text_body = (
+        f"Hello {user_name or 'Farmer'},\n\n"
+        "Good news! An AgriShield Administrator has approved your password reset request.\n"
+        f"Username / Login ID: {login_id}\n\n"
+        f"You can now sign in at {login_url} using the new password you submitted.\n"
+        "— AgriShield AI Support"
+    )
+    html_body = f"""
+    <div style="font-family:Inter,Arial,sans-serif;max-width:520px;margin:0 auto;padding:24px;background:#0f172a;color:#f8fafc;border-radius:16px;">
+      <h2 style="color:#34d399;margin:0 0 12px;">AgriShield AI — Password Approved</h2>
+      <p style="font-size:14px;line-height:1.6;color:#cbd5e1;">Hello <strong>{safe_name}</strong>,</p>
+      <p style="font-size:14px;line-height:1.6;color:#cbd5e1;">
+        An AgriShield Administrator has approved your password reset request for <strong>{safe_login}</strong>.
+        You can now log in immediately using the new password you submitted.
+      </p>
+      <p style="margin:20px 0;">
+        <a href="{safe_url}" style="display:inline-block;background:#10b981;color:#ffffff;text-decoration:none;font-weight:700;padding:12px 22px;border-radius:10px;font-size:14px;">
+          Sign In Now
+        </a>
+      </p>
+      <p style="font-size:12px;color:#94a3b8;margin:0;">
+        If you did not request this change, contact AgriShield Support immediately.
+      </p>
+    </div>
+    """
+    return subject, html_body, text_body
+
+
 async def resolve_password_reset_tickets(
     db,
     user_id: str,

@@ -21,6 +21,7 @@ from backend.app.services.email_service import (
     send_email,
     send_sms_webhook,
     build_admin_reset_notice_email,
+    build_reset_approved_email,
     resolve_password_reset_tickets,
 )
 from backend.app.services.translation_service import TranslationService
@@ -206,6 +207,10 @@ class AdminPasswordResetRequest(BaseModel):
     notify_user: bool = True
     ticket_id: Optional[str] = None
     send_sms: bool = False
+
+
+class AdminRejectResetRequest(BaseModel):
+    reason: Optional[str] = None
 
 @router.put("/users/{user_id}", dependencies=[Depends(require_role("admin"))])
 async def edit_user_details(
@@ -584,6 +589,119 @@ async def reset_user_password(user_id: str, payload: AdminPasswordResetRequest, 
         "contact_phone": target_phone,
         "login_id": login_id,
     }
+
+
+@router.post("/support/tickets/{ticket_id}/approve-password-reset", dependencies=[Depends(require_role("admin"))])
+async def approve_farmer_password_reset(ticket_id: str, db = Depends(get_database)):
+    """Approve a farmer-submitted pending_password_hash reset ticket and activate their chosen password."""
+    try:
+        t_obj_id = ObjectId(ticket_id)
+    except Exception:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid Ticket ID format")
+
+    ticket = await db.support_tickets.find_one({"_id": t_obj_id})
+    if not ticket:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Support ticket not found")
+
+    pending_hash = ticket.get("pending_password_hash")
+    if not pending_hash:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="This ticket has no pending password submitted by the user.")
+    if ticket.get("approval_status") == "approved":
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="This password reset request has already been approved.")
+
+    user_id = str(ticket.get("user_id") or "")
+    try:
+        u_obj_id = ObjectId(user_id)
+    except Exception:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid user reference on ticket.")
+
+    target_user = await db.users.find_one({"_id": u_obj_id})
+    if not target_user:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Target user account not found.")
+
+    now_utc = datetime.now(timezone.utc)
+    await db.users.update_one(
+        {"_id": u_obj_id},
+        {"$set": {
+            "password_hash": pending_hash,
+            "password_history": [pending_hash],
+            "failed_login_attempts": 0,
+            "account_locked_until": None,
+            "must_change_password": False,
+            "updated_at": now_utc,
+        }},
+    )
+
+    await db.support_tickets.update_one(
+        {"_id": t_obj_id},
+        {"$set": {
+            "status": "resolved",
+            "approval_status": "approved",
+            "has_pending_password": False,
+            "pending_password_hash": None,
+            "resolved_at": now_utc,
+            "resolution_notes": "Admin approved the farmer's chosen password change.",
+            "updated_at": now_utc,
+        }},
+    )
+
+    user_email = str(target_user.get("email") or "").strip()
+    user_display = target_user.get("name") or target_user.get("full_name") or target_user.get("username") or "Farmer"
+    login_id = target_user.get("username") or user_email or user_display
+    contact_phone = str(ticket.get("contact_phone") or ticket.get("phone") or target_user.get("phone") or target_user.get("mobile") or "").strip()
+
+    frontend_base = (os.environ.get("FRONTEND_APP_URL") or settings.FRONTEND_APP_URL or "https://agrishield-crop-system-rust.vercel.app").rstrip("/")
+    subj, html_b, text_b = build_reset_approved_email(user_display, login_id, f"{frontend_base}/login")
+    email_res = await send_email(user_email, subj, html_b, text_b)
+
+    log_security_event(
+        "ADMIN_PASSWORD_RESET_APPROVED",
+        {"ticket_id": ticket_id, "target_user_id": user_id, "email_sent": email_res.get("sent")},
+        level="WARNING",
+    )
+    return {
+        "message": "Farmer's new password approved and activated.",
+        "ticket_id": ticket_id,
+        "login_id": login_id,
+        "farmer_name": user_display,
+        "recipient_email": user_email,
+        "contact_phone": contact_phone,
+        "email_notification": email_res,
+    }
+
+
+@router.post("/support/tickets/{ticket_id}/reject-password-reset", dependencies=[Depends(require_role("admin"))])
+async def reject_farmer_password_reset(
+    ticket_id: str,
+    payload: Optional[AdminRejectResetRequest] = None,
+    db = Depends(get_database),
+):
+    """Reject a pending password reset request and discard the pending password hash safely."""
+    try:
+        t_obj_id = ObjectId(ticket_id)
+    except Exception:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid Ticket ID format")
+
+    ticket = await db.support_tickets.find_one({"_id": t_obj_id})
+    if not ticket:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Support ticket not found")
+
+    now_utc = datetime.now(timezone.utc)
+    reason_text = ((payload.reason if payload else "") or "Identity could not be verified.").strip()
+    await db.support_tickets.update_one(
+        {"_id": t_obj_id},
+        {"$set": {
+            "status": "resolved",
+            "approval_status": "rejected",
+            "has_pending_password": False,
+            "pending_password_hash": None,
+            "resolved_at": now_utc,
+            "resolution_notes": f"Password reset request rejected by administrator. Reason: {reason_text}",
+            "updated_at": now_utc,
+        }},
+    )
+    log_security_event("ADMIN_PASSWORD_RESET_REJECTED", {"ticket_id": ticket_id, "reason": reason_text}, level="WARNING")
+    return {"message": "Password reset request rejected and pending hash discarded.", "ticket_id": ticket_id}
 
 
 class AdminCreateUserRequest(BaseModel):
