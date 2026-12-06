@@ -174,6 +174,12 @@ async def register(request: Request, user_data: UserRegister, db = Depends(get_d
             detail="A user with this username or email already exists"
         )
 
+    # Public self-registration allows only farmer and equipment_provider (strictly block admin/internal roles)
+    requested_role = str(getattr(user_data, "role", "farmer") or "farmer").lower().strip()
+    if requested_role == "provider":
+        requested_role = "equipment_provider"
+    chosen_role = requested_role if requested_role in ["farmer", "equipment_provider"] else "farmer"
+
     # Hash password and store password history
     hashed_pwd = hash_password(user_data.password)
     user_dict = {
@@ -182,16 +188,16 @@ async def register(request: Request, user_data: UserRegister, db = Depends(get_d
         "username": raw_email.split("@")[0] if "@" in raw_email else raw_email,
         "password_hash": hashed_pwd,
         "password_history": [hashed_pwd],
-        # C-1: Public self-registration strictly enforces role="farmer" (ignore client-supplied role)
-        "role": "farmer",
+        "role": chosen_role,
         "farm_location": user_data.farm_location,
         "preferred_language": user_data.preferred_language or "en",
         "preferred_languages": user_data.preferred_languages or (["en"] if not user_data.preferred_language or user_data.preferred_language == "en" else ["en", user_data.preferred_language]),
         "crop_history": user_data.crop_history or [],
         "selected_crops": user_data.selected_crops or [],
         "equipment_types": user_data.equipment_types or [],
+        "provider_profile": user_data.provider_profile or {},
         "farming_practices": user_data.farming_practices or "Conventional",
-        "farm_profile_completed": False,
+        "farm_profile_completed": True if chosen_role == "equipment_provider" else False,
         "active_farm_id": None,
         "created_at": datetime.now(timezone.utc)
     }

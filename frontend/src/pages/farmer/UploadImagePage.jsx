@@ -1,9 +1,10 @@
 import React, { useState, useCallback, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { useNavigate, useParams, useSearchParams, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../context/AuthContext';
 import { motion } from 'framer-motion';
-import { RefreshCw, CheckCircle2, ChevronRight, ChevronLeft, Bug, Sprout, FlaskConical, ScanLine, Leaf } from 'lucide-react';
+import { RefreshCw, CheckCircle2, ChevronRight, ChevronLeft, Bug, Sprout, FlaskConical, ScanLine, Leaf, Maximize2, ArrowLeft } from 'lucide-react';
 import API from '../../services/api';
 import ScanImageUploader from '../../components/scanCenter/ScanImageUploader';
 import PlantIdResults from '../../components/scanCenter/PlantIdResults';
@@ -213,8 +214,24 @@ const UploadImagePage = () => {
   // Universal normalized active language across all 3 AI scanner modules
   const activeLang = (i18n?.language ? i18n.language.split('-')[0] : (user?.preferred_language || 'en')).toLowerCase();
 
-  // Phase 3: Secondary cloud verification state
+  // Phase 3: Secondary cloud verification & Full-Screen Results Mode state
   const [isDeepScanning, setIsDeepScanning] = useState(false);
+  const [resultsFullScreen, setResultsFullScreen] = useState(false);
+
+  useEffect(() => {
+    if (!hasScanned || !liveResult) {
+      setResultsFullScreen(false);
+    }
+  }, [hasScanned, liveResult, currentTab]);
+
+  useEffect(() => {
+    if (!resultsFullScreen) return;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setResultsFullScreen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [resultsFullScreen]);
 
   // Pre-warm On-Device Edge AI model for instant <150ms scans (0 Render server RAM)
   useEffect(() => {
@@ -275,6 +292,7 @@ const UploadImagePage = () => {
   const [pendingScanArgs, setPendingScanArgs] = useState(null);
 
   const handleTabChange = (tab) => {
+    setResultsFullScreen(false);
     scanStore.setState({ activeTab: tab, errorMsg: '' });
     if (tab === 'overview') {
       navigate('/scan');
@@ -389,6 +407,7 @@ const UploadImagePage = () => {
   };
 
   const clearSelection = () => {
+    setResultsFullScreen(false);
     if (currentTabState.originalPreviewUrl) safelyRevokeBlobUrl(currentTabState.originalPreviewUrl);
     if (currentTabState.croppedPreviewUrl) safelyRevokeBlobUrl(currentTabState.croppedPreviewUrl);
     if (currentTabState.previewUrl) safelyRevokeBlobUrl(currentTabState.previewUrl);
@@ -425,7 +444,7 @@ const UploadImagePage = () => {
         hasScanned: false,
         liveResult: null
       });
-      if (crop) {
+      if (crop && currentTab === 'disease-diag') {
         scanStore.setState({ selectedCropFilter: crop, cropManuallySet: true });
       }
     } catch {
@@ -438,6 +457,7 @@ const UploadImagePage = () => {
   }, []);
 
   const handleSwitchToAgroScan = useCallback((diseaseCtx = null) => {
+    setResultsFullScreen(false);
     scanStore.setState({
       activeTab: 'agro-scan',
       ...(diseaseCtx ? { lastDiseaseContext: diseaseCtx } : {}),
@@ -561,6 +581,7 @@ const UploadImagePage = () => {
   };
 
   const handleSwitchToDisease = (cropName) => {
+    setResultsFullScreen(false);
     scanStore.setState({
       activeTab: 'disease-diag',
       selectedCropFilter: cropName || state.selectedCropFilter
@@ -944,6 +965,7 @@ const UploadImagePage = () => {
         hasScanned: true,
         loading: false
       });
+      setResultsFullScreen(true);
 
       // Instantly invalidate stale history cache and notify global components
       try {
@@ -1050,6 +1072,7 @@ const UploadImagePage = () => {
               loading: false,
               errorMsg: ''
             });
+            setResultsFullScreen(true);
             return;
           } else {
             scanStore.setTabState(currentTab, {
@@ -1452,86 +1475,131 @@ const UploadImagePage = () => {
             )
           ) : (
             <>
-              {hasScanned && liveResult ? (
-                <motion.div 
-                  initial={{ opacity: 0, y: 15 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.3 }}
-                  className="space-y-4 pt-1"
-                >
-                  {/* Compact Quick-Action Bar Replacing Full-Screen Uploader */}
-                  <div className="flex items-center justify-between gap-3 p-3 sm:p-4 rounded-2xl bg-white/90 dark:bg-slate-900/90 border border-slate-200/80 dark:border-white/10 shadow-xs backdrop-blur-md">
-                    <div className="flex items-center gap-3 min-w-0">
-                      {previewUrl ? (
-                        <img 
-                          src={previewUrl} 
-                          alt="Scanned sample" 
-                          className="w-10 h-10 rounded-xl object-cover border border-emerald-500/40 shadow-xs shrink-0" 
-                        />
-                      ) : (
-                        <div className="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-600 flex items-center justify-center shrink-0">
-                          <CheckCircle2 className="w-5 h-5" />
+              {hasScanned && liveResult ? (() => {
+                const renderResultsContent = (inFullscreen) => (
+                  <motion.div
+                    initial={{ opacity: 0, y: 12 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.25 }}
+                    className={inFullscreen ? 'max-w-5xl mx-auto p-3 sm:p-6 space-y-4 pb-16' : 'space-y-4 pt-1'}
+                  >
+                    {/* Header Action Bar */}
+                    <div className={`flex items-center justify-between gap-3 p-3 sm:p-4 rounded-2xl bg-white/95 dark:bg-slate-900/95 border border-slate-200/80 dark:border-white/10 shadow-sm backdrop-blur-md ${inFullscreen ? 'sticky top-2 z-30' : ''}`}>
+                      <div className="flex items-center gap-3 min-w-0">
+                        {inFullscreen && (
+                          <button
+                            type="button"
+                            onClick={() => setResultsFullScreen(false)}
+                            className="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 text-xs font-black flex items-center gap-1 cursor-pointer shrink-0"
+                            title={t('scan_page.exit_fullscreen', 'Exit Full Screen')}
+                          >
+                            <ArrowLeft className="w-3.5 h-3.5" />
+                            <span className="hidden sm:inline">{t('scan_page.exit_fullscreen', 'Exit Full Screen')}</span>
+                          </button>
+                        )}
+                        {previewUrl ? (
+                          <img
+                            src={previewUrl}
+                            alt="Scanned sample"
+                            className="w-10 h-10 rounded-xl object-cover border border-emerald-500/40 shadow-xs shrink-0"
+                          />
+                        ) : (
+                          <div className="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-600 flex items-center justify-center shrink-0">
+                            <CheckCircle2 className="w-5 h-5" />
+                          </div>
+                        )}
+                        <div className="min-w-0">
+                          <span className="text-[9px] font-black uppercase tracking-wider text-emerald-600 dark:text-emerald-400 block leading-tight">
+                            ✓ {t('scan_page.scan_complete', 'Analysis Completed')}
+                          </span>
+                          <h3 className="text-xs sm:text-sm font-black text-slate-900 dark:text-white truncate">
+                            {liveResult?.disease_name || liveResult?.crop_name || liveResult?.product_name || 'AI Analysis Report'}
+                          </h3>
                         </div>
-                      )}
-                      <div className="min-w-0">
-                        <span className="text-[9px] font-black uppercase tracking-wider text-emerald-600 dark:text-emerald-400 block leading-tight">
-                          ✓ {t('scan_page.scan_complete', 'Analysis Completed')}
-                        </span>
-                        <h3 className="text-xs font-black text-slate-900 dark:text-white truncate">
-                          {liveResult?.disease_name || liveResult?.crop_name || liveResult?.product_name || 'AI Analysis Report'}
-                        </h3>
+                      </div>
+
+                      <div className="flex items-center gap-2 shrink-0">
+                        {!inFullscreen && (
+                          <button
+                            type="button"
+                            onClick={() => setResultsFullScreen(true)}
+                            className="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 cursor-pointer"
+                            title={t('scan_page.enter_fullscreen', 'Full Screen View')}
+                            aria-label="Full Screen View"
+                          >
+                            <Maximize2 className="w-4 h-4" />
+                          </button>
+                        )}
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={clearSelection}
+                          leftIcon={<RefreshCw className="w-3.5 h-3.5 text-emerald-600" />}
+                          className="shrink-0 text-xs py-1 px-2.5 font-bold border-emerald-500 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 cursor-pointer"
+                        >
+                          {t('scan_page.scan_another', 'Scan Another')}
+                        </Button>
                       </div>
                     </div>
 
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={clearSelection}
-                      leftIcon={<RefreshCw className="w-3.5 h-3.5 text-emerald-600" />}
-                      className="shrink-0 text-xs py-1 px-2.5 font-bold border-emerald-500 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 cursor-pointer"
+                    {activeTab === 'plant-id' && (
+                      <PlantIdResults
+                        liveResult={liveResult}
+                        previewUrl={previewUrl}
+                        onScanAnother={clearSelection}
+                        onCheckDisease={handleSwitchToDisease}
+                        onRetryWithSecondAngle={() => {
+                          setResultsFullScreen(false);
+                          scanStore.setTabState('plant-id', { hasScanned: false, liveResult: null });
+                        }}
+                      />
+                    )}
+
+                    {activeTab === 'disease-diag' && (
+                      <DiseaseDiagnosisResults
+                        liveResult={liveResult}
+                        previewUrl={previewUrl}
+                        onDownloadPDF={handleDownloadPDF}
+                        onSaveScan={() => {
+                          setResultsFullScreen(false);
+                          navigate('/history');
+                        }}
+                        onScanAnother={clearSelection}
+                        onVerifyBottleInShop={handleSwitchToAgroScan}
+                        onRequestDeepCloudScan={handleRequestCloudDeepScan}
+                        isDeepScanning={isDeepScanning}
+                      />
+                    )}
+
+                    {activeTab === 'agro-scan' && (
+                      <AgrochemicalResults
+                        data={liveResult}
+                        previewUrl={previewUrl}
+                        lastDiseaseContext={state.lastDiseaseContext}
+                        onScanBackLabel={() => {
+                          setResultsFullScreen(false);
+                          scanStore.setTabState('agro-scan', { hasScanned: false, liveResult: null });
+                        }}
+                        onScanAnother={clearSelection}
+                      />
+                    )}
+                  </motion.div>
+                );
+
+                if (resultsFullScreen && typeof document !== 'undefined') {
+                  return createPortal(
+                    <div
+                      className="fixed inset-0 z-[99998] bg-slate-50 dark:bg-slate-950 overflow-y-auto"
+                      data-testid="fullscreen-scan-results"
                     >
-                      {t('scan_page.scan_another', 'Scan Another')}
-                    </Button>
-                  </div>
+                      {renderResultsContent(true)}
+                    </div>,
+                    document.body
+                  );
+                }
 
-                  {activeTab === 'plant-id' && (
-                    <PlantIdResults 
-                      liveResult={liveResult}
-                      previewUrl={previewUrl}
-                      onScanAnother={clearSelection}
-                      onCheckDisease={handleSwitchToDisease}
-                      onRetryWithSecondAngle={() => {
-                        scanStore.setTabState('plant-id', { hasScanned: false, liveResult: null });
-                      }}
-                    />
-                  )}
-
-                  {activeTab === 'disease-diag' && (
-                    <DiseaseDiagnosisResults
-                      liveResult={liveResult}
-                      previewUrl={previewUrl}
-                      onDownloadPDF={handleDownloadPDF}
-                      onSaveScan={() => navigate('/history')}
-                      onScanAnother={clearSelection}
-                      onVerifyBottleInShop={handleSwitchToAgroScan}
-                      onRequestDeepCloudScan={handleRequestCloudDeepScan}
-                      isDeepScanning={isDeepScanning}
-                    />
-                  )}
-
-                  {activeTab === 'agro-scan' && (
-                    <AgrochemicalResults 
-                      data={liveResult}
-                      previewUrl={previewUrl}
-                      lastDiseaseContext={state.lastDiseaseContext}
-                      onScanBackLabel={() => {
-                        scanStore.setTabState('agro-scan', { hasScanned: false, liveResult: null });
-                      }}
-                      onScanAnother={clearSelection}
-                    />
-                  )}
-                </motion.div>
-              ) : (
+                return renderResultsContent(false);
+              })() : (
                 <ScanImageUploader
                   tabId={activeTab}
                   selectedFile={selectedFile}

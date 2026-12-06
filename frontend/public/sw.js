@@ -1,5 +1,5 @@
-// AgriShield Service Worker — Zero-Internet PWA & Offline Engine v316
-const CACHE_NAME = 'agrishield-v318-live';
+// AgriShield Service Worker — Zero-Internet PWA & Offline Engine v320
+const CACHE_NAME = 'agrishield-v320-live';
 const OFFLINE_URL = '/offline.html';
 
 const PRECACHE_ASSETS = [
@@ -33,6 +33,15 @@ self.addEventListener('activate', (event) => {
 // Network-First with graceful Offline Fallback
 self.addEventListener('fetch', (event) => {
   const { request } = event;
+  const reqUrl = request.url || '';
+  if (
+    reqUrl.includes('/@vite') ||
+    reqUrl.includes('/@react-refresh') ||
+    reqUrl.includes('/@id/') ||
+    reqUrl.includes('/@fs/') ||
+    reqUrl.includes('/src/') ||
+    reqUrl.includes('/node_modules/')
+  ) return;
 
   // Handle page navigation requests
   if (request.mode === 'navigate') {

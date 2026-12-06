@@ -194,7 +194,7 @@ const AgrochemicalResults = ({ data = {}, previewUrl, lastDiseaseContext = null,
         if (cached && preferred.includes(cached)) return cached;
         return preferred[0];
       }
-    } catch (_) {}
+    } catch (_) { }
     return sessionStorage.getItem('agrishield_tab_lang_agro') || currentLang || 'en';
   });
 
@@ -342,11 +342,11 @@ const AgrochemicalResults = ({ data = {}, previewUrl, lastDiseaseContext = null,
         unit: "bottle",
         brand: productDetails.company || "Recorded Agrochemical",
         batch_number: rawDetails.batch_number || activeData?.batchNumber || undefined,
-        expiry_date: rawDetails.exp_date || activeData?.expDate || new Date(Date.now() + 365*24*60*60*1000).toISOString().split('T')[0],
+        expiry_date: rawDetails.exp_date || activeData?.expDate || new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
         purchase_price: parsedMrpNumeric,
         notes: `Active ingredients: ${productDetails.active_ingredient}. Formulation: ${productDetails.formulation}`
       };
-      await API.post('/api/v1/inventory/items', payload).catch(() => {});
+      await API.post('/api/v1/inventory/items', payload).catch(() => { });
       setInvSuccess(true);
       setTimeout(() => setInvSuccess(false), 4000);
     } catch (_) {
@@ -376,7 +376,7 @@ const AgrochemicalResults = ({ data = {}, previewUrl, lastDiseaseContext = null,
 - **Net Weight**: ${productDetails.net_quantity}`;
   };
 
-    const handleShareWhatsApp = () => {
+  const handleShareWhatsApp = () => {
     const text = `*AgriShield Agrochemical Verification*\n` +
       `Product: *${productDetails.brand_name}*\n` +
       `Category: ${categoryMeta.type}\n` +
@@ -518,12 +518,12 @@ const AgrochemicalResults = ({ data = {}, previewUrl, lastDiseaseContext = null,
   const agroSpeech = activeLang === 'te'
     ? `${productDetails.brand_name}, వర్గం: ${categoryMeta.label}, కంపెనీ: ${productDetails.company}. క్రియాశీల రసాయనం: ${productDetails.active_ingredient}. ఉపయోగించే మోతాదు: లీటరు నీటికి ${userInstructions.dilution_rate_per_litre}. పిచికారీ సమయం: ఉదయం లేదా సాయంత్రం.`
     : activeLang === 'ta'
-    ? `${productDetails.brand_name}, வகை: ${categoryMeta.label}, நிறுவனம்: ${productDetails.company}. தீவிர மூலக்கூறு: ${productDetails.active_ingredient}. அளவு: ஒரு லிட்டர் தண்ணீருக்கு ${userInstructions.dilution_rate_per_litre}.`
-    : activeLang === 'hi'
-    ? `${productDetails.brand_name}, श्रेणी: ${categoryMeta.label}, कंपनी: ${productDetails.company}. सक्रिय रसायन: ${productDetails.active_ingredient}. उपयोग दर: प्रति लीटर पानी में ${userInstructions.dilution_rate_per_litre}. छिड़काव का समय: सुबह या शाम.`
-    : activeLang === 'kn'
-    ? `${productDetails.brand_name}, ವರ್ಗ: ${categoryMeta.label}, ಕಂಪನಿ: ${productDetails.company}. ಸಕ್ರಿಯ ಪದಾರ್ಥ: ${productDetails.active_ingredient}. ಪ್ರಮಾಣ: ಪ್ರತಿ ಲೀಟರ್ ನೀರಿಗೆ ${userInstructions.dilution_rate_per_litre}.`
-    : `${productDetails.brand_name}, Category: ${categoryMeta.type}, by ${productDetails.company}. Active ingredient: ${productDetails.active_ingredient}. Recommended dilution: ${userInstructions.dilution_rate_per_litre}.`;
+      ? `${productDetails.brand_name}, வகை: ${categoryMeta.label}, நிறுவனம்: ${productDetails.company}. தீவிர மூலக்கூறு: ${productDetails.active_ingredient}. அளவு: ஒரு லிட்டர் தண்ணீருக்கு ${userInstructions.dilution_rate_per_litre}.`
+      : activeLang === 'hi'
+        ? `${productDetails.brand_name}, श्रेणी: ${categoryMeta.label}, कंपनी: ${productDetails.company}. सक्रिय रसायन: ${productDetails.active_ingredient}. उपयोग दर: प्रति लीटर पानी में ${userInstructions.dilution_rate_per_litre}. छिड़काव का समय: सुबह या शाम.`
+        : activeLang === 'kn'
+          ? `${productDetails.brand_name}, ವರ್ಗ: ${categoryMeta.label}, ಕಂಪನಿ: ${productDetails.company}. ಸಕ್ರಿಯ ಪದಾರ್ಥ: ${productDetails.active_ingredient}. ಪ್ರಮಾಣ: ಪ್ರತಿ ಲೀಟರ್ ನೀರಿಗೆ ${userInstructions.dilution_rate_per_litre}.`
+          : `${productDetails.brand_name}, Category: ${categoryMeta.type}, by ${productDetails.company}. Active ingredient: ${productDetails.active_ingredient}. Recommended dilution: ${userInstructions.dilution_rate_per_litre}.`;
 
   const renderLanguageSwitcher = () => (
     <div className="p-3 bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl shadow-sm flex items-center justify-between gap-3 flex-wrap">
@@ -537,7 +537,7 @@ const AgrochemicalResults = ({ data = {}, previewUrl, lastDiseaseContext = null,
     </div>
   );
 
-    const [zoomImageModal, setZoomImageModal] = useState(null);
+  const [zoomImageModal, setZoomImageModal] = useState(null);
   const [selectedTankSize, setSelectedTankSize] = useState(15); // Standard 15L backpack pump
 
   const displayOriginalImg = previewUrl || data?.image_data_url || data?.image_path || data?.imageUrl;
@@ -665,11 +665,10 @@ const AgrochemicalResults = ({ data = {}, previewUrl, lastDiseaseContext = null,
 
       {diseaseCompat && (
         <div
-          className={`p-4 rounded-3xl border shadow-sm flex items-start gap-3 text-xs ${
-            diseaseCompat.compatible
-              ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-300 dark:border-emerald-800 text-emerald-950 dark:text-emerald-100'
-              : 'bg-amber-50 dark:bg-amber-950/40 border-amber-300 dark:border-amber-800 text-amber-950 dark:text-amber-100'
-          }`}
+          className={`p-4 rounded-3xl border shadow-sm flex items-start gap-3 text-xs ${diseaseCompat.compatible
+            ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-300 dark:border-emerald-800 text-emerald-950 dark:text-emerald-100'
+            : 'bg-amber-50 dark:bg-amber-950/40 border-amber-300 dark:border-amber-800 text-amber-950 dark:text-amber-100'
+            }`}
         >
           {diseaseCompat.compatible ? (
             <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
@@ -704,11 +703,10 @@ const AgrochemicalResults = ({ data = {}, previewUrl, lastDiseaseContext = null,
             </span>
 
             {/* CIB&RC Verification Badge — only claim Verified when registration or catalog verification holds */}
-            <span className={`px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider border flex items-center gap-1.5 shadow-xs ${
-              isVerifiedProduct && (activeData?.cibrc_verified || activeData?.verification_status === 'verified_catalog')
-                ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30'
-                : 'bg-amber-500/15 text-amber-800 dark:text-amber-300 border-amber-500/30'
-            }`}>
+            <span className={`px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider border flex items-center gap-1.5 shadow-xs ${isVerifiedProduct && (activeData?.cibrc_verified || activeData?.verification_status === 'verified_catalog')
+              ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30'
+              : 'bg-amber-500/15 text-amber-800 dark:text-amber-300 border-amber-500/30'
+              }`}>
               <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
               <span>
                 {isVerifiedProduct && (activeData?.cibrc_verified || activeData?.verification_status === 'verified_catalog')
@@ -745,11 +743,10 @@ const AgrochemicalResults = ({ data = {}, previewUrl, lastDiseaseContext = null,
                 speak(agroSpeech, 'agro_summary', activeLang);
               }
             }}
-            className={`px-3.5 py-1.5 rounded-full text-xs font-black flex items-center gap-2 transition-all cursor-pointer shadow-xs ${
-              speakingId === 'agro_summary'
-                ? 'bg-rose-600 text-white animate-pulse'
-                : 'bg-indigo-600 hover:bg-indigo-500 text-white'
-            }`}
+            className={`px-3.5 py-1.5 rounded-full text-xs font-black flex items-center gap-2 transition-all cursor-pointer shadow-xs ${speakingId === 'agro_summary'
+              ? 'bg-rose-600 text-white animate-pulse'
+              : 'bg-indigo-600 hover:bg-indigo-500 text-white'
+              }`}
           >
             <Volume2 className="w-3.5 h-3.5" />
             <span>
@@ -864,11 +861,10 @@ const AgrochemicalResults = ({ data = {}, previewUrl, lastDiseaseContext = null,
                   key={ref.id || idx}
                   type="button"
                   onClick={() => setSelectedAgroRefIdx(idx)}
-                  className={`group relative flex flex-col items-center p-1.5 rounded-xl border text-center transition-all cursor-pointer ${
-                    isSelected
-                      ? 'border-indigo-500 bg-indigo-500/10 shadow-xs ring-2 ring-indigo-500/40'
-                      : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-indigo-400'
-                  }`}
+                  className={`group relative flex flex-col items-center p-1.5 rounded-xl border text-center transition-all cursor-pointer ${isSelected
+                    ? 'border-indigo-500 bg-indigo-500/10 shadow-xs ring-2 ring-indigo-500/40'
+                    : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-indigo-400'
+                    }`}
                 >
                   <div className="relative w-full aspect-4/3 rounded-lg overflow-hidden bg-slate-200 dark:bg-slate-800 mb-1">
                     <img
@@ -961,11 +957,10 @@ const AgrochemicalResults = ({ data = {}, previewUrl, lastDiseaseContext = null,
                 key={size}
                 type="button"
                 onClick={() => setSelectedTankSize(size)}
-                className={`px-2.5 py-1 rounded-lg text-xs font-black transition-all cursor-pointer ${
-                  selectedTankSize === size
-                    ? 'bg-indigo-600 text-white shadow-xs'
-                    : 'bg-slate-200/80 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-indigo-100'
-                }`}
+                className={`px-2.5 py-1 rounded-lg text-xs font-black transition-all cursor-pointer ${selectedTankSize === size
+                  ? 'bg-indigo-600 text-white shadow-xs'
+                  : 'bg-slate-200/80 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-indigo-100'
+                  }`}
               >
                 {size === 200 ? `${size}L (Acre Drum)` : `${size}L Pump`}
               </button>

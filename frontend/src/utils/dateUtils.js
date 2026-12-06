@@ -173,22 +173,42 @@ export function formatChatDayDivider(dateInput, langOrIsTe = false) {
 }
 
 /**
+ * Returns localized Indian Standard Time (IST) time-only string (e.g., "11:35 AM IST")
+ */
+export function formatTimeIST(dateInput = new Date(), withSeconds = false, langOrIsTe = false) {
+  const date = parseServerDate(dateInput);
+  if (!date || isNaN(date.getTime())) return 'N/A';
+
+  const lang = resolveLangKey(langOrIsTe);
+  const formatted = date.toLocaleTimeString(LOCALE_MAP[lang] || 'en-IN', {
+    timeZone: 'Asia/Kolkata',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: withSeconds ? '2-digit' : undefined,
+    hour12: true,
+  });
+  return `${formatted} IST`;
+}
+
+/**
  * Returns localized Indian Standard Time (IST) date and time format across all 8 languages
  */
 export function formatDateTime(dateInput, options = {}, langOrIsTe = false) {
   const date = parseServerDate(dateInput);
   if (!date || isNaN(date.getTime())) return 'N/A';
 
+  const { seconds, showIST, ...intlOverrides } = options || {};
   const lang = resolveLangKey(langOrIsTe);
-  return date.toLocaleString(LOCALE_MAP[lang] || 'en-IN', {
+  const formatted = date.toLocaleString(LOCALE_MAP[lang] || 'en-IN', {
     timeZone: 'Asia/Kolkata',
     day: '2-digit',
     month: 'short',
     year: 'numeric',
     hour: '2-digit',
     minute: '2-digit',
-    second: options.seconds ? '2-digit' : undefined,
+    second: seconds ? '2-digit' : undefined,
     hour12: true,
-    ...options,
+    ...intlOverrides,
   });
+  return showIST ? `${formatted} IST` : formatted;
 }

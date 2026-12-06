@@ -76,18 +76,14 @@ async def chat_with_farming_assistant(
 
         # Check if caller explicitly requested a role (e.g. from Admin Intelligence Panel or role-specific consoles)
         client_role = str(getattr(req, "role", None) or chat_context.get("user_role") or "").lower().strip()
-        if client_role in ["farmer", "equipment_provider", "provider", "admin", "tester", "researcher"]:
-            if raw_role in ["admin", "tester"] or raw_role == client_role:
+        if client_role in ["farmer", "equipment_provider", "provider", "admin"]:
+            if raw_role == "admin" or raw_role == client_role:
                 raw_role = client_role
 
         if raw_role in ["equipment_provider", "provider"]:
             canonical_role = "equipment_provider"
         elif raw_role == "admin":
             canonical_role = "admin"
-        elif raw_role == "tester":
-            canonical_role = "tester"
-        elif raw_role == "researcher":
-            canonical_role = "researcher"
         else:
             canonical_role = "farmer"
 

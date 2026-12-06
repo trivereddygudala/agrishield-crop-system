@@ -74,7 +74,6 @@ import { popDeviceNotification } from '../utils/deviceNotification';
 import CloudTelemetryPill from './common/CloudTelemetryPill';
 import { useCommandPalette } from '../hooks/useCommandPalette';
 import CommandPaletteModal from './common/CommandPaletteModal';
-import GlobalLanguageSwitcher from './common/GlobalLanguageSwitcher';
 import { resolvePortalRole, getPortalSearchMeta } from '../utils/portalSearchIndex';
 
 // Import primitive UI helpers for backwards compatibility
@@ -370,20 +369,6 @@ export const Navbar = ({ sidebarOpen, setSidebarOpen }) => {
       const res = await API.get('/api/notifications?limit=8');
       let alertData = Array.isArray(res.data) ? res.data : (res.data?.notifications || []);
 
-      const userRole = user?.role?.toLowerCase() || 'farmer';
-      const isHardwareSimEnabled = localStorage.getItem('sim_hardware_alarms') !== 'false';
-      if (userRole === 'tester' && isHardwareSimEnabled) {
-        const mockAlarm = {
-          notification_id: 'mock-sim-battery',
-          title: '🚨 ESP32 Battery Critical',
-          message: 'ESP32 field node battery dropped to 14%. Recharge solar/LiPo battery now to prevent telemetry dropout.',
-          created_at: new Date().toISOString(),
-          read: false,
-          is_read: false
-        };
-        alertData = [mockAlarm, ...alertData.slice(0, 7)];
-      }
-
       // Filter out alerts that the user has marked as read locally
       const localReadIds = getUserReadNotificationIds(user);
       try {
@@ -460,22 +445,7 @@ export const Navbar = ({ sidebarOpen, setSidebarOpen }) => {
 
   // ESP32 Live Hardware Status
   const [nodeStatus, setNodeStatus] = useState({ online: false, rssi: null, bluetoothConnected: false, batteryPercent: null, batteryCharging: false });
-
-  const [hardwareSimActive, setHardwareSimActive] = useState(() => {
-    return localStorage.getItem('sim_hardware_alarms') !== 'false';
-  });
-
-  useEffect(() => {
-    const handleAlarmSimChange = (e) => {
-      setHardwareSimActive(e.detail);
-    };
-    window.addEventListener('simHardwareAlarmsChange', handleAlarmSimChange);
-    return () => window.removeEventListener('simHardwareAlarmsChange', handleAlarmSimChange);
-  }, []);
-
-  const displayedNodeStatus = (user?.role?.toLowerCase() === 'tester' && hardwareSimActive)
-    ? { online: false, rssi: null, bluetoothConnected: false, batteryPercent: 14, batteryCharging: false }
-    : nodeStatus;
+  const displayedNodeStatus = nodeStatus;
 
   const lastFetchNodeRef = React.useRef(0);
   const fetchNodeStatus = useCallback(async () => {
@@ -987,9 +957,6 @@ export const Navbar = ({ sidebarOpen, setSidebarOpen }) => {
                   )}
                 </button>
 
-                {/* Global 8-Language Switcher across all Portals */}
-                <GlobalLanguageSwitcher variant="compact" />
-
                 {/* Dedicated Portal Omnibox / Command Palette Trigger (Desktop) */}
                 <button
                   type="button"
@@ -1316,7 +1283,6 @@ export const Sidebar = ({ sidebarOpen, setSidebarOpen }) => {
   }, [sidebarOpen]);
 
   const isAdmin = user?.role?.toLowerCase() === 'admin';
-  const isTester = user?.role?.toLowerCase() === 'tester';
   const isEquipmentProvider = user?.role?.toLowerCase() === 'equipment_provider';
 
   const searchParams = new URLSearchParams(location.search);
@@ -1367,45 +1333,6 @@ export const Sidebar = ({ sidebarOpen, setSidebarOpen }) => {
         { key: "nav.profile", path: "/profile", icon: User, label: "Provider Profile", color: "text-violet-500" },
         { key: "nav.settings", path: "/settings", icon: SettingsIcon, label: "Hub Settings", color: "text-slate-400" },
         { key: "nav.help", path: "/support", icon: HelpCircle, label: "Help & Support", color: "text-sky-500" },
-      ]
-    }
-  ] : isTester ? [
-    {
-      title: "QA & Testing",
-      items: [
-        { key: "nav.qa_workbench", path: "/qa", icon: ShieldAlert, label: "QA Workbench" },
-        { key: "nav.dashboard", path: "/dashboard", icon: LayoutDashboard, label: "Dashboard" },
-        { key: "nav.scan_crop", path: "/upload", icon: Camera, label: "AI Scan Center" },
-        { key: "nav.analytics", path: "/analytics", icon: Activity, label: "Telemetry & Logs" },
-        { key: "nav.scan_history", path: "/history", icon: History, label: "Scan History" },
-        { key: "nav.reports", path: "/reports", icon: FileText, label: "Reports" },
-      ]
-    },
-    ...(hardwareMode ? [{
-      title: "Device & Monitoring",
-      items: [
-        { key: "nav.devices", path: "/devices", icon: Cpu, label: "IoT Devices" },
-        { key: "nav.node_control", path: "/node-control", icon: Sliders, label: "Node Control Panel" },
-        { key: "nav.sd_card", path: "/sdcard", icon: HardDrive, label: "MicroSD Storage" },
-        { key: "nav.notifications", path: "/notifications", icon: Bell, label: "Notifications" },
-      ]
-    }] : [{
-      title: "Alerts & Notifications",
-      items: [
-        { key: "nav.notifications", path: "/notifications", icon: Bell, label: "Notifications" },
-      ]
-    }]),
-    {
-      title: "Intelligence & Assistance",
-      items: [
-        { key: "nav.assistant", path: "/assistant", icon: Bot, label: "AgriShield Chat Assistant" },
-      ]
-    },
-    {
-      title: "Account Settings",
-      items: [
-        { key: "nav.profile", path: "/profile", icon: User, label: "Profile" },
-        { key: "nav.settings", path: "/settings", icon: SettingsIcon, label: "Settings" },
       ]
     }
   ] : [
@@ -1511,8 +1438,8 @@ export const Sidebar = ({ sidebarOpen, setSidebarOpen }) => {
           ))}
         </nav>
 
-        {/* Sidebar Footer System Health Badge — Only for Admin & QA Testers */}
-        {(isAdmin || isTester) && (
+        {/* Sidebar Footer System Health Badge — Only for Admin */}
+        {isAdmin && (
           <div className="p-3 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/50 dark:bg-slate-950/60">
             <div className="flex items-center justify-between px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 text-[11px]">
               <div className="flex items-center gap-2">

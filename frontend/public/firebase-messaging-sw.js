@@ -14,7 +14,7 @@ firebase.initializeApp({
   measurementId: "G-50LZ1MEJLM"
 });
 
-const CACHE_NAME = 'agrishield-static-v17';
+const CACHE_NAME = 'agrishield-static-v19';
 const OFFLINE_URLS = [
   '/offline.html',
   '/manifest.json',
@@ -55,8 +55,19 @@ self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   // Only handle same-origin requests (never intercept external APIs or backend Render workers)
   if (!event.request.url.startsWith(self.location.origin)) return;
-  // Ignore backend API, health, and WebSocket endpoints
-  if (event.request.url.includes('/api/') || event.request.url.includes('/health') || event.request.url.includes('/ws')) return;
+  // Ignore backend API, health, WebSocket endpoints, and Vite dev server HMR/module paths
+  const url = event.request.url;
+  if (
+    url.includes('/api/') ||
+    url.includes('/health') ||
+    url.includes('/ws') ||
+    url.includes('/@vite') ||
+    url.includes('/@react-refresh') ||
+    url.includes('/@id/') ||
+    url.includes('/@fs/') ||
+    url.includes('/src/') ||
+    url.includes('/node_modules/')
+  ) return;
 
   event.respondWith(
     fetch(event.request)

@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import API from '../../services/api';
+import { formatTimeIST } from '../../utils/dateUtils';
 
 export default function DailyActivityDashboard() {
   const { t } = useTranslation();
@@ -346,7 +347,7 @@ export default function DailyActivityDashboard() {
                 return (
                   <tr key={ev.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors">
                     <td className="py-2.5 px-3 text-slate-500 dark:text-slate-400 font-mono text-[11px] whitespace-nowrap">
-                      {new Date(ev.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
+                      {ev.timestamp ? formatTimeIST(ev.timestamp, true) : 'N/A'}
                     </td>
                     <td className="py-2.5 px-3 font-bold text-slate-900 dark:text-white truncate max-w-[200px]">
                       {ev.email}

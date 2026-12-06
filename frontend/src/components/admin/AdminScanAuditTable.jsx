@@ -537,7 +537,7 @@ export default function AdminScanAuditTable() {
                       {/* Timestamp */}
                       <td className="py-3 px-4 whitespace-nowrap">
                         <div className="font-semibold text-slate-800 dark:text-slate-200">
-                          {scan.created_at ? formatDateTime(scan.created_at) : 'Recent'}
+                          {scan.created_at ? formatDateTime(scan.created_at, { showIST: true }) : 'Recent'}
                         </div>
                         <div className="text-[10px] text-slate-400 font-mono">
                           {scan.created_at ? timeAgo(scan.created_at) : (scan.displayTime || 'Recent')}

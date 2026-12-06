@@ -31,6 +31,29 @@ logger = logging.getLogger(__name__)
 
 _admin_mutation_lock = asyncio.Lock()
 
+IST_TZ = timezone(timedelta(hours=5, minutes=30))
+
+
+def _ensure_utc(dt: Any) -> Optional[datetime]:
+    if not isinstance(dt, datetime):
+        return None
+    return dt.replace(tzinfo=timezone.utc) if dt.tzinfo is None else dt.astimezone(timezone.utc)
+
+
+def _to_utc_iso(dt: Any) -> str:
+    if isinstance(dt, datetime):
+        return _ensure_utc(dt).isoformat().replace("+00:00", "Z")
+    return str(dt) if dt else ""
+
+
+def _to_ist_hhmm(dt: Any = None, with_seconds: bool = False) -> str:
+    utc_dt = _ensure_utc(dt) if dt is not None else datetime.now(timezone.utc)
+    if utc_dt is None:
+        utc_dt = datetime.now(timezone.utc)
+    fmt = "%I:%M:%S %p IST" if with_seconds else "%I:%M %p IST"
+    return utc_dt.astimezone(IST_TZ).strftime(fmt)
+
+
 router = APIRouter(prefix="/api/admin", tags=["Admin Management"])
 
 @router.get("/users", dependencies=[Depends(require_role("admin")), Depends(rate_limit(ADMIN_LIMIT, 60))])
@@ -104,7 +127,7 @@ async def list_all_users(
             "farming_practices": user.get("farming_practices", "Conventional"),
             "farm_profile_completed": user.get("farm_profile_completed", False),
             "provider_profile": user.get("provider_profile"),
-            "created_at": user.get("created_at")
+            "created_at": _to_utc_iso(user.get("created_at"))
         }
         sanitized_users.append(sanitized)
 
@@ -143,7 +166,7 @@ async def get_user_by_id(user_id: str, db = Depends(get_database)):
 @router.put("/users/{user_id}/role", dependencies=[Depends(require_role("admin"))])
 async def update_user_role(
     user_id: str,
-    new_role: str = Query(..., pattern="^(admin|farmer|equipment_provider|researcher|tester|guest)$"),
+    new_role: str = Query(..., pattern="^(admin|farmer|equipment_provider)$"),
     current_user: dict = Depends(get_current_user),
     db = Depends(get_database)
 ):
@@ -245,6 +268,11 @@ async def edit_user_details(
 
             if edit_data.role is not None:
                 new_role = edit_data.role.lower().strip()
+                if new_role not in ("admin", "farmer", "equipment_provider"):
+                    raise HTTPException(
+                        status_code=status.HTTP_400_BAD_REQUEST,
+                        detail="Invalid role. Allowed roles: farmer, equipment_provider, admin"
+                    )
                 is_self = (user_id == current_user_id) or (str(target_user.get("_id")) == current_user_id)
                 if is_self and new_role != "admin":
                     raise HTTPException(
@@ -338,8 +366,8 @@ async def get_audit_logs(
     for log in logs:
         if "_id" in log:
             log["_id"] = str(log["_id"])
-        if "timestamp" in log and hasattr(log["timestamp"], "isoformat"):
-            log["timestamp"] = log["timestamp"].isoformat()
+        if "timestamp" in log:
+            log["timestamp"] = _to_utc_iso(log["timestamp"])
     return logs
 
 @router.get("/audit-logs/export", dependencies=[Depends(require_role("admin"))])
@@ -360,9 +388,9 @@ async def export_audit_logs(
         writer = csv.writer(output)
         writer.writerow(["Timestamp", "Action", "Actor", "Severity", "Client IP", "Details"])
         for l in logs:
-            ts = l.get("timestamp")
-            if hasattr(ts, "isoformat"):
-                ts = ts.isoformat()
+            ts_raw = l.get("timestamp")
+            utc_ts = _ensure_utc(ts_raw)
+            ts = utc_ts.astimezone(IST_TZ).strftime("%Y-%m-%d %I:%M:%S %p IST") if utc_ts else _to_utc_iso(ts_raw)
             writer.writerow([
                 ts,
                 l.get("action", ""),
@@ -375,14 +403,14 @@ async def export_audit_logs(
         return Response(
             content=csv_content,
             media_type="text/csv",
-            headers={"Content-Disposition": f'attachment; filename="agrishield_audit_logs_{datetime.now(timezone.utc).strftime("%Y%m%d")}.csv"'}
+            headers={"Content-Disposition": f'attachment; filename="agrishield_audit_logs_{datetime.now(IST_TZ).strftime("%Y%m%d")}.csv"'}
         )
         
     for log in logs:
         if "_id" in log:
             log["_id"] = str(log["_id"])
-        if "timestamp" in log and hasattr(log["timestamp"], "isoformat"):
-            log["timestamp"] = log["timestamp"].isoformat()
+        if "timestamp" in log:
+            log["timestamp"] = _to_utc_iso(log["timestamp"])
     return {"status": "success", "count": len(logs), "logs": logs}
 
 @router.get("/daily-activity-stats", dependencies=[Depends(require_role("admin"))])
@@ -399,8 +427,11 @@ async def get_daily_activity_stats(
     - 7-Day activity trend
     - Recent activity timeline
     """
-    now = datetime.now(timezone.utc)
-    today_start = datetime(now.year, now.month, now.day, tzinfo=timezone.utc)
+    now_utc = datetime.now(timezone.utc)
+    now_ist = now_utc.astimezone(IST_TZ)
+    today_start_ist = datetime(now_ist.year, now_ist.month, now_ist.day, tzinfo=IST_TZ)
+    today_start = today_start_ist.astimezone(timezone.utc)
+    now = now_utc
 
     # 1. Total Logins Today
     today_logins = await db.user_activity_logs.count_documents({
@@ -457,12 +488,13 @@ async def get_daily_activity_stats(
             provider_logins = await db.users.count_documents({"last_login": {"$gte": today_start}, "role": "equipment_provider"})
             admin_logins = await db.users.count_documents({"last_login": {"$gte": today_start}, "role": "admin"})
 
-    # 2. 7-Day Activity Trend
+    # 2. 7-Day Activity Trend (IST Midnight Buckets)
     daily_trend = []
     for i in range(7):
-        day_date = today_start - timedelta(days=(6 - i))
-        next_day = day_date + timedelta(days=1)
-        day_str = day_date.strftime("%Y-%m-%d")
+        day_date_ist = today_start_ist - timedelta(days=(6 - i))
+        day_date = day_date_ist.astimezone(timezone.utc)
+        next_day = (day_date_ist + timedelta(days=1)).astimezone(timezone.utc)
+        day_str = day_date_ist.strftime("%Y-%m-%d")
         
         d_logins = await db.user_activity_logs.count_documents({
             "action": "login",
@@ -485,7 +517,7 @@ async def get_daily_activity_stats(
 
         daily_trend.append({
             "date": day_str,
-            "label": day_date.strftime("%a (%b %d)"),
+            "label": day_date_ist.strftime("%a (%b %d)"),
             "logins": d_logins,
             "logouts": d_logouts,
             "farmers": d_farmers,
@@ -506,7 +538,7 @@ async def get_daily_activity_stats(
             "method": ev.get("method", "password"),
             "device_type": ev.get("device_type", "mobile"),
             "client_ip": ev.get("client_ip", "127.0.0.1"),
-            "timestamp": ev.get("timestamp").isoformat() if hasattr(ev.get("timestamp"), "isoformat") else str(ev.get("timestamp"))
+            "timestamp": _to_utc_iso(ev.get("timestamp"))
         })
 
     return {
@@ -716,8 +748,14 @@ class AdminCreateUserRequest(BaseModel):
 
 @router.post("/create-user", dependencies=[Depends(require_role("admin"))])
 async def admin_create_new_user(payload: AdminCreateUserRequest, db = Depends(get_database)):
-    """Admin Endpoint: Register/Create a new user account (Admin, Farmer, Equipment Provider, Tester, Researcher)."""
+    """Admin Endpoint: Register/Create a new user account (Admin, Farmer, Equipment Provider)."""
     email_clean = payload.email.lower().strip()
+    target_role = (payload.role or "farmer").lower().strip()
+    if target_role not in ("admin", "farmer", "equipment_provider"):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Invalid role. Allowed roles: farmer, equipment_provider, admin"
+        )
     
     # Check duplicate
     existing = await db.users.find_one({"email": email_clean})
@@ -737,11 +775,11 @@ async def admin_create_new_user(payload: AdminCreateUserRequest, db = Depends(ge
         "phone": phone_clean,
         "mobile": phone_clean,
         "password_hash": pwd_hash,
-        "role": payload.role.lower() if payload.role else "farmer",
+        "role": target_role,
         "preferred_language": payload.preferred_language or "en",
         "farm_location": payload.farm_location or "",
         "farming_practices": "Conventional",
-        "farm_profile_completed": True if (payload.farm_location or payload.role == "equipment_provider") else False,
+        "farm_profile_completed": True if (payload.farm_location or target_role == "equipment_provider") else False,
         "provider_profile": payload.provider_profile or {},
         "failed_login_attempts": 0,
         "account_locked_until": None,
@@ -1076,7 +1114,7 @@ async def get_broadcast_history(
             "recipient_count": r.get("recipient_count", 0),
             "dispatched_by": r.get("dispatched_by", "admin"),
             "status": r.get("status", "Delivered"),
-            "dispatched_at": r["dispatched_at"].isoformat() if isinstance(r.get("dispatched_at"), datetime) else r.get("dispatched_at", "")
+            "dispatched_at": _to_utc_iso(r.get("dispatched_at"))
         })
     return {"total": len(result), "broadcasts": result}
 
@@ -1765,7 +1803,7 @@ async def jail_ip(req: JailIpRequest):
     new_entry = {
         "ip": ip,
         "reason": req.reason or "Manual Administrator Blacklist",
-        "jailed_at": datetime.now(timezone.utc).strftime("%H:%M:%S"),
+        "jailed_at": _to_ist_hhmm(with_seconds=True),
         "ttl_seconds": req.ttl_seconds or 3600,
         "status": "JAILED",
         "country": "Flagged / Manual Block"
@@ -1784,7 +1822,7 @@ async def unjail_ip(req: UnjailIpRequest):
 @router.post("/traffic/purge-cache", dependencies=[Depends(require_role("admin"))])
 async def purge_traffic_cache():
     """Admin Endpoint: Purges in-memory caching layers and resets microservice socket buffers."""
-    now_iso = datetime.now(timezone.utc).strftime("%H:%M:%S")
+    now_iso = _to_ist_hhmm(with_seconds=True)
     return {
         "status": "success",
         "message": "All in-memory route caches, weather TTL buffers, and transient microservice pools purged successfully.",
@@ -1899,7 +1937,9 @@ class SupportAiTriageRequest(BaseModel):
 @router.get("/overview/ticker", dependencies=[Depends(require_role("admin"))])
 async def get_overview_ticker_events(db = Depends(get_database)):
     """Admin Endpoint: Returns a rolling stream of real-time multi-module operations backed by MongoDB Atlas."""
-    now_iso = datetime.now(timezone.utc).strftime("%H:%M")
+    now_dt = datetime.now(timezone.utc)
+    now_iso = _to_ist_hhmm(now_dt)
+    now_utc_iso = _to_utc_iso(now_dt)
     events = []
 
     # 1. Real scans from predictions (MongoDB Atlas)
@@ -1914,12 +1954,11 @@ async def get_overview_ticker_events(db = Depends(get_database)):
             d_name = s.get("disease_name", "Condition")
             conf = s.get("confidence", 0.95)
             conf_pct = f"{round(conf * 100, 1)}%" if conf <= 1.0 else f"{round(conf, 1)}%"
-            t_str = now_iso
-            if isinstance(s.get("created_at"), datetime):
-                t_str = s["created_at"].strftime("%H:%M")
+            dt_scan = s.get("created_at") if isinstance(s.get("created_at"), datetime) else now_dt
             events.append({
                 "id": f"scan-{s.get('_id', i)}",
-                "time": t_str,
+                "time": _to_ist_hhmm(dt_scan),
+                "timestamp": _to_utc_iso(dt_scan),
                 "type": "scan",
                 "module": "AI Diagnostics",
                 "text": f"{c_name}: {d_name} diagnosed ({conf_pct} confidence)"
@@ -1939,12 +1978,11 @@ async def get_overview_ticker_events(db = Depends(get_database)):
             batt = telem.get("battery_voltage")
             batt_str = f"{batt:.2f}V" if isinstance(batt, (int, float)) else "3.63V"
             d_name = d.get("device_name") or d.get("device_id") or "Node Alpha"
-            t_str = now_iso
-            if isinstance(d.get("last_seen"), datetime):
-                t_str = d["last_seen"].strftime("%H:%M")
+            dt_dev = d.get("last_seen") if isinstance(d.get("last_seen"), datetime) else now_dt
             events.append({
                 "id": f"iot-{d.get('device_id', '1')}",
-                "time": t_str,
+                "time": _to_ist_hhmm(dt_dev),
+                "timestamp": _to_utc_iso(dt_dev),
                 "type": "iot",
                 "module": "IoT Fleet",
                 "text": f"{d_name} telemetry synchronized ({batt_str} battery, status: {d.get('status', 'online')})"
@@ -1963,12 +2001,11 @@ async def get_overview_ticker_events(db = Depends(get_database)):
             f_name = t.get("farmer_name", "Farmer")
             subj = t.get("subject", "Helpdesk Inquiry")
             is_cb = t.get("is_callback_request", False)
-            t_str = now_iso
-            if isinstance(t.get("created_at"), datetime):
-                t_str = t["created_at"].strftime("%H:%M")
+            dt_tk = t.get("created_at") if isinstance(t.get("created_at"), datetime) else now_dt
             events.append({
                 "id": f"supp-{t.get('ticket_number', '1')}",
-                "time": t_str,
+                "time": _to_ist_hhmm(dt_tk),
+                "timestamp": _to_utc_iso(dt_tk),
                 "type": "support",
                 "module": "Helpdesk",
                 "text": f"{'Urgent callback requested' if is_cb else 'Ticket #' + str(t.get('ticket_number', ''))} by {f_name}: \"{subj[:45]}\""
@@ -1984,9 +2021,11 @@ async def get_overview_ticker_events(db = Depends(get_database)):
             b = banned_ips[0]
             ip_val = b.get("ip", "198.51.100.42")
             reason = b.get("reason", "Brute-force burst threshold")
+            dt_ban = b.get("banned_at") if isinstance(b.get("banned_at"), datetime) else now_dt
             events.append({
                 "id": f"sec-{ip_val}",
-                "time": now_iso,
+                "time": _to_ist_hhmm(dt_ban),
+                "timestamp": _to_utc_iso(dt_ban),
                 "type": "waf",
                 "module": "Security WAF",
                 "text": f"IP {ip_val} quarantined: {reason}"
@@ -1995,9 +2034,11 @@ async def get_overview_ticker_events(db = Depends(get_database)):
             audit_cur = db.audit_logs.find({}).sort("timestamp", -1).limit(1)
             recent_logs = await audit_cur.to_list(length=1)
             for l in recent_logs:
+                dt_log = l.get("timestamp") if isinstance(l.get("timestamp"), datetime) else now_dt
                 events.append({
                     "id": f"sec-{l.get('_id', '1')}",
-                    "time": now_iso,
+                    "time": _to_ist_hhmm(dt_log),
+                    "timestamp": _to_utc_iso(dt_log),
                     "type": "waf",
                     "module": "Security WAF",
                     "text": f"Audit: {l.get('action', 'AUTH_EVENT')} from {l.get('ip', 'local')} ({l.get('status', 'OK')})"
@@ -2010,9 +2051,11 @@ async def get_overview_ticker_events(db = Depends(get_database)):
         bcast_cur = db.broadcasts.find({}).sort("dispatched_at", -1).limit(1)
         bcasts = await bcast_cur.to_list(length=1)
         for bc in bcasts:
+            dt_bc = bc.get("dispatched_at") if isinstance(bc.get("dispatched_at"), datetime) else now_dt
             events.append({
                 "id": f"bc-{bc.get('_id', '1')}",
-                "time": now_iso,
+                "time": _to_ist_hhmm(dt_bc),
+                "timestamp": _to_utc_iso(dt_bc),
                 "type": "ai",
                 "module": "Broadcasts",
                 "text": f"Advisory \"{bc.get('title', 'Advisory')[:40]}\" dispatched to {bc.get('recipient_count', 0)} recipients"
@@ -2022,7 +2065,7 @@ async def get_overview_ticker_events(db = Depends(get_database)):
 
     if not events:
         events = [
-            {"id": "evt-1", "time": now_iso, "type": "scan", "module": "AI Diagnostics", "text": "Platform ready. Waiting for live telemetry."},
+            {"id": "evt-1", "time": now_iso, "timestamp": now_utc_iso, "type": "scan", "module": "AI Diagnostics", "text": "Platform ready. Waiting for live telemetry."},
         ]
 
     return {
@@ -2122,7 +2165,7 @@ async def list_admin_crop_scans(
         dt_created = d.get("created_at") or d.get("prediction_date")
         date_str = ""
         if isinstance(dt_created, datetime):
-            date_str = dt_created.strftime("%Y-%m-%d %H:%M")
+            date_str = _to_utc_iso(dt_created)
         elif isinstance(dt_created, str):
             date_str = dt_created
         else:

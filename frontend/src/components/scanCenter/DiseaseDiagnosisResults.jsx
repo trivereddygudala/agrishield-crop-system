@@ -674,8 +674,8 @@ export default function DiseaseDiagnosisResults({
     const chemSpeech = isHealthy
       ? t('disease_res.healthy_audio_note', 'Your crop is healthy. No spray needed.')
       : (activeProduct
-          ? `${activeProduct.brandName}. ${activeDoseSummary}.`
-          : activeDoseSummary);
+        ? `${activeProduct.brandName}. ${activeDoseSummary}.`
+        : activeDoseSummary);
     const fullAudioText = `${localizedCrop}. ${localizedDisease}. ${symptomsSpeech}. ${chemSpeech}`;
     speak(fullAudioText, 'plantix_symptoms_audio', getSpeechLocale(activeLang), 1.18);
   };
@@ -716,13 +716,12 @@ export default function DiseaseDiagnosisResults({
 
       {/* 1B. FIRST-5-SECONDS ACTION & WEATHER SPRAY TIMING BANNER */}
       <div
-        className={`p-4 rounded-3xl border shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-left ${
-          isHealthy
-            ? 'bg-emerald-50/90 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800 text-emerald-950 dark:text-emerald-100'
-            : weatherVerdict?.status === 'delay'
+        className={`p-4 rounded-3xl border shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-left ${isHealthy
+          ? 'bg-emerald-50/90 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800 text-emerald-950 dark:text-emerald-100'
+          : weatherVerdict?.status === 'delay'
             ? 'bg-amber-50/90 dark:bg-amber-950/40 border-amber-300 dark:border-amber-800 text-amber-950 dark:text-amber-100'
             : 'bg-rose-50/90 dark:bg-rose-950/35 border-rose-200 dark:border-rose-800 text-rose-950 dark:text-rose-100'
-        }`}
+          }`}
       >
         <div className="space-y-1">
           <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider">
@@ -731,8 +730,8 @@ export default function DiseaseDiagnosisResults({
               {isHealthy
                 ? t('disease_res.verdict_healthy', 'Healthy Crop — No Chemical Spray Needed')
                 : isUncertain
-                ? t('disease_res.verdict_confirm', 'Uncertain Result — Confirm Before Spraying')
-                : (weatherVerdict?.title || t('disease_res.verdict_treat', 'Action Recommended — Follow Prescription Below'))}
+                  ? t('disease_res.verdict_confirm', 'Uncertain Result — Confirm Before Spraying')
+                  : (weatherVerdict?.title || t('disease_res.verdict_treat', 'Action Recommended — Follow Prescription Below'))}
             </span>
           </div>
           {!isHealthy && (
@@ -1135,11 +1134,10 @@ export default function DiseaseDiagnosisResults({
                 key={idx}
                 type="button"
                 onClick={() => setConfirmedLookAlikeIdx(idx)}
-                className={`p-3 rounded-2xl border text-left transition-all cursor-pointer ${
-                  confirmedLookAlikeIdx === idx
-                    ? 'bg-amber-500/20 border-amber-500 text-slate-950 dark:text-white shadow-xs'
-                    : 'bg-white/80 dark:bg-slate-900/70 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300'
-                }`}
+                className={`p-3 rounded-2xl border text-left transition-all cursor-pointer ${confirmedLookAlikeIdx === idx
+                  ? 'bg-amber-500/20 border-amber-500 text-slate-950 dark:text-white shadow-xs'
+                  : 'bg-white/80 dark:bg-slate-900/70 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300'
+                  }`}
               >
                 <div className="flex items-center justify-between gap-2 text-xs font-black">
                   <span className="truncate">{cand.disease_name}</span>
@@ -1186,83 +1184,83 @@ export default function DiseaseDiagnosisResults({
           {showTechnicalTelemetry && (
             <div className="space-y-3.5 pt-2 border-t border-slate-800">
 
-          {/* Side-by-Side Model Cards */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            {/* Left: Mobile Edge AI */}
-            <div className="p-3 rounded-2xl bg-slate-800/80 border border-slate-700/80 space-y-1.5">
-              <div className="flex items-center justify-between">
-                <span className="text-[11px] font-black text-cyan-400 flex items-center gap-1">
-                  <Zap className="w-3.5 h-3.5" />
-                  <span>{activeLang === 'te' ? '⚡ మొబైల్ ఎడ్జ్ AI' : '⚡ Mobile Edge AI'}</span>
-                </span>
-                <span className="text-[10px] text-slate-400 font-mono">
-                  {liveResult.engine_comparison.edge_engine?.latency_ms}ms • RAM
-                </span>
-              </div>
-              <div className="text-xs font-bold text-slate-200">
-                <span className="text-slate-400 text-[10px] block">{liveResult.engine_comparison.edge_engine?.crop}</span>
-                {liveResult.engine_comparison.edge_engine?.disease}
-              </div>
-              <div className="flex items-center justify-between text-[11px] pt-1.5 border-t border-slate-700/80">
-                <span className="text-slate-400">{activeLang === 'te' ? 'ఖచ్చితత్వం:' : 'Accuracy:'}</span>
-                <span className="font-black text-cyan-300">{liveResult.engine_comparison.edge_engine?.confidence}%</span>
-              </div>
-            </div>
-
-            {/* Right: Cloud Micro-Model */}
-            <div className="p-3 rounded-2xl bg-slate-800/80 border border-slate-700/80 space-y-1.5">
-              <div className="flex items-center justify-between">
-                <span className="text-[11px] font-black text-emerald-400 flex items-center gap-1">
-                  <CloudSun className="w-3.5 h-3.5" />
-                  <span>{activeLang === 'te' ? '☁️ క్లౌడ్ మైక్రో-మోడల్' : '☁️ Cloud Micro-Model'}</span>
-                </span>
-                <span className="text-[10px] text-slate-400 font-mono">
-                  {liveResult.engine_comparison.cloud_engine?.latency_ms}ms • FP32
-                </span>
-              </div>
-              <div className="text-xs font-bold text-slate-200">
-                <span className="text-slate-400 text-[10px] block">{liveResult.engine_comparison.cloud_engine?.crop}</span>
-                {liveResult.engine_comparison.cloud_engine?.disease}
-              </div>
-              <div className="flex items-center justify-between text-[11px] pt-1.5 border-t border-slate-700/80">
-                <span className="text-slate-400">{activeLang === 'te' ? 'ఖచ్చితత్వం:' : 'Accuracy:'}</span>
-                <span className="font-black text-emerald-300">{liveResult.engine_comparison.cloud_engine?.confidence}%</span>
-              </div>
-            </div>
-          </div>
-
-          {/* Verdict Banner */}
-          <div className={`p-3 rounded-2xl border text-xs leading-relaxed flex items-start gap-2.5 ${liveResult.engine_comparison.match
-            ? 'bg-emerald-950/40 border-emerald-500/30 text-emerald-200'
-            : 'bg-blue-950/40 border-blue-500/30 text-blue-200'
-            }`}>
-            <span className="mt-0.5 text-sm">
-              {liveResult.engine_comparison.match ? '✓' : '🛡️'}
-            </span>
-            <div className="space-y-0.5">
-              <span className="font-black block text-[11px] text-white">
-                {liveResult.engine_comparison.verdict_badge}
-              </span>
-              <p className="font-medium text-[11px] opacity-90">
-                {liveResult.engine_comparison.verdict_summary}
-              </p>
-            </div>
-          </div>
-
-          {/* Differential Candidate (if discrepancy occurred) */}
-          {Array.isArray(liveResult?.differential_candidates) && liveResult.differential_candidates.length > 0 && (
-            <div className="p-3 rounded-2xl bg-slate-800/60 border border-slate-700/60 space-y-1.5">
-              <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 block">
-                {activeLang === 'te' ? 'ప్రత్యామ్నాయ సంభావ్యత (డిఫరెన్షియల్ క్యాండిడేట్):' : 'Secondary Differential Diagnosis Candidate:'}
-              </span>
-              {liveResult.differential_candidates.map((diff, dIdx) => (
-                <div key={dIdx} className="flex items-center justify-between text-xs text-slate-300">
-                  <span>• {diff.disease_name} ({diff.crop_name})</span>
-                  <span className="text-[11px] text-amber-400 font-bold">{diff.confidence}% ({diff.source})</span>
+              {/* Side-by-Side Model Cards */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                {/* Left: Mobile Edge AI */}
+                <div className="p-3 rounded-2xl bg-slate-800/80 border border-slate-700/80 space-y-1.5">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[11px] font-black text-cyan-400 flex items-center gap-1">
+                      <Zap className="w-3.5 h-3.5" />
+                      <span>{activeLang === 'te' ? '⚡ మొబైల్ ఎడ్జ్ AI' : '⚡ Mobile Edge AI'}</span>
+                    </span>
+                    <span className="text-[10px] text-slate-400 font-mono">
+                      {liveResult.engine_comparison.edge_engine?.latency_ms}ms • RAM
+                    </span>
+                  </div>
+                  <div className="text-xs font-bold text-slate-200">
+                    <span className="text-slate-400 text-[10px] block">{liveResult.engine_comparison.edge_engine?.crop}</span>
+                    {liveResult.engine_comparison.edge_engine?.disease}
+                  </div>
+                  <div className="flex items-center justify-between text-[11px] pt-1.5 border-t border-slate-700/80">
+                    <span className="text-slate-400">{activeLang === 'te' ? 'ఖచ్చితత్వం:' : 'Accuracy:'}</span>
+                    <span className="font-black text-cyan-300">{liveResult.engine_comparison.edge_engine?.confidence}%</span>
+                  </div>
                 </div>
-              ))}
-            </div>
-          )}
+
+                {/* Right: Cloud Micro-Model */}
+                <div className="p-3 rounded-2xl bg-slate-800/80 border border-slate-700/80 space-y-1.5">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[11px] font-black text-emerald-400 flex items-center gap-1">
+                      <CloudSun className="w-3.5 h-3.5" />
+                      <span>{activeLang === 'te' ? '☁️ క్లౌడ్ మైక్రో-మోడల్' : '☁️ Cloud Micro-Model'}</span>
+                    </span>
+                    <span className="text-[10px] text-slate-400 font-mono">
+                      {liveResult.engine_comparison.cloud_engine?.latency_ms}ms • FP32
+                    </span>
+                  </div>
+                  <div className="text-xs font-bold text-slate-200">
+                    <span className="text-slate-400 text-[10px] block">{liveResult.engine_comparison.cloud_engine?.crop}</span>
+                    {liveResult.engine_comparison.cloud_engine?.disease}
+                  </div>
+                  <div className="flex items-center justify-between text-[11px] pt-1.5 border-t border-slate-700/80">
+                    <span className="text-slate-400">{activeLang === 'te' ? 'ఖచ్చితత్వం:' : 'Accuracy:'}</span>
+                    <span className="font-black text-emerald-300">{liveResult.engine_comparison.cloud_engine?.confidence}%</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Verdict Banner */}
+              <div className={`p-3 rounded-2xl border text-xs leading-relaxed flex items-start gap-2.5 ${liveResult.engine_comparison.match
+                ? 'bg-emerald-950/40 border-emerald-500/30 text-emerald-200'
+                : 'bg-blue-950/40 border-blue-500/30 text-blue-200'
+                }`}>
+                <span className="mt-0.5 text-sm">
+                  {liveResult.engine_comparison.match ? '✓' : '🛡️'}
+                </span>
+                <div className="space-y-0.5">
+                  <span className="font-black block text-[11px] text-white">
+                    {liveResult.engine_comparison.verdict_badge}
+                  </span>
+                  <p className="font-medium text-[11px] opacity-90">
+                    {liveResult.engine_comparison.verdict_summary}
+                  </p>
+                </div>
+              </div>
+
+              {/* Differential Candidate (if discrepancy occurred) */}
+              {Array.isArray(liveResult?.differential_candidates) && liveResult.differential_candidates.length > 0 && (
+                <div className="p-3 rounded-2xl bg-slate-800/60 border border-slate-700/60 space-y-1.5">
+                  <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 block">
+                    {activeLang === 'te' ? 'ప్రత్యామ్నాయ సంభావ్యత (డిఫరెన్షియల్ క్యాండిడేట్):' : 'Secondary Differential Diagnosis Candidate:'}
+                  </span>
+                  {liveResult.differential_candidates.map((diff, dIdx) => (
+                    <div key={dIdx} className="flex items-center justify-between text-xs text-slate-300">
+                      <span>• {diff.disease_name} ({diff.crop_name})</span>
+                      <span className="text-[11px] text-amber-400 font-bold">{diff.confidence}% ({diff.source})</span>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           )}
         </Card>
@@ -1356,8 +1354,8 @@ export default function DiseaseDiagnosisResults({
                 selectedTankSize === 15
                   ? 'Approx. 2 bottle caps (2 g/ml per Litre) — confirm exact rate on bottle label'
                   : selectedTankSize === 20
-                  ? 'Approx. 2.5–3 bottle caps (2 g/ml per Litre) — confirm exact rate on bottle label'
-                  : '400 g/ml per 200L tractor drum — confirm exact rate on bottle label'
+                    ? 'Approx. 2.5–3 bottle caps (2 g/ml per Litre) — confirm exact rate on bottle label'
+                    : '400 g/ml per 200L tractor drum — confirm exact rate on bottle label'
               )}
             </p>
 
@@ -1605,11 +1603,10 @@ export default function DiseaseDiagnosisResults({
                   key={ac}
                   type="button"
                   onClick={() => setAcresInput(ac)}
-                  className={`px-2.5 py-1 rounded-xl text-[11px] font-black cursor-pointer border ${
-                    acresInput === ac
-                      ? 'bg-indigo-600 text-white border-indigo-500'
-                      : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700'
-                  }`}
+                  className={`px-2.5 py-1 rounded-xl text-[11px] font-black cursor-pointer border ${acresInput === ac
+                    ? 'bg-indigo-600 text-white border-indigo-500'
+                    : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700'
+                    }`}
                 >
                   {ac} {t('disease_res.acre_unit', ac === 1 ? 'Acre' : 'Acres')}
                 </button>

@@ -22,6 +22,7 @@ import {
   Check
 } from 'lucide-react';
 import API from '../../services/api';
+import { formatTimeIST } from '../../utils/dateUtils';
 
 /* ── Quick-prompt suggestions shown on empty chat ── */
 const QUICK_PROMPTS = [
@@ -123,7 +124,7 @@ export default function AdminAIChatbot() {
     {
       role: 'assistant',
       content: "Hello, Administrator! I'm your private AgriShield Intelligence assistant. I can help you draft broadcasts, analyze platform health, generate support escalation summaries, or advise on IoT fleet management.\n\nHow can I assist you today?",
-      time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      time: formatTimeIST(new Date()),
       id: 'welcome'
     }
   ]);
@@ -156,7 +157,7 @@ export default function AdminAIChatbot() {
     const content = (text || input).trim();
     if (!content || isStreaming) return;
 
-    const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    const now = formatTimeIST(new Date());
     const userMsg = { role: 'user', content, time: now, id: `u-${Date.now()}` };
     setMessages(prev => [...prev, userMsg]);
     setInput('');
@@ -186,7 +187,7 @@ export default function AdminAIChatbot() {
       setMessages(prev => [...prev, {
         role: 'assistant',
         content: reply,
-        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        time: formatTimeIST(new Date()),
         id: `a-${Date.now()}`
       }]);
     } catch (err) {
@@ -194,7 +195,7 @@ export default function AdminAIChatbot() {
       setMessages(prev => [...prev, {
         role: 'assistant',
         content: `I'm unable to reach the AI backend right now (${err.response?.status || 'network error'}). Please check your connection or try again in a moment.`,
-        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        time: formatTimeIST(new Date()),
         id: `err-${Date.now()}`
       }]);
     } finally {
@@ -213,7 +214,7 @@ export default function AdminAIChatbot() {
     setMessages([{
       role: 'assistant',
       content: "Session cleared. I'm ready for a fresh conversation. How can I help you?",
-      time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      time: formatTimeIST(new Date()),
       id: `reset-${Date.now()}`
     }]);
   };

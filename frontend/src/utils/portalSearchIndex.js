@@ -42,7 +42,6 @@ export function resolvePortalRole(user) {
   const rawRole = (user?.role || '').toLowerCase().trim();
   if (rawRole === 'admin') return 'admin';
   if (rawRole === 'equipment_provider' || rawRole === 'provider') return 'provider';
-  if (rawRole === 'tester') return 'tester';
   return 'farmer';
 }
 
@@ -79,16 +78,6 @@ export function getPortalSearchMeta(portalRole, t) {
       placeholder: t('cmd.placeholder_admin', 'Search users, scan audits, broadcasts, OTA firmware, audit logs...'),
       emptyHint: t('cmd.empty_admin', 'Try searching "Users", "Broadcast", "Firmware", "Logs", or "Storage"'),
       exportDefaultType: 'fleet',
-      showExportHub: false,
-    },
-    tester: {
-      role: 'tester',
-      badgeLabel: t('cmd.portal_tester', 'QA Tester'),
-      badgeClass: 'bg-indigo-100 text-indigo-800 border-indigo-200 dark:bg-indigo-950/70 dark:text-indigo-300 dark:border-indigo-800/70',
-      navLabel: t('cmd.nav_search_tester', 'Search QA...'),
-      placeholder: t('cmd.placeholder_tester', 'Search AI scan center, telemetry logs, history, IoT nodes...'),
-      emptyHint: t('cmd.empty_tester', 'Try searching "Scan", "Telemetry", "History", "Reports", or "Devices"'),
-      exportDefaultType: 'khata',
       showExportHub: false,
     },
   };
@@ -746,160 +735,12 @@ function getAdminCommands({ t, navigate }) {
   ];
 }
 
-function getTesterCommands({ hardwareMode, t, navigate }) {
-  const catQA = t('cmd.cat_qa', 'QA & Testing Suite');
-  const catHW = t('cmd.cat_hardware', 'Device & Monitoring');
-  const catAccount = t('cmd.cat_account', 'Account & Intelligence');
-
-  return [
-    {
-      id: 'qa-workbench',
-      title: t('nav.qa_workbench', 'QA Diagnostics & Outbox'),
-      subtitle: 'Inspect offline outbox mutations, simulate alerts, and probe AI cluster',
-      category: catQA,
-      icon: FlaskConical,
-      badge: 'QA',
-      color: 'text-indigo-600 bg-indigo-50 dark:bg-indigo-950/40',
-      keywords: ['qa', 'outbox', 'simulator', 'probe', 'workbench'],
-      perform: () => navigate('/qa'),
-    },
-    {
-      id: 'qa-dashboard',
-      title: t('nav.dashboard', 'QA Dashboard'),
-      subtitle: 'Overview & verification summary',
-      category: catQA,
-      icon: LayoutDashboard,
-      color: 'text-emerald-600 bg-emerald-50 dark:bg-emerald-950/40',
-      keywords: ['dashboard', 'home', 'qa'],
-      perform: () => navigate('/dashboard'),
-    },
-    {
-      id: 'qa-upload',
-      title: t('nav.scan_crop', 'AI Scan Center'),
-      subtitle: 'Test disease classification, plant ID, and agrochemical OCR',
-      category: catQA,
-      icon: Camera,
-      badge: 'Scan',
-      color: 'text-teal-600 bg-teal-50 dark:bg-teal-950/40',
-      keywords: ['scan', 'upload', 'model', 'ai', 'test'],
-      perform: () => navigate('/upload'),
-    },
-    {
-      id: 'qa-analytics',
-      title: t('nav.analytics', 'Telemetry & Logs'),
-      subtitle: 'Inspect sensor analytics and pipeline telemetry',
-      category: catQA,
-      icon: Activity,
-      color: 'text-indigo-600 bg-indigo-50 dark:bg-indigo-950/40',
-      keywords: ['telemetry', 'analytics', 'logs'],
-      perform: () => navigate('/analytics'),
-    },
-    {
-      id: 'qa-history',
-      title: t('nav.scan_history', 'Scan History'),
-      subtitle: 'Inspect historical scan test outputs',
-      category: catQA,
-      icon: History,
-      color: 'text-sky-600 bg-sky-50 dark:bg-sky-950/40',
-      keywords: ['history', 'scans'],
-      perform: () => navigate('/history'),
-    },
-    {
-      id: 'qa-reports',
-      title: t('nav.reports', 'Test Reports'),
-      subtitle: 'Download diagnostic QA reports',
-      category: catQA,
-      icon: FileText,
-      color: 'text-emerald-600 bg-emerald-50 dark:bg-emerald-950/40',
-      keywords: ['reports', 'pdf'],
-      perform: () => navigate('/reports'),
-    },
-    ...(hardwareMode ? [
-      {
-        id: 'qa-devices',
-        title: t('nav.devices', 'IoT Devices'),
-        subtitle: 'Test ESP32 Bluetooth & WiFi connections',
-        category: catHW,
-        icon: Cpu,
-        color: 'text-amber-600 bg-amber-50 dark:bg-amber-950/40',
-        keywords: ['devices', 'iot', 'esp32'],
-        perform: () => navigate('/devices'),
-      },
-      {
-        id: 'qa-node-control',
-        title: t('nav.node_control', 'Node Control Panel'),
-        subtitle: 'Test relay actuation and sampling triggers',
-        category: catHW,
-        icon: Zap,
-        color: 'text-cyan-600 bg-cyan-50 dark:bg-cyan-950/40',
-        keywords: ['node', 'control', 'relay'],
-        perform: () => navigate('/node-control'),
-      },
-      {
-        id: 'qa-sdcard',
-        title: t('nav.sd_card', 'MicroSD Storage'),
-        subtitle: 'Verify offline SD card CSV log dumps',
-        category: catHW,
-        icon: HardDrive,
-        color: 'text-slate-600 bg-slate-100 dark:bg-slate-800',
-        keywords: ['sdcard', 'storage', 'csv'],
-        perform: () => navigate('/sdcard'),
-      },
-    ] : []),
-    {
-      id: 'qa-notifications',
-      title: t('nav.notifications', 'Notifications'),
-      subtitle: 'Verify alert triggers and push payloads',
-      category: catAccount,
-      icon: Bell,
-      color: 'text-rose-600 bg-rose-50 dark:bg-rose-950/40',
-      keywords: ['notifications', 'alerts'],
-      perform: () => navigate('/notifications'),
-    },
-    {
-      id: 'qa-assistant',
-      title: t('nav.assistant', 'AgriShield Chat Assistant'),
-      subtitle: 'Verify multilingual conversational AI outputs',
-      category: catAccount,
-      icon: Bot,
-      color: 'text-emerald-600 bg-emerald-50 dark:bg-emerald-950/40',
-      keywords: ['assistant', 'chat', 'ai'],
-      perform: () => navigate('/assistant'),
-    },
-    {
-      id: 'qa-profile',
-      title: t('nav.profile', 'Profile'),
-      subtitle: 'Tester profile and account info',
-      category: catAccount,
-      icon: User,
-      color: 'text-slate-600 bg-slate-100 dark:bg-slate-800',
-      keywords: ['profile', 'account'],
-      perform: () => navigate('/profile'),
-    },
-    {
-      id: 'qa-settings',
-      title: t('nav.settings', 'Settings & Passkeys'),
-      subtitle: 'Hardware mode toggle, biometrics, and display settings',
-      category: catAccount,
-      icon: Settings,
-      color: 'text-slate-600 bg-slate-100 dark:bg-slate-800',
-      keywords: ['settings', 'passkey', 'hardware'],
-      perform: () => navigate('/settings'),
-    },
-  ];
-}
-
-/**
- * Build strictly portal-isolated command list for the active user role
- */
 export function buildPortalCommands({ portalRole, hardwareMode, farms, t, navigate, openExportModal }) {
   switch (portalRole) {
     case 'admin':
       return getAdminCommands({ t, navigate });
     case 'provider':
       return getProviderCommands({ t, navigate, openExportModal });
-    case 'tester':
-      return getTesterCommands({ hardwareMode, t, navigate });
     case 'farmer':
     default:
       return getFarmerCommands({ hardwareMode, farms, t, navigate, openExportModal });

@@ -215,7 +215,7 @@ function AppRoutesWithBoundary() {
             <Route path="/support" element={<HelpSupportPage />} />
             <Route path="/help" element={<Navigate to="/support" replace />} />
             <Route path="/helpdesk" element={<Navigate to="/support" replace />} />
-            <Route path="/qa" element={<ProtectedRoute allowedRoles={['tester', 'admin']}><QAWorkbenchPage /></ProtectedRoute>} />
+            <Route path="/qa" element={<ProtectedRoute allowedRoles={['admin']}><QAWorkbenchPage /></ProtectedRoute>} />
             <Route path="/admin" element={<ProtectedRoute allowedRoles={['admin']}><AdminPage /></ProtectedRoute>} />
             <Route path="/equipment" element={<Navigate to="/equipment-booking" replace />} />
             <Route path="/equipment/*" element={<Navigate to="/equipment-booking" replace />} />

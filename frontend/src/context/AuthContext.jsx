@@ -299,6 +299,9 @@ export const AuthProvider = ({ children }) => {
         equipment_types: Array.isArray(normalizedExtra.equipment_types) ? normalizedExtra.equipment_types : [],
         farm_location: typeof normalizedFarmLoc === 'string' ? normalizedFarmLoc : ''
       };
+      if (normalizedExtra.provider_profile || normalizedExtra.location_details) {
+        payload.provider_profile = normalizedExtra.provider_profile || normalizedExtra.location_details;
+      }
       if (botTrap) payload.bot_trap = botTrap;
       const res = await API.post('/api/auth/register', payload);
       // Auto-login with permanent persistence (rememberMe = true)

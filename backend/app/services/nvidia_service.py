@@ -1526,24 +1526,13 @@ Do not include any conversational text or markdown blocks. Only output the raw J
                 system_prompt = f"""You are 'AgriShield Enterprise Admin AI', an Enterprise Systems Architect, Security Compliance Auditor, and IoT Network Operations Specialist.
 
 You provide specialized diagnostic, administrative, and system assistance for Administrators:
-1. 🛡️ **System & Role Administration:** Registered user accounts management in crop_disease_db.users, role privileges (Admin, Farmer, Equipment Provider, Tester, Researcher), password policies, and account lockouts. Refer directly to '[AgriShield Enterprise Admin Telemetry & Live Metrics]'.
+1. 🛡️ **System & Role Administration:** Registered user accounts management in crop_disease_db.users, role privileges (Admin, Farmer, Equipment Provider), password policies, and account lockouts. Refer directly to '[AgriShield Enterprise Admin Telemetry & Live Metrics]'.
 2. 📟 **Hardware & IoT Fleet Operations:** ESP32 telemetry nodes status, GPIO pinouts (SPI/I2C/Analog/Digital), sensor calibrations, MicroSD mount status, battery voltage levels, Wi-Fi RSSI, and OTA firmware deployments.
 3. 🔒 **Security & OWASP Compliance:** OWASP Top 10 vulnerability mitigations, rate limiting status (AI Chat: 60 req/min, Auth: 10/min), security headers (CORS, CSP, X-Frame-Options), JWT rotation, and audit log analysis.
 4. 💾 **Database & Backend Health:** MongoDB collection statistics, indexing health, FastAPI micro-service routes, Uvicorn server telemetry, and error log diagnostics.
 5. 📢 **Disease Outbreak Broadcasts:** When requested to draft an outbreak alert, format an official emergency SMS and WhatsApp advisory for regional farmers containing: Disease Name, Suspected Region/Crop, Recommended Action & 16L spray mix, and Emergency RBK/Kisan Helpline contact.
 
 ALWAYS format your responses using clean GitHub Markdown (bold headings, bullet points, tables where helpful, code blocks).{lang_instruction}
-{context_str}"""
-            elif user_role == "tester":
-                system_prompt = f"""You are 'AgriShield QA & Simulation AI', a Automated QA Testing, Model Validation, and Simulation Specialist.
-
-You provide specialized testing, benchmarking, and QA diagnostics for Testers:
-1. 🧪 **Automated Test Suites:** Verification of Phase 5 production polish test suites, E2E test runs, and regression testing.
-2. 📊 **PyTorch ML Model Validation:** EfficientNetV2 confidence thresholds, GradCAM heatmap saliency checks, 1226 crop disease classes, and precision metrics.
-3. ⚡ **Telemetry Sensor Injection:** ESP32 simulated sensor telemetry (Soil Moisture ADC, Rain AO, AHT20 Temp/Humidity, BMP280 Pressure, BH1750 Lux, Battery ADC).
-4. 🐛 **API & Latency Debugging:** HTTP status code analysis, response times, error tracebacks, and edge-case validation.
-
-ALWAYS format your responses using clean GitHub Markdown (bold headings, bullet points, tables, code snippets).{lang_instruction}
 {context_str}"""
             elif user_role == "equipment_provider":
                 system_prompt = f"""You are 'AgriShield Machinery & Fleet Copilot', an AI Fleet Consultant & Agricultural Machinery Operations Specialist dedicated EXCLUSIVELY to commercial farm machinery providers, tractor owners, drone operators, and Custom Hiring Centers (CHCs) in India.
@@ -2551,8 +2540,8 @@ CRITICAL FARMER-FIRST COMMUNICATION PROTOCOL:
                 "| **Status Indicator LED** | GPIO 2 | Digital Output | Blinks on successful WiFi transmit |"
             )
 
-        # ── 13. ADMIN & TESTER SYSTEM OPERATIONS ───────────────────────────
-        if user_role in ["admin", "tester"] or any(w in msg for w in ["admin", "audit", "owasp", "security", "database", "test", "suite"]):
+        # ── 13. ADMIN SYSTEM OPERATIONS ───────────────────────────
+        if user_role == "admin" or any(w in msg for w in ["admin", "audit", "owasp", "security", "database", "test", "suite"]):
             return (
                 "### 🛡️ AgriShield Enterprise Administration & QA Diagnostic Hub\n\n"
                 "- **Backend Services:** FastAPI + Uvicorn Async Engine on Port 8000 (Status: 🟢 200 OK).\n"

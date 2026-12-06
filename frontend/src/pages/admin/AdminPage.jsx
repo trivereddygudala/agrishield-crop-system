@@ -76,7 +76,7 @@ import UserGeographyMap from '../../components/admin/UserGeographyMap';
 import AdminAIChatbot from '../../components/admin/AdminAIChatbot';
 import AdminScanAuditTable from '../../components/admin/AdminScanAuditTable';
 import DailyActivityDashboard from '../../components/admin/DailyActivityDashboard';
-import { parseServerDate, formatDateTime, timeAgo } from '../../utils/dateUtils';
+import { parseServerDate, formatDateTime, formatTimeIST, timeAgo } from '../../utils/dateUtils';
 import { resolveLocalizedCrop } from '../../utils/notificationTranslator';
 
 export default function AdminPage() {
@@ -218,11 +218,11 @@ export default function AdminPage() {
 
   // 1. Overview Hub Ticker & Emergency Action State
   const [tickerEvents, setTickerEvents] = useState([
-    { id: "evt-1", time: "14:12", type: "scan", text: "Chilli Leaf Curl Virus detected in Guntur district (PyTorch 98.4%)" },
-    { id: "evt-2", time: "14:09", type: "firmware", text: "Firmware v2.4.1 binary staged for OTA broadcast distribution" },
-    { id: "evt-3", time: "14:05", type: "security", text: "Security audit event logged: Admin user session verified" },
-    { id: "evt-4", time: "14:00", type: "support", text: "15-minute callback requested by farmer Ramesh (Prakasam district)" },
-    { id: "evt-5", time: "13:52", type: "ai", text: "PyTorch inference batch queue normalized at 112ms average latency" }
+    { id: "evt-1", time: "02:12 PM IST", type: "scan", text: "Chilli Leaf Curl Virus detected in Guntur district (PyTorch 98.4%)" },
+    { id: "evt-2", time: "02:09 PM IST", type: "firmware", text: "Firmware v2.4.1 binary staged for OTA broadcast distribution" },
+    { id: "evt-3", time: "02:05 PM IST", type: "security", text: "Security audit event logged: Admin user session verified" },
+    { id: "evt-4", time: "02:00 PM IST", type: "support", text: "15-minute callback requested by farmer Ramesh (Prakasam district)" },
+    { id: "evt-5", time: "01:52 PM IST", type: "ai", text: "PyTorch inference batch queue normalized at 112ms average latency" }
   ]);
   const [emergencyActionLoading, setEmergencyActionLoading] = useState(null);
 
@@ -1723,7 +1723,9 @@ export default function AdminPage() {
             <div className="flex-1 overflow-x-auto whitespace-nowrap text-xs font-medium text-slate-300 no-scrollbar flex items-center gap-6">
               {tickerEvents.map((evt, idx) => (
                 <div key={idx} className="inline-flex items-center gap-1.5 shrink-0">
-                  <span className="text-[10px] font-mono text-slate-400">{evt.time}</span>
+                  <span className="text-[10px] font-mono text-slate-400">
+                    {evt.timestamp ? formatTimeIST(evt.timestamp) : evt.time}
+                  </span>
                   <span className={`px-1.5 py-0.2 rounded text-[9px] font-black uppercase ${
                     evt.type === 'scan' ? 'bg-amber-950 text-amber-400 border border-amber-800/60' :
                     evt.type === 'iot' ? 'bg-cyan-950 text-cyan-400 border border-cyan-800/60' :
@@ -2413,8 +2415,6 @@ export default function AdminPage() {
                 <option className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100" value="admin">Admins ({totalAdmins})</option>
                 <option className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100" value="farmer">Farmers ({totalFarmers})</option>
                 <option className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100" value="equipment_provider">Equipment Providers ({totalProviders})</option>
-                <option className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100" value="tester">Testers</option>
-                <option className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100" value="researcher">Researchers</option>
               </select>
 
               <button
@@ -2447,8 +2447,6 @@ export default function AdminPage() {
                     <option value="farmer">Farmer</option>
                     <option value="equipment_provider">Equipment Provider</option>
                     <option value="admin">Admin</option>
-                    <option value="tester">Tester</option>
-                    <option value="researcher">Researcher</option>
                   </select>
                 </div>
                 <button
@@ -2600,7 +2598,7 @@ export default function AdminPage() {
                         </td>
 
                         <td className="py-3.5 px-4 text-slate-500 dark:text-slate-400 font-mono text-[11px]">
-                          {u.created_at ? formatDateTime(u.created_at) : 'N/A'}
+                          {u.created_at ? formatDateTime(u.created_at, { showIST: true }) : 'N/A'}
                         </td>
 
                         <td className="py-3.5 px-4 text-right">
@@ -2664,8 +2662,6 @@ export default function AdminPage() {
                               <option className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100" value="farmer">Farmer</option>
                               <option className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100" value="equipment_provider">Equipment Provider</option>
                               <option className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100" value="admin">Admin</option>
-                              <option className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100" value="tester">Tester</option>
-                              <option className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100" value="researcher">Researcher</option>
                             </select>
 
                             {/* Edit Button */}
@@ -3294,7 +3290,7 @@ export default function AdminPage() {
                           </div>
 
                           <div className="flex items-center gap-2 text-xs text-slate-400 font-semibold">
-                            <span>{new Date(bc.timestamp).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' })}</span>
+                            <span>{bc.timestamp ? formatDateTime(bc.timestamp, { showIST: true }) : 'N/A'}</span>
                             <button
                               type="button"
                               onClick={() => handleRecallBroadcast(bc.id)}
@@ -3474,7 +3470,7 @@ export default function AdminPage() {
                       <div key={fw.version} className="flex flex-col sm:flex-row sm:items-center justify-between p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50">
                         <div>
                           <p className="font-mono font-bold text-indigo-600 dark:text-indigo-400 text-sm">{fw.version}</p>
-                          <p className="text-xs text-slate-500">{fw.hardware_model} • Uploaded on {fw.uploaded_at ? formatDateTime(fw.uploaded_at) : 'N/A'}</p>
+                          <p className="text-xs text-slate-500">{fw.hardware_model} • Uploaded on {fw.uploaded_at ? formatDateTime(fw.uploaded_at, { showIST: true }) : 'N/A'}</p>
                           {fw.release_notes && <p className="text-xs text-slate-400 mt-1 italic">"{fw.release_notes}"</p>}
                         </div>
                         <button onClick={() => handleDeleteFirmware(fw.version)} className="px-3 py-1.5 rounded-xl text-xs font-bold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-900/30 cursor-pointer">
@@ -3504,7 +3500,7 @@ export default function AdminPage() {
                           <tr><td colSpan={4} className="text-center py-6 text-slate-400">No OTA events recorded.</td></tr>
                         ) : otaLogs.slice(0, 10).map((log, idx) => (
                           <tr key={idx} className="hover:bg-slate-50 dark:hover:bg-slate-800/40 border-b border-slate-100 dark:border-slate-800/50">
-                            <td className="py-3 px-4 text-slate-500 font-mono text-[11px]">{log.timestamp ? formatDateTime(log.timestamp) : 'N/A'}</td>
+                            <td className="py-3 px-4 text-slate-500 font-mono text-[11px]">{log.timestamp ? formatDateTime(log.timestamp, { showIST: true }) : 'N/A'}</td>
                             <td className="py-3 px-4 font-mono font-bold text-slate-700 dark:text-slate-300">{log.actor}</td>
                             <td className="py-3 px-4">
                               <span className={`px-2 py-0.5 rounded text-[10px] uppercase font-bold ${
@@ -3556,8 +3552,8 @@ export default function AdminPage() {
           if (dateKey === 'unknown') return 'Legacy Records';
           const parts = dateKey.split('-');
           if (parts.length === 3) {
-            const d = new Date(parseInt(parts[0]), parseInt(parts[1]) - 1, parseInt(parts[2]));
-            return d.toLocaleDateString('en-IN', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+            const d = new Date(Date.UTC(parseInt(parts[0]), parseInt(parts[1]) - 1, parseInt(parts[2])));
+            return d.toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata', weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
           }
           return dateKey;
         };
@@ -4369,7 +4365,7 @@ export default function AdminPage() {
                                 {obj.size_kb} KB
                               </td>
                               <td className="py-2.5 px-3 text-slate-500 text-[11px]">
-                                {obj.created_at ? new Date(obj.created_at).toLocaleString() : 'Recent'}
+                                {obj.created_at ? formatDateTime(obj.created_at, { showIST: true }) : 'Recent'}
                               </td>
                               <td className="py-2.5 px-3 text-right">
                                 <a
@@ -5222,7 +5218,7 @@ export default function AdminPage() {
                         {/* Timestamp */}
                         <div className="flex items-center gap-1.5 text-xs text-slate-400 font-medium">
                           <Clock className="w-3.5 h-3.5" />
-                          <span>{ticket.created_at ? formatDateTime(ticket.created_at) : 'Just now'}</span>
+                          <span>{ticket.created_at ? formatDateTime(ticket.created_at, { showIST: true }) : 'Just now'}</span>
                         </div>
                       </div>
 
@@ -5459,7 +5455,7 @@ export default function AdminPage() {
                         <div className="p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-xs space-y-1">
                           <div className="flex items-center gap-1.5 font-bold text-emerald-800 dark:text-emerald-300">
                             <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                            <span>Resolution Notes ({ticket.resolved_at ? formatDateTime(ticket.resolved_at) : 'Saved'}):</span>
+                            <span>Resolution Notes ({ticket.resolved_at ? formatDateTime(ticket.resolved_at, { showIST: true }) : 'Saved'}):</span>
                           </div>
                           <p className="text-emerald-900 dark:text-emerald-200 pl-5 leading-relaxed">
                             {ticket.resolution_notes}
@@ -5675,8 +5671,6 @@ export default function AdminPage() {
                     <option className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100" value="farmer">Farmer</option>
                     <option className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100" value="equipment_provider">Equipment Provider</option>
                     <option className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100" value="admin">Admin</option>
-                    <option className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100" value="tester">Tester</option>
-                    <option className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100" value="researcher">Researcher</option>
                   </select>
                 </div>
 
@@ -5992,8 +5986,6 @@ export default function AdminPage() {
                     <option className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100" value="farmer">Farmer</option>
                     <option className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100" value="equipment_provider">Equipment Provider</option>
                     <option className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100" value="admin">Admin</option>
-                    <option className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100" value="tester">Tester</option>
-                    <option className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100" value="researcher">Researcher</option>
                   </select>
                 </div>
 

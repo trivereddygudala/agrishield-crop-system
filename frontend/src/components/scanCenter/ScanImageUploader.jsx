@@ -1029,32 +1029,26 @@ const ScanImageUploader = ({
               </span>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
               {(tabId === 'plant-id'
                 ? [
-                    { title: isTelugu ? 'కాంగ్రెస్ గడ్డి (కలుపు)' : 'Parthenium Weed', path: '/samples/botanical/parthenium_weed.jpg', crop: 'Parthenium', icon: '🚨', desc: isTelugu ? 'హానికరమైన విష కలుపు' : 'Invasive Hazard Weed' },
-                    { title: isTelugu ? 'ఉన్ని మొక్క (కలుపు)' : 'Lantana Weed', path: '/samples/botanical/lantana_weed.jpg', crop: 'Lantana', icon: '🌸', desc: isTelugu ? 'పొలాల కలుపు పొద' : 'Wild Scrub Weed' },
-                    { title: isTelugu ? 'కలుపు గడ్డి జాతి' : 'Wild Grass / Sedge', path: '/samples/botanical/wild_grass.png', crop: 'Cynodon', icon: '🍃', desc: isTelugu ? 'పొలాల కలుపు గడ్డి' : 'Field Grass Weed' },
-                    { title: isTelugu ? 'టమాటా మొక్క' : 'Tomato Plant', path: '/samples/botanical/tomato_plant.jpg', crop: 'Tomato', icon: '🍅', desc: isTelugu ? 'సాగు కూరగాయ పైరు' : 'Cultivated Vegetable' },
-                    { title: isTelugu ? 'మిరప మొక్క' : 'Chilli Plant', path: '/samples/botanical/chilli_plant.jpg', crop: 'Chilli', icon: '🌶️', desc: isTelugu ? 'ఆరోగ్యకరమైన పంట' : 'Field Crop Flora' },
-                    { title: isTelugu ? 'నిమ్మ / వృక్ష జాతి' : 'Citrus / Tree Flora', path: '/samples/botanical/citrus_plant.jpg', crop: 'Citrus', icon: '🍋', desc: isTelugu ? 'తోట పంట వృక్ష జాతి' : 'Orchard Foliage' }
+                    { title: t('uploader.sample_pi_tomato', 'Tomato Plant'), path: '/samples/botanical/tomato_plant.jpg', crop: 'Tomato', badge: 'Tomato', icon: '🍅', desc: t('uploader.sample_pi_tomato_desc', 'Cultivated Vegetable Crop') },
+                    { title: t('uploader.sample_pi_chilli', 'Chilli Cultivar'), path: '/samples/botanical/chilli_plant.jpg', crop: 'Chilli', badge: 'Chilli', icon: '🌶️', desc: t('uploader.sample_pi_chilli_desc', 'Field Cash Crop') },
+                    { title: t('uploader.sample_pi_citrus', 'Citrus / Tree'), path: '/samples/botanical/citrus_plant.jpg', crop: 'Citrus', badge: 'Citrus', icon: '🍋', desc: t('uploader.sample_pi_citrus_desc', 'Orchard Tree Foliage') },
+                    { title: t('uploader.sample_pi_weed', 'Parthenium Weed'), path: '/samples/botanical/parthenium_weed.jpg', crop: 'Parthenium', badge: 'Weed Alert', icon: '🚨', desc: t('uploader.sample_pi_weed_desc', 'Toxic Invasive Weed') }
                   ]
                 : tabId === 'agro-scan'
                 ? [
-                    { title: isTelugu ? 'మాంకోజెబ్ 75% WP' : 'Mancozeb 75% WP', path: '/products/indofil_m45.webp', crop: 'Mancozeb', icon: '🍄', desc: isTelugu ? 'శిలీంధ్ర నాశిని ప్యాకెట్' : 'Contact Fungicide' },
-                    { title: isTelugu ? 'ఇమిడాక్లోప్రిడ్ 17.8%' : 'Imidacloprid 17.8%', path: '/products/admire_bayer.webp', crop: 'Imidacloprid', icon: '🧴', desc: isTelugu ? 'రసం పీల్చే పురుగుల బాటిల్' : 'Systemic Insecticide' },
-                    { title: isTelugu ? 'ఎమామెక్టిన్ 5% SG' : 'Emamectin Benzoate', path: '/products/proclaim_syngenta.webp', crop: 'Emamectin', icon: '🐛', desc: isTelugu ? 'లద్దెపురుగు నివారిణి ప్యాక్' : 'Caterpillar Control' },
-                    { title: isTelugu ? 'థయామెథాక్సమ్ (ఆక్టారా)' : 'Actara Thiamethoxam', path: '/products/actara_syngenta.jpg', crop: 'Thiamethoxam', icon: '🧴', desc: isTelugu ? 'తెల్లదోమ & పేనుబంక' : 'Sucking Pest Pack' },
-                    { title: isTelugu ? 'కోరాజెన్ 18.5% SC' : 'Coragen Insecticide', path: '/products/coragen_fmc.jpg', crop: 'Coragen', icon: '🛡️', desc: isTelugu ? 'కాండం తొలుచు పురుగు' : 'Stem Borer Bottle' },
-                    { title: isTelugu ? '19:19:19 NPK ఎరువు' : '19:19:19 NPK Fertilizer', path: '/products/iffco_19_19_19.jpg', crop: 'NPK Fertilizer', icon: '🌱', desc: isTelugu ? 'నీటిలో కరిగే ఎరువు సంచి' : 'Soluble Fertilizer' }
+                    { title: t('uploader.sample_ag_mancozeb', 'Mancozeb 75% WP'), path: '/products/indofil_m45.webp', crop: '', badge: t('uploader.tag_fungicide', 'Fungicide'), icon: '🍄', desc: t('uploader.sample_ag_mancozeb_desc', 'Contact Fungicide Pack') },
+                    { title: t('uploader.sample_ag_imidacloprid', 'Imidacloprid 17.8%'), path: '/products/admire_bayer.webp', crop: '', badge: t('uploader.tag_insecticide', 'Insecticide'), icon: '🧴', desc: t('uploader.sample_ag_imidacloprid_desc', 'Systemic Sap Control') },
+                    { title: t('uploader.sample_ag_neem', 'Neem Oil Organic'), path: '/products/neem_oil_organic.jpg', crop: '', badge: t('uploader.tag_organic', 'Bio-Pesticide'), icon: '🌿', desc: t('uploader.sample_ag_neem_desc', 'Organic Pest Control') },
+                    { title: t('uploader.sample_ag_npk', '19:19:19 NPK'), path: '/products/iffco_19_19_19.jpg', crop: '', badge: t('uploader.tag_fertilizer', 'Fertilizer'), icon: '🌱', desc: t('uploader.sample_ag_npk_desc', 'Water-Soluble Nutrition') }
                   ]
                 : [
-                    { title: isTelugu ? 'టమాటా ఆకుమచ్చ' : 'Tomato Early Blight', path: '/samples/dataset/tomato/tomato_early_blight_01.jpg', crop: 'Tomato', icon: '🍅', desc: 'Alternaria solani' },
-                    { title: isTelugu ? 'వరి ఎండ్రిక తెగులు' : 'Paddy Leaf Blight', path: '/samples/dataset/rice/rice_bacterial_leaf_blight_01.jpg', crop: 'Rice', icon: '🌾', desc: 'Xanthomonas oryzae' },
-                    { title: isTelugu ? 'మిరప ఆకుమచ్చ' : 'Chilli Leaf Spot', path: '/samples/chilli_leaf_spot.jpg', crop: 'Chilli', icon: '🌶️', desc: 'Cercospora capsici' },
-                    { title: isTelugu ? 'బంగాళాదుంప బ్లైట్' : 'Potato Late Blight', path: '/samples/dataset/potato/potato_late_blight_01.jpg', crop: 'Potato', icon: '🥔', desc: 'Phytophthora infestans' },
-                    { title: isTelugu ? 'మొక్కజొన్న ఆకుమాడు' : 'Maize Blight', path: '/samples/corn_leaf_blight.jpg', crop: 'Maize', icon: '🌽', desc: 'Exserohilum turcicum' },
-                    { title: isTelugu ? 'ఆరోగ్యకరమైన పైరు' : 'Healthy Leaf', path: '/samples/chilli_healthy.jpg', crop: 'Chilli', icon: '🌿', desc: isTelugu ? 'ఆరోగ్యకరమైన పంట' : 'Healthy Plant' }
+                    { title: t('uploader.sample_dd_healthy', 'Healthy Leaf'), path: '/samples/dataset/tomato/tomato_healthy_leaf_01.jpg', crop: 'Tomato', badge: t('uploader.tag_healthy', 'Healthy'), icon: '🌿', desc: t('uploader.sample_dd_healthy_desc', 'Zero infection baseline') },
+                    { title: t('uploader.sample_dd_light', 'Lightly Infected'), path: '/samples/dataset/tomato/tomato_early_blight_01.jpg', crop: 'Tomato', badge: t('uploader.tag_light', 'Light Stage'), icon: '🟡', desc: t('uploader.sample_dd_light_desc', 'Early leaf spots') },
+                    { title: t('uploader.sample_dd_moderate', 'Moderately Infected'), path: '/samples/chilli_leaf_spot.jpg', crop: 'Chilli', badge: t('uploader.tag_moderate', 'Moderate'), icon: '🟠', desc: t('uploader.sample_dd_moderate_desc', 'Spreading fungal lesions') },
+                    { title: t('uploader.sample_dd_severe', 'Severely Infected'), path: '/samples/dataset/tomato/tomato_late_blight_01.jpg', crop: 'Tomato', badge: t('uploader.tag_severe', 'Full / Severe'), icon: '🔴', desc: t('uploader.sample_dd_severe_desc', 'Advanced late blight') }
                   ]
               ).map((sample, idx) => (
                 <button
@@ -1063,7 +1057,7 @@ const ScanImageUploader = ({
                   onClick={() => onLoadSample?.(sample.path, sample.crop)}
                   className="group relative flex flex-col items-start p-2.5 rounded-2xl border border-slate-200/80 dark:border-white/10 bg-slate-50/60 dark:bg-white/[0.03] hover:border-emerald-500/50 hover:bg-emerald-500/[0.04] transition-all text-left shadow-xs hover:shadow-md cursor-pointer active:scale-98"
                 >
-                  <div className="w-full h-20 rounded-xl overflow-hidden mb-2 bg-slate-200 dark:bg-slate-800 relative">
+                  <div className="w-full h-24 rounded-xl overflow-hidden mb-2 bg-slate-200 dark:bg-slate-800 relative">
                     <img
                       src={sample.path}
                       alt={sample.title}
@@ -1071,7 +1065,7 @@ const ScanImageUploader = ({
                       loading="lazy"
                     />
                     <span className="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded-md bg-black/75 backdrop-blur-xs text-[10px] font-extrabold text-white shadow-xs">
-                      {sample.icon} {sample.crop}
+                      {sample.icon} {sample.badge || sample.crop}
                     </span>
                   </div>
                   <span className="text-xs font-black text-slate-800 dark:text-white truncate w-full block">
@@ -1714,11 +1708,17 @@ const ScanImageUploader = ({
           isLoading={loading}
           leftIcon={<Sparkles className="w-5 h-5 text-white" />}
         >
-          {loading ? t('uploader.analyzing', 'Analyzing Neural Features...') : t('uploader.execute_analysis', 'Execute AI Diagnostic Analysis')}
+          {loading
+            ? t('uploader.analyzing', 'Analyzing Neural Features...')
+            : tabId === 'plant-id'
+              ? t('uploader.execute_plant_analysis', 'Execute Plant Identification')
+              : tabId === 'agro-scan'
+                ? t('uploader.execute_agro_analysis', 'Execute Agrochemical Analysis')
+                : t('uploader.execute_disease_analysis', 'Execute Diagnosis Analysis')}
         </Button>
       </div>
 
-      {/* Progressive Image-Scanning & Live Heatmap Reveal Overlay — Positioned strictly between Top Navbar and Bottom Navigation Bar */}
+      {/* Full-Screen Progressive Image-Scanning & Live Heatmap Reveal Overlay */}
       {typeof document !== 'undefined' && createPortal(
         <AnimatePresence>
           {loading && (
@@ -1726,90 +1726,82 @@ const ScanImageUploader = ({
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="fixed left-0 right-0 z-40 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-5 text-center text-white pointer-events-auto"
-              style={{
-                top: 'calc(4rem + 8px)',
-                bottom: 'calc(4rem + 8px + env(safe-area-inset-bottom, 0px))',
-              }}
+              className="fixed inset-0 z-[99999] bg-slate-950/98 backdrop-blur-lg flex flex-col justify-between p-4 sm:p-8 text-white pointer-events-auto overflow-hidden"
             >
-              <motion.div
-                initial={{ scale: 0.94, opacity: 0 }}
-                animate={{ scale: 1, opacity: 1 }}
-                exit={{ scale: 0.94, opacity: 0 }}
-                className="w-[92%] max-w-sm sm:max-w-md rounded-3xl bg-slate-900/95 border border-emerald-500/40 p-4 sm:p-6 shadow-2xl shadow-emerald-950/60 flex flex-col items-center justify-center relative overflow-hidden my-auto"
-                style={{
-                  maxHeight: 'calc(100% - 16px)',
-                }}
-              >
-                <div className="flex items-center justify-between w-full mb-3 z-10">
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-[11px] font-black text-emerald-300">
-                    <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                    <span>
-                      {tabId === 'disease-diag'
-                        ? t('uploader.generating_heatmap', 'Scanning Leaf & Generating Heatmap')
-                        : t('uploader.scanning_subject', 'Scanning Captured Image')}
-                    </span>
+              {/* Top Full-Screen Status Header */}
+              <div className="w-full max-w-4xl mx-auto flex items-center justify-between gap-3 shrink-0">
+                <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-xs sm:text-sm font-black text-emerald-300">
+                  <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse" />
+                  <span>
+                    {tabId === 'disease-diag'
+                      ? t('uploader.generating_heatmap', 'Scanning Leaf & Generating Heatmap')
+                      : tabId === 'plant-id'
+                        ? t('uploader.scanning_plant', 'Scanning Botanical Features')
+                        : t('uploader.scanning_bottle', 'Scanning Agrochemical Label')}
                   </span>
-                  <span className="text-xs font-mono font-black text-emerald-300">
-                    {Math.round(scanProgress)}%
-                  </span>
-                </div>
+                </span>
+                <span className="text-sm sm:text-base font-mono font-black text-emerald-300 px-3 py-1 rounded-xl bg-white/5 border border-white/10">
+                  {Math.round(scanProgress)}%
+                </span>
+              </div>
 
-                {/* Live Scanned Image + Gradual Top-to-Bottom Heatmap Reveal */}
-                <div className="relative w-full aspect-4/3 max-h-[250px] rounded-2xl overflow-hidden bg-slate-950 border border-emerald-500/30 shadow-inner z-10">
-                  {previewUrl ? (
-                    <img
-                      src={previewUrl}
-                      alt="Scanning captured sample"
-                      className="w-full h-full object-contain"
-                    />
-                  ) : (
-                    <div className="w-full h-full flex items-center justify-center">
-                      <Cpu className="w-10 h-10 text-emerald-400 animate-pulse" />
-                    </div>
-                  )}
-
-                  {/* Gradual Lesion Heatmap Reveal Paint (Top -> Bottom synced with scanProgress) */}
-                  {tabId === 'disease-diag' && previewHeatmapUrl && (
-                    <img
-                      src={previewHeatmapUrl}
-                      alt=""
-                      aria-hidden="true"
-                      className="absolute inset-0 w-full h-full object-contain pointer-events-none transition-[clip-path,opacity] duration-150"
-                      style={{
-                        clipPath: `inset(0 0 ${Math.max(0, 100 - scanProgress)}% 0)`,
-                        opacity: Math.min(0.88, 0.25 + (scanProgress / 100) * 0.65),
-                      }}
-                    />
-                  )}
-
-                  {/* Sweeping Optical Laser Beam */}
-                  <div
-                    className="absolute inset-x-0 h-1 bg-gradient-to-r from-transparent via-emerald-400 to-transparent shadow-[0_0_18px_#34d399] pointer-events-none transition-[top] duration-150 motion-reduce:hidden"
-                    style={{ top: `${Math.min(96, Math.max(4, scanProgress))}%` }}
+              {/* Full-Screen Live Image + Progressive Top-to-Bottom Heatmap Stage */}
+              <div className="flex-1 min-h-0 w-full max-w-4xl mx-auto my-3 sm:my-5 relative rounded-3xl overflow-hidden bg-black/85 border border-emerald-500/35 shadow-2xl shadow-emerald-950/50 flex items-center justify-center">
+                {previewUrl ? (
+                  <img
+                    src={previewUrl}
+                    alt="Scanning captured sample"
+                    className="w-full h-full object-contain"
                   />
+                ) : (
+                  <div className="w-full h-full flex items-center justify-center">
+                    <Cpu className="w-12 h-12 text-emerald-400 animate-pulse" />
+                  </div>
+                )}
 
-                  {/* Subtle Coordinate Scan Grid */}
-                  <div className="absolute inset-0 pointer-events-none bg-[linear-gradient(to_right,rgba(16,185,129,0.08)_1px,transparent_1px),linear-gradient(to_bottom,rgba(16,185,129,0.08)_1px,transparent_1px)] bg-[size:24px_24px]" />
+                {/* Gradual Lesion Heatmap Reveal Paint (Top -> Bottom synced with scanProgress) */}
+                {tabId === 'disease-diag' && previewHeatmapUrl && (
+                  <img
+                    src={previewHeatmapUrl}
+                    alt=""
+                    aria-hidden="true"
+                    className="absolute inset-0 w-full h-full object-contain pointer-events-none transition-[clip-path,opacity] duration-150"
+                    style={{
+                      clipPath: `inset(0 0 ${Math.max(0, 100 - scanProgress)}% 0)`,
+                      opacity: Math.min(0.88, 0.25 + (scanProgress / 100) * 0.65),
+                    }}
+                  />
+                )}
 
-                  {tabId === 'disease-diag' && previewHeatmapUrl && (
-                    <div className="absolute bottom-2 left-2 right-2 flex items-center justify-between px-2.5 py-1 rounded-lg bg-black/70 backdrop-blur-xs text-[10px] font-bold text-slate-200 pointer-events-none">
-                      <span>🔥 {t('uploader.heatmap_focus_hint', 'Warm Colors = Lesion Focus Areas')}</span>
-                      {cropMeta?.wasCropped && !useOriginalPhoto && (
-                        <span className="text-emerald-300">✂️ Auto-Framed</span>
-                      )}
-                    </div>
-                  )}
-                </div>
+                {/* Sweeping Optical Laser Beam */}
+                <div
+                  className="absolute inset-x-0 h-1 bg-gradient-to-r from-transparent via-emerald-400 to-transparent shadow-[0_0_22px_#34d399] pointer-events-none transition-[top] duration-150 motion-reduce:hidden"
+                  style={{ top: `${Math.min(96, Math.max(4, scanProgress))}%` }}
+                />
 
-                <h3 className="text-sm sm:text-base font-black text-white mt-3.5 z-10" style={{ fontFamily: 'var(--font-display)' }}>
+                {/* Subtle Coordinate Scan Grid */}
+                <div className="absolute inset-0 pointer-events-none bg-[linear-gradient(to_right,rgba(16,185,129,0.08)_1px,transparent_1px),linear-gradient(to_bottom,rgba(16,185,129,0.08)_1px,transparent_1px)] bg-[size:28px_28px]" />
+
+                {tabId === 'disease-diag' && previewHeatmapUrl && (
+                  <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between px-3 py-1.5 rounded-xl bg-black/75 backdrop-blur-xs text-[11px] font-bold text-slate-200 pointer-events-none">
+                    <span>🔥 {t('uploader.heatmap_focus_hint', 'Warm Colors = Lesion Focus Areas')}</span>
+                    {cropMeta?.wasCropped && !useOriginalPhoto && (
+                      <span className="text-emerald-300">✂️ Auto-Framed</span>
+                    )}
+                  </div>
+                )}
+              </div>
+
+              {/* Bottom Step Progress & Timeline Footer */}
+              <div className="w-full max-w-4xl mx-auto space-y-3 shrink-0 text-center">
+                <h3 className="text-base sm:text-lg font-black text-white" style={{ fontFamily: 'var(--font-display)' }}>
                   {t(
                     TIMELINE_STEPS[currentStepIdx]?.key || 'uploader.scan_step_laser',
                     TIMELINE_STEPS[currentStepIdx]?.fallback || 'Analyzing neural features...'
                   )}
                 </h3>
 
-                <div className="w-full bg-white/10 h-2 rounded-full overflow-hidden mt-3 border border-white/10 z-10">
+                <div className="w-full bg-white/10 h-2.5 rounded-full overflow-hidden border border-white/10">
                   <motion.div
                     className="h-full bg-gradient-to-r from-emerald-500 via-amber-400 to-rose-400"
                     animate={{ width: `${scanProgress}%` }}
@@ -1817,11 +1809,11 @@ const ScanImageUploader = ({
                   />
                 </div>
 
-                <div className="w-full grid grid-cols-4 gap-1.5 mt-3 text-[10px] font-bold z-10">
+                <div className="w-full grid grid-cols-4 gap-2 text-[11px] font-bold">
                   {TIMELINE_STEPS.slice(0, 4).map((st, idx) => (
                     <div
                       key={st.key}
-                      className={`py-1 px-1.5 rounded-lg truncate border ${
+                      className={`py-1.5 px-2 rounded-xl truncate border ${
                         idx <= currentStepIdx
                           ? 'bg-emerald-500/20 border-emerald-400/50 text-emerald-200'
                           : 'bg-white/5 border-white/10 text-slate-500'
@@ -1832,7 +1824,7 @@ const ScanImageUploader = ({
                     </div>
                   ))}
                 </div>
-              </motion.div>
+              </div>
             </motion.div>
           )}
         </AnimatePresence>,
