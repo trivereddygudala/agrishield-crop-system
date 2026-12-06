@@ -951,7 +951,7 @@ const getPlantDetails = (liveResult) => {
   };
 };
 
-const PlantIdResults = ({ liveResult, data, previewUrl, onScanAnother, onCheckDisease }) => {
+const PlantIdResults = ({ liveResult, data, previewUrl, onScanAnother, onCheckDisease, onRetryWithSecondAngle }) => {
   const { t, i18n } = useTranslation();
   const { speak, stop: stopSpeech, speakingId } = useSpeechReader();
 
@@ -1273,7 +1273,44 @@ const PlantIdResults = ({ liveResult, data, previewUrl, onScanAnother, onCheckDi
         />
       </div>
 
+      {/* Honest Low-Confidence Guard if backend returned identified: false */}
+      {liveResult?.identified === false && (
+        <Card className="p-5 rounded-3xl bg-amber-50/90 dark:bg-amber-950/35 border border-amber-300 dark:border-amber-800 space-y-3 text-left">
+          <div className="flex items-start gap-3">
+            <ShieldAlert className="w-6 h-6 text-amber-600 shrink-0 mt-0.5" />
+            <div className="space-y-1">
+              <h3 className="text-base font-black text-amber-950 dark:text-amber-100">
+                {t('plant_res.low_conf_title', 'Species Could Not Be Verified From Single Angle')}
+              </h3>
+              <p className="text-xs text-amber-900/90 dark:text-amber-200/90 leading-relaxed">
+                {liveResult?.message || t('plant_res.low_conf_desc', 'Please capture a clearer close-up of a flower, fruit, or stem/bark so we do not mislabel a weed or crop.')}
+              </p>
+            </div>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {onRetryWithSecondAngle && (
+              <button
+                type="button"
+                onClick={onRetryWithSecondAngle}
+                className="px-4 py-2.5 rounded-2xl bg-amber-600 hover:bg-amber-500 text-white font-black text-xs cursor-pointer"
+              >
+                {t('plant_res.add_second_angle_btn', 'Add 2nd Angle (Flower / Bark)')}
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={handleScanAnother}
+              className="px-4 py-2.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 font-bold text-xs cursor-pointer"
+            >
+              {getPlantText('scanAnother', activeLang)}
+            </button>
+          </div>
+        </Card>
+      )}
+
       {/* ==================== CARD 1: EXECUTIVE SPECIMEN & DUAL VISUAL MATCH ==================== */}
+      {liveResult?.identified !== false && (
+      <>
       <Card className="p-5 sm:p-7 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl shadow-xl relative overflow-hidden space-y-4">
         {/* Top Status & Audio Row */}
         <div className="flex items-center justify-between flex-wrap gap-2.5">
@@ -1298,9 +1335,25 @@ const PlantIdResults = ({ liveResult, data, previewUrl, onScanAnother, onCheckDi
               </span>
             </span>
 
+            {liveResult?.toxicity_alert && (
+              <span className="px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-rose-600 text-white shadow-xs">
+                ☠️ {t('plant_res.livestock_toxic_badge', 'Toxic to Cattle / Allergy Risk')}
+              </span>
+            )}
+
             <span className="text-xs font-black text-slate-600 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-2.5 py-1 rounded-full">
-              {info.confidence || '98.4%'} {activeLang === 'te' ? 'కచ్చితత్వం' : 'Accuracy'}
+              {info.confidence || (liveResult?.confidence ? `${Math.round(Number(liveResult.confidence) <= 1 ? Number(liveResult.confidence) * 100 : Number(liveResult.confidence))}%` : t('plant_res.needs_verify', 'Verify Match'))} {activeLang === 'te' ? 'కచ్చితత్వం' : 'Accuracy'}
             </span>
+
+            {liveResult?.needs_second_angle && onRetryWithSecondAngle && (
+              <button
+                type="button"
+                onClick={onRetryWithSecondAngle}
+                className="px-2.5 py-1 rounded-full text-[11px] font-black bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-500/30 cursor-pointer"
+              >
+                + {t('plant_res.add_second_angle_btn', 'Add 2nd Angle (Flower / Bark)')}
+              </button>
+            )}
 
             {/* Phase 4: On-Device Edge AI Badge */}
             {liveResult?.inference_source === 'on_device_edge_ai' && (
@@ -1684,7 +1737,7 @@ const PlantIdResults = ({ liveResult, data, previewUrl, onScanAnother, onCheckDi
         </Card>
       )}
 
-      {/* ==================== CARD 3: BOTANICAL PROFILE & PRACTICAL FARM IMPACT ==================== */}
+      {/* ==================== CARD 3: FARMER QUICK GUIDE & COLLAPSIBLE BOTANY NOTES ==================== */}
       <Card className="p-5 sm:p-6 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl shadow-xl space-y-3">
         <div className="flex items-center justify-between">
           <h2 className="text-base sm:text-lg font-black text-slate-900 dark:text-slate-100 flex items-center gap-2">
@@ -1698,34 +1751,49 @@ const PlantIdResults = ({ liveResult, data, previewUrl, onScanAnother, onCheckDi
           </span>
         </div>
 
-        {/* Primary Use Callout */}
-        <div className="p-3.5 rounded-2xl bg-teal-50/70 dark:bg-teal-950/30 border border-teal-200 dark:border-teal-800/60 text-xs">
-          <span className="font-black text-teal-800 dark:text-teal-300 uppercase text-[10px] tracking-wider block mb-1">
-            🌱 {getPlantText('primaryUse', activeLang)}
-          </span>
-          <p className="text-slate-800 dark:text-slate-200 font-bold leading-relaxed">
-            {info.primaryUseImpact || (isWeed ? 'హానికరమైన కలుపు - పంట పొలాల నుండి వెంటనే తొలగించాలి.' : 'ఆహార మరియు ఆర్థిక ప్రాముఖ్యత కలిగిన వ్యవసాయ పంట.')}
-          </p>
-        </div>
+        {/* 3 Plain-Language Farmer Action Takeaways */}
+        <ul className="space-y-2 text-xs text-slate-800 dark:text-slate-200 bg-teal-50/70 dark:bg-teal-950/30 border border-teal-200 dark:border-teal-800/60 p-3.5 rounded-2xl">
+          <li className="flex items-start gap-2">
+            <span className="font-black text-teal-700 dark:text-teal-300 shrink-0">1. {t('plant_res.bullet_what', 'Identity:')}</span>
+            <span className="font-bold">{info.commonName}{info.scientificName ? ` (${info.scientificName})` : ''}</span>
+          </li>
+          <li className="flex items-start gap-2">
+            <span className="font-black text-teal-700 dark:text-teal-300 shrink-0">2. {t('plant_res.bullet_impact', 'Farm Impact:')}</span>
+            <span className="font-medium">{info.primaryUseImpact || (isWeed ? 'Competes for soil nutrients and moisture; pull before flowering.' : 'Agricultural crop / beneficial flora.')}</span>
+          </li>
+          <li className="flex items-start gap-2">
+            <span className="font-black text-teal-700 dark:text-teal-300 shrink-0">3. {t('plant_res.bullet_next', 'Next Step:')}</span>
+            <span className="font-medium">
+              {isWeed
+                ? t('plant_res.weed_next_step', 'Uproot before seed set or apply targeted herbicide; keep grazing cattle away for 7–14 days after spraying.')
+                : t('plant_res.crop_next_step', 'Maintain balanced soil moisture and scan leaves in Disease Diagnosis if spots appear.')}
+            </span>
+          </li>
+        </ul>
 
-        {/* Narrative Description */}
+        {/* Detailed Academic Description collapsed by default */}
         {info.description && (
           <div className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed font-medium">
-            <p className={!isDescriptionExpanded ? 'line-clamp-4' : ''}>
-              {info.description}
-            </p>
+            {isDescriptionExpanded && (
+              <p className="mb-1.5">{info.description}</p>
+            )}
             <button
               type="button"
               onClick={() => setIsDescriptionExpanded(prev => !prev)}
-              className="text-teal-600 dark:text-teal-400 font-black mt-1 hover:underline cursor-pointer"
+              className="text-teal-600 dark:text-teal-400 font-black hover:underline cursor-pointer flex items-center gap-1"
             >
-              {isDescriptionExpanded
-                ? getPlantText('showLess', activeLang)
-                : getPlantText('readMore', activeLang)}
+              <span>
+                {isDescriptionExpanded
+                  ? getPlantText('showLess', activeLang)
+                  : getPlantText('readMore', activeLang)}
+              </span>
+              {isDescriptionExpanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
             </button>
           </div>
         )}
       </Card>
+      </>
+      )}
 
       {/* ==================== CARD 4: PROFESSIONAL ACTION BAR ==================== */}
       <div className="p-4 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xl flex flex-wrap items-center justify-between gap-3">

@@ -148,11 +148,11 @@ const AGRO_UI_LOCALIZATIONS = {
     copyReport: "ਰਿਪੋਰਟ ਕਾਪੀ ਕਰੋ"
   },
   or: {
-    identity: "3. 📦 ଉତ୍ପାଦ ପରିଚୟ ପତ୍ର",
-    descriptionCrops: "4. 📝 ଉତ୍ପାଦ ବିବରଣୀ ଏବଂ ଅନୁମୋଦିତ ଫସଲ",
-    composition: "5. 🧪 ରାସାୟନିକ ସଂରଚନା ଏବଂ ସକ୍ରିୟ ଉପାଦାନ",
-    pricing: "6. 💰 ମୂଲ୍ୟ ଏବଂ ଆର୍ଥିକ ବିବରଣୀ",
-    mixingPPE: "7. 🛡️ ମିଶ୍ରଣ ପ୍ରଣାଳୀ ଏବଂ ପିପିଇ ସୁରକ୍ଷା",
+    identity: "📦 ଉତ୍ପାଦ ପରିଚୟ ପତ୍ର",
+    descriptionCrops: "📝 ଉତ୍ପାଦ ବିବରଣୀ ଏବଂ ଅନୁମୋଦିତ ଫସଲ",
+    composition: "🧪 ରାସାୟନିକ ସଂରଚନା ଏବଂ ସକ୍ରିୟ ଉପାଦାନ",
+    pricing: "💰 ମୂଲ୍ୟ ଏବଂ ଆର୍ଥିକ ବିବରଣୀ",
+    mixingPPE: "🛡️ ମିଶ୍ରଣ ପ୍ରଣାଳୀ ଏବଂ ପିପିଇ ସୁରକ୍ଷା",
     scanAnother: "ଅନ୍ୟ ବୋତଲ ସ୍କାନ୍ କରନ୍ତୁ",
     stopAudio: "ଅଡିଓ ବନ୍ଦ କରନ୍ତୁ",
     listenAudio: "ବିବରଣୀ ଶୁଣନ୍ତୁ",
@@ -173,7 +173,7 @@ const AGRO_UI_LOCALIZATIONS = {
   }
 };
 
-const AgrochemicalResults = ({ data = {}, previewUrl, onScanAnother }) => {
+const AgrochemicalResults = ({ data = {}, previewUrl, lastDiseaseContext = null, onScanBackLabel, onScanAnother }) => {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const overrides = {};
@@ -267,38 +267,67 @@ const AgrochemicalResults = ({ data = {}, previewUrl, onScanAnother }) => {
   // Active localized data object (cached translation or raw data)
   const activeData = translatedCache[activeLang] || data;
 
-  // Extract the core structured sections with intelligent fallbacks
+  // Extract the core structured sections WITHOUT fabricating fake commercial brand/MRP/registration defaults
   const rawDetails = activeData?.product_details || activeData?.info?.product_details || {};
+  const isVerifiedProduct = Boolean(
+    activeData?.product_identified !== false &&
+    activeData?.success !== false &&
+    (rawDetails.brand_name || activeData?.product_name || activeData?.productName || activeData?.brand_name || activeData?.info?.product_name)
+  );
   const isFert = Boolean(rawDetails.is_fertilizer || activeData?.is_fertilizer || activeData?.info?.is_fertilizer || activeData?.category_type === 'Fertilizer');
 
-  const detectedBrand = rawDetails.brand_name || activeData?.product_name || activeData?.productName || activeData?.brand_name || activeData?.info?.product_name || "A-GUARD";
-  const detectedActive = rawDetails.active_ingredient || activeData?.active_ingredients || activeData?.activeIngredient || activeData?.info?.active_ingredients || "Abamectin 1.9% EC (Broad Spectrum Acaricide / Insecticide)";
-  const detectedCompany = rawDetails.company || activeData?.company || activeData?.brand || activeData?.info?.brand || "Agri-Care Bio Crop Sciences";
+  const unreadableMsg = t('agro_res.not_legible', 'Not legible on label — scan back label close-up');
+  const detectedBrand = rawDetails.brand_name || activeData?.product_name || activeData?.productName || activeData?.brand_name || activeData?.info?.product_name || t('agro_res.unverified_brand', 'Unverified Bottle Label');
+  const detectedActive = rawDetails.active_ingredient || activeData?.active_ingredients || activeData?.activeIngredient || activeData?.info?.active_ingredients || unreadableMsg;
+  const detectedCompany = rawDetails.company || activeData?.company || activeData?.brand || activeData?.info?.brand || t('agro_res.unknown_maker', 'Manufacturer not visible');
 
   const productDetails = {
     brand_name: detectedBrand,
     company: detectedCompany,
     active_ingredient: detectedActive,
-    category_type: rawDetails.category_type || activeData?.category_type || activeData?.category || (isFert ? "Fertilizer" : "Pesticide / Acaricide"),
+    category_type: rawDetails.category_type || activeData?.category_type || activeData?.category || (isFert ? "Fertilizer" : "Unverified Category"),
     is_fertilizer: isFert,
-    detailed_description: rawDetails.detailed_description || activeData?.detailed_description || activeData?.info?.detailed_description || `${detectedBrand} provides broad-spectrum foliar protection against chilli yellow mites, thrips, and sucking pests.`,
-    primary_function: rawDetails.primary_function || activeData?.primary_function || activeData?.info?.primary_function || (
-      isFert
-        ? "Provides balanced primary macronutrients (Nitrogen, Phosphorus, Potassium) to stimulate vigorous root growth, vegetative canopy development, and superior fruit/grain filling."
-        : "Delivers targeted crop protection to eradicate pests and mites, preserving foliar health and crop yields."
-    ),
-    formulation: rawDetails.formulation || activeData?.formulation || activeData?.info?.formulation || "Emulsifiable Concentrate (EC)",
-    batch_number: rawDetails.batch_number || activeData?.batchNumber || activeData?.info?.batch_number || "BATCH-" + Math.floor(1000 + Math.random() * 9000),
-    mfg_date: rawDetails.mfg_date || activeData?.mfgDate || activeData?.info?.mfg_date || "Recent Manufacturing",
-    exp_date: rawDetails.exp_date || activeData?.expDate || activeData?.info?.exp_date || "Best before 24-36 months",
-    net_quantity: rawDetails.net_quantity || activeData?.netQuantity || activeData?.info?.net_qty || "100 ml (Standard Agricultural Bottle)",
-    mrp_price: rawDetails.mrp_price || activeData?.mrp_price || activeData?.info?.mrp_price || "₹450 (Inclusive of all taxes)",
-    government_subsidy: rawDetails.government_subsidy || activeData?.government_subsidy || activeData?.info?.government_subsidy || "Subsidized under State Horticulture Mission",
-    registration_number: rawDetails.registration_number || activeData?.registrationNumber || activeData?.info?.registration_number || "CIR-89214/2021-Abamectin(EC)-1452",
-    hazard_color: rawDetails.hazard_color || activeData?.info?.hazard_color || "#eab308",
-    toxicity_class: rawDetails.toxicity_class || activeData?.toxicityClass || activeData?.info?.toxicity_level || "Class II - Highly Toxic (Yellow Triangle)",
-    image_url: (rawDetails.image_url && !rawDetails.image_url.includes('upload') && !rawDetails.image_url.startsWith('blob:')) ? rawDetails.image_url : "/products/aguard_bottle.jpg"
+    detailed_description: rawDetails.detailed_description || activeData?.detailed_description || activeData?.info?.detailed_description || "",
+    primary_function: rawDetails.primary_function || activeData?.primary_function || activeData?.info?.primary_function || "",
+    formulation: rawDetails.formulation || activeData?.formulation || activeData?.info?.formulation || t('agro_res.not_specified', 'Check bottle label'),
+    batch_number: rawDetails.batch_number || activeData?.batchNumber || activeData?.info?.batch_number || unreadableMsg,
+    mfg_date: rawDetails.mfg_date || activeData?.mfgDate || activeData?.info?.mfg_date || unreadableMsg,
+    exp_date: rawDetails.exp_date || activeData?.expDate || activeData?.info?.exp_date || unreadableMsg,
+    net_quantity: rawDetails.net_quantity || activeData?.netQuantity || activeData?.info?.net_qty || unreadableMsg,
+    mrp_price: rawDetails.mrp_price || activeData?.mrp_price || activeData?.info?.mrp_price || unreadableMsg,
+    government_subsidy: rawDetails.government_subsidy || activeData?.government_subsidy || activeData?.info?.government_subsidy || t('agro_res.check_subsidy', 'Check dealer invoice / State subsidy portal'),
+    registration_number: rawDetails.registration_number || activeData?.registrationNumber || activeData?.info?.registration_number || unreadableMsg,
+    hazard_color: rawDetails.hazard_color || activeData?.info?.hazard_color || "#2563eb",
+    toxicity_class: rawDetails.toxicity_class || activeData?.toxicityClass || activeData?.info?.toxicity_level || "Verify triangle color on bottle",
+    image_url: (rawDetails.image_url && !rawDetails.image_url.includes('upload') && !rawDetails.image_url.startsWith('blob:')) ? rawDetails.image_url : null
   };
+
+  const parsedMrpNumeric = Number(String(rawDetails.mrp_price || activeData?.mrp_price || '').replace(/[^\d.]/g, '')) || 0;
+
+  const diseaseCompat = useMemo(() => {
+    if (activeData?.disease_compatibility) return activeData.disease_compatibility;
+    const disease = (lastDiseaseContext?.disease_name || '').trim();
+    if (!disease) return null;
+    const cat = (productDetails.category_type || '').toLowerCase();
+    const dLow = disease.toLowerCase();
+    if (cat.includes('herbicide') || cat.includes('weedicide')) {
+      return {
+        compatible: false,
+        verdict: 'danger_mismatch',
+        title: t('agro_res.herbicide_stop_title', 'STOP — Herbicide Detected'),
+        reason: `Will NOT treat ${disease} and may damage your crop.`
+      };
+    }
+    if ((dLow.includes('virus') || dLow.includes('curl')) && cat.includes('fungicide')) {
+      return {
+        compatible: false,
+        verdict: 'mismatch',
+        title: t('agro_res.viral_mismatch_title', 'Fungicide Cannot Cure Viral Disease'),
+        reason: `${disease} requires insect-vector control.`
+      };
+    }
+    return null;
+  }, [activeData?.disease_compatibility, lastDiseaseContext, productDetails.category_type, t]);
 
   const [addingToInv, setAddingToInv] = useState(false);
   const [invSuccess, setInvSuccess] = useState(false);
@@ -311,10 +340,10 @@ const AgrochemicalResults = ({ data = {}, previewUrl, onScanAnother }) => {
         category: productDetails.is_fertilizer ? "Fertilizers" : "Pesticides & Chemicals",
         quantity: 1,
         unit: "bottle",
-        brand: productDetails.company || "AgriShield Certified",
-        batch_number: productDetails.batch_number || "BATCH-" + Math.floor(1000 + Math.random() * 9000),
-        expiry_date: productDetails.exp_date || new Date(Date.now() + 365*24*60*60*1000).toISOString().split('T')[0],
-        purchase_price: 450,
+        brand: productDetails.company || "Recorded Agrochemical",
+        batch_number: rawDetails.batch_number || activeData?.batchNumber || undefined,
+        expiry_date: rawDetails.exp_date || activeData?.expDate || new Date(Date.now() + 365*24*60*60*1000).toISOString().split('T')[0],
+        purchase_price: parsedMrpNumeric,
         notes: `Active ingredients: ${productDetails.active_ingredient}. Formulation: ${productDetails.formulation}`
       };
       await API.post('/api/v1/inventory/items', payload).catch(() => {});
@@ -520,8 +549,8 @@ const AgrochemicalResults = ({ data = {}, previewUrl, onScanAnother }) => {
     const brandLow = (productDetails.brand_name || '').toLowerCase();
     const actLow = (productDetails.active_ingredient || '').toLowerCase();
 
-    // Map authentic primary bottle image and companion registered packing specifications
-    let primary = '/products/aguard_bottle.jpg';
+    // Map authentic primary bottle image ONLY when product matches; neutral showcase image otherwise
+    let primary = '/images/agrochemical_bottle.webp';
     let secondaryImg = '/products/saaf_upl.jpg';
     let tertiaryImg = '/products/iffco_19_19_19.jpg';
 
@@ -579,29 +608,80 @@ const AgrochemicalResults = ({ data = {}, previewUrl, onScanAnother }) => {
   };
 
   const handleShareWhatsAppLocalized = () => {
-    const text = activeLang === 'te'
-      ? `*🌾 అగ్రిషీల్డ్ AI - పురుగుమందు లేబుల్ రికార్డు*\n\n` +
-        `📦 *ఉత్పత్తి:* ${productDetails.brand_name}\n` +
-        `🧪 *రసాయనం:* ${productDetails.active_ingredient}\n` +
-        `🏷️ *వర్గం:* ${categoryMeta.label}\n` +
-        `💧 *15L పంపు మోతాదు:* ${(selectedTankSize * 2.0).toFixed(0)} ml / ${selectedTankSize} లీటర్ల నీటికి\n` +
-        `⏱️ *వేచి ఉండే సమయం (PHI):* ${chemicalExplanation.preharvest_interval}\n` +
-        `🛡️ *తయారీదారు:* ${productDetails.company}\n\n` +
-        `📲 *అగ్రిషీల్డ్ AI యాప్‌లో చూడండి:* http://localhost:3000/scan`
-      : `*🌾 AgriShield AI - Agrochemical Product Dossier*\n\n` +
-        `📦 *Product:* ${productDetails.brand_name}\n` +
-        `🧪 *Active Chemical:* ${productDetails.active_ingredient}\n` +
-        `🏷️ *Category:* ${categoryMeta.type}\n` +
-        `💧 *Recommended Dose:* ${(selectedTankSize * 2.0).toFixed(0)} ml per ${selectedTankSize}L spray pump\n` +
-        `⏱️ *PHI Waiting Period:* ${chemicalExplanation.preharvest_interval}\n` +
-        `🛡️ *Company:* ${productDetails.company}\n\n` +
-        `📲 *Open on AgriShield AI:* http://localhost:3000/scan`;
+    const appScanUrl = typeof window !== 'undefined' ? `${window.location.origin}/scan/agro-scan` : '/scan/agro-scan';
+    const doseStr = activeData?.recommended_dosage || userInstructions?.dilution_rate_per_litre || t('agro_res.check_label_dose', 'Follow printed bottle label dose');
+    const text =
+      `*🌾 AgriShield AI - Agrochemical Product Dossier*\n\n` +
+      `📦 *Product:* ${productDetails.brand_name}\n` +
+      `🧪 *Active Chemical:* ${productDetails.active_ingredient}\n` +
+      `🏷️ *Category:* ${categoryMeta.type}\n` +
+      `💧 *Recommended Dose (${selectedTankSize}L Pump):* ${doseStr}\n` +
+      `⏱️ *PHI Waiting Period:* ${chemicalExplanation?.preharvest_interval || 'Check label'}\n` +
+      `🛡️ *Company:* ${productDetails.company}\n\n` +
+      `📲 *Open on AgriShield AI:* ${appScanUrl}`;
 
     window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`, '_blank');
   };
 
   return (
     <div className="space-y-4 max-w-4xl mx-auto pb-12">
+      {/* 0. Critical Unverified / Expired / Disease Compatibility Safety Alerts */}
+      {!isVerifiedProduct && (
+        <div className="p-4 rounded-3xl bg-rose-50 dark:bg-rose-950/40 border border-rose-300 dark:border-rose-800 text-rose-950 dark:text-rose-100 space-y-2.5">
+          <div className="flex items-start gap-2.5">
+            <ShieldAlert className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" />
+            <div>
+              <h3 className="text-sm font-black">
+                {t('agro_res.unverified_warning_title', 'Label Not Clearly Verified — Do Not Spray Yet')}
+              </h3>
+              <p className="text-xs opacity-90 mt-0.5">
+                {activeData?.message || t('agro_res.unverified_warning_desc', 'Could not read brand or active ingredient clearly. Capture a sharp photo of the curved Back Composition & CIBRC table.')}
+              </p>
+            </div>
+          </div>
+          {onScanBackLabel && (
+            <button
+              type="button"
+              onClick={onScanBackLabel}
+              className="px-4 py-2 rounded-2xl bg-rose-600 hover:bg-rose-500 text-white font-black text-xs cursor-pointer"
+            >
+              📸 {t('agro_res.scan_back_label_btn', 'Scan Back Composition Label')}
+            </button>
+          )}
+        </div>
+      )}
+
+      {activeData?.is_expired && (
+        <div className="p-4 rounded-3xl bg-rose-600 text-white shadow-lg flex items-center gap-3">
+          <AlertTriangle className="w-6 h-6 shrink-0" />
+          <div className="text-xs">
+            <strong className="font-black block text-sm">
+              🚫 {t('agro_res.expired_title', 'EXPIRED PRODUCT — DO NOT SPRAY')}
+            </strong>
+            <span>{t('agro_res.expired_desc', `Detected Expiry Date: ${productDetails.exp_date}. Applying expired chemicals risks crop burn or failed pest control.`)}</span>
+          </div>
+        </div>
+      )}
+
+      {diseaseCompat && (
+        <div
+          className={`p-4 rounded-3xl border shadow-sm flex items-start gap-3 text-xs ${
+            diseaseCompat.compatible
+              ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-300 dark:border-emerald-800 text-emerald-950 dark:text-emerald-100'
+              : 'bg-amber-50 dark:bg-amber-950/40 border-amber-300 dark:border-amber-800 text-amber-950 dark:text-amber-100'
+          }`}
+        >
+          {diseaseCompat.compatible ? (
+            <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
+          ) : (
+            <ShieldAlert className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" />
+          )}
+          <div>
+            <strong className="font-black block text-sm">{diseaseCompat.title}</strong>
+            <span className="opacity-90">{diseaseCompat.reason}</span>
+          </div>
+        </div>
+      )}
       {/* ==================== 1. LANGUAGE BAR ==================== */}
       <div className="p-3 bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl shadow-xs flex items-center justify-between gap-3 flex-wrap">
         <ScanLanguageBar
@@ -623,10 +703,18 @@ const AgrochemicalResults = ({ data = {}, previewUrl, onScanAnother }) => {
               <span>{categoryMeta.label}</span>
             </span>
 
-            {/* CIB&RC Verification Badge */}
-            <span className="px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 flex items-center gap-1.5 shadow-xs">
-              <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-              <span>{activeLang === 'te' ? 'CIB&RC ధృవీకరించబడింది' : 'CIB&RC Verified'}</span>
+            {/* CIB&RC Verification Badge — only claim Verified when registration or catalog verification holds */}
+            <span className={`px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider border flex items-center gap-1.5 shadow-xs ${
+              isVerifiedProduct && (activeData?.cibrc_verified || activeData?.verification_status === 'verified_catalog')
+                ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30'
+                : 'bg-amber-500/15 text-amber-800 dark:text-amber-300 border-amber-500/30'
+            }`}>
+              <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
+              <span>
+                {isVerifiedProduct && (activeData?.cibrc_verified || activeData?.verification_status === 'verified_catalog')
+                  ? t('agro_res.cibrc_verified_badge', 'CIB&RC Checked')
+                  : t('agro_res.ocr_unverified_badge', 'Label OCR Only')}
+              </span>
             </span>
 
             {/* Toxicity Class Badge */}
@@ -1122,12 +1210,12 @@ const AgrochemicalResults = ({ data = {}, previewUrl, onScanAnother }) => {
             </div>
             <div className="rounded-2xl overflow-hidden bg-black flex items-center justify-center max-h-[75vh]">
               <img
-                src={zoomImageModal.src || '/products/aguard_bottle.jpg'}
+                src={zoomImageModal.src || '/images/agrochemical_bottle.webp'}
                 alt="Enlarged view"
                 className="max-h-[70vh] w-auto object-contain rounded-xl"
                 onError={(e) => {
                   e.currentTarget.onerror = null;
-                  e.currentTarget.src = '/products/aguard_bottle.jpg';
+                  e.currentTarget.src = '/images/agrochemical_bottle.webp';
                 }}
               />
             </div>

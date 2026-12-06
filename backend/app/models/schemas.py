@@ -250,6 +250,9 @@ class PredictRequest(BaseModel):
     farm_id: Optional[str] = Field(default=None, description="Optional registered farm sector ID to tag this scan")
     farm_name: Optional[str] = Field(default=None, description="Optional registered farm sector name")
     image_data_url: Optional[str] = Field(default=None, description="Optional lightweight Plantix-style WebP thumbnail base64 data URL (<30KB) for permanent history retention")
+    back_image_path: Optional[str] = Field(default=None, description="Optional back-label bottle photo path for agrochemical OCR merge")
+    secondary_image_path: Optional[str] = Field(default=None, description="Optional second organ photo path (flower/bark/fruit) for botanical ID")
+    active_disease_context: Optional[Dict[str, Any]] = Field(default=None, description="Latest disease diagnosis context for bottle compatibility verification")
 
 class TranslatePlantRequest(BaseModel):
     plant: dict = Field(..., description="Plant botanical dictionary to translate")

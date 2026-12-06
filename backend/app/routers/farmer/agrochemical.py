@@ -4,6 +4,7 @@ Provides OCR packaging analysis, chemical formula classification (Pesticide, Fun
 Insecticide, Fertilizer), multi-product comparisons, and vernacular language translation.
 """
 import os
+import re
 import sys
 import logging
 import asyncio
@@ -21,6 +22,108 @@ from backend.app.models.schemas import PredictRequest, TranslateAgrochemicalRequ
 from backend.app.routers.predict import translate_agrochemical_data
 
 router = APIRouter(tags=["Agrochemical Product Scanner & Safety"])
+
+
+def _is_expiry_past(exp_text: Optional[str]) -> bool:
+    """Return True only when a parsed expiry month/year or date is clearly past today."""
+    if not exp_text or not isinstance(exp_text, str):
+        return False
+    clean = exp_text.strip()
+    now = datetime.now(timezone.utc)
+    for fmt in ("%d/%m/%Y", "%d-%m-%Y", "%d.%m.%Y", "%m/%Y", "%m-%Y", "%b %Y", "%B %Y"):
+        try:
+            dt = datetime.strptime(clean, fmt).replace(tzinfo=timezone.utc)
+            if fmt in ("%m/%Y", "%m-%Y", "%b %Y", "%B %Y"):
+                # Expired after the end of that month
+                return (dt.year, dt.month) < (now.year, now.month)
+            return dt.date() < now.date()
+        except ValueError:
+            continue
+    return False
+
+
+def _evaluate_disease_compatibility(info: dict, product_details: dict, ctx: Optional[dict]) -> Optional[dict]:
+    """Compare bottle category/actives against farmer's latest scanned crop disease."""
+    if not ctx or not isinstance(ctx, dict):
+        return None
+    disease = (ctx.get("disease_name") or "").strip()
+    crop = (ctx.get("crop_name") or "").strip()
+    if not disease:
+        return None
+
+    cat = (product_details.get("category_type") or info.get("category_type") or "").lower()
+    active = (product_details.get("active_ingredient") or info.get("active_ingredients") or "").lower()
+    targets = " ".join(info.get("target_diseases") or []).lower()
+    crops_str = " ".join(info.get("target_crops") or []).lower()
+    chem_advice = (ctx.get("chemical_treatment") or "").lower()
+    d_low = disease.lower()
+
+    if "healthy" in d_low:
+        return {
+            "compatible": False,
+            "verdict": "caution",
+            "title": "Healthy Crop — Chemical Spray Not Needed",
+            "reason": f"Your latest scan showed {crop or 'your crop'} is healthy. Avoid unnecessary spraying.",
+        }
+    if "herbicide" in cat or "weedicide" in cat:
+        return {
+            "compatible": False,
+            "verdict": "danger_mismatch",
+            "title": "STOP — Herbicide Detected",
+            "reason": f"This product kills weeds and can severely burn {crop or 'your crop'}. It will not cure {disease}.",
+        }
+
+    is_viral = any(w in d_low for w in ("virus", "curl", "mosaic"))
+    if is_viral and "fungicide" in cat:
+        return {
+            "compatible": False,
+            "verdict": "mismatch",
+            "title": "Not Effective Against Viral Disease",
+            "reason": f"{disease} is viral; fungicides cannot cure viruses (vector control is required).",
+        }
+
+    disease_words = [w for w in re.split(r"[\s,/()-]+", d_low) if len(w) >= 4 and w not in ("leaf", "crop", "disease")]
+    active_tokens = [w for w in re.split(r"[\s,/()%+-]+", active) if len(w) >= 5 and w not in ("liquid", "powder")]
+    direct_match = any(w in targets for w in disease_words) or any(tok in chem_advice for tok in active_tokens)
+
+    if direct_match:
+        return {
+            "compatible": True,
+            "verdict": "match",
+            "title": f"Matches {crop} {disease} Treatment",
+            "reason": f"Active ingredient ({product_details.get('active_ingredient') or active}) targets symptoms like {disease}.",
+        }
+
+    if "fungicide" in cat and any(w in d_low for w in ("blight", "rust", "mildew", "spot", "rot", "anthracnose", "blast")):
+        return {
+            "compatible": True,
+            "verdict": "category_match",
+            "title": f"Fungicide Suitable for Fungal Check ({disease})",
+            "reason": f"Check approved crop list{f' ({crop})' if crop and crop.lower() in crops_str else ''} and follow label dose carefully.",
+        }
+
+    if "insecticide" in cat and any(w in d_low for w in ("mite", "thrips", "aphid", "borer", "whitefly", "hopper")):
+        return {
+            "compatible": True,
+            "verdict": "category_match",
+            "title": f"Insecticide Matches Pest Pressure ({disease})",
+            "reason": "Verify dosage per litre before foliar spraying.",
+        }
+
+    if "fertilizer" in cat:
+        return {
+            "compatible": False,
+            "verdict": "mismatch",
+            "title": "Fertilizer Does Not Treat Active Infection",
+            "reason": f"This fertilizer nourishes growth but will not cure {disease}. Treat the infection first.",
+        }
+
+    return {
+        "compatible": False,
+        "verdict": "mismatch",
+        "title": f"Category Mismatch for {disease}",
+        "reason": f"{product_details.get('category_type') or 'This product'} may not control {disease}. Confirm with local agronomist.",
+    }
 
 
 @router.post("/agrochemical-scan")
@@ -56,6 +159,31 @@ async def agrochemical_scan_endpoint(
     try:
         from backend.app.services.agrochemical_detector import detect_agrochemical
         agro_res = await asyncio.to_thread(detect_agrochemical, full_image_path, True)
+        back_label_merged = False
+
+        # Optional Shot 2: Back-label composition/dosage/batch/expiry image merge
+        back_img_raw = getattr(req, "back_image_path", None)
+        if back_img_raw:
+            full_back_path = await asyncio.to_thread(resolve_image_path, back_img_raw)
+            if full_back_path:
+                back_res = await asyncio.to_thread(detect_agrochemical, full_back_path, True)
+                back_label_merged = True
+                if not agro_res.get("product_identified") and back_res.get("product_identified"):
+                    agro_res = back_res
+                else:
+                    front_pd = agro_res.setdefault("product_details", {})
+                    back_pd = back_res.get("product_details", {}) or {}
+                    for k in ("batch_number", "mfg_date", "exp_date", "registration_number", "mrp_price", "net_quantity", "formulation"):
+                        if not front_pd.get(k) and back_pd.get(k):
+                            front_pd[k] = back_pd[k]
+                    front_info = agro_res.setdefault("info", {})
+                    back_info = back_res.get("info", {}) or {}
+                    for k in ("batch_number", "mfg_date", "exp_date", "registration_number", "net_qty", "recommended_dosage"):
+                        if not front_info.get(k) and back_info.get(k):
+                            front_info[k] = back_info[k]
+                    if back_res.get("extracted_text"):
+                        agro_res["extracted_text"] = f"{agro_res.get('extracted_text', '')}\n[BACK LABEL]\n{back_res.get('extracted_text', '')}".strip()
+
         info = agro_res.get("info", {})
         extracted_text = agro_res.get("extracted_text", "")
 
@@ -195,6 +323,14 @@ async def agrochemical_scan_endpoint(
             "disposal": info.get("disposal_instructions", "Dispose according to local regulations."),
             "compatibleProducts": info.get("compatible_products", []),
             "incompatibleProducts": info.get("incompatible_products", []),
+            "back_label_merged": back_label_merged,
+            "is_expired": _is_expiry_past(agro_res.get("product_details", {}).get("exp_date") or info.get("exp_date")),
+            "cibrc_verified": bool(re.match(r"^(CIR|CIB|FCO)", str(agro_res.get("product_details", {}).get("registration_number") or info.get("registration_number") or "").strip(), re.I)),
+            "disease_compatibility": _evaluate_disease_compatibility(
+                info,
+                agro_res.get("product_details", {}),
+                getattr(req, "active_disease_context", None),
+            ),
             "extracted_text": extracted_text,
             "gemini_vision_used": agro_res.get("gemini_vision_used", False),
             "source": agro_res.get("source", "gemini_vision_ocr"),

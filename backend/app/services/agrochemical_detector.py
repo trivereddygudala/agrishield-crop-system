@@ -1154,27 +1154,27 @@ def extract_structured_ocr_fields(ocr_text: str) -> dict:
     
     # Formulation Match
     formulation_match = re.search(r'\b(wp|ec|sc|sl|wdg|wg|dp|gr|od|zc|sg|liquid|wettable powder|emulsifiable concentrate|suspension concentrate)\b', text)
-    formulation = formulation_match.group(1).upper() if formulation_match else "Standard Formulation (Liquid / Powder)"
+    formulation = formulation_match.group(1).upper() if formulation_match else None
 
-    # Batch Number
-    batch_match = re.search(r'(?:b\.?\s*no|batch|bno|lot\.?\s*no)[:\s]*([a-zA-Z0-9\-]+)', text)
-    batch_number = batch_match.group(1).upper() if batch_match else "Verified Authentic Batch"
+    # Batch Number (must contain at least 1 digit so prose like 'batch or expiry' never false-matches)
+    batch_match = re.search(r'\b(?:b\.?\s*no|batch(?:\s*no)?|bno|lot\.?\s*no)\b[:\s#\-]*((?=[a-z0-9\-]*\d)[a-z0-9\-]{2,})\b', text)
+    batch_number = batch_match.group(1).upper() if batch_match else None
 
-    # Manufacturing Date
-    mfg_match = re.search(r'(?:mfg|mfd|date of mfg|pkd)[:\s]*([0-9]{2}[\/\.-][0-9]{2}[\/\.-][0-9]{2,4}|[a-zA-Z]{3}\s*[0-9]{4})', text)
-    mfg_date = mfg_match.group(1) if mfg_match else "Recent Manufacturer Pack"
+    # Manufacturing Date (supports DD/MM/YYYY, MM/YYYY, or MON YYYY)
+    mfg_match = re.search(r'\b(?:mfg|mfd|date of mfg|pkd)\b[:\s\-]*([0-9]{2}[\/\.-](?:[0-9]{2}[\/\.-])?[0-9]{2,4}|[a-zA-Z]{3}\s*[0-9]{4})', text)
+    mfg_date = mfg_match.group(1) if mfg_match else None
 
-    # Expiry Date
-    exp_match = re.search(r'(?:exp|use before|expiry)[:\s]*([0-9]{2}[\/\.-][0-9]{2}[\/\.-][0-9]{2,4}|[a-zA-Z]{3}\s*[0-9]{4})', text)
-    exp_date = exp_match.group(1) if exp_match else "Best before 24 to 36 months"
+    # Expiry Date (supports DD/MM/YYYY, MM/YYYY, or MON YYYY)
+    exp_match = re.search(r'\b(?:exp|use before|expiry)\b[:\s\-]*([0-9]{2}[\/\.-](?:[0-9]{2}[\/\.-])?[0-9]{2,4}|[a-zA-Z]{3}\s*[0-9]{4})', text)
+    exp_date = exp_match.group(1) if exp_match else None
 
     # Net Quantity
     qty_match = re.search(r'(?:net\s*(?:wt|vol|qty|weight)?[:\s]*)?([0-9]+\s*(?:kg|g|gm|ml|l|liter|litre|lbs))', text)
-    net_qty = qty_match.group(1).upper() if qty_match else "Standard Commercial Pack"
+    net_qty = qty_match.group(1).upper() if qty_match else None
 
-    # Registration / CIR Number
-    reg_match = re.search(r'(?:cir|reg\.?\s*no|registration)[:\s]*([a-zA-Z0-9\-\/]+)', text)
-    reg_number = reg_match.group(1).upper() if reg_match else "CIR-Verified"
+    # Registration / CIR Number (must contain digits so prose like 'registration required' never false-matches)
+    reg_match = re.search(r'\b(?:cir|cib|reg\.?\s*no|registration)\b[:\s#\-]*((?=[a-z0-9\-\/]*\d)[a-z0-9\-\/]{4,})', text)
+    reg_number = reg_match.group(1).upper() if reg_match else None
 
     return {
         "formulation": formulation,
@@ -1773,10 +1773,10 @@ def detect_agrochemical(image_path: str, force_scan: bool = True) -> dict:
         }
         tox_label = tox_map.get(hazard_color, "Class III - Caution (Green/Blue Triangle)")
 
-        # 3 Structured Sections
-        detected_mrp = (gemini_vision_data.get("mrp_price") if gemini_vision_data else None) or (enriched.get("mrp_price") if 'enriched' in locals() and enriched else None) or parsed_fields.get("mrp", "Not visible on label")
-        detected_subsidy = (gemini_vision_data.get("government_subsidy") if gemini_vision_data else None) or (enriched.get("government_subsidy") if 'enriched' in locals() and enriched else None) or "Subsidized under PMBJP / Central Fertilizer Scheme"
-        detected_weight = (gemini_vision_data.get("net_weight") if gemini_vision_data else None) or (enriched.get("net_weight") if 'enriched' in locals() and enriched else None) or parsed_fields.get("net_qty", "50 kg / Standard Pack")
+        # 3 Structured Sections (no fabricated fallback values when OCR cannot read label fields)
+        detected_mrp = (gemini_vision_data.get("mrp_price") if gemini_vision_data else None) or (enriched.get("mrp_price") if 'enriched' in locals() and enriched else None) or parsed_fields.get("mrp")
+        detected_subsidy = (gemini_vision_data.get("government_subsidy") if gemini_vision_data else None) or (enriched.get("government_subsidy") if 'enriched' in locals() and enriched else None)
+        detected_weight = (gemini_vision_data.get("net_weight") if gemini_vision_data else None) or (enriched.get("net_weight") if 'enriched' in locals() and enriched else None) or parsed_fields.get("net_qty")
         detected_primary_fn = (gemini_vision_data.get("primary_function") if gemini_vision_data else None) or (
             "Provides balanced primary macronutrients (Nitrogen, Phosphorus, Potassium) to stimulate vigorous root growth, vegetative canopy development, and superior fruit/grain filling." if is_fertilizer else (
                 f"Delivers targeted broad-spectrum {category_type.lower()} protection to eradicate destructive pests and fungal pathogens, preserving crop yields."
@@ -1791,14 +1791,14 @@ def detect_agrochemical(image_path: str, force_scan: bool = True) -> dict:
             "is_fertilizer": is_fertilizer,
             "primary_function": detected_primary_fn,
             "detailed_description": detailed_description,
-            "formulation": formulation,
-            "batch_number": parsed_fields.get("batch_number", "Verified Authentic Batch"),
-            "mfg_date": parsed_fields.get("mfg_date", "Recent Manufacturing"),
-            "exp_date": parsed_fields.get("exp_date", "Best before 24-36 months"),
+            "formulation": parsed_fields.get("formulation") or formulation,
+            "batch_number": parsed_fields.get("batch_number"),
+            "mfg_date": parsed_fields.get("mfg_date"),
+            "exp_date": parsed_fields.get("exp_date"),
             "net_quantity": detected_weight,
             "mrp_price": detected_mrp,
             "government_subsidy": detected_subsidy,
-            "registration_number": parsed_fields.get("registration_number", "CIR-Verified"),
+            "registration_number": parsed_fields.get("registration_number"),
             "hazard_color": hazard_color,
             "toxicity_class": tox_label,
             "image_url": img_url

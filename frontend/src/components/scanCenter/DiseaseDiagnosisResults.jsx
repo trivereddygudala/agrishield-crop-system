@@ -263,6 +263,7 @@ export default function DiseaseDiagnosisResults({
   onDownloadPDF,
   onSaveScan,
   onScanAnother,
+  onVerifyBottleInShop,
   onRequestDeepCloudScan,
   isDeepScanning = false
 }) {
@@ -302,6 +303,9 @@ export default function DiseaseDiagnosisResults({
   const [showHelpdeskModal, setShowHelpdeskModal] = useState(false);
   const [showPrescriptionModal, setShowPrescriptionModal] = useState(false);
   const [showHeatmapOverlay, setShowHeatmapOverlay] = useState(false);
+  const [showTechnicalTelemetry, setShowTechnicalTelemetry] = useState(false);
+  const [acresInput, setAcresInput] = useState(1);
+  const [confirmedLookAlikeIdx, setConfirmedLookAlikeIdx] = useState(0);
   const [previewProductModal, setPreviewProductModal] = useState(null);
   const [zoomImageModal, setZoomImageModal] = useState(null);
   const [referenceImages, setReferenceImages] = useState(() => getBaselineICARReferences(rawCropName, rawDiseaseName, activeLang));
@@ -645,12 +649,20 @@ export default function DiseaseDiagnosisResults({
   );
   const gradCamImg = liveResult?.gradcam_base64 || null;
 
-  // Calibrated confidence score
+  // Calibrated confidence score (never fabricate fake 96% when confidence is missing)
   const confidencePercent = useMemo(() => {
-    if (!liveResult?.confidence) return 96;
+    if (liveResult?.confidence === undefined || liveResult?.confidence === null || Number(liveResult?.confidence) <= 0) {
+      return null;
+    }
     const c = Number(liveResult.confidence);
     return c <= 1.0 ? Math.round(c * 100) : Math.round(c);
   }, [liveResult?.confidence]);
+
+  const activeDoseSummary = useMemo(() => {
+    if (chemicalsList[0]) return chemicalsList[0];
+    if (activeProduct?.dosage) return activeProduct.dosage;
+    return `${selectedTankSize * 2} ml or g per ${selectedTankSize}L tank (check bottle label)`;
+  }, [chemicalsList, activeProduct, selectedTankSize]);
 
   // Voice speech readout handler
   const handlePlaySymptomsAudio = () => {
@@ -659,9 +671,11 @@ export default function DiseaseDiagnosisResults({
       return;
     }
     const symptomsSpeech = plantixSymptoms.slice(0, 3).join('. ');
-    const chemSpeech = activeProduct
-      ? (activeLang === 'te' ? `సిఫార్సు చేసిన మందు: ${activeProduct.brandName}. మోతాదు: 15 లీటర్ల పంపునకు 30 గ్రాములు.` : `Recommended Medicine: ${activeProduct.brandName}. Dosage: 30 grams per 15-litre pump.`)
-      : (chemicalsList[0] || '');
+    const chemSpeech = isHealthy
+      ? t('disease_res.healthy_audio_note', 'Your crop is healthy. No spray needed.')
+      : (activeProduct
+          ? `${activeProduct.brandName}. ${activeDoseSummary}.`
+          : activeDoseSummary);
     const fullAudioText = `${localizedCrop}. ${localizedDisease}. ${symptomsSpeech}. ${chemSpeech}`;
     speak(fullAudioText, 'plantix_symptoms_audio', getSpeechLocale(activeLang), 1.18);
   };
@@ -670,13 +684,15 @@ export default function DiseaseDiagnosisResults({
     shareDiagnosticToWhatsApp({
       cropName: localizedCrop || liveResult?.crop_name || 'Crop',
       diseaseName: localizedDisease || liveResult?.disease_name || 'Crop Disease',
-      confidence: confidencePercent,
+      confidence: confidencePercent ?? 'Unverified',
       severity: isHealthy ? 'Healthy' : (liveResult?.severity || 'High'),
-      chemicals: activeProduct ? [`${activeProduct.brandName} (${activeProduct.activeIngredients}) - ${selectedTankSize === 15 ? '30g / 15L Pump' : '2g / L'}`] : chemicalsList,
+      chemicals: activeProduct ? [`${activeProduct.brandName} (${activeProduct.activeIngredients}) - ${activeDoseSummary}`] : chemicalsList,
       organic: organicList,
       prevention: plantixSymptoms.join('\n')
     });
   };
+
+  const weatherVerdict = liveResult?.spray_weather_verdict || null;
 
   return (
     <div className="space-y-4 max-w-3xl mx-auto pb-12">
@@ -696,6 +712,52 @@ export default function DiseaseDiagnosisResults({
           <Share2 className="w-3.5 h-3.5 text-emerald-600" />
           <span>{activeLang === 'te' ? 'పంచుకోండి' : activeLang === 'hi' ? 'शेयर करें' : activeLang === 'ta' ? 'பகிரவும்' : activeLang === 'kn' ? 'ಹಂಚಿಕೊಳ್ಳಿ' : activeLang === 'ml' ? 'പങ്കിടുക' : activeLang === 'or' ? 'ସେୟାର କରନ୍ତୁ' : 'Share'}</span>
         </button>
+      </div>
+
+      {/* 1B. FIRST-5-SECONDS ACTION & WEATHER SPRAY TIMING BANNER */}
+      <div
+        className={`p-4 rounded-3xl border shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-left ${
+          isHealthy
+            ? 'bg-emerald-50/90 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800 text-emerald-950 dark:text-emerald-100'
+            : weatherVerdict?.status === 'delay'
+            ? 'bg-amber-50/90 dark:bg-amber-950/40 border-amber-300 dark:border-amber-800 text-amber-950 dark:text-amber-100'
+            : 'bg-rose-50/90 dark:bg-rose-950/35 border-rose-200 dark:border-rose-800 text-rose-950 dark:text-rose-100'
+        }`}
+      >
+        <div className="space-y-1">
+          <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider">
+            <span>{isHealthy ? '🟢' : weatherVerdict?.status === 'delay' ? '🟡' : '🔴'}</span>
+            <span>
+              {isHealthy
+                ? t('disease_res.verdict_healthy', 'Healthy Crop — No Chemical Spray Needed')
+                : isUncertain
+                ? t('disease_res.verdict_confirm', 'Uncertain Result — Confirm Before Spraying')
+                : (weatherVerdict?.title || t('disease_res.verdict_treat', 'Action Recommended — Follow Prescription Below'))}
+            </span>
+          </div>
+          {!isHealthy && (
+            <p className="text-xs font-semibold opacity-90">
+              {weatherVerdict?.recommended_window || t('disease_res.default_window', 'Best spray window: Calm morning (6–9 AM) or evening (4:30–6:30 PM).')}
+            </p>
+          )}
+        </div>
+        {!isHealthy && onVerifyBottleInShop && (
+          <button
+            type="button"
+            onClick={() => onVerifyBottleInShop({
+              crop_name: rawCropName,
+              disease_name: rawDiseaseName,
+              severity: liveResult?.severity || 'Moderate',
+              chemical_treatment: activeProduct?.brandName
+                ? `${activeProduct.brandName} (${activeProduct.activeIngredients})`
+                : (chemicalsList[0] || '')
+            })}
+            className="px-4 py-2.5 rounded-2xl bg-sky-600 hover:bg-sky-500 text-white font-black text-xs flex items-center justify-center gap-1.5 shadow-md shrink-0 cursor-pointer"
+          >
+            <FlaskConical className="w-4 h-4" />
+            <span>{t('disease_res.verify_bottle_btn', 'Verify Bottle at Shop')}</span>
+          </button>
+        )}
       </div>
 
       {/* ========================================================
@@ -723,7 +785,9 @@ export default function DiseaseDiagnosisResults({
             </span>
 
             <span className="text-xs font-black text-slate-600 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-2.5 py-1 rounded-full">
-              {confidencePercent}% {activeLang === 'te' ? 'కచ్చితత్వం' : activeLang === 'hi' ? 'सटीकता' : activeLang === 'ta' ? 'துல்லியம்' : activeLang === 'kn' ? 'ನಿಖರತೆ' : activeLang === 'ml' ? 'കൃത്യത' : activeLang === 'or' ? 'ସଠିକତା' : 'Accuracy'}
+              {confidencePercent !== null
+                ? `${confidencePercent}% ${t('disease_res.accuracy_label', 'Accuracy')}`
+                : t('disease_res.low_conf_label', 'Unverified Confidence')}
             </span>
 
             {/* Status Badges: Dual-Engine Consensus, Cloud Cross-Verification, or Edge AI */}
@@ -1056,34 +1120,71 @@ export default function DiseaseDiagnosisResults({
         </Card>
       )}
 
-      {/* Dual-Engine Hybrid Diagnostic Consensus Panel */}
+      {/* Interactive Top Look-Alike Differential Check when uncertain (<75%) */}
+      {!isHealthy && (confidencePercent === null || confidencePercent < 75) && Array.isArray(liveResult?.differential_candidates) && liveResult.differential_candidates.length > 0 && (
+        <Card className="p-4 rounded-3xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-300/70 dark:border-amber-800 space-y-2.5 text-left">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-black text-amber-900 dark:text-amber-200 flex items-center gap-1.5">
+              <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />
+              <span>{t('disease_res.lookalike_title', 'Moderate Match — Compare Possible Look-Alikes')}</span>
+            </span>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            {[{ disease_name: localizedDisease, crop_name: localizedCrop, confidence: confidencePercent ?? 50, isPrimary: true }, ...liveResult.differential_candidates.slice(0, 2)].map((cand, idx) => (
+              <button
+                key={idx}
+                type="button"
+                onClick={() => setConfirmedLookAlikeIdx(idx)}
+                className={`p-3 rounded-2xl border text-left transition-all cursor-pointer ${
+                  confirmedLookAlikeIdx === idx
+                    ? 'bg-amber-500/20 border-amber-500 text-slate-950 dark:text-white shadow-xs'
+                    : 'bg-white/80 dark:bg-slate-900/70 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300'
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2 text-xs font-black">
+                  <span className="truncate">{cand.disease_name}</span>
+                  <span className="text-[11px] font-bold text-amber-700 dark:text-amber-300 shrink-0">
+                    {cand.confidence ? `${Math.round(Number(cand.confidence) <= 1 ? Number(cand.confidence) * 100 : Number(cand.confidence))}%` : ''}
+                  </span>
+                </div>
+                <span className="text-[11px] text-slate-500 dark:text-slate-400 block mt-0.5">
+                  {cand.isPrimary ? t('disease_res.primary_ai_pick', 'Primary AI Detection') : t('disease_res.alt_candidate', 'Visual Look-Alike')}
+                </span>
+              </button>
+            ))}
+          </div>
+        </Card>
+      )}
+
+      {/* Dual-Engine Hybrid Diagnostic Consensus Panel (Collapsible Technical Proof Drawer) */}
       {liveResult?.engine_comparison && (
         <Card className="p-4 sm:p-5 bg-gradient-to-br from-slate-900 via-slate-900 to-slate-950 text-white border border-slate-700/80 rounded-3xl shadow-xl text-left space-y-3.5">
-          <div className="flex items-center justify-between border-b border-slate-800 pb-2.5">
+          <button
+            type="button"
+            onClick={() => setShowTechnicalTelemetry((prev) => !prev)}
+            className="w-full flex items-center justify-between text-left cursor-pointer"
+          >
             <div className="flex items-center gap-2">
               <span className="p-1.5 rounded-lg bg-emerald-500/20 text-emerald-400">
                 <Sparkles className="w-4 h-4" />
               </span>
               <div>
-                <h3 className="text-xs font-black tracking-wide text-white uppercase flex items-center gap-1.5">
-                  <span>{activeLang === 'te' ? 'డ్యూయల్-ఇంజిన్ నిర్ధారణ పోలిక' : 'Dual-Engine Diagnostic Consensus'}</span>
+                <h3 className="text-xs font-black tracking-wide text-white uppercase flex items-center gap-1.5 flex-wrap">
+                  <span>{t('disease_res.dual_engine_title', 'AI Technical Verification (Edge vs Cloud)')}</span>
                   <span className={`text-[10px] px-2 py-0.5 rounded-full border ${liveResult.engine_comparison.match
                     ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30'
                     : 'bg-blue-500/20 text-blue-300 border-blue-500/30'
                     }`}>
-                    {liveResult.engine_comparison.match
-                      ? (activeLang === 'te' ? '100% మ్యాచ్' : '100% Agreement')
-                      : (activeLang === 'te' ? 'పరిష్కరించబడిన ఏకాభిప్రాయం' : 'Consensus Resolved')}
+                    {liveResult.engine_comparison.match ? '100% Match' : 'Consensus Resolved'}
                   </span>
                 </h3>
-                <p className="text-[11px] text-slate-400">
-                  {activeLang === 'te'
-                    ? 'మొబైల్ ఎడ్జ్ AI మరియు క్లౌడ్ మైక్రో-మోడల్ ఫలితాల ప్రత్యక్ష పోలిక'
-                    : 'Real-time cross-verification between Mobile Edge AI and Cloud PyTorch Micro-Model'}
-                </p>
               </div>
             </div>
-          </div>
+            {showTechnicalTelemetry ? <ChevronUp className="w-4 h-4 text-slate-400" /> : <ChevronDown className="w-4 h-4 text-slate-400" />}
+          </button>
+
+          {showTechnicalTelemetry && (
+            <div className="space-y-3.5 pt-2 border-t border-slate-800">
 
           {/* Side-by-Side Model Cards */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -1160,6 +1261,8 @@ export default function DiseaseDiagnosisResults({
                   <span className="text-[11px] text-amber-400 font-bold">{diff.confidence}% ({diff.source})</span>
                 </div>
               ))}
+            </div>
+          )}
             </div>
           )}
         </Card>
@@ -1244,11 +1347,18 @@ export default function DiseaseDiagnosisResults({
             </div>
 
             <div className="text-2xl sm:text-3xl font-black text-emerald-950 dark:text-emerald-100 tracking-tight">
-              {selectedTankSize === 15 ? '30 Grams / mL' : selectedTankSize === 20 ? '40 Grams / mL' : '400 Grams (200L Drum)'}
+              {selectedTankSize === 15 ? '30 g / ml' : selectedTankSize === 20 ? '40 g / ml' : '400 g / ml (200L Drum)'}
             </div>
 
             <p className="text-[11px] text-emerald-700/90 dark:text-emerald-400 font-medium">
-              {activeLang === 'te' ? '(1 లీటరు నీటికి 2.0 గ్రాములు లేదా 2.0 ml చొప్పున కలపండి)' : '(Mix 2.0 grams or 2.0 mL per 1 Litre of clean water)'}
+              {t(
+                'disease_res.tank_cap_hint',
+                selectedTankSize === 15
+                  ? 'Approx. 2 bottle caps (2 g/ml per Litre) — confirm exact rate on bottle label'
+                  : selectedTankSize === 20
+                  ? 'Approx. 2.5–3 bottle caps (2 g/ml per Litre) — confirm exact rate on bottle label'
+                  : '400 g/ml per 200L tractor drum — confirm exact rate on bottle label'
+              )}
             </p>
 
             {/* Quick Tank Switcher Chips */}
@@ -1480,54 +1590,67 @@ export default function DiseaseDiagnosisResults({
       </Card>
 
       {/* ========================================================
-          CARD 6: ECONOMIC LOSS & SPRAY COST ESTIMATOR
+          CARD 6: INTERACTIVE SPRAY COST & ACREAGE ESTIMATOR
          ======================================================== */}
       {!isHealthy && (
         <Card className="p-4 sm:p-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-xl text-left space-y-3">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-base sm:text-lg font-black text-slate-900 dark:text-slate-100 flex items-center gap-2">
               <span className="w-8 h-8 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20 flex items-center justify-center text-sm shrink-0 shadow-xs">💰</span>
-              <span>{activeLang === 'te' ? 'ఆర్థిక నష్టం & మందు ఖర్చు అంచనా' : 'Economic Impact & Cost-Benefit Estimator'}</span>
+              <span>{t('disease_res.cost_estimator_title', 'Spray Cost & Acreage Estimate')}</span>
             </h2>
-            <span className="text-[10px] font-black text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full">
-              ROI: 1 : 35
-            </span>
+            <div className="flex items-center gap-1">
+              {[1, 2, 5].map((ac) => (
+                <button
+                  key={ac}
+                  type="button"
+                  onClick={() => setAcresInput(ac)}
+                  className={`px-2.5 py-1 rounded-xl text-[11px] font-black cursor-pointer border ${
+                    acresInput === ac
+                      ? 'bg-indigo-600 text-white border-indigo-500'
+                      : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700'
+                  }`}
+                >
+                  {ac} {t('disease_res.acre_unit', ac === 1 ? 'Acre' : 'Acres')}
+                </button>
+              ))}
+            </div>
           </div>
 
           <div className="grid grid-cols-3 gap-2 text-center">
             <div className="p-3 rounded-2xl bg-rose-50/70 dark:bg-rose-950/20 border border-rose-200/70 dark:border-rose-800/40">
               <span className="text-[10px] font-black uppercase text-rose-700 dark:text-rose-400 block mb-1">
-                {activeLang === 'te' ? 'చికిత్స చేయకపోతే నష్టం' : 'Yield Loss Risk'}
+                {t('disease_res.pumps_needed_label', '15L Pumps Needed')}
               </span>
               <span className="text-base sm:text-lg font-black text-rose-900 dark:text-rose-200 block">
-                25% – 35%
+                {10 * acresInput}–{12 * acresInput}
               </span>
               <span className="text-[9px] text-slate-500 dark:text-slate-400">
-                {activeLang === 'te' ? 'దిగుబడి నష్టం' : 'Untreated Loss'}
+                {t('disease_res.tanks_sublabel', 'Avg foliar coverage')}
               </span>
             </div>
 
             <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-800">
               <span className="text-[10px] font-black uppercase text-slate-500 dark:text-slate-400 block mb-1">
-                {activeLang === 'te' ? 'ఎకరానికి మందు ఖర్చు' : 'Spray Cost / Acre'}
+                {t('disease_res.est_spray_cost_label', 'Est. Chemical Cost')}
               </span>
               <span className="text-base sm:text-lg font-black text-slate-900 dark:text-white block">
-                ₹400 – ₹600
+                ₹{450 * acresInput}–₹{650 * acresInput}
               </span>
               <span className="text-[9px] text-slate-500 dark:text-slate-400">
-                {activeLang === 'te' ? 'మందుల ఖర్చు' : 'Medicine Cost'}
+                {t('disease_res.approx_market_note', 'Indicative retail range')}
               </span>
             </div>
 
             <div className="p-3 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/20 border border-emerald-200/70 dark:border-emerald-800/40">
               <span className="text-[10px] font-black uppercase text-emerald-700 dark:text-emerald-400 block mb-1">
-                {activeLang === 'te' ? 'రక్షించబడే పంట విలువ' : 'Protected Value'}
+                {t('disease_res.water_volume_label', 'Water Volume')}
               </span>
               <span className="text-base sm:text-lg font-black text-emerald-900 dark:text-emerald-200 block">
-                ₹18,000+
+                {150 * acresInput}–{180 * acresInput}L
               </span>
               <span className="text-[9px] text-slate-500 dark:text-slate-400">
-                {activeLang === 'te' ? 'ఎకరానికి రక్షణ' : 'Net Saved'}
+                {t('disease_res.water_sublabel', 'Clean spray water')}
               </span>
             </div>
           </div>
@@ -1539,17 +1662,17 @@ export default function DiseaseDiagnosisResults({
          ======================================================== */}
       {gradCamImg ? (
         <Card className="p-4 sm:p-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-xl text-left space-y-3">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-2">
             <h2 className="text-base sm:text-lg font-black text-slate-900 dark:text-slate-100 flex items-center gap-2">
               <span className="w-8 h-8 rounded-xl bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20 flex items-center justify-center text-sm shrink-0 shadow-xs">🔬</span>
-              <span>{activeLang === 'te' ? 'AI అంతర్దృష్టి - న్యూరల్ ఎక్స్-రే (Grad-CAM)' : 'AI Vision X-Ray & Neural Heatmap'}</span>
+              <span>{t('disease_res.heatmap_card_title', 'AI Vision X-Ray & Lesion Heatmap')}</span>
             </h2>
             <button
               type="button"
               onClick={() => setShowHeatmapOverlay(!showHeatmapOverlay)}
               className="px-2.5 py-1 rounded-xl text-[10px] font-bold bg-purple-100 hover:bg-purple-200 dark:bg-purple-950 dark:hover:bg-purple-900 text-purple-800 dark:text-purple-300 border border-purple-300 dark:border-purple-800 transition-colors cursor-pointer"
             >
-              {showHeatmapOverlay ? (activeLang === 'te' ? 'అసలు ఫోటో చూడండి' : 'Show Original') : (activeLang === 'te' ? 'హీట్‌మ్యాప్ చూడండి' : 'Show Heatmap')}
+              {showHeatmapOverlay ? t('disease_res.show_original', 'Show Original') : t('disease_res.show_heatmap', 'Show Heatmap')}
             </button>
           </div>
 

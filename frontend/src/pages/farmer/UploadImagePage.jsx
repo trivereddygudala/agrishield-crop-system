@@ -16,6 +16,8 @@ import MultiLeafResults from '../../components/scanCenter/MultiLeafResults';
 import { useFarm } from '../../context/FarmContext';
 import { Badge, Button } from '../../components/ui/index';
 import { compressImageForUpload, formatFileSize, generatePlantixThumbnail } from '../../utils/imageCompression';
+import { autoRecropBotanicalImage, assessPhotoCaptureQuality } from '../../utils/smartLeafAutoCrop';
+import { generateProgressiveLeafHeatmap } from '../../utils/clientSaliencyHeatmap';
 import { queueOfflineScan } from '../../utils/offlineQueue';
 import { diagnoseOfflineLeaf, identifyOfflinePlant } from '../../utils/offlineDiagnosticEngine';
 import {
@@ -79,6 +81,14 @@ const SCAN_MODULES = [
 const defaultTabState = () => ({
   selectedFile: null,
   previewUrl: null,
+  originalFile: null,
+  originalPreviewUrl: null,
+  croppedFile: null,
+  croppedPreviewUrl: null,
+  useOriginalPhoto: false,
+  cropMeta: null,
+  qualityWarning: null,
+  previewHeatmapUrl: null,
   hasScanned: false,
   liveResult: null,
   loading: false,
@@ -89,13 +99,15 @@ const defaultTabState = () => ({
 // Fully Reactive Global Store to persist scan state + background loading across tab navigation (Tab-Isolated)
 const scanStore = {
   state: {
-    activeTab: 'overview',
+    activeTab: 'disease-diag',
     scanMode: 'single', // 'single' | 'multi'
     batchSamples: [],
     batchResult: null,
     batchLoading: false,
     batchErrorMsg: '',
     selectedCropFilter: '',
+    cropManuallySet: false,
+    lastDiseaseContext: null,
     plantType: 'crop', // 'crop' | 'tree' (for Plant ID tab)
     selectedTreeFilter: '',
     selectedOrgan: 'leaf', // 'leaf' | 'flower' | 'fruit' | 'bark' (Pl@ntNet organ focus)
@@ -172,12 +184,27 @@ const UploadImagePage = () => {
   const {
     selectedFile,
     previewUrl,
+    originalFile,
+    originalPreviewUrl,
+    croppedFile,
+    croppedPreviewUrl,
+    useOriginalPhoto,
+    cropMeta,
+    qualityWarning,
+    previewHeatmapUrl,
     hasScanned,
     liveResult,
     loading,
     errorMsg,
     compressionInfo
   } = currentTabState;
+
+  // Auto-bind activeFarm.crop_name into Disease Diagnosis crop filter unless overridden manually
+  useEffect(() => {
+    if (activeFarm?.crop_name && !state.cropManuallySet && !selectedCropFilter) {
+      scanStore.setState({ selectedCropFilter: activeFarm.crop_name });
+    }
+  }, [activeFarm?.crop_name, state.cropManuallySet, selectedCropFilter]);
 
   const currentLang = (i18n?.language || 'en').split('-')[0].toLowerCase();
   const currentModule = SCAN_MODULES.find(m => m.id === activeTab);
@@ -235,8 +262,9 @@ const UploadImagePage = () => {
         scanStore.setState({ activeTab: normalized, errorMsg: '' });
       }
     } else {
-      if (scanStore.state.activeTab !== 'overview' && !routeTab && !searchParams.get('tab')) {
-        scanStore.setState({ activeTab: 'overview', errorMsg: '' });
+      // Open directly into camera/upload workspace for zero-friction field access
+      if (scanStore.state.activeTab === 'overview' && !routeTab && !searchParams.get('tab')) {
+        scanStore.setState({ activeTab: 'disease-diag', errorMsg: '' });
       }
     }
   }, [routeTab, searchParams]);
@@ -275,28 +303,66 @@ const UploadImagePage = () => {
   const handleFileSelect = async (file) => {
     if (!validateFile(file)) return;
 
-    // Revoke previous blob preview for this tab to prevent memory accumulation
-    if (currentTabState.previewUrl) {
-      safelyRevokeBlobUrl(currentTabState.previewUrl);
-    }
+    // Revoke previous blob previews for this tab to prevent memory accumulation
+    if (currentTabState.originalPreviewUrl) safelyRevokeBlobUrl(currentTabState.originalPreviewUrl);
+    if (currentTabState.croppedPreviewUrl) safelyRevokeBlobUrl(currentTabState.croppedPreviewUrl);
+    if (currentTabState.previewUrl) safelyRevokeBlobUrl(currentTabState.previewUrl);
 
+    const origPreview = URL.createObjectURL(file);
     try {
-      const compressResult = await compressImageForUpload(file);
-      const effectiveFile = compressResult.file;
+      const [qualityRes, cropRes, origCompressRes] = await Promise.all([
+        assessPhotoCaptureQuality(file).catch(() => null),
+        autoRecropBotanicalImage(file, {
+          mode: currentTab === 'agro-scan' ? 'bottle' : 'leaf',
+          maxDimension: 1280,
+          quality: 0.9
+        }).catch(() => ({ file, wasCropped: false })),
+        compressImageForUpload(file).catch(() => ({ file, wasCompressed: false }))
+      ]);
+
+      const compressedOrigFile = origCompressRes?.file || file;
+      const didCrop = Boolean(cropRes?.wasCropped && cropRes?.file);
+      const croppedFinalFile = didCrop ? cropRes.file : compressedOrigFile;
+      const croppedUrl = didCrop ? URL.createObjectURL(croppedFinalFile) : origPreview;
+      const activePreview = didCrop ? croppedUrl : origPreview;
+
+      const heatRes = currentTab === 'disease-diag'
+        ? await generateProgressiveLeafHeatmap(activePreview).catch(() => null)
+        : null;
 
       scanStore.setTabState(currentTab, {
-        selectedFile: effectiveFile,
-        previewUrl: URL.createObjectURL(effectiveFile),
-        compressionInfo: compressResult,
+        selectedFile: croppedFinalFile,
+        previewUrl: activePreview,
+        originalFile: compressedOrigFile,
+        originalPreviewUrl: origPreview,
+        croppedFile: didCrop ? croppedFinalFile : null,
+        croppedPreviewUrl: didCrop ? croppedUrl : null,
+        useOriginalPhoto: !didCrop,
+        cropMeta: {
+          wasCropped: didCrop,
+          backgroundRemovedPercent: cropRes?.backgroundRemovedPercent || 0,
+          cropBox: cropRes?.cropBox || null
+        },
+        qualityWarning: qualityRes,
+        previewHeatmapUrl: heatRes?.heatmapLayerDataUrl || null,
+        compressionInfo: origCompressRes,
         errorMsg: '',
         hasScanned: false,
         liveResult: null
       });
     } catch (err) {
-      console.warn("Auto-compression fallback to original:", err);
+      console.warn("Auto-recrop/compression fallback to original:", err);
       scanStore.setTabState(currentTab, {
         selectedFile: file,
-        previewUrl: URL.createObjectURL(file),
+        previewUrl: origPreview,
+        originalFile: file,
+        originalPreviewUrl: origPreview,
+        croppedFile: null,
+        croppedPreviewUrl: null,
+        useOriginalPhoto: true,
+        cropMeta: { wasCropped: false, backgroundRemovedPercent: 0 },
+        qualityWarning: null,
+        previewHeatmapUrl: null,
         compressionInfo: null,
         errorMsg: '',
         hasScanned: false,
@@ -305,40 +371,62 @@ const UploadImagePage = () => {
     }
   };
 
-  const clearSelection = () => {
-    if (currentTabState.previewUrl) {
-      safelyRevokeBlobUrl(currentTabState.previewUrl);
-    }
+  const toggleCropVersion = async () => {
+    if (!cropMeta?.wasCropped || !originalFile || !croppedFile) return;
+    const nextUseOriginal = !useOriginalPhoto;
+    const nextFile = nextUseOriginal ? originalFile : croppedFile;
+    const nextPreview = nextUseOriginal ? originalPreviewUrl : croppedPreviewUrl;
+    const heatRes = currentTab === 'disease-diag' && nextPreview
+      ? await generateProgressiveLeafHeatmap(nextPreview).catch(() => null)
+      : null;
+
     scanStore.setTabState(currentTab, {
-      selectedFile: null,
-      previewUrl: null,
-      compressionInfo: null,
-      errorMsg: '',
-      hasScanned: false,
-      liveResult: null
+      useOriginalPhoto: nextUseOriginal,
+      selectedFile: nextFile,
+      previewUrl: nextPreview,
+      previewHeatmapUrl: heatRes?.heatmapLayerDataUrl || currentTabState.previewHeatmapUrl
     });
+  };
+
+  const clearSelection = () => {
+    if (currentTabState.originalPreviewUrl) safelyRevokeBlobUrl(currentTabState.originalPreviewUrl);
+    if (currentTabState.croppedPreviewUrl) safelyRevokeBlobUrl(currentTabState.croppedPreviewUrl);
+    if (currentTabState.previewUrl) safelyRevokeBlobUrl(currentTabState.previewUrl);
+    scanStore.setTabState(currentTab, defaultTabState());
   };
 
   const loadSampleImage = async (samplePath = '/samples/chilli_leaf_spot.jpg', crop = 'Chilli') => {
     scanStore.setTabState(currentTab, { errorMsg: '' });
-    if (currentTabState.previewUrl) {
-      safelyRevokeBlobUrl(currentTabState.previewUrl);
-    }
+    if (currentTabState.originalPreviewUrl) safelyRevokeBlobUrl(currentTabState.originalPreviewUrl);
+    if (currentTabState.croppedPreviewUrl) safelyRevokeBlobUrl(currentTabState.croppedPreviewUrl);
+    if (currentTabState.previewUrl) safelyRevokeBlobUrl(currentTabState.previewUrl);
     try {
       const response = await fetch(samplePath);
       if (!response.ok) throw new Error();
       const blob = await response.blob();
       const fileName = samplePath.split('/').pop() || 'sample_crop_leaf.jpg';
       const file = new File([blob], fileName, { type: 'image/jpeg' });
+      const samplePreview = URL.createObjectURL(file);
+      const heatRes = currentTab === 'disease-diag'
+        ? await generateProgressiveLeafHeatmap(samplePreview).catch(() => null)
+        : null;
       scanStore.setTabState(currentTab, {
         selectedFile: file,
-        previewUrl: URL.createObjectURL(file),
+        previewUrl: samplePreview,
+        originalFile: file,
+        originalPreviewUrl: samplePreview,
+        croppedFile: null,
+        croppedPreviewUrl: null,
+        useOriginalPhoto: true,
+        cropMeta: { wasCropped: false, backgroundRemovedPercent: 0 },
+        qualityWarning: null,
+        previewHeatmapUrl: heatRes?.heatmapLayerDataUrl || null,
         compressionInfo: null,
         hasScanned: false,
         liveResult: null
       });
       if (crop) {
-        scanStore.setState({ selectedCropFilter: crop });
+        scanStore.setState({ selectedCropFilter: crop, cropManuallySet: true });
       }
     } catch {
       scanStore.setTabState(currentTab, { errorMsg: 'Failed to load sample image.' });
@@ -346,8 +434,18 @@ const UploadImagePage = () => {
   };
 
   const handleCropFilterChange = useCallback((crop) => {
-    scanStore.setState({ selectedCropFilter: crop });
+    scanStore.setState({ selectedCropFilter: crop, cropManuallySet: true });
   }, []);
+
+  const handleSwitchToAgroScan = useCallback((diseaseCtx = null) => {
+    scanStore.setState({
+      activeTab: 'agro-scan',
+      ...(diseaseCtx ? { lastDiseaseContext: diseaseCtx } : {}),
+      errorMsg: ''
+    });
+    navigate('/scan/agro-scan');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [navigate]);
 
   const handlePlantTypeChange = useCallback((type) => {
     scanStore.setState({ plantType: type });
@@ -494,7 +592,16 @@ const UploadImagePage = () => {
 
     // Check if offline before initiating network requests
     if (typeof navigator !== 'undefined' && !navigator.onLine) {
-      scanStore.setTabState(currentTab, { loading: true, errorMsg: '' });
+      const scanStartTime = Date.now();
+    let localHeatmapAssets = null;
+    if (currentTab === 'disease-diag' && (previewUrl || selectedFile)) {
+      localHeatmapAssets = await generateProgressiveLeafHeatmap(previewUrl || selectedFile).catch(() => null);
+      if (localHeatmapAssets?.heatmapLayerDataUrl) {
+        scanStore.setTabState(currentTab, { previewHeatmapUrl: localHeatmapAssets.heatmapLayerDataUrl });
+      }
+    }
+
+    scanStore.setTabState(currentTab, { loading: true, errorMsg: '' });
       try {
         const isCachedLocally = await isOfflineModelCached();
         if (!isCachedLocally) {
@@ -578,6 +685,15 @@ const UploadImagePage = () => {
       }
     }
 
+    const scanStartTime = Date.now();
+    let localHeatmapAssets = null;
+    if (currentTab === 'disease-diag' && (previewUrl || selectedFile)) {
+      localHeatmapAssets = await generateProgressiveLeafHeatmap(previewUrl || selectedFile).catch(() => null);
+      if (localHeatmapAssets?.heatmapLayerDataUrl) {
+        scanStore.setTabState(currentTab, { previewHeatmapUrl: localHeatmapAssets.heatmapLayerDataUrl });
+      }
+    }
+
     scanStore.setTabState(currentTab, { loading: true, errorMsg: '' });
 
     // 0. Dual-Engine Parallel Acceleration (Silent on-device pre-computation ONLY if model is cached in IndexedDB)
@@ -605,116 +721,44 @@ const UploadImagePage = () => {
       }
     }
 
-    // 0B. On-Device Plant & Crop Botanical Identification (Phase 4 Edge AI)
-    if (isEdgeAiEnabled && currentTab === 'plant-id' && isOnDeviceInferenceSupported() && selectedFile) {
+    // 0B. On-Device Plant & Crop Botanical Identification (Offline fallback when Edge model is cached)
+    if (isEdgeAiEnabled && currentTab === 'plant-id' && !navigator.onLine && isOnDeviceInferenceSupported() && selectedFile) {
       try {
-        const onDevicePlant = await runOnDevicePlantIdentification(selectedFile, {
-          language: activeLang,
-          plantType: plantType,
-          organ: state.selectedOrgan
-        });
-        if (onDevicePlant && onDevicePlant.confidence >= 35.0) {
-          scanStore.setTabState(currentTab, {
-            liveResult: onDevicePlant,
-            hasScanned: true,
-            loading: false,
-            errorMsg: ''
+        const isCachedLocally = await isOfflineModelCached();
+        if (isCachedLocally) {
+          const onDevicePlant = await runOnDevicePlantIdentification(selectedFile, {
+            language: activeLang,
+            plantType: plantType,
+            organ: state.selectedOrgan
           });
-
-          // Background fire-and-forget sync to archive plant identification
-          (async () => {
-            try {
-              await new Promise(r => setTimeout(r, Math.floor(Math.random() * 2000)));
-              let fileForBg = selectedFile;
-              try {
-                const comp = await compressImageForUpload(selectedFile, { maxDimension: 640, quality: 0.70, maxSizeKB: 100 });
-                if (comp?.file) fileForBg = comp.file;
-              } catch (_) {}
-              const bgForm = new FormData();
-              bgForm.append('file', fileForBg);
-              const bgUpload = await API.post('/api/upload', bgForm);
-              if (bgUpload?.data?.image_path) {
-                await API.post('/api/predict/archive-ondevice', {
-                  image_path: bgUpload.data.image_path,
-                  crop_name: onDevicePlant.common_name,
-                  canonical_crop_name: onDevicePlant.common_name,
-                  disease_name: 'Botanical Identification',
-                  canonical_disease_name: 'Botanical Identification',
-                  confidence: onDevicePlant.confidence,
-                  prediction_status: 'identified',
-                  symptoms: onDevicePlant.botanical_data?.description || `${onDevicePlant.common_name} identified via on-device neural taxonomy.`,
-                  farmer_friendly_advice: onDevicePlant.botanical_data?.primaryUseImpact || 'Cultivated agricultural flora.',
-                  prevention_methods: onDevicePlant.botanical_data?.commonDiseases || [],
-                  disease_severity: 'None',
-                  language: activeLang,
-                  farm_id: activeFarm?.id || activeFarm?._id || undefined,
-                  farm_name: activeFarm?.farm_name || activeFarm?.name || undefined,
-                  prediction_time_ms: onDevicePlant.prediction_time_ms
-                });
-              }
-            } catch (bgPlantSyncErr) {
-              console.debug('Background plant scan archive note:', bgPlantSyncErr);
-            }
-          })();
-
-          return;
+          if (onDevicePlant) {
+            scanStore.setTabState(currentTab, {
+              liveResult: onDevicePlant,
+              hasScanned: true,
+              loading: false,
+              errorMsg: ''
+            });
+            return;
+          }
         }
       } catch (onDevicePlantErr) {
         console.warn('On-Device plant identification fallback to server:', onDevicePlantErr);
       }
     }
 
-    // 0C. On-Device Agrochemical Barcode & Instant Catalog Scanner (Phase 4 Edge AI)
-    if (isEdgeAiEnabled && currentTab === 'agro-scan' && selectedFile) {
+    // 0C. On-Device Agrochemical Barcode Scanner (Offline only; online always runs server OCR + expiry + CIBRC checks)
+    if (isEdgeAiEnabled && currentTab === 'agro-scan' && !navigator.onLine && selectedFile) {
       try {
         const onDeviceAgro = await runOnDeviceAgrochemicalScan(selectedFile, {
           language: activeLang
         });
-        if (onDeviceAgro && onDeviceAgro.product_name) {
+        if (onDeviceAgro && onDeviceAgro.product_identified && onDeviceAgro.product_name) {
           scanStore.setTabState(currentTab, {
             liveResult: onDeviceAgro,
             hasScanned: true,
             loading: false,
             errorMsg: ''
           });
-
-          // Background fire-and-forget sync to archive agrochemical scan
-          (async () => {
-            try {
-              await new Promise(r => setTimeout(r, Math.floor(Math.random() * 2000)));
-              let fileForBg = selectedFile;
-              try {
-                const comp = await compressImageForUpload(selectedFile, { maxDimension: 640, quality: 0.70, maxSizeKB: 100 });
-                if (comp?.file) fileForBg = comp.file;
-              } catch (_) {}
-              const bgForm = new FormData();
-              bgForm.append('file', fileForBg);
-              const bgUpload = await API.post('/api/upload', bgForm);
-              if (bgUpload?.data?.image_path) {
-                await API.post('/api/predict/archive-ondevice', {
-                  image_path: bgUpload.data.image_path,
-                  crop_name: 'Agrochemical Product',
-                  canonical_crop_name: 'Agrochemical Product',
-                  disease_name: onDeviceAgro.product_name,
-                  canonical_disease_name: onDeviceAgro.product_name,
-                  confidence: onDeviceAgro.confidence,
-                  prediction_status: 'agrochemical',
-                  symptoms: `Category: ${onDeviceAgro.category}\nActive Formulation: ${onDeviceAgro.active_ingredients}`,
-                  farmer_friendly_advice: `Safety Handling:\n${onDeviceAgro.safety_precautions}`,
-                  chemical_treatment: `Recommended Dosage: ${onDeviceAgro.recommended_dosage}`,
-                  prevention_methods: onDeviceAgro.target_crops || [],
-                  disease_severity: 'None',
-                  language: activeLang,
-                  farm_id: activeFarm?.id || activeFarm?._id || undefined,
-                  farm_name: activeFarm?.farm_name || activeFarm?.name || undefined,
-                  prediction_time_ms: onDeviceAgro.prediction_time_ms
-                });
-              }
-            } catch (bgAgroSyncErr) {
-              console.debug('Background agro scan archive note:', bgAgroSyncErr);
-            }
-          })();
-
           return;
         }
       } catch (onDeviceAgroErr) {
@@ -747,6 +791,24 @@ const UploadImagePage = () => {
 
       let rootImagePath = undefined;
       let stemImagePath = undefined;
+      let secondaryImagePath = undefined;
+      let backImagePath = undefined;
+
+      // Optional 2nd shot for Plant ID (Flower/Bark/Fruit) or Agrochemical (Back Composition Label)
+      if (multipartData.secondaryFile) {
+        try {
+          const secForm = new FormData();
+          secForm.append('file', multipartData.secondaryFile);
+          const secRes = await API.post('/api/upload', secForm);
+          if (currentTab === 'agro-scan') {
+            backImagePath = secRes.data.image_path;
+          } else {
+            secondaryImagePath = secRes.data.image_path;
+          }
+        } catch (secErr) {
+          console.warn("Secondary shot upload bypassed:", secErr);
+        }
+      }
 
       // Handle optional multi-part photos (Root/Collar and Cut Stem/Inside Fruit)
       if (multipartData.rootFile) {
@@ -809,10 +871,18 @@ const UploadImagePage = () => {
       if (activeTab === 'plant-id') {
         payload.plant_type = plantType || 'crop';
         payload.organ = state.selectedOrgan || 'leaf';
+        if (secondaryImagePath) payload.secondary_image_path = secondaryImagePath;
         if (plantType === 'tree') {
           payload.tree_filter = selectedTreeFilter || undefined;
         }
         // Strict isolation: Plant identification must always analyze the specimen dynamically without inheriting farm crop filters
+      }
+
+      if (activeTab === 'agro-scan') {
+        if (backImagePath) payload.back_image_path = backImagePath;
+        if (state.lastDiseaseContext) {
+          payload.active_disease_context = state.lastDiseaseContext;
+        }
       }
 
       // 1. Generate lightweight Plantix WebP thumbnail (<25KB)
@@ -842,6 +912,31 @@ const UploadImagePage = () => {
           console.warn("Dual-engine consensus fusion fallback:", fuseErr);
           combinedResult = predictRes.data;
         }
+      }
+
+      // Attach client-generated lesion map ONLY when backend did not provide Grad-CAM
+      if (currentTab === 'disease-diag' && !combinedResult?.gradcam_base64 && localHeatmapAssets?.blendedOverlayDataUrl) {
+        combinedResult = {
+          ...combinedResult,
+          gradcam_base64: localHeatmapAssets.blendedOverlayDataUrl,
+          gradcam_source: 'client_saliency',
+        };
+      }
+
+      // Let the progressive leaf laser + heatmap reveal complete smoothly before revealing results
+      if (currentTab === 'disease-diag') {
+        const elapsed = Date.now() - scanStartTime;
+        if (elapsed < 1200) {
+          await new Promise((resolve) => setTimeout(resolve, 1200 - elapsed));
+        }
+        scanStore.setState({
+          lastDiseaseContext: {
+            crop_name: combinedResult?.crop_name || activeCropFilter || '',
+            disease_name: combinedResult?.disease_name || '',
+            severity: combinedResult?.severity || '',
+            chemical_treatment: combinedResult?.chemical_treatment || '',
+          }
+        });
       }
 
       scanStore.setTabState(currentTab, {
@@ -1226,7 +1321,7 @@ const UploadImagePage = () => {
               className="self-start flex items-center gap-1.5 text-xs font-bold text-emerald-700 dark:text-emerald-400 hover:text-emerald-900 dark:hover:text-emerald-200 transition-colors py-1.5 px-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/60 dark:border-emerald-800/40 cursor-pointer group"
             >
               <ChevronLeft className="w-4 h-4 group-hover:-translate-x-0.5 transition-transform" />
-              <span>{t('scan_page.back_to_scan_center', '← Back to AI Scan Center')}</span>
+              <span>{t('scan_page.modules_overview_btn', 'Modules Overview')}</span>
             </button>
 
             {/* Direct Switcher across all 3 AI scanners */}
@@ -1405,6 +1500,9 @@ const UploadImagePage = () => {
                       previewUrl={previewUrl}
                       onScanAnother={clearSelection}
                       onCheckDisease={handleSwitchToDisease}
+                      onRetryWithSecondAngle={() => {
+                        scanStore.setTabState('plant-id', { hasScanned: false, liveResult: null });
+                      }}
                     />
                   )}
 
@@ -1415,6 +1513,7 @@ const UploadImagePage = () => {
                       onDownloadPDF={handleDownloadPDF}
                       onSaveScan={() => navigate('/history')}
                       onScanAnother={clearSelection}
+                      onVerifyBottleInShop={handleSwitchToAgroScan}
                       onRequestDeepCloudScan={handleRequestCloudDeepScan}
                       isDeepScanning={isDeepScanning}
                     />
@@ -1424,6 +1523,10 @@ const UploadImagePage = () => {
                     <AgrochemicalResults 
                       data={liveResult}
                       previewUrl={previewUrl}
+                      lastDiseaseContext={state.lastDiseaseContext}
+                      onScanBackLabel={() => {
+                        scanStore.setTabState('agro-scan', { hasScanned: false, liveResult: null });
+                      }}
                       onScanAnother={clearSelection}
                     />
                   )}
@@ -1434,6 +1537,12 @@ const UploadImagePage = () => {
                   selectedFile={selectedFile}
                   previewUrl={previewUrl}
                   compressionInfo={compressionInfo}
+                  cropMeta={cropMeta}
+                  useOriginalPhoto={useOriginalPhoto}
+                  onToggleCrop={toggleCropVersion}
+                  qualityWarning={qualityWarning}
+                  previewHeatmapUrl={previewHeatmapUrl}
+                  lastDiseaseContext={state.lastDiseaseContext}
                   onFileSelect={handleFileSelect}
                   onClear={clearSelection}
                   onStartScan={handleStartScan}

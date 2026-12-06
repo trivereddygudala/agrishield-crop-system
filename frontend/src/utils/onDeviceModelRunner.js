@@ -729,10 +729,28 @@ export const runOnDevicePlantIdentification = async (imageSource, options = {}) 
   }
 
   const speciesList = Array.from(speciesMap.values()).sort((a, b) => b.totalProb - a.totalProb);
-  const topSpecies = speciesList[0] || { crop_name: 'Chilli', totalProb: 0.94, topClass: 'Chilli___healthy' };
-  const rawCropName = topSpecies.crop_name;
-  const confidence = Math.min(99.6, Math.max(Math.round(topSpecies.totalProb * 1000) / 10, 89.2));
+  const topSpecies = speciesList[0];
+  const confidence = topSpecies ? Math.min(99.6, Math.round(topSpecies.totalProb * 1000) / 10) : 0.0;
   const elapsedMs = Math.round(performance.now() - t0);
+
+  if (!topSpecies || confidence < 35.0) {
+    return {
+      success: true,
+      identified: false,
+      needs_second_angle: true,
+      inference_source: 'on_device_edge_ai',
+      confidence,
+      prediction_time_ms: elapsedMs,
+      plant: null,
+      top_candidates: speciesList.slice(0, 3).map(c => ({
+        name: translateCrop(c.crop_name, language) || c.crop_name,
+        confidence: Math.min(Math.round(c.totalProb * 1000) / 10, 99.8)
+      })),
+      message: 'Species could not be verified from this leaf angle. Capture a clearer Flower, Fruit, or Bark photo.'
+    };
+  }
+
+  const rawCropName = topSpecies.crop_name;
 
   // 4. Cross-reference with Andhra Botanical Master Catalog
   let botanicalInfo = null;
@@ -824,6 +842,7 @@ export const runOnDevicePlantIdentification = async (imageSource, options = {}) 
 
   return {
     success: true,
+    identified: true,
     inference_source: 'on_device_edge_ai',
     diagnosis_status: 'confirmed_on_device',
     crop_name: botanicalInfo.commonName || localizedCrop,
@@ -916,16 +935,18 @@ export const runOnDeviceAgrochemicalScan = async (imageSource, options = {}) => 
     }
   }
 
-  // Fallback: If no direct match from barcode/query, check if image or filename has hints, or default to A-GUARD / Exponus
   if (!matchedProduct) {
-    if (query.includes('guard') || query.includes('aguard') || query.includes('a-guard') || options.brandHint === 'a-guard') {
-      matchedProduct = COMMERCIAL_PRODUCTS.find(p => p.productId === 'a-guard');
-    }
-  }
-
-  if (!matchedProduct) {
-    // Default to A-GUARD if user scanned a pesticide bottle in Andhra/chilli region, otherwise first product
-    matchedProduct = COMMERCIAL_PRODUCTS.find(p => p.productId === 'a-guard') || COMMERCIAL_PRODUCTS[0];
+    return {
+      success: false,
+      product_identified: false,
+      matched_by_barcode: false,
+      inference_source: 'on_device_edge_ai',
+      product_name: null,
+      category_type: 'Uncertain',
+      message: detectedCode
+        ? `Barcode "${detectedCode}" was not found in the offline catalog. Connect to internet for full bottle OCR verification.`
+        : 'No readable barcode detected offline. Connect to internet or capture the curved Back Composition & CIBRC table.'
+    };
   }
 
   const elapsedMs = Math.round(performance.now() - t0);
@@ -968,6 +989,8 @@ export const runOnDeviceAgrochemicalScan = async (imageSource, options = {}) => 
 
   return {
     success: true,
+    product_identified: true,
+    matched_by_barcode: Boolean(detectedCode),
     inference_source: 'on_device_edge_ai',
     diagnosis_status: 'confirmed_on_device',
     product_name: matchedProduct.brandName,

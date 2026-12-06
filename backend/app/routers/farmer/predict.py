@@ -1445,13 +1445,76 @@ async def agrochemical_scan_endpoint(
 
     try:
         from backend.app.services.agrochemical_detector import detect_agrochemical
+        from backend.app.routers.farmer.agrochemical import _is_expiry_past, _evaluate_disease_compatibility
+
         agro_res = await asyncio.to_thread(detect_agrochemical, effective_scan_path, True)
+        back_label_merged = False
+
+        # Optional 2nd shot: Back-label composition / dosage / batch / expiry merge
+        back_img_raw = getattr(req, "back_image_path", None)
+        if back_img_raw:
+            full_back_path = await asyncio.to_thread(resolve_image_path, back_img_raw)
+            if full_back_path:
+                back_res = await asyncio.to_thread(detect_agrochemical, full_back_path, True)
+                back_label_merged = True
+                if not agro_res.get("product_identified") and back_res.get("product_identified"):
+                    agro_res = back_res
+                else:
+                    front_pd = agro_res.setdefault("product_details", {})
+                    back_pd = back_res.get("product_details", {}) or {}
+                    for k in ("batch_number", "mfg_date", "exp_date", "registration_number", "mrp_price", "net_quantity", "formulation"):
+                        if not front_pd.get(k) and back_pd.get(k):
+                            front_pd[k] = back_pd[k]
+                    front_info = agro_res.setdefault("info", {})
+                    back_info = back_res.get("info", {}) or {}
+                    for k in ("batch_number", "mfg_date", "exp_date", "registration_number", "net_qty", "recommended_dosage"):
+                        if not front_info.get(k) and back_info.get(k):
+                            front_info[k] = back_info[k]
+                    if back_res.get("extracted_text"):
+                        agro_res["extracted_text"] = f"{agro_res.get('extracted_text', '')}\n[BACK LABEL]\n{back_res.get('extracted_text', '')}".strip()
+
         info = agro_res.get("info", {})
         extracted_text = agro_res.get("extracted_text", "")
+        is_identified = bool(
+            agro_res.get("product_identified", False)
+            and agro_res.get("is_agrochemical", False)
+            and agro_res.get("success", False)
+        )
 
         # agro_res is now enriched directly via live web search & NVIDIA Cloud AI inside detect_agrochemical
 
         now = datetime.now(timezone.utc)
+
+        if not is_identified:
+            pd_dict = agro_res.get("product_details", {}) or {}
+            exp_val = pd_dict.get("exp_date") or info.get("exp_date")
+            return {
+                "success": False,
+                "product_identified": False,
+                "is_agrochemical": False,
+                "confidence": 0.0,
+                "product_name": None,
+                "brand": None,
+                "category": "Uncertain",
+                "product_type": None,
+                "active_ingredients": None,
+                "formulation": None,
+                "target_crops": [],
+                "target_diseases": [],
+                "target_pests": [],
+                "recommended_dosage": None,
+                "back_label_merged": back_label_merged,
+                "is_expired": _is_expiry_past(exp_val),
+                "cibrc_verified": False,
+                "disease_compatibility": None,
+                "extracted_text": extracted_text,
+                "gemini_vision_used": agro_res.get("gemini_vision_used", False),
+                "source": agro_res.get("source", "insufficient_evidence"),
+                "product_details": pd_dict,
+                "user_instructions": agro_res.get("user_instructions", {}),
+                "chemical_explanation": agro_res.get("chemical_explanation", {}),
+                "message": "Product label could not be verified. Capture a close-up of the curved Back Composition & CIBRC table before spraying.",
+            }
 
         # Save scan to MongoDB predictions history
         scan_record = {
@@ -1488,35 +1551,47 @@ async def agrochemical_scan_endpoint(
         else:
             history_saved = False
 
-        # Backwards compatible & structured frontend fields
+        # Backwards compatible & structured frontend fields (never fabricate missing batch/expiry/CIR strings)
         target_crops = info.get("target_crops", ["All Crops"])
         target_diseases = info.get("target_diseases", ["Fungal Pathogens", "Insect Pests"])
         target_pests = info.get("target_pests", ["Agricultural Pests"])
+        pd_dict = agro_res.get("product_details", info.get("product_details", {})) or {}
+        reg_val = pd_dict.get("registration_number") or info.get("registration_number")
+        exp_val = pd_dict.get("exp_date") or info.get("exp_date")
 
         scan_result = {
             "success": True,
+            "product_identified": True,
             "is_agrochemical": True,
             "history_saved": history_saved,
             "confidence": agro_res.get("confidence", 95.0),
             "productName": info.get("product_name", "Agricultural Product"),
             "category": info.get("product_type", "Agrochemical"),
-            "brand": info.get("brand", "Generic Product"),
-            "activeIngredient": info.get("active_ingredients", "N/A"),
-            "formulation": info.get("formulation", "WP / Liquid"),
-            "batchNumber": info.get("batch_number", "See Bottle Stamping"),
-            "mfgDate": info.get("mfg_date", "Printed on Bottle"),
-            "expDate": info.get("exp_date", "Best before 24 months"),
-            "netQuantity": info.get("net_qty", "500 g / 1 L"),
-            "registrationNumber": info.get("registration_number", "CIR-Verified"),
+            "brand": info.get("brand"),
+            "activeIngredient": info.get("active_ingredients"),
+            "formulation": pd_dict.get("formulation") or info.get("formulation"),
+            "batchNumber": pd_dict.get("batch_number") or info.get("batch_number"),
+            "mfgDate": pd_dict.get("mfg_date") or info.get("mfg_date"),
+            "expDate": exp_val,
+            "netQuantity": pd_dict.get("net_quantity") or info.get("net_qty"),
+            "registrationNumber": reg_val,
+            "back_label_merged": back_label_merged,
+            "is_expired": _is_expiry_past(exp_val),
+            "cibrc_verified": bool(re.match(r"^(CIR|CIB|FCO)", str(reg_val or "").strip(), re.I)),
+            "disease_compatibility": _evaluate_disease_compatibility(
+                info,
+                pd_dict,
+                getattr(req, "active_disease_context", None),
+            ),
             "targetDiseases": ", ".join(target_diseases),
             "targetCrops": ", ".join(target_crops),
             "targetPests": ", ".join(target_pests),
-            "dosage": info.get("recommended_dosage", "Apply as directed on product label."),
-            "mixingRatio": info.get("mixing_ratio", "2.5 g / L of water"),
-            "sprayInterval": info.get("spray_interval", "Follow label instructions."),
+            "dosage": info.get("recommended_dosage"),
+            "mixingRatio": info.get("mixing_ratio"),
+            "sprayInterval": info.get("spray_interval"),
             "reentryInterval": info.get("reentry_interval", "24 hours"),
-            "preharvestInterval": info.get("preharvest_interval", "7 days"),
-            "toxicityClass": info.get("safety_category", "Class III - Caution"),
+            "preharvestInterval": info.get("preharvest_interval"),
+            "toxicityClass": info.get("safety_category", "Verify triangle on bottle"),
             "ppe": info.get("protective_equipment", "Wear gloves and safety goggles."),
             "storage": info.get("storage_instructions", "Store below 25°C in a dry place."),
             "disposal": info.get("disposal_instructions", "Dispose according to local regulations."),
@@ -1526,7 +1601,7 @@ async def agrochemical_scan_endpoint(
             "gemini_vision_used": agro_res.get("gemini_vision_used", False),
             "source": agro_res.get("source", "gemini_vision_ocr"),
             # 3 Structured Agrochemical Intelligence Sections
-            "product_details": agro_res.get("product_details", info.get("product_details", {})),
+            "product_details": pd_dict,
             "user_instructions": agro_res.get("user_instructions", info.get("user_instructions", {})),
             "chemical_explanation": agro_res.get("chemical_explanation", info.get("chemical_explanation", {})),
             # Structured AI Assistant Breakdown
@@ -1663,18 +1738,45 @@ async def identify_plant_endpoint(
             crop_filter=req.crop_filter,
             organ=getattr(req, "organ", "leaf") or "leaf"
         )
+
+        # Optional 2nd organ angle (Flower/Bark/Fruit) fusion if provided
+        secondary_path_raw = getattr(req, "secondary_image_path", None)
+        if secondary_path_raw:
+            full_sec_path = await asyncio.to_thread(resolve_image_path, secondary_path_raw)
+            if full_sec_path:
+                sec_res = await plant_identifier_service.identify_plant(
+                    image_path=full_sec_path,
+                    plant_type=req.plant_type or "crop",
+                    tree_filter=req.tree_filter,
+                    crop_filter=req.crop_filter,
+                    organ="flower" if (getattr(req, "organ", "leaf") or "leaf") == "leaf" else "leaf",
+                )
+                if sec_res.get("success") and float(sec_res.get("confidence", 0) or 0) > float(result.get("confidence", 0) or 0):
+                    sec_res["multi_angle_fused"] = True
+                    result = sec_res
+
         if not result.get("success", False):
-            # B33-6: Remove fabricated fallback confidence and botanical triage fallback.
-            # Return safe failure response when plant identification fails.
+            # Honest low-confidence guidance instead of fabricating species
             return {
                 "success": False,
+                "identified": False,
+                "needs_second_angle": True,
                 "confidence": 0.0,
                 "plant": None,
+                "top_candidates": result.get("top_candidates", []),
                 "plant_type": req.plant_type or "crop",
                 "organ": getattr(req, "organ", "leaf") or "leaf",
-                "message": "Plant could not be confidently identified from the provided image. Please upload a clear, focused photograph showing distinct leaf or flower features.",
+                "message": "Plant could not be confidently identified from the provided image. Please upload a clearer close-up of a flower, fruit, or stem/bark.",
                 "error": result.get("error", "Unidentified plant species")
             }
+
+        conf_val = float(result.get("confidence", 0) or 0)
+        plant_info = result.get("plant") or {}
+        if isinstance(plant_info, dict):
+            desc_blob = f"{plant_info.get('commonName', '')} {plant_info.get('scientificName', '')} {plant_info.get('description', '')} {plant_info.get('weedEradicationAdvice', '')}".lower()
+            result["identified"] = True
+            result["needs_second_angle"] = conf_val < 70.0
+            result["toxicity_alert"] = any(k in desc_blob for k in ("parthenium", "lantana", "datura", "toxic", "poison", "allergy", "dermatitis"))
 
         # Automatic Multilingual Translation for Plant Identification
         target_lang = (req.language or "en").lower().split("-")[0].strip()
@@ -3036,6 +3138,57 @@ async def predict_pytorch_endpoint(
         "ensemble_provider": prediction_result.get("ensemble_provider"),
         "ensemble_notes": prediction_result.get("ensemble_notes")
     }
+
+    # Compute fast, non-blocking spray weather verdict for actionable field timing
+    try:
+        is_healthy_res = "healthy" in str(prediction_record.get("disease_name", "")).lower()
+        if is_healthy_res:
+            prediction_record["spray_weather_verdict"] = {
+                "status": "no_spray_needed",
+                "title": "Healthy Crop — No Chemical Spray Needed",
+                "recommended_window": "Continue regular morning scouting.",
+                "rain_probability": None,
+                "wind_speed": None,
+            }
+        else:
+            from backend.app.services.weather_service import WeatherService
+            farm_key = getattr(req, "farm_id", None) or str(current_user.get("id", "default"))
+            w_data = await asyncio.wait_for(WeatherService.get_weather(f"scan_{farm_key}"), timeout=1.2)
+            cur_w = (w_data or {}).get("current", {}) if isinstance(w_data, dict) else {}
+            rain_prob = cur_w.get("rain_probability")
+            wind_spd = cur_w.get("wind_speed")
+            if rain_prob is not None and float(rain_prob) >= 60:
+                prediction_record["spray_weather_verdict"] = {
+                    "status": "delay",
+                    "title": f"Delay Spraying — {int(round(float(rain_prob)))}% Rain Chance",
+                    "recommended_window": "Wait for a dry 4-hour window (6:00 AM–9:00 AM or late afternoon).",
+                    "rain_probability": rain_prob,
+                    "wind_speed": wind_spd,
+                }
+            elif wind_spd is not None and float(wind_spd) >= 12:
+                prediction_record["spray_weather_verdict"] = {
+                    "status": "caution",
+                    "title": f"High Wind Caution ({round(float(wind_spd), 1)} km/h)",
+                    "recommended_window": "Spray close to canopy during calm morning/evening hours to prevent drift.",
+                    "rain_probability": rain_prob,
+                    "wind_speed": wind_spd,
+                }
+            else:
+                prediction_record["spray_weather_verdict"] = {
+                    "status": "optimal",
+                    "title": "Good Conditions for Spraying Today",
+                    "recommended_window": "Best window: 6:00 AM – 9:00 AM or 4:30 PM – 6:30 PM.",
+                    "rain_probability": rain_prob,
+                    "wind_speed": wind_spd,
+                }
+    except Exception:
+        prediction_record["spray_weather_verdict"] = {
+            "status": "caution",
+            "title": "Spray During Calm Morning / Evening Window",
+            "recommended_window": "6:00 AM – 9:00 AM or 4:30 PM – 6:30 PM (avoid rain & high wind).",
+            "rain_probability": None,
+            "wind_speed": None,
+        }
 
     prediction_record["history_saved"] = False
     if db is not None:

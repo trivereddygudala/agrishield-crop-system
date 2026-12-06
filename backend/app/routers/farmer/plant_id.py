@@ -58,26 +58,50 @@ async def identify_plant_endpoint(
             crop_filter=req.crop_filter,
             organ=getattr(req, "organ", "leaf") or "leaf"
         )
-        if not result.get("success", False):
-            # Attempt an intelligent agricultural botanical fallback rather than hard 422 crashing
-            from backend.app.services.plant_identifier.plant_information import get_plant_info
-            fallback_crop = req.crop_filter or "rice"
-            fallback_info = get_plant_info(fallback_crop)
-            if fallback_info:
-                result = {
-                    "success": True,
-                    "source": "botanical_triage_fallback",
-                    "model": "AgriShield Flora Knowledge Engine",
-                    "confidence": 78.5,
-                    "plant_type": req.plant_type or "crop",
-                    "organ": getattr(req, "organ", "leaf") or "leaf",
-                    "plant": fallback_info
-                }
-            else:
-                raise HTTPException(
-                    status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
-                    detail=result.get("error", "This plant could not be confidently identified.")
+
+        # If a secondary organ angle (flower/bark/fruit) was supplied, evaluate it and pick stronger confidence
+        secondary_path_raw = getattr(req, "secondary_image_path", None)
+        if secondary_path_raw:
+            full_sec_path = await asyncio.to_thread(resolve_image_path, secondary_path_raw)
+            if full_sec_path:
+                sec_res = await plant_identifier_service.identify_plant(
+                    image_path=full_sec_path,
+                    plant_type=req.plant_type or "crop",
+                    tree_filter=req.tree_filter,
+                    crop_filter=req.crop_filter,
+                    organ="flower" if (getattr(req, "organ", "leaf") or "leaf") == "leaf" else "leaf",
                 )
+                if sec_res.get("success") and float(sec_res.get("confidence", 0) or 0) > float(result.get("confidence", 0) or 0):
+                    sec_res["multi_angle_fused"] = True
+                    result = sec_res
+
+        if not result.get("success", False):
+            # Honest low-confidence guidance instead of silently fabricating a false 'rice' fallback
+            return {
+                "success": True,
+                "identified": False,
+                "needs_second_angle": True,
+                "source": "insufficient_evidence",
+                "model": "AgriShield Flora Vision",
+                "confidence": 0.0,
+                "plant_type": req.plant_type or "crop",
+                "organ": getattr(req, "organ", "leaf") or "leaf",
+                "plant": None,
+                "top_candidates": result.get("top_candidates", []),
+                "message": result.get(
+                    "error",
+                    "Species could not be verified confidently from this angle. Please add a close-up of a flower, fruit, or stem/bark.",
+                ),
+            }
+
+        conf_val = float(result.get("confidence", 0) or 0)
+        plant_info = result.get("plant") or {}
+        if isinstance(plant_info, dict):
+            desc_blob = f"{plant_info.get('commonName', '')} {plant_info.get('scientificName', '')} {plant_info.get('description', '')} {plant_info.get('weedEradicationAdvice', '')}".lower()
+            is_toxic_livestock = any(k in desc_blob for k in ("parthenium", "lantana", "datura", "toxic", "poison", "allergy", "dermatitis"))
+            result["identified"] = True
+            result["needs_second_angle"] = conf_val < 70.0
+            result["toxicity_alert"] = is_toxic_livestock
 
         # Automatic Multilingual Translation for Plant Identification
         target_lang = (req.language or "en").lower().split("-")[0].strip()

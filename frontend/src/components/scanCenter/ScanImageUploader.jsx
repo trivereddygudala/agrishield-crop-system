@@ -63,32 +63,31 @@ const TAB_CONFIGS = {
 };
 
 const TIMELINE_STEPS = [
-  'Uploading Image Payload',
-  'Normalizing Spatial Features',
-  'Evaluating Neural Weights',
-  'Extracting Pathology Markers',
-  'Formatting Diagnostic Plan',
-  'Analysis Complete'
+  { key: 'uploader.scan_step_crop', fallback: 'Auto-Framing Leaf & Removing Background' },
+  { key: 'uploader.scan_step_laser', fallback: 'Scanning Foliage Lesions & Texture' },
+  { key: 'uploader.scan_step_heatmap', fallback: 'Generating Diagnostic Heatmap' },
+  { key: 'uploader.scan_step_plan', fallback: 'Preparing Treatment & Dosage Plan' },
+  { key: 'uploader.scan_step_done', fallback: 'Analysis Ready' }
 ];
 
 const AGRICULTURAL_CROPS = [
-  { value: '', label: 'అన్ని పంటలు (All Crops)', icon: '🌱' },
-  { value: 'Tomato', label: 'టమాటా (Tomato)', icon: '🍅' },
-  { value: 'Chilli', label: 'మిరప (Chilli)', icon: '🌶️' },
-  { value: 'Rice', label: 'వరి (Paddy / Rice)', icon: '🌾' },
-  { value: 'Cotton', label: 'పత్తి (Cotton)', icon: '🌿' },
-  { value: 'Potato', label: 'బంగాళాదుంప (Potato)', icon: '🥔' },
-  { value: 'Maize', label: 'మొక్కజొన్న (Maize)', icon: '🌽' },
-  { value: 'Groundnut', label: 'వేరుశనగ (Groundnut)', icon: '🥜' },
-  { value: 'Sugarcane', label: 'చెరకు (Sugarcane)', icon: '🎋' },
-  { value: 'Mango', label: 'మామిడి (Mango)', icon: '🥭' },
-  { value: 'Wheat', label: 'గోధుమ (Wheat)', icon: '🌾' },
-  { value: 'Banana', label: 'అరటి (Banana)', icon: '🍌' },
-  { value: 'Apple', label: 'యాపిల్ (Apple)', icon: '🍎' },
-  { value: 'Grape', label: 'ద్రాక్ష (Grape)', icon: '🍇' },
-  { value: 'Soybean', label: 'సోయాబీన్ (Soybean)', icon: '🫘' },
-  { value: 'Pepper', label: 'క్యాప్సికమ్ (Capsicum)', icon: '🫑' },
-  { value: 'Orange', label: 'బత్తాయి / నారింజ (Citrus)', icon: '🍊' }
+  { value: '', key: 'crop_all', label: 'All Crops', icon: '🌱' },
+  { value: 'Tomato', key: 'crop_tomato', label: 'Tomato', icon: '🍅' },
+  { value: 'Chilli', key: 'crop_chilli', label: 'Chilli', icon: '🌶️' },
+  { value: 'Rice', key: 'crop_rice', label: 'Paddy / Rice', icon: '🌾' },
+  { value: 'Cotton', key: 'crop_cotton', label: 'Cotton', icon: '🌿' },
+  { value: 'Potato', key: 'crop_potato', label: 'Potato', icon: '🥔' },
+  { value: 'Maize', key: 'crop_maize', label: 'Maize', icon: '🌽' },
+  { value: 'Groundnut', key: 'crop_groundnut', label: 'Groundnut', icon: '🥜' },
+  { value: 'Sugarcane', key: 'crop_sugarcane', label: 'Sugarcane', icon: '🎋' },
+  { value: 'Mango', key: 'crop_mango', label: 'Mango', icon: '🥭' },
+  { value: 'Wheat', key: 'crop_wheat', label: 'Wheat', icon: '🌾' },
+  { value: 'Banana', key: 'crop_banana', label: 'Banana', icon: '🍌' },
+  { value: 'Apple', key: 'crop_apple', label: 'Apple', icon: '🍎' },
+  { value: 'Grape', key: 'crop_grape', label: 'Grape', icon: '🍇' },
+  { value: 'Soybean', key: 'crop_soybean', label: 'Soybean', icon: '🫘' },
+  { value: 'Pepper', key: 'crop_capsicum', label: 'Capsicum', icon: '🫑' },
+  { value: 'Orange', key: 'crop_citrus', label: 'Citrus', icon: '🍊' }
 ];
 
 const ScanImageUploader = ({
@@ -106,6 +105,12 @@ const ScanImageUploader = ({
   onCropFilterChange,
   activeFarmCrop = '',
   compressionInfo = null,
+  cropMeta = null,
+  useOriginalPhoto = false,
+  onToggleCrop,
+  qualityWarning = null,
+  previewHeatmapUrl = null,
+  lastDiseaseContext = null,
   plantType = 'crop',
   onPlantTypeChange,
   selectedTreeFilter = '',
@@ -151,8 +156,12 @@ const ScanImageUploader = ({
   const [wiltCondition, setWiltCondition] = useState('none');
   const [soilCondition, setSoilCondition] = useState('normal');
   const [cropStage, setCropStage] = useState('vegetative');
+  const [secondaryFile, setSecondaryFile] = useState(null);
+  const [secondaryPreview, setSecondaryPreview] = useState(null);
+  const [scanProgress, setScanProgress] = useState(0);
   const rootInputRef = useRef(null);
   const stemInputRef = useRef(null);
+  const secondaryInputRef = useRef(null);
 
   // Real-Time Camera HUD & Leaf Ratio State
   const [leafRatio, setLeafRatio] = useState(0);
@@ -277,18 +286,22 @@ const ScanImageUploader = ({
       const prevOverflow = document.body.style.overflow;
       document.body.style.overflow = 'hidden';
       setCurrentStepIdx(0);
+      setScanProgress(8);
       interval = setInterval(() => {
-        setCurrentStepIdx((prev) => {
-          if (prev < TIMELINE_STEPS.length - 2) return prev + 1;
-          return prev;
+        setScanProgress((prev) => {
+          const next = prev < 92 ? Math.min(92, prev + (prev < 45 ? 10 : 6)) : prev;
+          const stepIndex = Math.min(TIMELINE_STEPS.length - 2, Math.floor((next / 100) * (TIMELINE_STEPS.length - 1)));
+          setCurrentStepIdx(stepIndex);
+          return next;
         });
-      }, 600);
+      }, 140);
       return () => {
         clearInterval(interval);
         document.body.style.overflow = prevOverflow;
       };
     } else {
       setCurrentStepIdx(0);
+      setScanProgress(0);
     }
   }, [loading]);
 
@@ -637,6 +650,20 @@ const ScanImageUploader = ({
         )}
       </div>
 
+      {/* Active Disease-to-Bottle Compatibility Context Banner (visible before & after bottle photo capture) */}
+      {tabId === 'agro-scan' && lastDiseaseContext?.disease_name && (
+        <div className="mb-4 px-3.5 py-2.5 rounded-2xl bg-sky-500/10 border border-sky-500/30 text-sky-900 dark:text-sky-200 text-xs font-bold flex items-center gap-2 flex-wrap">
+          <span>🧪</span>
+          <span>
+            {t('uploader.verifying_for_disease', 'Checking bottle compatibility for active disease scan')}:
+            {' '}
+            <strong className="font-black">
+              {[lastDiseaseContext.crop_name, lastDiseaseContext.disease_name].filter(Boolean).join(' — ')}
+            </strong>
+          </span>
+        </div>
+      )}
+
       {/* Hidden inputs */}
       <input
         ref={fileInputRef}
@@ -701,7 +728,7 @@ const ScanImageUploader = ({
                   }`}
                 >
                   <span>{crop.icon}</span>
-                  <span>{crop.label}</span>
+                  <span>{t(`uploader.${crop.key}`, crop.label)}</span>
                   {isSelected && <Check className="w-3 h-3 stroke-[3]" />}
                 </button>
               );
@@ -1073,7 +1100,26 @@ const ScanImageUploader = ({
               </span>
             </div>
 
-            <div className="flex items-center gap-1.5 shrink-0">
+            <div className="flex items-center gap-1.5 shrink-0 flex-wrap justify-end">
+              {cropMeta?.wasCropped && onToggleCrop && (
+                <button
+                  type="button"
+                  onClick={(e) => { e.preventDefault(); onToggleCrop(); }}
+                  className={`h-8 px-3 text-[11px] font-extrabold rounded-full transition-all border shadow-xs flex items-center gap-1 cursor-pointer ${
+                    !useOriginalPhoto
+                      ? 'bg-emerald-600 text-white border-emerald-500 hover:bg-emerald-500'
+                      : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-300 dark:border-white/15 hover:bg-slate-50'
+                  }`}
+                  title={useOriginalPhoto ? 'Switch back to auto-cropped leaf' : 'View full uncropped photo'}
+                >
+                  <span>✂️</span>
+                  <span>
+                    {useOriginalPhoto
+                      ? t('uploader.use_auto_crop', 'Use Auto-Crop')
+                      : t('uploader.use_full_photo', 'Full Photo')}
+                  </span>
+                </button>
+              )}
               {liveResult?.gradcam_base64 && (
                 <button
                   type="button"
@@ -1098,6 +1144,9 @@ const ScanImageUploader = ({
                   setRootPreview(null);
                   setStemFile(null);
                   setStemPreview(null);
+                  setSecondaryFile(null);
+                  if (secondaryPreview) { try { URL.revokeObjectURL(secondaryPreview); } catch (_) {} }
+                  setSecondaryPreview(null);
                   setWiltCondition('none');
                   setSoilCondition('normal');
                   onClear();
@@ -1109,6 +1158,14 @@ const ScanImageUploader = ({
               </button>
             </div>
           </div>
+
+          {cropMeta?.wasCropped && !useOriginalPhoto && (
+            <div className="mb-2.5 px-3 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-emerald-800 dark:text-emerald-300 text-[11px] font-bold flex items-center justify-between gap-2">
+              <span>
+                ✂️ {t('uploader.auto_cropped_badge', `Auto-cropped around subject (${cropMeta.backgroundRemovedPercent || 20}% background trimmed)`)}
+              </span>
+            </div>
+          )}
 
           {/* Clean Image Viewport with Ambient Diffused Backdrop */}
           <div className="relative rounded-2xl overflow-hidden bg-slate-950 flex items-center justify-center min-h-[260px] max-h-[400px] sm:max-h-[460px] w-full shadow-inner">
@@ -1176,19 +1233,83 @@ const ScanImageUploader = ({
         </div>
       )}
 
-      {/* Real-Time Blur / Motion Jitter Warning Banner */}
-      {isBlurry && !isLowRes && (
+      {/* Real-Time Blur / Low Light / Motion Jitter Warning Banner */}
+      {(isBlurry || qualityWarning?.isTooDark || qualityWarning?.isBlurry) && !isLowRes && (
         <div className="mt-4 p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-amber-500 text-xs font-semibold flex items-start gap-2.5">
           <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-amber-500" />
           <div>
             <p className="font-black text-amber-400">
-              {isTelugu ? '⚠️ ఫోటో కాస్త అస్పష్టంగా (Blur) ఉంది' : '⚠️ Foliage Appears Out of Focus or Shaky'}
+              {qualityWarning?.isTooDark
+                ? t('uploader.low_light_title', 'Photo Looks Too Dark — Improve Lighting')
+                : t('uploader.blur_title', 'Photo Appears Out of Focus or Shaky')}
             </p>
             <p className="text-[11px] font-normal leading-relaxed mt-0.5 text-amber-400/80">
-              {isTelugu
-                ? '98%+ ఖచ్చితమైన ఫలితాల కోసం, కెమెరాను కదల్చకుండా ఆకుకు 15 సెం.మీ దూరంలో మంచి వెలుతురులో ఉంచండి.'
-                : 'For 98%+ diagnostic precision, hold your camera steady approx 15 cm from the leaf blade in good sunlight.'}
+              {t('uploader.blur_advice', 'For maximum diagnostic precision, hold your camera steady 15 cm away in good daylight.')}
             </p>
+          </div>
+        </div>
+      )}
+
+      {/* Optional 2nd-Shot Card for 2-Side Agrochemical Bottle OCR or Multi-Organ Plant ID */}
+      {selectedFile && (tabId === 'agro-scan' || tabId === 'plant-id') && (
+        <div className="mt-4 p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200/80 dark:border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <input
+            ref={secondaryInputRef}
+            type="file"
+            accept="image/jpeg,image/png,image/jpg,image/webp"
+            className="hidden"
+            onChange={(e) => {
+              const f = e.target.files?.[0];
+              if (!f) return;
+              setSecondaryFile(f);
+              if (secondaryPreview) { try { URL.revokeObjectURL(secondaryPreview); } catch (_) {} }
+              setSecondaryPreview(URL.createObjectURL(f));
+            }}
+          />
+          <div className="flex items-center gap-2.5 min-w-0">
+            {secondaryPreview ? (
+              <img src={secondaryPreview} alt="Secondary view" className="w-11 h-11 rounded-xl object-cover border border-emerald-500/40 shrink-0" />
+            ) : (
+              <div className="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                <Camera className="w-4 h-4" />
+              </div>
+            )}
+            <div className="min-w-0">
+              <p className="text-xs font-black text-slate-900 dark:text-white truncate">
+                {tabId === 'agro-scan'
+                  ? t('uploader.back_label_title', 'Add Back Label / Composition Photo (Optional)')
+                  : t('uploader.second_organ_title', 'Add 2nd Organ Angle — Flower / Bark / Fruit (Optional)')}
+              </p>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                {secondaryFile
+                  ? `${secondaryFile.name} attached`
+                  : (tabId === 'agro-scan'
+                      ? t('uploader.back_label_desc', 'Helps read small CIBRC number, expiry date & active % table clearly.')
+                      : t('uploader.second_organ_desc', 'Boosts species accuracy when leaves alone look similar.'))}
+              </p>
+            </div>
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            {secondaryFile && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSecondaryFile(null);
+                  if (secondaryPreview) { try { URL.revokeObjectURL(secondaryPreview); } catch (_) {} }
+                  setSecondaryPreview(null);
+                }}
+                className="px-2.5 py-1.5 rounded-xl bg-rose-500/10 text-rose-500 text-xs font-bold cursor-pointer"
+              >
+                Remove
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => secondaryInputRef.current?.click()}
+              className="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black cursor-pointer"
+            >
+              {secondaryFile ? t('uploader.change_photo', 'Change Photo') : t('uploader.add_second_photo', '+ Add 2nd Photo')}
+            </button>
           </div>
         </div>
       )}
@@ -1582,6 +1703,7 @@ const ScanImageUploader = ({
               onStartScan({
                 rootFile,
                 stemFile,
+                secondaryFile,
                 wiltCondition,
                 soilCondition,
                 cropStage
@@ -1596,7 +1718,7 @@ const ScanImageUploader = ({
         </Button>
       </div>
 
-      {/* Neural Scanner Overlay Loading Screen — Positioned strictly between Top Navbar and Bottom Navigation Bar with safe gap */}
+      {/* Progressive Image-Scanning & Live Heatmap Reveal Overlay — Positioned strictly between Top Navbar and Bottom Navigation Bar */}
       {typeof document !== 'undefined' && createPortal(
         <AnimatePresence>
           {loading && (
@@ -1604,50 +1726,112 @@ const ScanImageUploader = ({
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="fixed left-0 right-0 z-40 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-5 text-center text-white pointer-events-auto"
+              className="fixed left-0 right-0 z-40 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-5 text-center text-white pointer-events-auto"
               style={{
                 top: 'calc(4rem + 8px)',
                 bottom: 'calc(4rem + 8px + env(safe-area-inset-bottom, 0px))',
               }}
             >
               <motion.div
-                initial={{ scale: 0.92, opacity: 0 }}
+                initial={{ scale: 0.94, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
-                exit={{ scale: 0.92, opacity: 0 }}
-                className="w-[90%] max-w-sm sm:max-w-md rounded-3xl bg-slate-900/95 border border-emerald-500/40 p-5 sm:p-6 shadow-2xl shadow-emerald-950/60 flex flex-col items-center justify-center relative overflow-hidden my-auto"
+                exit={{ scale: 0.94, opacity: 0 }}
+                className="w-[92%] max-w-sm sm:max-w-md rounded-3xl bg-slate-900/95 border border-emerald-500/40 p-4 sm:p-6 shadow-2xl shadow-emerald-950/60 flex flex-col items-center justify-center relative overflow-hidden my-auto"
                 style={{
                   maxHeight: 'calc(100% - 16px)',
                 }}
               >
-                {/* Ambient scan glow */}
-                <div className="absolute -top-12 -right-12 w-48 h-48 bg-emerald-500/20 rounded-full blur-2xl pointer-events-none" />
-                <div className="absolute -bottom-12 -left-12 w-48 h-48 bg-teal-500/20 rounded-full blur-2xl pointer-events-none" />
-
-                <div className="relative mb-4 z-10">
-                  <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full border-4 border-emerald-500/20 border-t-emerald-500 animate-spin" />
-                  <div className="absolute inset-0 flex items-center justify-center">
-                    <Cpu className="w-6 h-6 sm:w-8 sm:h-8 text-emerald-400 animate-pulse" />
-                  </div>
+                <div className="flex items-center justify-between w-full mb-3 z-10">
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-[11px] font-black text-emerald-300">
+                    <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                    <span>
+                      {tabId === 'disease-diag'
+                        ? t('uploader.generating_heatmap', 'Scanning Leaf & Generating Heatmap')
+                        : t('uploader.scanning_subject', 'Scanning Captured Image')}
+                    </span>
+                  </span>
+                  <span className="text-xs font-mono font-black text-emerald-300">
+                    {Math.round(scanProgress)}%
+                  </span>
                 </div>
 
-                <h3 className="text-base sm:text-lg font-black text-white z-10" style={{ fontFamily: 'var(--font-display)' }}>
-                  PyTorch Inference Active
-                </h3>
-                <p className="text-xs sm:text-sm text-emerald-400 font-semibold mt-1 max-w-xs z-10 truncate w-full px-2">
-                  {TIMELINE_STEPS[currentStepIdx] || 'Analyzing neural features...'}
-                </p>
+                {/* Live Scanned Image + Gradual Top-to-Bottom Heatmap Reveal */}
+                <div className="relative w-full aspect-4/3 max-h-[250px] rounded-2xl overflow-hidden bg-slate-950 border border-emerald-500/30 shadow-inner z-10">
+                  {previewUrl ? (
+                    <img
+                      src={previewUrl}
+                      alt="Scanning captured sample"
+                      className="w-full h-full object-contain"
+                    />
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center">
+                      <Cpu className="w-10 h-10 text-emerald-400 animate-pulse" />
+                    </div>
+                  )}
 
-                <div className="w-full max-w-xs sm:max-w-sm bg-white/10 h-2 rounded-full overflow-hidden mt-4 border border-white/10 z-10">
+                  {/* Gradual Lesion Heatmap Reveal Paint (Top -> Bottom synced with scanProgress) */}
+                  {tabId === 'disease-diag' && previewHeatmapUrl && (
+                    <img
+                      src={previewHeatmapUrl}
+                      alt=""
+                      aria-hidden="true"
+                      className="absolute inset-0 w-full h-full object-contain pointer-events-none transition-[clip-path,opacity] duration-150"
+                      style={{
+                        clipPath: `inset(0 0 ${Math.max(0, 100 - scanProgress)}% 0)`,
+                        opacity: Math.min(0.88, 0.25 + (scanProgress / 100) * 0.65),
+                      }}
+                    />
+                  )}
+
+                  {/* Sweeping Optical Laser Beam */}
+                  <div
+                    className="absolute inset-x-0 h-1 bg-gradient-to-r from-transparent via-emerald-400 to-transparent shadow-[0_0_18px_#34d399] pointer-events-none transition-[top] duration-150 motion-reduce:hidden"
+                    style={{ top: `${Math.min(96, Math.max(4, scanProgress))}%` }}
+                  />
+
+                  {/* Subtle Coordinate Scan Grid */}
+                  <div className="absolute inset-0 pointer-events-none bg-[linear-gradient(to_right,rgba(16,185,129,0.08)_1px,transparent_1px),linear-gradient(to_bottom,rgba(16,185,129,0.08)_1px,transparent_1px)] bg-[size:24px_24px]" />
+
+                  {tabId === 'disease-diag' && previewHeatmapUrl && (
+                    <div className="absolute bottom-2 left-2 right-2 flex items-center justify-between px-2.5 py-1 rounded-lg bg-black/70 backdrop-blur-xs text-[10px] font-bold text-slate-200 pointer-events-none">
+                      <span>🔥 {t('uploader.heatmap_focus_hint', 'Warm Colors = Lesion Focus Areas')}</span>
+                      {cropMeta?.wasCropped && !useOriginalPhoto && (
+                        <span className="text-emerald-300">✂️ Auto-Framed</span>
+                      )}
+                    </div>
+                  )}
+                </div>
+
+                <h3 className="text-sm sm:text-base font-black text-white mt-3.5 z-10" style={{ fontFamily: 'var(--font-display)' }}>
+                  {t(
+                    TIMELINE_STEPS[currentStepIdx]?.key || 'uploader.scan_step_laser',
+                    TIMELINE_STEPS[currentStepIdx]?.fallback || 'Analyzing neural features...'
+                  )}
+                </h3>
+
+                <div className="w-full bg-white/10 h-2 rounded-full overflow-hidden mt-3 border border-white/10 z-10">
                   <motion.div
-                    className="h-full bg-gradient-to-r from-emerald-500 via-teal-400 to-emerald-300"
-                    animate={{ width: `${((currentStepIdx + 1) / TIMELINE_STEPS.length) * 100}%` }}
-                    transition={{ duration: 0.3 }}
+                    className="h-full bg-gradient-to-r from-emerald-500 via-amber-400 to-rose-400"
+                    animate={{ width: `${scanProgress}%` }}
+                    transition={{ duration: 0.15 }}
                   />
                 </div>
 
-                <span className="text-[10px] text-slate-400 mt-3 font-mono z-10">
-                  AI Diagnostic Engine • Inference Processing
-                </span>
+                <div className="w-full grid grid-cols-4 gap-1.5 mt-3 text-[10px] font-bold z-10">
+                  {TIMELINE_STEPS.slice(0, 4).map((st, idx) => (
+                    <div
+                      key={st.key}
+                      className={`py-1 px-1.5 rounded-lg truncate border ${
+                        idx <= currentStepIdx
+                          ? 'bg-emerald-500/20 border-emerald-400/50 text-emerald-200'
+                          : 'bg-white/5 border-white/10 text-slate-500'
+                      }`}
+                    >
+                      {idx < currentStepIdx ? '✓ ' : `${idx + 1}. `}
+                      {t(st.key, st.fallback).split(' ')[0]}
+                    </div>
+                  ))}
+                </div>
               </motion.div>
             </motion.div>
           )}
@@ -1701,7 +1885,13 @@ const ScanImageUploader = ({
 
                 <div className="flex items-center gap-2 px-4 py-2 rounded-full bg-black/60 backdrop-blur-md border border-white/15 shadow-lg">
                   <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse" />
-                  <span className="text-xs font-black tracking-wider text-white uppercase">AI Leaf Viewfinder</span>
+                  <span className="text-xs font-black tracking-wider text-white uppercase">
+                    {tabId === 'agro-scan'
+                      ? 'AI Label Viewfinder'
+                      : tabId === 'plant-id'
+                      ? 'AI Botanical Viewfinder'
+                      : 'AI Leaf Viewfinder'}
+                  </span>
                 </div>
 
                 {videoDevices.length > 1 ? (
