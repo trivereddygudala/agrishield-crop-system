@@ -373,7 +373,7 @@ const ScanImageUploader = ({
     setLeafRatio(computedRatio);
 
     const currentLang = (i18n?.language || 'en').split('-')[0].toLowerCase();
-  const isTelugu = currentLang === 'te';
+    const isTelugu = currentLang === 'te';
 
     // 1. Lighting quality check
     if (luminance < 38) {
@@ -721,11 +721,10 @@ const ScanImageUploader = ({
                   key={crop.value || 'all'}
                   type="button"
                   onClick={() => onCropFilterChange?.(crop.value)}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 flex items-center gap-1.5 transition-all cursor-pointer border ${
-                    isSelected
-                      ? 'bg-emerald-600 text-white border-emerald-500 shadow-xs scale-102'
-                      : 'bg-slate-100/80 dark:bg-white/[0.05] text-slate-700 dark:text-slate-300 border-slate-200/60 dark:border-white/5 hover:border-emerald-500/40 hover:bg-emerald-50/50 dark:hover:bg-emerald-950/30'
-                  }`}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 flex items-center gap-1.5 transition-all cursor-pointer border ${isSelected
+                    ? 'bg-emerald-600 text-white border-emerald-500 shadow-xs scale-102'
+                    : 'bg-slate-100/80 dark:bg-white/[0.05] text-slate-700 dark:text-slate-300 border-slate-200/60 dark:border-white/5 hover:border-emerald-500/40 hover:bg-emerald-50/50 dark:hover:bg-emerald-950/30'
+                    }`}
                 >
                   <span>{crop.icon}</span>
                   <span>{t(`uploader.${crop.key}`, crop.label)}</span>
@@ -781,11 +780,10 @@ const ScanImageUploader = ({
                   key={org.id}
                   type="button"
                   onClick={() => onOrganChange?.(org.id)}
-                  className={`px-3.5 py-2 rounded-xl text-xs font-bold shrink-0 flex items-center gap-2 transition-all cursor-pointer border ${
-                    isSelected
-                      ? 'bg-teal-600 text-white border-teal-500 shadow-xs scale-102'
-                      : 'bg-slate-100/80 dark:bg-white/[0.05] text-slate-700 dark:text-slate-300 border-slate-200/60 dark:border-white/5 hover:border-teal-500/40 hover:bg-teal-50/50 dark:hover:bg-teal-950/30'
-                  }`}
+                  className={`px-3.5 py-2 rounded-xl text-xs font-bold shrink-0 flex items-center gap-2 transition-all cursor-pointer border ${isSelected
+                    ? 'bg-teal-600 text-white border-teal-500 shadow-xs scale-102'
+                    : 'bg-slate-100/80 dark:bg-white/[0.05] text-slate-700 dark:text-slate-300 border-slate-200/60 dark:border-white/5 hover:border-teal-500/40 hover:bg-teal-50/50 dark:hover:bg-teal-950/30'
+                    }`}
                 >
                   <span className="text-sm">{org.icon}</span>
                   <span>{organLabel}</span>
@@ -831,16 +829,16 @@ const ScanImageUploader = ({
                   {tabId === 'disease-diag'
                     ? (isTelugu ? 'ఖచ్చితమైన స్కాన్ కోసం ఫోటో తీసే విధానం' : 'How to Take an Accurate Leaf Scan')
                     : tabId === 'plant-id'
-                    ? (isTelugu ? 'మొక్క జాతి & కలుపు ఖచ్చితమైన గుర్తింపు గైడ్' : 'How to Take an Accurate Plant / Weed Photo')
-                    : (isTelugu ? 'మందు డబ్బా లేబుల్ స్కాన్ గైడ్' : 'How to Scan Agrochemical Bottle Label')}
+                      ? (isTelugu ? 'మొక్క జాతి & కలుపు ఖచ్చితమైన గుర్తింపు గైడ్' : 'How to Take an Accurate Plant / Weed Photo')
+                      : (isTelugu ? 'మందు డబ్బా లేబుల్ స్కాన్ గైడ్' : 'How to Scan Agrochemical Bottle Label')}
                 </span>
               </span>
               <span className="text-[10px] font-black text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">
                 {tabId === 'disease-diag'
                   ? '⚡ 43 AI Micro-Models Online'
                   : tabId === 'plant-id'
-                  ? '🌿 Pl@ntNet & AI Flora Engine'
-                  : '🔍 OCR Chemical Reader'}
+                    ? '🌿 Pl@ntNet & AI Flora Engine'
+                    : '🔍 OCR Chemical Reader'}
               </span>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-left">
@@ -870,15 +868,15 @@ const ScanImageUploader = ({
                     {tabId === 'agro-scan'
                       ? (isTelugu ? 'ప్లాస్టిక్ మెరుపు లేకుండా' : 'No Plastic Glare')
                       : tabId === 'plant-id'
-                      ? (isTelugu ? 'ఆకు, పువ్వు లేదా కాయ' : 'Close-up on Plant Part')
-                      : (isTelugu ? '10-15 సెం.మీ దగ్గరగా' : 'Close-Up Focus (10-15cm)')}
+                        ? (isTelugu ? 'ఆకు, పువ్వు లేదా కాయ' : 'Close-up on Plant Part')
+                        : (isTelugu ? '10-15 సెం.మీ దగ్గరగా' : 'Close-Up Focus (10-15cm)')}
                   </span>
                   <span className="text-[10px] text-slate-500 dark:text-slate-400">
                     {tabId === 'agro-scan'
                       ? (isTelugu ? 'సీసాపై కాంతి మెరుపు పడకుండా చూడండి' : 'Angle bottle to avoid light reflections on plastic')
                       : tabId === 'plant-id'
-                      ? (isTelugu ? 'ఆకు లేదా పువ్వును దగ్గరగా ఫోకస్ చేయండి' : 'Focus closely on distinct leaf or flower features')
-                      : (isTelugu ? 'వ్యాధి మచ్చపై కెమెరా పెట్టండి' : 'Focus directly on lesion or spots')}
+                        ? (isTelugu ? 'ఆకు లేదా పువ్వును దగ్గరగా ఫోకస్ చేయండి' : 'Focus closely on distinct leaf or flower features')
+                        : (isTelugu ? 'వ్యాధి మచ్చపై కెమెరా పెట్టండి' : 'Focus directly on lesion or spots')}
                   </span>
                 </div>
               </div>
@@ -891,15 +889,15 @@ const ScanImageUploader = ({
                     {tabId === 'agro-scan'
                       ? (isTelugu ? 'రసాయనం & CIB వివరాలు' : 'Visible Chemical & CIB')
                       : tabId === 'plant-id'
-                      ? (isTelugu ? 'మొక్క సహజ రూపం' : 'Natural Plant Habit')
-                      : (isTelugu ? 'ఒకే ఆకుపై దృష్టి' : 'Single Flat Leaf')}
+                        ? (isTelugu ? 'మొక్క సహజ రూపం' : 'Natural Plant Habit')
+                        : (isTelugu ? 'ఒకే ఆకుపై దృష్టి' : 'Single Flat Leaf')}
                   </span>
                   <span className="text-[10px] text-slate-500 dark:text-slate-400">
                     {tabId === 'agro-scan'
                       ? (isTelugu ? 'క్రియాశీల రసాయనం పేరు & మోతాదు భాగం తీయండి' : 'Ensure chemical formulation and dosage text is visible')
                       : tabId === 'plant-id'
-                      ? (isTelugu ? 'కలుపు వేళ్ళు, కాండం లేదా మొక్క తీరు కనిపించాలి' : 'Capture clear growth habit, leaves or weed roots')
-                      : (isTelugu ? 'చేతులు లేదా ఇతర ఆకులు లేకుండా' : 'Keep leaf flat without blocking symptoms')}
+                        ? (isTelugu ? 'కలుపు వేళ్ళు, కాండం లేదా మొక్క తీరు కనిపించాలి' : 'Capture clear growth habit, leaves or weed roots')
+                        : (isTelugu ? 'చేతులు లేదా ఇతర ఆకులు లేకుండా' : 'Keep leaf flat without blocking symptoms')}
                   </span>
                 </div>
               </div>
@@ -912,20 +910,18 @@ const ScanImageUploader = ({
             onDragLeave={handleDrag}
             onDragOver={handleDrag}
             onDrop={handleDrop}
-            className={`relative flex flex-col items-center justify-center p-6 sm:p-8 text-center rounded-3xl border-2 transition-all duration-300 bg-white dark:bg-slate-900 shadow-xl ${
-              dragActive
-                ? 'border-emerald-500 bg-emerald-500/10 dark:bg-emerald-500/5'
-                : 'border-slate-200 dark:border-slate-800'
-            }`}
+            className={`relative flex flex-col items-center justify-center p-6 sm:p-8 text-center rounded-3xl border-2 transition-all duration-300 bg-white dark:bg-slate-900 shadow-xl ${dragActive
+              ? 'border-emerald-500 bg-emerald-500/10 dark:bg-emerald-500/5'
+              : 'border-slate-200 dark:border-slate-800'
+              }`}
           >
             {/* Friendly Primary Icon */}
-            <div className={`w-16 h-16 rounded-2xl flex items-center justify-center mb-3 border shadow-xs ${
-              tabId === 'agro-scan'
-                ? 'bg-sky-500/15 text-sky-600 dark:text-sky-400 border-sky-500/30'
-                : tabId === 'plant-id'
+            <div className={`w-16 h-16 rounded-2xl flex items-center justify-center mb-3 border shadow-xs ${tabId === 'agro-scan'
+              ? 'bg-sky-500/15 text-sky-600 dark:text-sky-400 border-sky-500/30'
+              : tabId === 'plant-id'
                 ? 'bg-teal-500/15 text-teal-600 dark:text-teal-400 border-teal-500/30'
                 : 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30'
-            }`}>
+              }`}>
               {tabId === 'agro-scan' ? (
                 <FlaskConical className="w-8 h-8" />
               ) : tabId === 'plant-id' ? (
@@ -939,20 +935,20 @@ const ScanImageUploader = ({
               {tabId === 'plant-id'
                 ? (isTelugu ? 'మొక్క లేదా కలుపు ఫోటో తీయండి లేదా గ్యాలరీ నుండి ఎంచుకోండి' : 'Take Plant / Weed Photo or Choose from Gallery')
                 : tabId === 'agro-scan'
-                ? (isTelugu ? 'మందు డబ్బా లేబుల్ ఫోటో తీయండి లేదా గ్యాలరీ నుండి ఎంచుకోండి' : 'Take Agrochemical Bottle Label Photo or Choose from Gallery')
-                : (isTelugu ? 'ఆకు ఫోటో తీయండి లేదా గ్యాలరీ నుండి ఎంచుకోండి' : 'Take a Leaf Photo or Choose from Gallery')}
+                  ? (isTelugu ? 'మందు డబ్బా లేబుల్ ఫోటో తీయండి లేదా గ్యాలరీ నుండి ఎంచుకోండి' : 'Take Agrochemical Bottle Label Photo or Choose from Gallery')
+                  : (isTelugu ? 'ఆకు ఫోటో తీయండి లేదా గ్యాలరీ నుండి ఎంచుకోండి' : 'Take a Leaf Photo or Choose from Gallery')}
             </h3>
 
             <p className="text-xs text-slate-500 dark:text-slate-400 max-w-md mb-5 font-medium">
               {tabId === 'plant-id'
                 ? (isTelugu
-                    ? 'కేవలం 1 సెకనులో జాతి పేరు, కలుపు వర్గీకరణ & సమగ్ర నివారణ పద్ధతులు లభిస్తాయి'
-                    : 'Instant botanical species name, weed classification & management advisory in 1 second')
+                  ? 'కేవలం 1 సెకనులో జాతి పేరు, కలుపు వర్గీకరణ & సమగ్ర నివారణ పద్ధతులు లభిస్తాయి'
+                  : 'Instant botanical species name, weed classification & management advisory in 1 second')
                 : tabId === 'agro-scan'
-                ? (isTelugu
+                  ? (isTelugu
                     ? 'రసాయన కూర్పు, సరైన 15L పంపు మోతాదు & భద్రతా నియమాలు క్షణాల్లో తెలుసుకోండి'
                     : 'Instant OCR reading of active chemicals, 15L spray pump dosage & safety instructions')
-                : (isTelugu
+                  : (isTelugu
                     ? 'కేవలం 1 సెకనులో తెగులు గుర్తింపు & 15 లీటర్ల పంపు మందుల మోతాదు లభిస్తుంది'
                     : 'Instant 1-second disease diagnosis with exact 15L backpack spray pump dosage')}
             </p>
@@ -963,21 +959,20 @@ const ScanImageUploader = ({
               <button
                 type="button"
                 onClick={() => nativeCameraInputRef.current?.click()}
-                className={`w-full py-3.5 px-4 rounded-2xl font-black text-sm flex items-center justify-center gap-2 text-white shadow-lg transition-all cursor-pointer active:scale-98 ${
-                  tabId === 'agro-scan'
-                    ? 'bg-sky-600 hover:bg-sky-500 shadow-sky-600/30'
-                    : tabId === 'plant-id'
+                className={`w-full py-3.5 px-4 rounded-2xl font-black text-sm flex items-center justify-center gap-2 text-white shadow-lg transition-all cursor-pointer active:scale-98 ${tabId === 'agro-scan'
+                  ? 'bg-sky-600 hover:bg-sky-500 shadow-sky-600/30'
+                  : tabId === 'plant-id'
                     ? 'bg-teal-600 hover:bg-teal-500 shadow-teal-600/30'
                     : 'bg-emerald-600 hover:bg-emerald-500 shadow-emerald-600/30'
-                }`}
+                  }`}
               >
                 <Camera className="w-5 h-5" />
                 <span>
                   {tabId === 'agro-scan'
                     ? (isTelugu ? 'లేబుల్ ఫోటో తీయండి' : 'Scan Bottle Label')
                     : tabId === 'plant-id'
-                    ? (isTelugu ? 'మొక్క ఫోటో తీయండి' : 'Take Plant Photo')
-                    : (isTelugu ? 'ఫోటో తీయండి (Camera)' : 'Take Photo (Camera)')}
+                      ? (isTelugu ? 'మొక్క ఫోటో తీయండి' : 'Take Plant Photo')
+                      : (isTelugu ? 'ఫోటో తీయండి (Camera)' : 'Take Photo (Camera)')}
                 </span>
               </button>
 
@@ -999,8 +994,8 @@ const ScanImageUploader = ({
                 {tabId === 'agro-scan'
                   ? (isTelugu ? 'లేబుల్ టెక్స్ట్ స్పష్టంగా ఉండాలి' : 'Label text must be clearly visible')
                   : tabId === 'plant-id'
-                  ? (isTelugu ? 'ఆకు లేదా పువ్వు దగ్గరగా ఉండాలి' : 'Close-up on distinct leaf or flower')
-                  : (isTelugu ? 'ఆకు మచ్చ దగ్గరగా ఉండాలి' : 'Close-up on leaf spots')}
+                    ? (isTelugu ? 'ఆకు లేదా పువ్వు దగ్గరగా ఉండాలి' : 'Close-up on distinct leaf or flower')
+                    : (isTelugu ? 'ఆకు మచ్చ దగ్గరగా ఉండాలి' : 'Close-up on leaf spots')}
               </span>
               <span className="flex items-center gap-1 font-semibold text-emerald-700 dark:text-emerald-400">
                 <Check className="w-3.5 h-3.5 stroke-[3]" />
@@ -1020,8 +1015,8 @@ const ScanImageUploader = ({
                   {tabId === 'plant-id'
                     ? (isTelugu ? 'నమూనా మొక్కలు & కలుపు లైవ్ టెస్ట్' : 'Plant & Weed Benchmark Samples')
                     : tabId === 'agro-scan'
-                    ? (isTelugu ? 'నమూనా పురుగుమందుల డబ్బాల టెస్ట్' : 'Agrochemical Benchmark Samples')
-                    : (isTelugu ? 'నమూనా ఆకుల లైవ్ టెస్ట్' : 'Quick Test Benchmark Samples')}
+                      ? (isTelugu ? 'నమూనా పురుగుమందుల డబ్బాల టెస్ట్' : 'Agrochemical Benchmark Samples')
+                      : (isTelugu ? 'నమూనా ఆకుల లైవ్ టెస్ట్' : 'Quick Test Benchmark Samples')}
                 </span>
               </span>
               <span className="text-[11px] text-emerald-600 dark:text-emerald-400 font-extrabold tracking-wide">
@@ -1032,19 +1027,19 @@ const ScanImageUploader = ({
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
               {(tabId === 'plant-id'
                 ? [
-                    { title: t('uploader.sample_pi_tomato', 'Tomato Plant'), path: '/samples/botanical/tomato_plant.jpg', crop: 'Tomato', badge: 'Tomato', icon: '🍅', desc: t('uploader.sample_pi_tomato_desc', 'Cultivated Vegetable Crop') },
-                    { title: t('uploader.sample_pi_chilli', 'Chilli Cultivar'), path: '/samples/botanical/chilli_plant.jpg', crop: 'Chilli', badge: 'Chilli', icon: '🌶️', desc: t('uploader.sample_pi_chilli_desc', 'Field Cash Crop') },
-                    { title: t('uploader.sample_pi_citrus', 'Citrus / Tree'), path: '/samples/botanical/citrus_plant.jpg', crop: 'Citrus', badge: 'Citrus', icon: '🍋', desc: t('uploader.sample_pi_citrus_desc', 'Orchard Tree Foliage') },
-                    { title: t('uploader.sample_pi_weed', 'Parthenium Weed'), path: '/samples/botanical/parthenium_weed.jpg', crop: 'Parthenium', badge: 'Weed Alert', icon: '🚨', desc: t('uploader.sample_pi_weed_desc', 'Toxic Invasive Weed') }
-                  ]
+                  { title: t('uploader.sample_pi_tomato', 'Tomato Plant'), path: '/samples/botanical/tomato_plant.jpg', crop: 'Tomato', badge: 'Tomato', icon: '🍅', desc: t('uploader.sample_pi_tomato_desc', 'Cultivated Vegetable Crop') },
+                  { title: t('uploader.sample_pi_chilli', 'Chilli Cultivar'), path: '/samples/botanical/chilli_plant.jpg', crop: 'Chilli', badge: 'Chilli', icon: '🌶️', desc: t('uploader.sample_pi_chilli_desc', 'Field Cash Crop') },
+                  { title: t('uploader.sample_pi_citrus', 'Citrus / Tree'), path: '/samples/botanical/citrus_plant.jpg', crop: 'Citrus', badge: 'Citrus', icon: '🍋', desc: t('uploader.sample_pi_citrus_desc', 'Orchard Tree Foliage') },
+                  { title: t('uploader.sample_pi_weed', 'Parthenium Weed'), path: '/samples/botanical/parthenium_weed.jpg', crop: 'Parthenium', badge: 'Weed Alert', icon: '🚨', desc: t('uploader.sample_pi_weed_desc', 'Toxic Invasive Weed') }
+                ]
                 : tabId === 'agro-scan'
-                ? [
+                  ? [
                     { title: t('uploader.sample_ag_mancozeb', 'Mancozeb 75% WP'), path: '/products/indofil_m45.webp', crop: '', badge: t('uploader.tag_fungicide', 'Fungicide'), icon: '🍄', desc: t('uploader.sample_ag_mancozeb_desc', 'Contact Fungicide Pack') },
                     { title: t('uploader.sample_ag_imidacloprid', 'Imidacloprid 17.8%'), path: '/products/admire_bayer.webp', crop: '', badge: t('uploader.tag_insecticide', 'Insecticide'), icon: '🧴', desc: t('uploader.sample_ag_imidacloprid_desc', 'Systemic Sap Control') },
                     { title: t('uploader.sample_ag_neem', 'Neem Oil Organic'), path: '/products/neem_oil_organic.jpg', crop: '', badge: t('uploader.tag_organic', 'Bio-Pesticide'), icon: '🌿', desc: t('uploader.sample_ag_neem_desc', 'Organic Pest Control') },
                     { title: t('uploader.sample_ag_npk', '19:19:19 NPK'), path: '/products/iffco_19_19_19.jpg', crop: '', badge: t('uploader.tag_fertilizer', 'Fertilizer'), icon: '🌱', desc: t('uploader.sample_ag_npk_desc', 'Water-Soluble Nutrition') }
                   ]
-                : [
+                  : [
                     { title: t('uploader.sample_dd_healthy', 'Healthy Leaf'), path: '/samples/dataset/tomato/tomato_healthy_leaf_01.jpg', crop: 'Tomato', badge: t('uploader.tag_healthy', 'Healthy'), icon: '🌿', desc: t('uploader.sample_dd_healthy_desc', 'Zero infection baseline') },
                     { title: t('uploader.sample_dd_light', 'Lightly Infected'), path: '/samples/dataset/tomato/tomato_early_blight_01.jpg', crop: 'Tomato', badge: t('uploader.tag_light', 'Light Stage'), icon: '🟡', desc: t('uploader.sample_dd_light_desc', 'Early leaf spots') },
                     { title: t('uploader.sample_dd_moderate', 'Moderately Infected'), path: '/samples/chilli_leaf_spot.jpg', crop: 'Chilli', badge: t('uploader.tag_moderate', 'Moderate'), icon: '🟠', desc: t('uploader.sample_dd_moderate_desc', 'Spreading fungal lesions') },
@@ -1099,11 +1094,10 @@ const ScanImageUploader = ({
                 <button
                   type="button"
                   onClick={(e) => { e.preventDefault(); onToggleCrop(); }}
-                  className={`h-8 px-3 text-[11px] font-extrabold rounded-full transition-all border shadow-xs flex items-center gap-1 cursor-pointer ${
-                    !useOriginalPhoto
-                      ? 'bg-emerald-600 text-white border-emerald-500 hover:bg-emerald-500'
-                      : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-300 dark:border-white/15 hover:bg-slate-50'
-                  }`}
+                  className={`h-8 px-3 text-[11px] font-extrabold rounded-full transition-all border shadow-xs flex items-center gap-1 cursor-pointer ${!useOriginalPhoto
+                    ? 'bg-emerald-600 text-white border-emerald-500 hover:bg-emerald-500'
+                    : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-300 dark:border-white/15 hover:bg-slate-50'
+                    }`}
                   title={useOriginalPhoto ? 'Switch back to auto-cropped leaf' : 'View full uncropped photo'}
                 >
                   <span>✂️</span>
@@ -1118,11 +1112,10 @@ const ScanImageUploader = ({
                 <button
                   type="button"
                   onClick={(e) => { e.preventDefault(); setShowGradcam(!showGradcam); }}
-                  className={`h-8 px-3 text-xs font-extrabold rounded-full transition-all border shadow-xs flex items-center gap-1.5 cursor-pointer ${
-                    showGradcam
-                      ? 'bg-rose-500 text-white border-rose-400 hover:bg-rose-600'
-                      : 'bg-white dark:bg-slate-800 text-emerald-600 dark:text-emerald-400 border-slate-200 dark:border-white/10 hover:bg-slate-50'
-                  }`}
+                  className={`h-8 px-3 text-xs font-extrabold rounded-full transition-all border shadow-xs flex items-center gap-1.5 cursor-pointer ${showGradcam
+                    ? 'bg-rose-500 text-white border-rose-400 hover:bg-rose-600'
+                    : 'bg-white dark:bg-slate-800 text-emerald-600 dark:text-emerald-400 border-slate-200 dark:border-white/10 hover:bg-slate-50'
+                    }`}
                   title="Toggle Heatmap"
                 >
                   <Cpu className="w-3.5 h-3.5" />
@@ -1139,7 +1132,7 @@ const ScanImageUploader = ({
                   setStemFile(null);
                   setStemPreview(null);
                   setSecondaryFile(null);
-                  if (secondaryPreview) { try { URL.revokeObjectURL(secondaryPreview); } catch (_) {} }
+                  if (secondaryPreview) { try { URL.revokeObjectURL(secondaryPreview); } catch (_) { } }
                   setSecondaryPreview(null);
                   setWiltCondition('none');
                   setSoilCondition('normal');
@@ -1256,7 +1249,7 @@ const ScanImageUploader = ({
               const f = e.target.files?.[0];
               if (!f) return;
               setSecondaryFile(f);
-              if (secondaryPreview) { try { URL.revokeObjectURL(secondaryPreview); } catch (_) {} }
+              if (secondaryPreview) { try { URL.revokeObjectURL(secondaryPreview); } catch (_) { } }
               setSecondaryPreview(URL.createObjectURL(f));
             }}
           />
@@ -1278,8 +1271,8 @@ const ScanImageUploader = ({
                 {secondaryFile
                   ? `${secondaryFile.name} attached`
                   : (tabId === 'agro-scan'
-                      ? t('uploader.back_label_desc', 'Helps read small CIBRC number, expiry date & active % table clearly.')
-                      : t('uploader.second_organ_desc', 'Boosts species accuracy when leaves alone look similar.'))}
+                    ? t('uploader.back_label_desc', 'Helps read small CIBRC number, expiry date & active % table clearly.')
+                    : t('uploader.second_organ_desc', 'Boosts species accuracy when leaves alone look similar.'))}
               </p>
             </div>
           </div>
@@ -1289,7 +1282,7 @@ const ScanImageUploader = ({
                 type="button"
                 onClick={() => {
                   setSecondaryFile(null);
-                  if (secondaryPreview) { try { URL.revokeObjectURL(secondaryPreview); } catch (_) {} }
+                  if (secondaryPreview) { try { URL.revokeObjectURL(secondaryPreview); } catch (_) { } }
                   setSecondaryPreview(null);
                 }}
                 className="px-2.5 py-1.5 rounded-xl bg-rose-500/10 text-rose-500 text-xs font-bold cursor-pointer"
@@ -1350,11 +1343,10 @@ const ScanImageUploader = ({
             <button
               type="button"
               onClick={() => setShowSpeciesInfo(prev => !prev)}
-              className={`p-1.5 rounded-xl transition-all cursor-pointer shrink-0 ${
-                showSpeciesInfo
-                  ? 'bg-emerald-600 text-white shadow-xs'
-                  : 'bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-200 dark:hover:bg-emerald-900 border border-emerald-500/20'
-              }`}
+              className={`p-1.5 rounded-xl transition-all cursor-pointer shrink-0 ${showSpeciesInfo
+                ? 'bg-emerald-600 text-white shadow-xs'
+                : 'bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-200 dark:hover:bg-emerald-900 border border-emerald-500/20'
+                }`}
               title="View Flora & Weed Coverage"
               aria-label="Toggle species coverage info"
             >
@@ -1614,11 +1606,10 @@ const ScanImageUploader = ({
                           key={opt.id}
                           type="button"
                           onClick={() => setWiltCondition(opt.id)}
-                          className={`p-2 rounded-xl text-[11px] font-bold text-left transition-all border cursor-pointer ${
-                            wiltCondition === opt.id
-                              ? 'bg-emerald-600 text-white border-emerald-500 shadow-xs'
-                              : 'bg-white/90 dark:bg-slate-900/90 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:border-emerald-400'
-                          }`}
+                          className={`p-2 rounded-xl text-[11px] font-bold text-left transition-all border cursor-pointer ${wiltCondition === opt.id
+                            ? 'bg-emerald-600 text-white border-emerald-500 shadow-xs'
+                            : 'bg-white/90 dark:bg-slate-900/90 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:border-emerald-400'
+                            }`}
                         >
                           {getLocalizedField(opt, 'label', currentLang)}
                         </button>
@@ -1641,11 +1632,10 @@ const ScanImageUploader = ({
                           key={opt.id}
                           type="button"
                           onClick={() => setSoilCondition(opt.id)}
-                          className={`p-2 rounded-xl text-[11px] font-bold text-left transition-all border cursor-pointer ${
-                            soilCondition === opt.id
-                              ? 'bg-emerald-600 text-white border-emerald-500 shadow-xs'
-                              : 'bg-white/90 dark:bg-slate-900/90 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:border-emerald-400'
-                          }`}
+                          className={`p-2 rounded-xl text-[11px] font-bold text-left transition-all border cursor-pointer ${soilCondition === opt.id
+                            ? 'bg-emerald-600 text-white border-emerald-500 shadow-xs'
+                            : 'bg-white/90 dark:bg-slate-900/90 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:border-emerald-400'
+                            }`}
                         >
                           {getLocalizedField(opt, 'label', currentLang)}
                         </button>
@@ -1668,11 +1658,10 @@ const ScanImageUploader = ({
                           key={opt.id}
                           type="button"
                           onClick={() => setCropStage(opt.id)}
-                          className={`p-2 rounded-xl text-[11px] font-bold text-left transition-all border cursor-pointer ${
-                            cropStage === opt.id
-                              ? 'bg-emerald-600 text-white border-emerald-500 shadow-xs'
-                              : 'bg-white/90 dark:bg-slate-900/90 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:border-emerald-400'
-                          }`}
+                          className={`p-2 rounded-xl text-[11px] font-bold text-left transition-all border cursor-pointer ${cropStage === opt.id
+                            ? 'bg-emerald-600 text-white border-emerald-500 shadow-xs'
+                            : 'bg-white/90 dark:bg-slate-900/90 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:border-emerald-400'
+                            }`}
                         >
                           {getLocalizedField(opt, 'label', currentLang)}
                         </button>
@@ -1726,11 +1715,12 @@ const ScanImageUploader = ({
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="fixed inset-0 z-[99999] bg-slate-950/98 backdrop-blur-lg flex flex-col justify-between p-4 sm:p-8 text-white pointer-events-auto overflow-hidden"
+              data-testid="fullscreen-scan-overlay"
+              className="fixed inset-0 z-[99999] bg-[#050b16] flex flex-col justify-between p-4 sm:p-8 text-white pointer-events-auto overflow-hidden"
             >
               {/* Top Full-Screen Status Header */}
               <div className="w-full max-w-4xl mx-auto flex items-center justify-between gap-3 shrink-0">
-                <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-xs sm:text-sm font-black text-emerald-300">
+                <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-950/90 border border-emerald-400/60 text-xs sm:text-sm font-black text-emerald-200 shadow-lg">
                   <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse" />
                   <span>
                     {tabId === 'disease-diag'
@@ -1740,13 +1730,13 @@ const ScanImageUploader = ({
                         : t('uploader.scanning_bottle', 'Scanning Agrochemical Label')}
                   </span>
                 </span>
-                <span className="text-sm sm:text-base font-mono font-black text-emerald-300 px-3 py-1 rounded-xl bg-white/5 border border-white/10">
+                <span className="text-sm sm:text-base font-mono font-black text-emerald-300 px-3.5 py-1 rounded-xl bg-slate-900 border border-slate-700 shadow-md">
                   {Math.round(scanProgress)}%
                 </span>
               </div>
 
               {/* Full-Screen Live Image + Progressive Top-to-Bottom Heatmap Stage */}
-              <div className="flex-1 min-h-0 w-full max-w-4xl mx-auto my-3 sm:my-5 relative rounded-3xl overflow-hidden bg-black/85 border border-emerald-500/35 shadow-2xl shadow-emerald-950/50 flex items-center justify-center">
+              <div className="flex-1 min-h-0 w-full max-w-4xl mx-auto my-3 sm:my-5 relative rounded-3xl overflow-hidden bg-black border-2 border-emerald-500/45 shadow-2xl shadow-black/70 flex items-center justify-center">
                 {previewUrl ? (
                   <img
                     src={previewUrl}
@@ -1783,7 +1773,7 @@ const ScanImageUploader = ({
                 <div className="absolute inset-0 pointer-events-none bg-[linear-gradient(to_right,rgba(16,185,129,0.08)_1px,transparent_1px),linear-gradient(to_bottom,rgba(16,185,129,0.08)_1px,transparent_1px)] bg-[size:28px_28px]" />
 
                 {tabId === 'disease-diag' && previewHeatmapUrl && (
-                  <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between px-3 py-1.5 rounded-xl bg-black/75 backdrop-blur-xs text-[11px] font-bold text-slate-200 pointer-events-none">
+                  <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between px-3 py-1.5 rounded-xl bg-black/85 border border-white/10 text-[11px] font-bold text-slate-100 pointer-events-none">
                     <span>🔥 {t('uploader.heatmap_focus_hint', 'Warm Colors = Lesion Focus Areas')}</span>
                     {cropMeta?.wasCropped && !useOriginalPhoto && (
                       <span className="text-emerald-300">✂️ Auto-Framed</span>
@@ -1794,16 +1784,16 @@ const ScanImageUploader = ({
 
               {/* Bottom Step Progress & Timeline Footer */}
               <div className="w-full max-w-4xl mx-auto space-y-3 shrink-0 text-center">
-                <h3 className="text-base sm:text-lg font-black text-white" style={{ fontFamily: 'var(--font-display)' }}>
+                <h3 className="text-base sm:text-lg font-black text-white tracking-tight" style={{ fontFamily: 'var(--font-display)' }}>
                   {t(
                     TIMELINE_STEPS[currentStepIdx]?.key || 'uploader.scan_step_laser',
                     TIMELINE_STEPS[currentStepIdx]?.fallback || 'Analyzing neural features...'
                   )}
                 </h3>
 
-                <div className="w-full bg-white/10 h-2.5 rounded-full overflow-hidden border border-white/10">
+                <div className="w-full bg-slate-800 h-2.5 rounded-full overflow-hidden border border-slate-700">
                   <motion.div
-                    className="h-full bg-gradient-to-r from-emerald-500 via-amber-400 to-rose-400"
+                    className="h-full bg-gradient-to-r from-emerald-400 via-amber-400 to-rose-400"
                     animate={{ width: `${scanProgress}%` }}
                     transition={{ duration: 0.15 }}
                   />
@@ -1813,11 +1803,10 @@ const ScanImageUploader = ({
                   {TIMELINE_STEPS.slice(0, 4).map((st, idx) => (
                     <div
                       key={st.key}
-                      className={`py-1.5 px-2 rounded-xl truncate border ${
-                        idx <= currentStepIdx
-                          ? 'bg-emerald-500/20 border-emerald-400/50 text-emerald-200'
-                          : 'bg-white/5 border-white/10 text-slate-500'
-                      }`}
+                      className={`py-1.5 px-2 rounded-xl truncate border ${idx <= currentStepIdx
+                        ? 'bg-emerald-950/90 border-emerald-400/70 text-emerald-100'
+                        : 'bg-slate-900 border-slate-700 text-slate-300'
+                        }`}
                     >
                       {idx < currentStepIdx ? '✓ ' : `${idx + 1}. `}
                       {t(st.key, st.fallback).split(' ')[0]}
@@ -1881,8 +1870,8 @@ const ScanImageUploader = ({
                     {tabId === 'agro-scan'
                       ? 'AI Label Viewfinder'
                       : tabId === 'plant-id'
-                      ? 'AI Botanical Viewfinder'
-                      : 'AI Leaf Viewfinder'}
+                        ? 'AI Botanical Viewfinder'
+                        : 'AI Leaf Viewfinder'}
                   </span>
                 </div>
 
