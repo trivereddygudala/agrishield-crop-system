@@ -58,7 +58,7 @@ export const resources = {
           "tips": "Farming Tips",
           "tips_desc": "Schedules & advice",
           "more": "More Hub",
-          "more_desc": "12 farming tools"
+          "more_desc": "9+ farming tools"
         },
         "weather": {
           "provider": "Provider",
@@ -1381,7 +1381,7 @@ export const resources = {
           "agronomist": "AI कृषि विशेषज्ञ",
           "agronomist_desc": "तुरंत उत्तर",
           "more": "अधिक हब",
-          "more_desc": "12 कृषि उपकरण",
+          "more_desc": "9+ कृषि उपकरण",
           "leaf_doctor": "पत्ती डॉक्टर"
         },
         "weather": {
@@ -2768,7 +2768,7 @@ export const resources = {
           "tips": "వ్యవసాయ చిట్కాలు",
           "tips_desc": "సమయాలు & సలహాలు",
           "more": "మరిన్ని హబ్",
-          "more_desc": "12 వ్యవసాయ సాధనాలు"
+          "more_desc": "9+ వ్యవసాయ సాధనాలు"
         },
         "weather": {
           "provider": "ప్రొవైడర్",
@@ -4104,7 +4104,7 @@ export const resources = {
           "agronomist": "AI விவசாய நிபுணர்",
           "agronomist_desc": "உடனடி பதில்கள்",
           "more": "கூடுதல் மையம்",
-          "more_desc": "12 விவசாய கருவிகள்",
+          "more_desc": "9+ விவசாய கருவிகள்",
           "leaf_doctor": "இலை மருத்துவர்"
         },
         "weather": {
@@ -5431,7 +5431,7 @@ export const resources = {
           "agronomist": "AgriShield Chat Assistant",
           "agronomist_desc": "Instant answers",
           "more": "More Hub",
-          "more_desc": "12 farming tools",
+          "more_desc": "9+ farming tools",
           "leaf_doctor": "ಎಲೆ ವೈದ್ಯ"
         },
         "weather": {
@@ -6749,7 +6749,7 @@ export const resources = {
           "agronomist": "AgriShield Chat Assistant",
           "agronomist_desc": "Instant answers",
           "more": "More Hub",
-          "more_desc": "12 farming tools"
+          "more_desc": "9+ farming tools"
         },
         "weather": {
           "provider": "Provider",
@@ -7994,7 +7994,7 @@ export const resources = {
           "agronomist": "AgriShield Chat Assistant",
           "agronomist_desc": "Instant answers",
           "more": "More Hub",
-          "more_desc": "12 farming tools"
+          "more_desc": "9+ farming tools"
         },
         "weather": {
           "provider": "Provider",
@@ -9019,7 +9019,7 @@ export const resources = {
           "agronomist": "AgriShield Chat Assistant",
           "agronomist_desc": "Instant answers",
           "more": "More Hub",
-          "more_desc": "12 farming tools",
+          "more_desc": "9+ farming tools",
           "leaf_doctor": "ପତ୍ର ଡାକ୍ତର"
         },
         "weather": {

@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import { Card, Button, Select, Badge, Table, TableHeader, TableBody, TableRow, TableHead, TableCell, Skeleton } from '../../components/ui/index';
 import API from '../../services/api';
+import { parseServerDate } from '../../utils/dateUtils';
 import jsPDF from 'jspdf';
 import 'jspdf-autotable';
 import { useTranslation } from 'react-i18next';
@@ -17,13 +18,19 @@ const ReportsPage = () => {
   const [loading, setLoading] = useState(false);
   const [toastMsg, setToastMsg] = useState('');
   const [predictionData, setPredictionData] = useState([]);
+  const [serverTotals, setServerTotals] = useState({ total: null, healthy: null, diseased: null });
   const [sensorData, setSensorData] = useState([]);
 
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const res = await API.get('/api/history?limit=100');
+        const res = await API.get('/api/history?limit=500');
         setPredictionData(res.data.predictions || []);
+        setServerTotals({
+          total: typeof res.data?.total === 'number' ? res.data.total : null,
+          healthy: typeof res.data?.healthy_count === 'number' ? res.data.healthy_count : null,
+          diseased: typeof res.data?.diseased_count === 'number' ? res.data.diseased_count : null
+        });
         // Fetch real sensor data from devices
         try {
           const devRes = await API.get('/api/v1/devices/status');
@@ -49,13 +56,59 @@ const ReportsPage = () => {
   }, []);
 
 
+  const getFilteredPredictions = () => {
+    if (dateRange === 'all') return predictionData;
+    const now = new Date();
+    let cutoff = null;
+    if (dateRange === '7d') {
+      cutoff = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+    } else if (dateRange === '30d') {
+      cutoff = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
+    } else if (dateRange === 'ytd') {
+      cutoff = new Date(now.getFullYear(), 0, 1);
+    }
+    if (!cutoff) return predictionData;
+    return predictionData.filter((p) => {
+      const dt = parseServerDate(p.created_at || p.prediction_date || p.timestamp);
+      return dt && !isNaN(dt.getTime()) && dt >= cutoff;
+    });
+  };
+
   const getAnalyticsData = () => {
+    const scoped = getFilteredPredictions();
+    const isAllScope = dateRange === 'all';
+    const totalCount = isAllScope && serverTotals.total !== null ? serverTotals.total : scoped.length;
+    const healthyCount = isAllScope && serverTotals.healthy !== null
+      ? serverTotals.healthy
+      : scoped.filter(p => p.prediction_status === 'healthy' || p.disease_name?.toLowerCase().includes('healthy')).length;
+
+    const avgConf = scoped.length > 0
+      ? ((scoped.reduce((acc, curr) => acc + (Number(curr.confidence) || 0), 0) / scoped.length) * 100).toFixed(1) + '%'
+      : 'N/A';
+
+    const timedScans = scoped.filter(p => typeof p.prediction_time_ms === 'number' && p.prediction_time_ms > 0);
+    const avgLatency = timedScans.length > 0
+      ? `${Math.round(timedScans.reduce((s, p) => s + p.prediction_time_ms, 0) / timedScans.length)} ms`
+      : 'N/A';
+
+    const diseaseFreq = {};
+    scoped.forEach((p) => {
+      const isHealthy = p.prediction_status === 'healthy' || p.disease_name?.toLowerCase().includes('healthy');
+      if (isHealthy || !p.disease_name) return;
+      const cleanName = p.disease_name.split('___').pop().replace(/_/g, ' ');
+      diseaseFreq[cleanName] = (diseaseFreq[cleanName] || 0) + 1;
+    });
+    const topDiseaseEntry = Object.entries(diseaseFreq).sort((a, b) => b[1] - a[1])[0];
+    const highestFreqDisease = topDiseaseEntry
+      ? `${topDiseaseEntry[0]} (${topDiseaseEntry[1]})`
+      : (totalCount > 0 ? 'None (100% Healthy)' : 'No Scans Recorded');
+
     return [
-      { metric: 'Total Scans', value: predictionData.length.toString() },
-      { metric: 'Healthy Crops', value: predictionData.filter(p => p.prediction_status === 'healthy').length.toString() },
-      { metric: 'Average Confidence', value: (predictionData.reduce((acc, curr) => acc + curr.confidence, 0) / (predictionData.length || 1) * 100).toFixed(1) + '%' },
-      { metric: 'Avg Inference Latency', value: '432 ms' },
-      { metric: 'Highest Frequency Disease', value: 'Tomato Early Blight' }
+      { metric: 'Total Scans', value: String(totalCount) },
+      { metric: 'Healthy Crops', value: String(healthyCount) },
+      { metric: 'Average Confidence', value: avgConf },
+      { metric: 'Avg Inference Latency', value: avgLatency },
+      { metric: 'Highest Frequency Disease', value: highestFreqDisease }
     ];
   };
 
@@ -63,16 +116,17 @@ const ReportsPage = () => {
     let title = "";
     let head = [];
     let body = [];
+    const scopedPredictions = getFilteredPredictions();
 
     if (reportType === 'predictions') {
       title = t('reports.pred_title', "AI Disease Prediction History");
       head = [[t('reports.date', 'Date'), t('reports.crop', 'Crop'), t('reports.disease', 'Disease'), t('reports.confidence', 'Confidence'), t('reports.status', 'Status')]];
-      body = predictionData.slice(0, dateRange === '7d' ? 20 : 100).map(p => [
-        p.prediction_date, 
-        p.crop_name, 
-        p.disease_name.split('___').pop().replace(/_/g, ' '), 
-        `${(p.confidence * 100).toFixed(1)}%`, 
-        p.prediction_status.toUpperCase()
+      body = scopedPredictions.map(p => [
+        p.prediction_date || 'N/A', 
+        p.crop_name || 'Crop', 
+        (p.disease_name || 'Unknown').split('___').pop().replace(/_/g, ' '), 
+        `${((Number(p.confidence) || 0) * 100).toFixed(1)}%`, 
+        (p.prediction_status || 'unknown').toUpperCase()
       ]);
     } else if (reportType === 'sensors') {
       title = t('reports.sensor_title', "IoT Sensor Telemetry Log");
@@ -81,8 +135,11 @@ const ReportsPage = () => {
         ? sensorData.map(s => [s.date, s.device, s.temp, s.humid, s.soil])
         : [['--', 'No device online', '--', '--', '--']];
     } else if (reportType === 'health') {
-      const totalScans = predictionData.length;
-      const healthyCount = predictionData.filter(p => p.prediction_status === 'healthy').length;
+      const isAllScope = dateRange === 'all';
+      const totalScans = isAllScope && serverTotals.total !== null ? serverTotals.total : scopedPredictions.length;
+      const healthyCount = isAllScope && serverTotals.healthy !== null
+        ? serverTotals.healthy
+        : scopedPredictions.filter(p => p.prediction_status === 'healthy' || p.disease_name?.toLowerCase().includes('healthy')).length;
       const healthPct = totalScans > 0 ? ((healthyCount / totalScans) * 100).toFixed(0) + '%' : 'N/A';
       title = t('reports.health_title', "Farm Health Executive Summary");
       head = [[t('reports.date', 'Date'), t('reports.health_score', 'Health Score'), t('reports.threat', 'Threat Level'), t('reports.action', 'Action Required')]];

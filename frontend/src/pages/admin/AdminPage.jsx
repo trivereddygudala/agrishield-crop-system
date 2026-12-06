@@ -111,10 +111,11 @@ export default function AdminPage() {
   const [totalUsersCount, setTotalUsersCount] = useState(0);
   const [totalPagesCount, setTotalPagesCount] = useState(1);
   const [hasMoreUsers, setHasMoreUsers] = useState(false);
-  const [userStats, setUserStats] = useState({ total: 0, admin: 0, farmer: 0, equipment_provider: 0, completedProfiles: 0 });
+  const [userStats, setUserStats] = useState({ total: 0, admin: 0, farmer: 0, equipment_provider: 0, legacy: 0, completedProfiles: 0 });
 
   // Security state
   const [auditLogs, setAuditLogs] = useState([]);
+  const [totalAuditLogsCount, setTotalAuditLogsCount] = useState(0);
   const [logDateFilter, setLogDateFilter] = useState('all'); // 'all', 'today', 'yesterday', 'week', 'custom'
   const [customLogDate, setCustomLogDate] = useState('');
   const [logLevelFilter, setLogLevelFilter] = useState('all'); // 'all', 'INFO', 'WARNING', 'ERROR'
@@ -754,7 +755,7 @@ export default function AdminPage() {
     try {
       const res = await API.post('/api/admin/overview/backup-db');
       setBackupResult(res.data);
-      setSuccessMsg(`Database snapshot ${res.data?.snapshot_id} created (28.4 MB, SHA256 verified).`);
+      setSuccessMsg(`Database snapshot ${res.data?.snapshot_id} created (${res.data?.size_mb ?? 0} MB, SHA256 verified).`);
     } catch {
       setError('Failed to generate database backup.');
     } finally {
@@ -977,6 +978,7 @@ export default function AdminPage() {
     setSuccessMsg('');
     try {
       const res = await API.post('/api/v1/admin/create-user', createForm);
+      setSuccessMsg(res.data?.message || `Successfully registered new account for ${createForm.email}!`);
       setIsCreateUserOpen(false);
       setCreateForm({ name: '', email: '', password: '', role: 'farmer', preferred_language: 'en', farm_location: '' });
       fetchUsers(1, userPageSize, searchTerm, roleFilter);
@@ -1036,6 +1038,7 @@ export default function AdminPage() {
 
       setSuccessMsg(`User ${editForm.email} updated${pwdMsg}`);
       setUsersList(prev => prev.map(u => u.id === editingUser.id ? { ...u, ...detailsPayload } : u));
+      fetchUsers(userPage, userPageSize, searchTerm, roleFilter);
       setEditingUser(null);
     } catch (err) {
       try {
@@ -1050,6 +1053,7 @@ export default function AdminPage() {
 
         setSuccessMsg(`User ${editForm.email} updated${pwdMsg}`);
         setUsersList(prev => prev.map(u => u.id === editingUser.id ? { ...u, ...detailsPayload } : u));
+        fetchUsers(userPage, userPageSize, searchTerm, roleFilter);
         setEditingUser(null);
       } catch (err2) {
         setError(err2.response?.data?.detail || err.response?.data?.detail || 'Failed to update user details.');
@@ -1286,16 +1290,33 @@ export default function AdminPage() {
       setTotalPagesCount(totalPages);
       setHasMoreUsers(hasMore);
 
-      // If unfiltered, update high-level stats summary
-      if ((!targetRole || targetRole === 'all') && (!targetSearch || !targetSearch.trim())) {
-        setUserStats(prev => ({
-          ...prev,
+      const serverRoleCounts = res.data?.role_counts;
+      if (serverRoleCounts && typeof serverRoleCounts === 'object') {
+        setUserStats({
+          total: typeof serverRoleCounts.total === 'number' ? serverRoleCounts.total : total,
+          admin: typeof serverRoleCounts.admin === 'number' ? serverRoleCounts.admin : 0,
+          farmer: typeof serverRoleCounts.farmer === 'number' ? serverRoleCounts.farmer : 0,
+          equipment_provider: typeof serverRoleCounts.equipment_provider === 'number' ? serverRoleCounts.equipment_provider : 0,
+          legacy: typeof serverRoleCounts.legacy === 'number' ? serverRoleCounts.legacy : 0,
+          completedProfiles: typeof serverRoleCounts.completed_profiles === 'number' ? serverRoleCounts.completed_profiles : 0
+        });
+      } else if ((!targetRole || targetRole === 'all') && (!targetSearch || !targetSearch.trim())) {
+        // Fallback when talking to older API mocks without role_counts
+        const normRole = (r) => {
+          const s = String(r || 'farmer').toLowerCase().trim();
+          return (s === 'equipment_provider' || s === 'provider') ? 'equipment_provider' : s;
+        };
+        const aCnt = returnedUsers.filter(u => normRole(u.role) === 'admin').length;
+        const fCnt = returnedUsers.filter(u => normRole(u.role) === 'farmer').length;
+        const pCnt = returnedUsers.filter(u => normRole(u.role) === 'equipment_provider').length;
+        setUserStats({
           total: total,
-          admin: returnedUsers.filter(u => u.role === 'admin').length,
-          farmer: returnedUsers.filter(u => u.role === 'farmer').length,
-          equipment_provider: returnedUsers.filter(u => u.role === 'equipment_provider').length,
+          admin: aCnt,
+          farmer: fCnt,
+          equipment_provider: pCnt,
+          legacy: Math.max(0, total - (aCnt + fCnt + pCnt)),
           completedProfiles: returnedUsers.filter(u => u.farm_profile_completed).length
-        }));
+        });
       }
     } catch (err) {
       if (err.response?.status === 503 && pageOverride === null) {
@@ -1364,7 +1385,10 @@ export default function AdminPage() {
   const fetchAuditLogs = async () => {
     try {
       const res = await API.get('/api/admin/audit-logs');
-      setAuditLogs(res.data || []);
+      const logArr = Array.isArray(res.data) ? res.data : (res.data?.logs || []);
+      const hdrTotal = Number(res.headers?.['x-total-count']);
+      setAuditLogs(logArr);
+      setTotalAuditLogsCount(Number.isFinite(hdrTotal) && hdrTotal >= logArr.length ? hdrTotal : logArr.length);
     } catch (e) {
       console.warn("Could not fetch audit logs:", e);
     }
@@ -1485,11 +1509,13 @@ export default function AdminPage() {
       await API.put(`/api/v1/admin/users/${userId}/role?new_role=${newRole}`);
       setSuccessMsg(`User role updated successfully to '${newRole}'.`);
       setUsersList(prev => prev.map(u => u.id === userId ? { ...u, role: newRole } : u));
+      fetchUsers(userPage, userPageSize, searchTerm, roleFilter);
     } catch (err) {
       try {
         await API.put(`/api/admin/users/${userId}/role?new_role=${newRole}`);
         setSuccessMsg(`User role updated successfully to '${newRole}'.`);
         setUsersList(prev => prev.map(u => u.id === userId ? { ...u, role: newRole } : u));
+        fetchUsers(userPage, userPageSize, searchTerm, roleFilter);
       } catch (err2) {
         setError(err2.response?.data?.detail || err.response?.data?.detail || 'Failed to update user role.');
       }
@@ -1551,11 +1577,13 @@ export default function AdminPage() {
     return true;
   });
 
-  const totalUsers = userStats.total || totalUsersCount || usersList.length;
-  const totalAdmins = usersList.filter(u => u.role === 'admin').length;
-  const totalFarmers = usersList.filter(u => u.role === 'farmer').length;
-  const totalProviders = usersList.filter(u => u.role === 'equipment_provider').length;
-  const completedProfiles = usersList.filter(u => u.farm_profile_completed).length;
+  const hasServerRoleCounts = (userStats.admin + userStats.farmer + userStats.equipment_provider + (userStats.legacy || 0)) > 0 || userStats.total > 0;
+  const totalUsers = hasServerRoleCounts ? userStats.total : (totalUsersCount || usersList.length);
+  const totalAdmins = hasServerRoleCounts ? userStats.admin : usersList.filter(u => u.role === 'admin').length;
+  const totalFarmers = hasServerRoleCounts ? userStats.farmer : usersList.filter(u => u.role === 'farmer').length;
+  const totalProviders = hasServerRoleCounts ? userStats.equipment_provider : usersList.filter(u => u.role === 'equipment_provider' || u.role === 'provider').length;
+  const totalLegacyUsers = hasServerRoleCounts ? (userStats.legacy || 0) : Math.max(0, totalUsers - (totalAdmins + totalFarmers + totalProviders));
+  const completedProfiles = hasServerRoleCounts ? userStats.completedProfiles : usersList.filter(u => u.farm_profile_completed).length;
   // 9 Core Administrator Modules Configuration
   const adminTabs = [
     { 
@@ -1994,10 +2022,10 @@ export default function AdminPage() {
               <button
                 onClick={() => setTab('storage')}
                 className="px-3 py-2 rounded-xl border border-emerald-200 dark:border-emerald-900 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 text-xs font-bold hover:bg-emerald-100 dark:hover:bg-emerald-900/80 transition-all cursor-pointer flex items-center justify-center gap-1.5"
-                title={`Cloud storage used: ${storageStats?.total_cloud_used_mb || 65.1} MB (Supabase: ${storageStats?.supabase?.used_mb || 37.8} MB, MongoDB Atlas: ${storageStats?.database?.storage_size_mb || 27.4} MB)`}
+                title={storageStats ? `Cloud storage used: ${storageStats.total_cloud_used_mb ?? 0} MB (Supabase: ${storageStats.supabase?.used_mb ?? 0} MB, MongoDB Atlas: ${storageStats.database?.storage_size_mb ?? 0} MB)` : 'Open Cloud Storage & Retention'}
               >
                 <Cloud className="w-3.5 h-3.5 text-emerald-500" />
-                <span>Storage ({storageStats?.total_cloud_used_mb || 65}M)</span>
+                <span>{storageStats?.total_cloud_used_mb != null ? `Storage (${storageStats.total_cloud_used_mb} MB)` : 'Storage'}</span>
               </button>
             </div>
           </div>
@@ -2055,7 +2083,9 @@ export default function AdminPage() {
                 </h4>
               </div>
               <span className="text-[10px] font-mono text-amber-600 dark:text-amber-400 font-bold">
-                3 Pending Action Items
+                {(supportStats?.urgent_callbacks ?? 0) > 0
+                  ? `${supportStats.urgent_callbacks} Urgent Callback${supportStats.urgent_callbacks === 1 ? '' : 's'} Pending`
+                  : `${supportStats?.open ?? 0} Open Action Item${(supportStats?.open ?? 0) === 1 ? '' : 's'}`}
               </span>
             </div>
 
@@ -2274,7 +2304,7 @@ export default function AdminPage() {
                 </div>
                 <div className="min-w-0">
                   <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider truncate">{t('admin.total_registered', 'Total Registered')}</p>
-                  <h3 className="text-xl font-black text-slate-900 dark:text-slate-100">{totalUsersCount || totalUsers} Users</h3>
+                  <h3 className="text-xl font-black text-slate-900 dark:text-slate-100">{totalUsers} Users</h3>
                 </div>
               </div>
               {roleFilter === 'all' && profileFilter === 'all' && (
@@ -2411,10 +2441,13 @@ export default function AdminPage() {
                 }}
                 className="px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 dark:text-slate-200 font-semibold"
               >
-                <option className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100" value="all">All Roles ({totalUsersCount || totalUsers})</option>
+                <option className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100" value="all">All Roles (3 Roles • {totalUsers} Users)</option>
                 <option className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100" value="admin">Admins ({totalAdmins})</option>
                 <option className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100" value="farmer">Farmers ({totalFarmers})</option>
                 <option className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100" value="equipment_provider">Equipment Providers ({totalProviders})</option>
+                {totalLegacyUsers > 0 && (
+                  <option className="bg-white dark:bg-slate-900 text-amber-700 dark:text-amber-300" value="legacy">Legacy / Other ({totalLegacyUsers})</option>
+                )}
               </select>
 
               <button
@@ -2537,15 +2570,15 @@ export default function AdminPage() {
                             className="rounded accent-emerald-600 cursor-pointer w-3.5 h-3.5"
                           />
                         </td>
-                        <td className="py-3.5 px-4 text-slate-400 font-mono">{idx + 1}</td>
+                        <td className="py-3.5 px-4 text-slate-400 font-mono">{(userPage - 1) * userPageSize + idx + 1}</td>
 
                         <td className="py-3.5 px-4">
                           <div className="flex items-center gap-2.5">
                             <div className={`w-8 h-8 rounded-xl flex items-center justify-center font-bold text-xs shrink-0 ${
                               u.role === 'admin' 
                                 ? 'bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300 border border-amber-300'
-                                : u.role === 'tester'
-                                ? 'bg-purple-100 text-purple-700 dark:bg-purple-950 dark:text-purple-300 border border-purple-300'
+                                : (u.role === 'equipment_provider' || u.role === 'provider')
+                                ? 'bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300 border border-indigo-300'
                                 : 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300 border border-emerald-200'
                             }`}>
                               {u.name ? u.name.charAt(0).toUpperCase() : 'U'}
@@ -2570,8 +2603,8 @@ export default function AdminPage() {
                           <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold border ${
                             u.role === 'admin'
                               ? 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/80 dark:text-amber-300 dark:border-amber-800'
-                              : u.role === 'tester'
-                              ? 'bg-purple-50 text-purple-700 border-purple-200 dark:bg-purple-950/80 dark:text-purple-300 dark:border-purple-800'
+                              : (u.role === 'equipment_provider' || u.role === 'provider')
+                              ? 'bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-950/80 dark:text-indigo-300 dark:border-indigo-800'
                               : 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/80 dark:text-emerald-300 dark:border-emerald-800'
                           }`}>
                             {u.role === 'admin' ? <Crown className="w-3 h-3 text-amber-500" /> : <User className="w-3 h-3 text-emerald-500" />}
@@ -3285,7 +3318,7 @@ export default function AdminPage() {
                             {/* Delivered Status */}
                             <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
                               <CheckCircle2 className="w-3.5 h-3.5" />
-                              <span>Delivered to {bc.recipientCount || 7} recipients</span>
+                              <span>Delivered to {bc.recipientCount ?? 0} recipient{(bc.recipientCount ?? 0) === 1 ? '' : 's'}</span>
                             </span>
                           </div>
 
@@ -3656,7 +3689,10 @@ export default function AdminPage() {
                 </div>
                 <div>
                   <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Total Recorded Logs</p>
-                  <h3 className="text-xl font-black text-slate-900 dark:text-slate-100">{auditLogs.length} Events</h3>
+                  <h3 className="text-xl font-black text-slate-900 dark:text-slate-100">
+                    {totalAuditLogsCount || auditLogs.length} Events
+                    {totalAuditLogsCount > auditLogs.length ? ` (Latest ${auditLogs.length})` : ''}
+                  </h3>
                 </div>
               </div>
 
@@ -4087,7 +4123,7 @@ export default function AdminPage() {
                   <span>Total Online Cloud Allocation (Supabase + MongoDB Atlas)</span>
                 </span>
                 <span className="font-mono text-slate-900 dark:text-slate-100">
-                  <span className="text-emerald-600 font-black">{storageStats?.total_cloud_used_mb ?? 65.14} MB</span> Used / {storageStats?.total_cloud_quota_mb ?? 1536} MB Total Quota ({storageStats?.total_cloud_free_mb ?? 1470.86} MB Free)
+                  <span className="text-emerald-600 font-black">{storageStats?.total_cloud_used_mb ?? 0} MB</span> Used / {storageStats?.total_cloud_quota_mb ?? 1536} MB Total Quota ({storageStats?.total_cloud_free_mb ?? Math.max(0, Number(((storageStats?.total_cloud_quota_mb ?? 1536) - (storageStats?.total_cloud_used_mb ?? 0)).toFixed(2)))} MB Free)
                 </span>
               </div>
 
@@ -4096,14 +4132,14 @@ export default function AdminPage() {
                 {/* Supabase portion */}
                 <div 
                   className="h-full bg-emerald-500 transition-all duration-500"
-                  style={{ width: `${Math.max(1, ((storageStats?.supabase?.used_mb ?? 37.76) / (storageStats?.total_cloud_quota_mb ?? 1536)) * 100)}%` }}
-                  title={`Supabase Cloud: ${storageStats?.supabase?.used_mb ?? 37.76} MB`}
+                  style={{ width: `${storageStats?.supabase?.used_mb ? Math.max(1, (storageStats.supabase.used_mb / (storageStats?.total_cloud_quota_mb ?? 1536)) * 100) : 0}%` }}
+                  title={`Supabase Cloud: ${storageStats?.supabase?.used_mb ?? 0} MB`}
                 />
                 {/* MongoDB Atlas portion */}
                 <div 
                   className="h-full bg-teal-500 transition-all duration-500"
-                  style={{ width: `${Math.max(1, ((storageStats?.database?.storage_size_mb ?? 27.38) / (storageStats?.total_cloud_quota_mb ?? 1536)) * 100)}%` }}
-                  title={`MongoDB Atlas: ${storageStats?.database?.storage_size_mb ?? 27.38} MB`}
+                  style={{ width: `${storageStats?.database?.storage_size_mb ? Math.max(1, (storageStats.database.storage_size_mb / (storageStats?.total_cloud_quota_mb ?? 1536)) * 100) : 0}%` }}
+                  title={`MongoDB Atlas: ${storageStats?.database?.storage_size_mb ?? 0} MB`}
                 />
               </div>
 
@@ -4111,11 +4147,11 @@ export default function AdminPage() {
                 <div className="flex items-center gap-4">
                   <span className="flex items-center gap-1.5">
                     <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block" />
-                    <span>Supabase Bucket: <strong className="text-slate-800 dark:text-slate-200">{storageStats?.supabase?.used_mb ?? 37.76} MB</strong> ({storageStats?.supabase?.used_percentage ?? 3.69}% of 1 GB)</span>
+                    <span>Supabase Bucket: <strong className="text-slate-800 dark:text-slate-200">{storageStats?.supabase?.used_mb ?? 0} MB</strong> ({storageStats?.supabase?.used_percentage ?? 0}% of 1 GB)</span>
                   </span>
                   <span className="flex items-center gap-1.5">
                     <span className="w-2.5 h-2.5 rounded-full bg-teal-500 inline-block" />
-                    <span>MongoDB Atlas: <strong className="text-slate-800 dark:text-slate-200">{storageStats?.database?.storage_size_mb ?? 27.38} MB</strong> ({storageStats?.database?.used_percentage ?? 5.35}% of 512 MB)</span>
+                    <span>MongoDB Atlas: <strong className="text-slate-800 dark:text-slate-200">{storageStats?.database?.storage_size_mb ?? 0} MB</strong> ({storageStats?.database?.used_percentage ?? 0}% of 512 MB)</span>
                   </span>
                 </div>
                 <span>Total Free-Tier Quota: <strong>1,536 MB (1.5 GB)</strong></span>
@@ -4164,17 +4200,17 @@ export default function AdminPage() {
                   <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/70 dark:border-slate-800">
                     <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Storage Used</span>
                     <span className="text-lg font-black text-slate-900 dark:text-slate-100 font-mono">
-                      {storageStats?.supabase?.used_mb ?? 37.76} <span className="text-xs font-normal text-slate-500">MB</span>
+                      {storageStats?.supabase?.used_mb ?? 0} <span className="text-xs font-normal text-slate-500">MB</span>
                     </span>
                     <span className="text-[10px] text-emerald-600 font-semibold block mt-0.5">
-                      {storageStats?.supabase?.used_percentage ?? 3.69}% of 1 GB
+                      {storageStats?.supabase?.used_percentage ?? 0}% of 1 GB
                     </span>
                   </div>
 
                   <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/70 dark:border-slate-800">
                     <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Stored Photos</span>
                     <span className="text-lg font-black text-slate-900 dark:text-slate-100 font-mono">
-                      {storageStats?.supabase?.total_objects ?? 78} <span className="text-xs font-normal text-slate-500">files</span>
+                      {storageStats?.supabase?.total_objects ?? 0} <span className="text-xs font-normal text-slate-500">files</span>
                     </span>
                     <span className="text-[10px] text-slate-500 block mt-0.5">
                       Leaf Diagnoses
@@ -4204,7 +4240,7 @@ export default function AdminPage() {
 
                 <div className="text-[11px] text-slate-500 dark:text-slate-400 pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
                   <span>CDN Delivery: <strong className="text-slate-700 dark:text-slate-300">Fast Global Edge</strong></span>
-                  <span>Free Quota Remaining: <strong className="text-emerald-600">{storageStats?.supabase?.free_mb ?? 986.24} MB</strong></span>
+                  <span>Free Quota Remaining: <strong className="text-emerald-600">{storageStats?.supabase?.free_mb ?? 0} MB</strong></span>
                 </div>
               </div>
 
@@ -4248,17 +4284,17 @@ export default function AdminPage() {
                   <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/70 dark:border-slate-800">
                     <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Storage Allocated</span>
                     <span className="text-lg font-black text-slate-900 dark:text-slate-100 font-mono">
-                      {storageStats?.database?.storage_size_mb ?? 27.38} <span className="text-xs font-normal text-slate-500">MB</span>
+                      {storageStats?.database?.storage_size_mb ?? 0} <span className="text-xs font-normal text-slate-500">MB</span>
                     </span>
                     <span className="text-[10px] text-teal-600 font-semibold block mt-0.5">
-                      {storageStats?.database?.used_percentage ?? 5.35}% of 512 MB
+                      {storageStats?.database?.used_percentage ?? 0}% of 512 MB
                     </span>
                   </div>
 
                   <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/70 dark:border-slate-800">
                     <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Collections</span>
                     <span className="text-lg font-black text-slate-900 dark:text-slate-100 font-mono">
-                      {storageStats?.database?.total_collections ?? 34} <span className="text-xs font-normal text-slate-500">tables</span>
+                      {storageStats?.database?.total_collections ?? 0} <span className="text-xs font-normal text-slate-500">tables</span>
                     </span>
                     <span className="text-[10px] text-slate-500 block mt-0.5">
                       Active Collections
@@ -4268,7 +4304,7 @@ export default function AdminPage() {
                   <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/70 dark:border-slate-800">
                     <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Documents</span>
                     <span className="text-lg font-black text-slate-900 dark:text-slate-100 font-mono">
-                      {storageStats?.database?.total_objects ?? 2037} <span className="text-xs font-normal text-slate-500">docs</span>
+                      {storageStats?.database?.total_objects ?? 0} <span className="text-xs font-normal text-slate-500">docs</span>
                     </span>
                     <span className="text-[10px] text-slate-500 block mt-0.5">
                       Total Objects
@@ -4278,17 +4314,17 @@ export default function AdminPage() {
                   <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/70 dark:border-slate-800">
                     <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Index Space</span>
                     <span className="text-lg font-black text-slate-900 dark:text-slate-100 font-mono">
-                      {storageStats?.database?.index_size_mb ?? 2.41} <span className="text-xs font-normal text-slate-500">MB</span>
+                      {storageStats?.database?.index_size_mb ?? 0} <span className="text-xs font-normal text-slate-500">MB</span>
                     </span>
                     <span className="text-[10px] text-teal-600 font-semibold block mt-0.5">
-                      60 Active Indexes
+                      MongoDB Indexes
                     </span>
                   </div>
                 </div>
 
                 <div className="text-[11px] text-slate-500 dark:text-slate-400 pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
                   <span>Database: <strong className="text-slate-700 dark:text-slate-300">{storageStats?.database?.db_name || 'agrishield_db'}</strong></span>
-                  <span>Free Quota Remaining: <strong className="text-teal-600">{storageStats?.database?.free_mb ?? 484.62} MB</strong></span>
+                  <span>Free Quota Remaining: <strong className="text-teal-600">{storageStats?.database?.free_mb ?? 0} MB</strong></span>
                 </div>
               </div>
             </div>
@@ -4318,7 +4354,7 @@ export default function AdminPage() {
                     }`}
                   >
                     <Cloud className="w-3.5 h-3.5" />
-                    <span>Supabase Objects ({storageStats?.supabase?.total_objects ?? 78})</span>
+                    <span>Supabase Objects ({storageStats?.supabase?.total_objects ?? 0})</span>
                   </button>
 
                   <button
@@ -4331,7 +4367,7 @@ export default function AdminPage() {
                     }`}
                   >
                     <Database className="w-3.5 h-3.5" />
-                    <span>Atlas Collections ({storageStats?.database?.total_collections ?? 34})</span>
+                    <span>Atlas Collections ({storageStats?.database?.total_collections ?? 0})</span>
                   </button>
                 </div>
               </div>
@@ -4399,7 +4435,7 @@ export default function AdminPage() {
                       rel="noreferrer"
                       className="font-bold text-emerald-600 hover:underline flex items-center gap-1"
                     >
-                      <span>Explore all {storageStats?.supabase?.total_objects ?? 78} files in Supabase Console</span>
+                      <span>Explore all {storageStats?.supabase?.total_objects ?? 0} files in Supabase Console</span>
                       <ExternalLink className="w-3 h-3" />
                     </a>
                   </div>
@@ -4502,7 +4538,7 @@ export default function AdminPage() {
                     <span className="font-bold text-xs text-slate-900 dark:text-slate-100">Prune Historical Leaf Scans (Supabase Cloud Bucket & MongoDB Atlas)</span>
                   </label>
                   <p className="text-[11px] text-slate-500 mt-1 pl-6">
-                    Deletes scans and associated photos older than {scansRetentionDays} days directly from Supabase Cloud Storage. Total scans: {storageStats?.collections_breakdown?.predictions?.total || 640}.
+                    Deletes scans and associated photos older than {scansRetentionDays} days directly from Supabase Cloud Storage. Total scans: {storageStats?.collections_breakdown?.predictions?.total ?? 0}.
                   </p>
                   
                   {purgeScans && (
@@ -4592,7 +4628,7 @@ export default function AdminPage() {
                     <span className="font-bold text-xs text-slate-900 dark:text-slate-100">Prune Historical Security Audit Logs</span>
                   </label>
                   <p className="text-[11px] text-slate-500 mt-1 pl-6">
-                    Deletes historical authentication and access events older than {auditRetentionDays} days. Total logs: {storageStats?.collections_breakdown?.audit_logs?.total || 761}.
+                    Deletes historical authentication and access events older than {auditRetentionDays} days. Total logs: {storageStats?.collections_breakdown?.audit_logs?.total ?? 0}.
                   </p>
                   {purgeAuditLogs && (
                     <div className="mt-3 pl-6 flex items-center gap-1.5">
@@ -4731,7 +4767,7 @@ export default function AdminPage() {
               <div className="mt-4 flex items-end justify-between">
                 <div>
                   <p className="text-3xl sm:text-4xl font-black text-slate-900 dark:text-slate-100 font-mono tracking-tight">
-                    {supportStats.total || supportTickets.length || 0}
+                    {supportStats.total ?? supportTickets.length}
                   </p>
                   <p className="text-[11px] font-bold text-slate-400 mt-0.5">
                     Farmer requests logged
@@ -4769,7 +4805,7 @@ export default function AdminPage() {
               <div className="mt-4 flex items-end justify-between">
                 <div>
                   <p className="text-3xl sm:text-4xl font-black text-rose-600 dark:text-rose-400 font-mono tracking-tight">
-                    {supportStats.open || supportTickets.filter(t => t.status === 'open').length || 0}
+                    {supportStats.open ?? supportTickets.filter(t => t.status === 'open').length}
                   </p>
                   <p className="text-[11px] font-bold text-rose-500/80 mt-0.5">
                     Pending response
@@ -4798,7 +4834,7 @@ export default function AdminPage() {
               <div className="mt-4 flex items-end justify-between">
                 <div>
                   <p className="text-3xl sm:text-4xl font-black text-amber-600 dark:text-amber-400 font-mono tracking-tight">
-                    {supportStats.urgent_callbacks || supportTickets.filter(t => (t.category === 'urgent_callback' || t.category === 'callback_request' || t.is_callback_request) && t.status !== 'resolved').length || 0}
+                    {supportStats.urgent_callbacks ?? supportTickets.filter(t => (t.category === 'urgent_callback' || t.category === 'callback_request' || t.is_callback_request) && t.status !== 'resolved').length}
                   </p>
                   <p className="text-[11px] font-bold text-amber-700 dark:text-amber-300 mt-0.5">
                     Farmers on waitlist
@@ -4827,7 +4863,7 @@ export default function AdminPage() {
               <div className="mt-4 flex items-end justify-between">
                 <div>
                   <p className="text-3xl sm:text-4xl font-black text-emerald-600 dark:text-emerald-400 font-mono tracking-tight">
-                    {supportStats.resolved || supportTickets.filter(t => t.status === 'resolved').length || 0}
+                    {supportStats.resolved ?? supportTickets.filter(t => t.status === 'resolved').length}
                   </p>
                   <p className="text-[11px] font-bold text-emerald-600/80 mt-0.5">
                     Issues resolved

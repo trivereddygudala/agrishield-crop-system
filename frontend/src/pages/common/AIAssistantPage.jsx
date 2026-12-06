@@ -234,7 +234,7 @@ const AIAssistantPage = () => {
     (baseUserRole === 'equipment_provider' || baseUserRole === 'provider') ? 'equipment_provider' :
       'farmer';
   const [selectedPortal, setSelectedPortal] = useState(initialPortal);
-  const isRoleSwitcherAllowed = baseUserRole === 'admin' || baseUserRole === 'tester';
+  const isRoleSwitcherAllowed = baseUserRole === 'admin';
 
   // Navigation & Drawer states
   const [historyDrawerOpen, setHistoryDrawerOpen] = useState(false);
@@ -985,7 +985,7 @@ ${formattedBody}
           {/* Right Header Badges & Actions */}
           <div className="flex items-center gap-1.5 sm:gap-2">
 
-            {/* Interactive Portal Switcher for Admins/Testers */}
+            {/* Interactive Portal Switcher for Admins */}
             {isRoleSwitcherAllowed && (
               <div className="flex items-center bg-slate-100 dark:bg-slate-800/90 p-0.5 rounded-xl text-[10px] font-extrabold border border-slate-200 dark:border-slate-700/60">
                 <button

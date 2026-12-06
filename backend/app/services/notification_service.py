@@ -571,7 +571,8 @@ class NotificationService:
         if priority:
             query["priority"] = priority
         if unread_only:
-            query["$or"] = [{"read": False}, {"read": None}, {"read": {"$exists": False}}, {"is_read": False}]
+            query["read"] = {"$ne": True}
+            query["is_read"] = {"$ne": True}
             
         total = await db.notifications.count_documents(query)
         skip = (page - 1) * limit
@@ -615,7 +616,8 @@ class NotificationService:
         """Fetch unread alerts list with role-based category filtering and active language localization."""
         query: Dict[str, Any] = {
             "user_id": user_id,
-            "$or": [{"read": False}, {"read": None}, {"read": {"$exists": False}}, {"is_read": False}]
+            "read": {"$ne": True},
+            "is_read": {"$ne": True}
         }
         if role == "equipment_provider":
             query["category"] = {"$in": ["booking", "equipment", "fleet", "system", "provider", "message", "chat", "broadcast", "support"]}
@@ -685,6 +687,7 @@ class NotificationService:
                 {
                     "$set": {
                         "read": True,
+                        "is_read": True,
                         "lifecycle.opened_at": now_utc,
                         "lifecycle.clicked_at": now_utc
                     },
@@ -719,10 +722,11 @@ class NotificationService:
         if ObjectId.is_valid(user_id):
             uid_query.append({"user_id": ObjectId(user_id)})
         result = await db.notifications.update_many(
-            {"$or": uid_query, "read": False},
+            {"$or": uid_query, "read": {"$ne": True}},
             {
                 "$set": {
                     "read": True,
+                    "is_read": True,
                     "lifecycle.opened_at": now_utc
                 },
                 "$push": {
@@ -816,7 +820,8 @@ class NotificationService:
         """Return count of unread notifications filtered by role (mirrors get_notifications filter)."""
         query: Dict[str, Any] = {
             "user_id": user_id,
-            "$or": [{"read": False}, {"read": None}, {"read": {"$exists": False}}, {"is_read": False}]
+            "read": {"$ne": True},
+            "is_read": {"$ne": True}
         }
         if role == "equipment_provider":
             query["category"] = {"$in": ["booking", "equipment", "fleet", "system", "provider", "message", "chat", "broadcast", "support"]}

@@ -3658,10 +3658,27 @@ async def get_history(
     # Total counts and fetch with resilient local fallback
     records = []
     total = 0
+    healthy_total = 0
+    diseased_total = 0
     pages = 1
+    base_scope_query = {k: v for k, v in query.items() if k != "prediction_status"}
+    db_existing_ids = set()
+    db_healthy_ids = set()
     if db is not None:
         try:
             total = await db.predictions.count_documents(query)
+            scoped_total = await db.predictions.count_documents(base_scope_query)
+            healthy_q = dict(base_scope_query)
+            healthy_q["prediction_status"] = "healthy"
+            healthy_total = await db.predictions.count_documents(healthy_q)
+            diseased_total = max(0, scoped_total - healthy_total)
+            all_scope_docs = await db.predictions.find(base_scope_query, {"_id": 1, "id": 1, "prediction_status": 1}).to_list(length=None)
+            for doc_ref in all_scope_docs:
+                for key_name in ("id", "_id"):
+                    if doc_ref.get(key_name) is not None:
+                        db_existing_ids.add(str(doc_ref[key_name]))
+                if str(doc_ref.get("prediction_status") or "").lower() == "healthy":
+                    db_healthy_ids.add(str(doc_ref.get("_id") or doc_ref.get("id") or ""))
             pages = (total + limit - 1) // limit if total > 0 else 1
             skip = (page - 1) * limit
             projection = {"gradcam_base64": 0, "heatmap_base64": 0, "comparison_base64": 0}
@@ -3670,19 +3687,41 @@ async def get_history(
         except Exception as db_q_err:
             logger.warning(f"MongoDB history query degraded: {db_q_err}")
 
-    # Merge local backup predictions so scans are ALWAYS displayed even during cloud database transitions
+    # Merge local backup predictions that are not yet in MongoDB
     try:
         from backend.app.db.local_predictions_backup import get_local_predictions
+        is_admin_req = current_user.get("role", "").lower() == "admin"
         local_preds = get_local_predictions(
-            user_id=None if current_user.get("role", "").lower() == "admin" else user_id_val,
-            limit=limit
+            user_id=None if is_admin_req else user_id_val,
+            limit=500
         )
-        existing_ids = {str(r.get("id") or r.get("_id")) for r in records}
+        existing_ids = set(db_existing_ids) | {str(r.get("id") or r.get("_id")) for r in records}
         for lp in local_preds:
             lp_id = str(lp.get("id") or lp.get("_id"))
-            if lp_id not in existing_ids:
+            if not lp_id or lp_id in existing_ids:
+                continue
+            if not is_admin_req and str(lp.get("user_id") or "") != str(user_id_val):
+                continue
+            if farm_id and str(lp.get("farm_id") or "") != str(farm_id):
+                continue
+            lp_status = str(lp.get("prediction_status") or "").lower()
+            is_lp_healthy = lp_status == "healthy" or "healthy" in str(lp.get("disease_name") or "").lower()
+            if is_lp_healthy:
+                healthy_total += 1
+            else:
+                diseased_total += 1
+            if status_filter and lp_status != status_filter.lower():
+                continue
+            if search:
+                needle = search.lower()
+                hay = f"{lp.get('crop_name', '')} {lp.get('disease_name', '')}".lower()
+                if needle not in hay:
+                    continue
+            total += 1
+            if page == 1:
                 records.insert(0, lp)
-                total += 1
+                existing_ids.add(lp_id)
+        records = records[:limit]
     except Exception as _lp_err:
         pass
 
@@ -3745,10 +3784,15 @@ async def get_history(
     # Strictly filter out any deleted prediction tombstones across devices
     from backend.app.services.sync_service import SyncService
     final_predictions = SyncService.filter_out_deleted("prediction", sanitized_records, ["_id", "id"])
+    tombstone_removed = max(0, len(sanitized_records) - len(final_predictions))
+    adjusted_total = max(len(final_predictions), total - tombstone_removed)
+    pages = (adjusted_total + limit - 1) // limit if adjusted_total > 0 else 1
 
     return {
         "predictions": final_predictions,
-        "total": len(final_predictions),
+        "total": adjusted_total,
+        "healthy_count": healthy_total,
+        "diseased_count": diseased_total,
         "page": page,
         "pages": pages
     }

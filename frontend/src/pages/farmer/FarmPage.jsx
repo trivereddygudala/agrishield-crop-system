@@ -1195,7 +1195,7 @@ const FarmPage = () => {
                 {t('farm_tools.total_acreage', 'Total Cultivated')}
               </span>
               <p className="text-xl sm:text-2xl font-black text-emerald-600 dark:text-emerald-400 mt-0.5">
-                {farms.reduce((sum, f) => sum + (parseFloat(f.farm_size) || 0), 0).toFixed(1)}{' '}
+                {farms.reduce((sum, f) => sum + (parseFloat(f.farm_size ?? f.total_area) || 0), 0).toFixed(1)}{' '}
                 <span className="text-xs font-bold text-slate-400">{t("auto_te.acres_038e8e8687", "Acres")}</span>
               </p>
             </div>

@@ -1738,6 +1738,7 @@ export const complete8LangParityResources = {
       "total_farm_size": "Total Farm Size (Acres)"
     },
     "provider_hub": {
+      "confirmed_active": "Active",
       "completed_jobs_title": "Jobs Completed",
       "fleet_readiness": "Fleet Readiness",
       "operational_rate": "Available Now",
@@ -3710,6 +3711,7 @@ export const complete8LangParityResources = {
       "total_farm_size": "మొత్తం పొలం పరిమాణం (ఎకరాలు)"
     },
     "provider_hub": {
+      "confirmed_active": "ధృవీకరించబడింది",
       "completed_jobs_title": "ఉద్యోగాలు పూర్తయ్యాయి",
       "fleet_readiness": "ఫ్లీట్ సంసిద్ధత",
       "operational_rate": "ఇప్పుడు అందుబాటులో ఉంది",
@@ -5880,6 +5882,7 @@ export const complete8LangParityResources = {
       "total_farm_size": "कुल खेत का आकार (एकड़)"
     },
     "provider_hub": {
+      "confirmed_active": "सक्रिय",
       "completed_jobs_title": "कार्य पूर्ण",
       "fleet_readiness": "बेड़े की तैयारी",
       "operational_rate": "अभी उपलब्ध है",
@@ -8381,6 +8384,7 @@ export const complete8LangParityResources = {
       "total_farm_size": "மொத்த பண்ணை அளவு (ஏக்கர்)"
     },
     "provider_hub": {
+      "confirmed_active": "செயலில்",
       "completed_jobs_title": "வேலைகள் முடிந்தது",
       "fleet_readiness": "கடற்படை தயார்நிலை",
       "operational_rate": "இப்போது கிடைக்கிறது",
@@ -11001,6 +11005,7 @@ export const complete8LangParityResources = {
       "total_farm_size": "ಒಟ್ಟು ಜಮೀನಿನ ಗಾತ್ರ (ಎಕರೆಗಳು)"
     },
     "provider_hub": {
+      "confirmed_active": "ಸಕ್ರಿಯ",
       "completed_jobs_title": "ಉದ್ಯೋಗಗಳು ಪೂರ್ಣಗೊಂಡಿವೆ",
       "fleet_readiness": "ಫ್ಲೀಟ್ ಸಿದ್ಧತೆ",
       "operational_rate": "ಈಗ ಲಭ್ಯವಿದೆ",
@@ -13798,6 +13803,7 @@ export const complete8LangParityResources = {
       "total_farm_size": "ആകെ കൃഷിയിടത്തിൻ്റെ വലിപ്പം (ഏക്കറുകൾ)"
     },
     "provider_hub": {
+      "confirmed_active": "സജീവം",
       "completed_jobs_title": "ജോലികൾ പൂർത്തിയാക്കി",
       "fleet_readiness": "ഫ്ലീറ്റ് സന്നദ്ധത",
       "operational_rate": "ഇപ്പോൾ ലഭ്യമാണ്",
@@ -16712,6 +16718,7 @@ export const complete8LangParityResources = {
       "total_farm_size": "एकूण शेताचा आकार (एकर)"
     },
     "provider_hub": {
+      "confirmed_active": "सक्रिय",
       "completed_jobs_title": "नोकऱ्या पूर्ण झाल्या",
       "fleet_readiness": "फ्लीट तयारी",
       "operational_rate": "आता उपलब्ध",
@@ -19521,6 +19528,7 @@ export const complete8LangParityResources = {
       "total_farm_size": "ମୋଟ ଫାର୍ମ ଆକାର (ଏକର)"
     },
     "provider_hub": {
+      "confirmed_active": "ସକ୍ରିୟ",
       "completed_jobs_title": "ଚାକିରି ସମାପ୍ତ",
       "fleet_readiness": "ଫ୍ଲାଇଟ୍ ପ୍ରସ୍ତୁତତା |",
       "operational_rate": "ବର୍ତ୍ତମାନ ଉପଲବ୍ଧ |",

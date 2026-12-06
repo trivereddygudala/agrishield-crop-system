@@ -133,7 +133,7 @@ const LandingPage = () => {
   const handleLanguageChange = (e) => i18n.changeLanguage(e.target.value);
 
   const stats = [
-    { label: t('landing.disease_classes', 'Botanical & Disease Classes'), value: 1254, suffix: '' },
+    { label: t('landing.disease_classes', 'Botanical & Disease Classes'), value: 1252, suffix: '' },
     { label: t('landing.ai_accuracy', 'Certified Top-1 Accuracy'), value: 99, suffix: '%' },
     { label: t('landing.active_farmers', 'CIBRC Chemical Concordance'), value: 99.9, suffix: '%' },
     { label: t('landing.scans_done', 'Enterprise Audited Scans'), value: 16000, suffix: '+' },
@@ -375,7 +375,7 @@ const LandingPage = () => {
 
               <div className="flex flex-wrap items-center justify-center lg:justify-start gap-4 text-xs text-slate-300 font-medium">
                 {[
-                  { label: t('landing.classes', '1,254 Botanical & Disease Classes') },
+                  { label: t('landing.classes', '1,252 Botanical & Disease Classes') },
                   { label: t('landing.ai', 'PyTorch EfficientNetV2-S (99.0% Acc.)') },
                   { label: t('landing.iot', 'ESP32 Solar Telemetry (AHT20/BMP280)') },
                 ].map(({ label }) => (
@@ -726,7 +726,7 @@ const LandingPage = () => {
           </div>
           <div className="flex items-center justify-center gap-1.5">
             <span className="text-sky-400" aria-hidden="true">🧠</span>
-            <span>PyTorch 1,254 Class AI</span>
+            <span>PyTorch 1,252 Class AI</span>
           </div>
           <div className="flex items-center justify-center gap-1.5">
             <span className="text-amber-400" aria-hidden="true">📡</span>

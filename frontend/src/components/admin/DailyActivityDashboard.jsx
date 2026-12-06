@@ -308,7 +308,9 @@ export default function DailyActivityDashboard() {
           </div>
 
           <div className="p-3 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-500/20 text-[11px] text-emerald-800 dark:text-emerald-300">
-            🌾 <b>Mobile-First Verified:</b> Over 75% of logins originate from Android/iOS devices in agricultural fields.
+            🌾 <b>Device Share:</b> {(summary.mobile_logins + summary.desktop_logins) > 0
+              ? `${mobilePercent}% Mobile (${summary.mobile_logins}) vs ${desktopPercent}% Desktop (${summary.desktop_logins}) across today's logins.`
+              : 'No login events recorded yet today.'}
           </div>
         </div>
       </div>
@@ -320,7 +322,7 @@ export default function DailyActivityDashboard() {
             <Activity size={15} className="text-emerald-500" />
             <span>Recent Login / Logout Activity Stream</span>
           </h3>
-          <span className="text-xs text-slate-400">Latest 20 Events</span>
+          <span className="text-xs text-slate-400">Showing {events.length} Event{events.length === 1 ? '' : 's'}</span>
         </div>
 
         <div className="overflow-x-auto">

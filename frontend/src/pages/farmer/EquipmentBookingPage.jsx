@@ -1304,9 +1304,9 @@ export default function EquipmentBookingPage() {
         >
           <Calendar className="w-4 h-4" />
           <span>{t('equipment_hub.my_bookings', 'My Bookings')}</span>
-          {myBookings.length > 0 && (
+          {cleanMyBookings.length > 0 && (
             <span className="px-1.5 py-0.5 rounded-full text-[10px] bg-emerald-500 text-white font-black ml-0.5">
-              {myBookings.length}
+              {cleanMyBookings.length}
             </span>
           )}
         </button>
@@ -1656,7 +1656,7 @@ export default function EquipmentBookingPage() {
             </div>
             <div className="flex items-center gap-2">
               <span className="px-3 py-1 rounded-full text-xs font-black bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
-                {myBookings.length} {t('equipment_hub.total_vouchers', 'Total Vouchers')}
+                {cleanMyBookings.length} {t('equipment_hub.total_vouchers', 'Total Vouchers')}
               </span>
             </div>
           </div>

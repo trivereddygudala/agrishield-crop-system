@@ -388,7 +388,13 @@ async def get_admin_support_stats(db = Depends(get_database)):
     open_tickets = await db.support_tickets.count_documents({"status": "open"})
     in_progress = await db.support_tickets.count_documents({"status": "in_progress"})
     resolved = await db.support_tickets.count_documents({"status": "resolved"})
-    urgent_callbacks = await db.support_tickets.count_documents({"status": "open", "is_callback_request": True})
+    urgent_callbacks = await db.support_tickets.count_documents({
+        "status": {"$ne": "resolved"},
+        "$or": [
+            {"is_callback_request": True},
+            {"category": {"$in": ["urgent_callback", "callback_request"]}}
+        ]
+    })
 
     return {
         "total": total_tickets,

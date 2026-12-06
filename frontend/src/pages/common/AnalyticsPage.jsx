@@ -30,6 +30,7 @@ const AnalyticsPage = () => {
   const [viewMode, setViewMode] = useState('farmer'); // 'farmer' | 'detailed'
   const [analyticsDomain, setAnalyticsDomain] = useState('crop'); // 'crop' (AI Disease & Health) | 'sensors' (IoT Hardware)
   const [cropPredictions, setCropPredictions] = useState([]);
+  const [serverHistoryMeta, setServerHistoryMeta] = useState({ total: null, healthy: null, diseased: null });
   const [loadingCrops, setLoadingCrops] = useState(true);
 
   // Chart Colors
@@ -55,8 +56,13 @@ const AnalyticsPage = () => {
     const fetchCrops = async () => {
       try {
         setLoadingCrops(true);
-        const res = await API.get('/api/history?limit=150');
+        const res = await API.get('/api/history?limit=500');
         setCropPredictions(res.data.predictions || []);
+        setServerHistoryMeta({
+          total: typeof res.data?.total === 'number' ? res.data.total : null,
+          healthy: typeof res.data?.healthy_count === 'number' ? res.data.healthy_count : null,
+          diseased: typeof res.data?.diseased_count === 'number' ? res.data.diseased_count : null
+        });
       } catch (err) {
         console.warn('Failed to load crop history:', err);
       } finally {
@@ -68,8 +74,8 @@ const AnalyticsPage = () => {
 
   // Compute Crop Disease AI Statistics
   const cropStats = useMemo(() => {
-    const total = cropPredictions.length;
-    if (!total) {
+    const total = serverHistoryMeta.total !== null ? serverHistoryMeta.total : cropPredictions.length;
+    if (!cropPredictions.length && !total) {
       return {
         total: 0,
         healthy: 0,
@@ -86,10 +92,13 @@ const AnalyticsPage = () => {
       };
     }
 
-    const healthyCount = cropPredictions.filter(p => p.prediction_status === 'healthy' || p.disease_name?.toLowerCase().includes('healthy')).length;
-    const diseasedCount = total - healthyCount;
-    const healthScore = Math.round((healthyCount / total) * 100);
-    const avgConfidence = (cropPredictions.reduce((acc, p) => acc + (p.confidence || 0.95), 0) / total * 100).toFixed(1);
+    const loadedHealthy = cropPredictions.filter(p => p.prediction_status === 'healthy' || p.disease_name?.toLowerCase().includes('healthy')).length;
+    const healthyCount = serverHistoryMeta.healthy !== null ? serverHistoryMeta.healthy : loadedHealthy;
+    const diseasedCount = serverHistoryMeta.diseased !== null ? serverHistoryMeta.diseased : Math.max(0, total - healthyCount);
+    const healthScore = total > 0 ? Math.round((healthyCount / total) * 100) : 100;
+    const avgConfidence = cropPredictions.length > 0
+      ? (cropPredictions.reduce((acc, p) => acc + (p.confidence || 0.95), 0) / cropPredictions.length * 100).toFixed(1)
+      : '0.0';
 
     const diseaseMap = {};
     const cropMap = {};
@@ -153,7 +162,7 @@ const AnalyticsPage = () => {
       weekly,
       cropTypes
     };
-  }, [cropPredictions]);
+  }, [cropPredictions, serverHistoryMeta]);
 
   // Fetch registered devices
   useEffect(() => {

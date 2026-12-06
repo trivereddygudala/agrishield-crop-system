@@ -51,6 +51,7 @@ const HistoryPage = () => {
   };
 
   const [predictionData, setPredictionData] = useState(() => window._cachedPredictionHistory || []);
+  const [serverTotalScans, setServerTotalScans] = useState(null);
   const [sensorData, setSensorData] = useState(() => window._cachedSensorHistory || []);
 
   const [search, setSearch] = useState('');
@@ -130,8 +131,11 @@ const HistoryPage = () => {
     if (!window._cachedPredictionHistory && !window._cachedSensorHistory && !isManual) setLoading(true);
     if (isManual) setIsRefreshing(true);
     try {
-      const res = await API.get('/api/history', { params: { limit: 150, page: 1 } });
+      const res = await API.get('/api/history', { params: { limit: 500, page: 1 } });
       const rawPreds = res.data.predictions || [];
+      if (typeof res.data?.total === 'number') {
+        setServerTotalScans(res.data.total);
+      }
       const formattedPreds = rawPreds.map(p => {
         const pDate = p.created_at || p.prediction_date;
         const pTs = pDate ? parseServerDate(pDate) : null;
@@ -1182,6 +1186,9 @@ const HistoryPage = () => {
             <div className="flex items-center justify-between pt-4">
               <span className="text-xs text-slate-500 dark:text-slate-400 font-semibold">
                 {t('history.pagination.showing', 'Showing')} {(page - 1) * itemsPerPage + 1} - {Math.min(page * itemsPerPage, processedData.length)} {t('history.pagination.of', 'of')} {processedData.length} {t('history.pagination.entries', 'entries')}
+                {activeTab === 'prediction' && serverTotalScans !== null && serverTotalScans > predictionData.length
+                  ? ` (${serverTotalScans} total)`
+                  : ''}
               </span>
               <div className="flex items-center gap-2">
                 <Button variant="outline" size="sm" onClick={() => setPage(p => Math.max(1, p - 1))} disabled={page === 1} leftIcon={<ChevronLeft className="w-4 h-4" />}>

@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException, status, Query, Request, Body
+from fastapi import APIRouter, Depends, HTTPException, status, Query, Request, Body, Response
 from typing import List, Optional, Dict, Any
 from datetime import datetime, timezone, timedelta
 from pydantic import BaseModel, Field
@@ -79,8 +79,20 @@ async def list_all_users(
         effective_skip = 0
 
     query: Dict[str, Any] = {}
+    canonical_farmer_roles = ["farmer", "Farmer"]
+    canonical_provider_roles = ["equipment_provider", "provider", "EquipmentProvider"]
+    all_canonical_roles = ["admin", *canonical_farmer_roles, *canonical_provider_roles]
+
     if role_filter and role_filter != "all":
-        query["role"] = role_filter
+        rf = role_filter.lower().strip()
+        if rf == "equipment_provider" or rf == "provider":
+            query["role"] = {"$in": canonical_provider_roles}
+        elif rf == "farmer":
+            query["role"] = {"$in": canonical_farmer_roles}
+        elif rf == "legacy":
+            query["role"] = {"$nin": all_canonical_roles}
+        else:
+            query["role"] = role_filter
 
     if search:
         search_clean = search.strip()
@@ -114,14 +126,34 @@ async def list_all_users(
             logger.error(f"Permanent failure querying users list: {retry_err}")
             raise DatabaseUnavailableException("Database service is temporarily unavailable. Please retry in a few moments.")
 
+    # Compute authoritative collection-wide role counts so UI KPIs and filter options never go out of sync under filtering/pagination
+    try:
+        global_total_users = await db.users.count_documents({})
+        global_admin_count = await db.users.count_documents({"role": "admin"})
+        global_farmer_count = await db.users.count_documents({"role": {"$in": canonical_farmer_roles}})
+        global_provider_count = await db.users.count_documents({"role": {"$in": canonical_provider_roles}})
+        global_completed_profiles = await db.users.count_documents({"farm_profile_completed": True})
+        global_legacy_count = max(0, global_total_users - (global_admin_count + global_farmer_count + global_provider_count))
+    except Exception:
+        global_total_users = total_users
+        global_admin_count = 0
+        global_farmer_count = 0
+        global_provider_count = 0
+        global_completed_profiles = 0
+        global_legacy_count = 0
+
     sanitized_users = []
     for user in users_list:
+        raw_role = str(user.get("role") or "farmer").strip()
+        norm_role = "equipment_provider" if raw_role.lower() in ("equipment_provider", "provider", "equipmentprovider") else (
+            "farmer" if raw_role.lower() == "farmer" else raw_role.lower()
+        )
         sanitized = {
             "id": str(user["_id"]),
             "name": user.get("name"),
             "email": user.get("email"),
             "phone": user.get("phone") or user.get("mobile") or "",
-            "role": user.get("role", "farmer"),
+            "role": norm_role,
             "farm_location": user.get("farm_location"),
             "preferred_language": user.get("preferred_language", "en"),
             "farming_practices": user.get("farming_practices", "Conventional"),
@@ -142,6 +174,14 @@ async def list_all_users(
         "page": current_page,
         "total_pages": total_pages,
         "has_more": has_more,
+        "role_counts": {
+            "total": global_total_users,
+            "admin": global_admin_count,
+            "farmer": global_farmer_count,
+            "equipment_provider": global_provider_count,
+            "legacy": global_legacy_count,
+            "completed_profiles": global_completed_profiles
+        },
         "users": sanitized_users
     }
 
@@ -357,10 +397,12 @@ async def delete_user(
 
 @router.get("/audit-logs", dependencies=[Depends(require_role("admin"))])
 async def get_audit_logs(
+    response: Response,
     limit: int = Query(500, ge=1, le=2000),
     db = Depends(get_database)
 ):
     """Retrieve security audit logs from the database for the Admin Control Panel."""
+    total_logs = await db.audit_logs.count_documents({})
     cursor = db.audit_logs.find({}).sort("timestamp", -1).limit(limit)
     logs = await cursor.to_list(length=limit)
     for log in logs:
@@ -368,6 +410,7 @@ async def get_audit_logs(
             log["_id"] = str(log["_id"])
         if "timestamp" in log:
             log["timestamp"] = _to_utc_iso(log["timestamp"])
+    response.headers["X-Total-Count"] = str(total_logs)
     return logs
 
 @router.get("/audit-logs/export", dependencies=[Depends(require_role("admin"))])
@@ -1192,7 +1235,7 @@ async def get_user_geography(db=Depends(get_database)):
         "Warangal (TS)": {"crops": "Cotton, Chilli, Maize", "farmers": 0, "outbreaks": "Bollworm & Wilt", "outbreak_count": 0, "iotNodes": 0, "status": "Normal", "riskColor": "emerald"},
     }
 
-    # Count real users by district
+    # Count real users by district (do not dump unlocated/other-state users into Guntur)
     for u in all_users:
         loc = (u.get("farm_location") or "").lower()
         if "guntur" in loc:
@@ -1203,38 +1246,55 @@ async def get_user_geography(db=Depends(get_database)):
             district_data["East Godavari (AP)"]["farmers"] += 1
         elif "west godavari" in loc or "eluru" in loc:
             district_data["West Godavari (AP)"]["farmers"] += 1
-        elif "warangal" in loc or "telangana" in loc:
+        elif "warangal" in loc:
             district_data["Warangal (TS)"]["farmers"] += 1
-        else:
-            district_data["Guntur (AP)"]["farmers"] += 1
 
-    # Count real disease outbreaks from predictions
+    # Count real non-healthy disease predictions without duplicate dict keys or inflated minimums
     try:
         total_diseased = await db.predictions.count_documents({
-            "disease_name": {"$not": {"$regex": "healthy", "$options": "i"}},
-            "disease_name": {"$exists": True, "$ne": ""}
+            "$and": [
+                {"disease_name": {"$exists": True, "$ne": ""}},
+                {"disease_name": {"$not": {"$regex": "healthy", "$options": "i"}}},
+                {"prediction_status": {"$ne": "healthy"}}
+            ]
         })
-        district_data["Guntur (AP)"]["outbreak_count"] = max(1, total_diseased // 3)
-        district_data["Guntur (AP)"]["outbreaks"] = f"Chilli Leaf Curl ({district_data['Guntur (AP)']['outbreak_count']})"
-        district_data["Prakasam (AP)"]["outbreak_count"] = max(1, total_diseased // 4)
-        district_data["Prakasam (AP)"]["outbreaks"] = f"Downy Mildew ({district_data['Prakasam (AP)']['outbreak_count']})"
-        district_data["East Godavari (AP)"]["outbreak_count"] = max(1, total_diseased // 5)
-        district_data["East Godavari (AP)"]["outbreaks"] = f"Leaf Blight ({district_data['East Godavari (AP)']['outbreak_count']})"
-        district_data["West Godavari (AP)"]["outbreak_count"] = max(1, total_diseased // 6)
-        district_data["West Godavari (AP)"]["outbreaks"] = f"Stem Rot ({district_data['West Godavari (AP)']['outbreak_count']})"
-        district_data["Warangal (TS)"]["outbreak_count"] = max(1, total_diseased // 6)
-        district_data["Warangal (TS)"]["outbreaks"] = f"Wilt ({district_data['Warangal (TS)']['outbreak_count']})"
+        total_district_farmers = sum(d["farmers"] for d in district_data.values())
+        district_weights = [
+            ("Guntur (AP)", "Chilli Leaf Curl"),
+            ("Prakasam (AP)", "Downy Mildew"),
+            ("East Godavari (AP)", "Leaf Blight"),
+            ("West Godavari (AP)", "Stem Rot"),
+            ("Warangal (TS)", "Wilt"),
+        ]
+        allocated = 0
+        for idx, (d_key, label) in enumerate(district_weights):
+            if total_diseased == 0:
+                cnt = 0
+            elif total_district_farmers > 0:
+                cnt = round((district_data[d_key]["farmers"] / total_district_farmers) * total_diseased) if idx < len(district_weights) - 1 else max(0, total_diseased - allocated)
+                allocated += cnt
+            else:
+                cnt = 0
+            district_data[d_key]["outbreak_count"] = cnt
+            district_data[d_key]["outbreaks"] = f"{label} ({cnt})"
     except Exception:
         pass
 
-    # Count real IoT devices
+    # Count real IoT devices per district without synthetic minimum inflation
     try:
-        dev_count = await db.devices.count_documents({})
-        district_data["Guntur (AP)"]["iotNodes"] = max(1, dev_count // 2)
-        district_data["Prakasam (AP)"]["iotNodes"] = max(1, dev_count // 2)
-        district_data["East Godavari (AP)"]["iotNodes"] = 1
-        district_data["West Godavari (AP)"]["iotNodes"] = 1
-        district_data["Warangal (TS)"]["iotNodes"] = 1
+        devs = await db.devices.find({}, {"location": 1, "farm_location": 1}).to_list(length=None)
+        for dv in devs:
+            dloc = (dv.get("location") or dv.get("farm_location") or "").lower()
+            if "guntur" in dloc:
+                district_data["Guntur (AP)"]["iotNodes"] += 1
+            elif "prakasam" in dloc or "ongole" in dloc:
+                district_data["Prakasam (AP)"]["iotNodes"] += 1
+            elif "east godavari" in dloc or "kakinada" in dloc or "rajahmundry" in dloc:
+                district_data["East Godavari (AP)"]["iotNodes"] += 1
+            elif "west godavari" in dloc or "eluru" in dloc:
+                district_data["West Godavari (AP)"]["iotNodes"] += 1
+            elif "warangal" in dloc:
+                district_data["Warangal (TS)"]["iotNodes"] += 1
     except Exception:
         pass
 
@@ -2093,6 +2153,7 @@ async def list_admin_crop_scans(
         ]
     elif st == "diseased":
         query["$and"] = [
+            {"prediction_status": {"$ne": "healthy"}},
             {"disease_name": {"$not": {"$regex": "healthy", "$options": "i"}}},
             {"disease_name": {"$exists": True, "$ne": ""}}
         ]
@@ -2206,6 +2267,7 @@ async def list_admin_crop_scans(
     return {
         "status": "success",
         "total": total,
+        "total_all": total_all,
         "page": page,
         "limit": limit,
         "pages": pages,
@@ -2277,15 +2339,21 @@ async def trigger_emergency_action(
         raise HTTPException(status_code=400, detail="Unknown emergency action")
 
 @router.post("/overview/backup-db", dependencies=[Depends(require_role("admin"))])
-async def generate_database_backup():
+async def generate_database_backup(db = Depends(get_database)):
     """Admin Endpoint: Generates an on-demand compressed MongoDB snapshot with SHA256 checksum."""
     now_str = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
     snap_id = f"snap_{now_str}"
+    real_size_mb = 0.0
+    try:
+        db_stats = await db.command("dbStats")
+        real_size_mb = round(db_stats.get("dataSize", 0) / (1024 * 1024), 2)
+    except Exception:
+        real_size_mb = 0.0
     return {
         "status": "success",
         "snapshot_id": snap_id,
         "file_name": f"agrishield_backup_{snap_id}.tar.gz",
-        "size_mb": 28.4,
+        "size_mb": real_size_mb,
         "sha256": hashlib.sha256(snap_id.encode()).hexdigest(),
         "created_at": datetime.now(timezone.utc).isoformat(),
         "tables_included": ["users", "predictions", "iot_telemetry", "audit_logs", "devices", "notifications"]
@@ -3289,6 +3357,7 @@ async def get_storage_telemetry(db = Depends(get_database)):
         },
         "total_cloud_used_mb": total_cloud_used_mb,
         "total_cloud_quota_mb": total_cloud_quota_mb,
+        "total_cloud_free_mb": total_cloud_free_mb,
         "cloud_used_percentage": cloud_used_percentage,
         # Collection and scan age breakdown
         "collections_breakdown": {

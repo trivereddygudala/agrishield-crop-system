@@ -943,7 +943,7 @@ export default function ProviderDashboardPage() {
         language: i18n.language || 'en',
         context: {
           user_role: 'equipment_provider',
-          provider_fleet_count: fleetList?.length || 1,
+          provider_fleet_count: cleanFleetList.length,
           language: i18n.language || 'en'
         }
       });
@@ -2455,8 +2455,9 @@ export default function ProviderDashboardPage() {
   // Metrics (Accurate, zero-inflated)
   const totalFleetCount = cleanFleetList.length;
   const availableFleetCount = cleanFleetList.filter(f => f.available).length;
-  const pendingOrdersCount = cleanBookingsList.filter(b => b.status === 'confirmed' || b.status === 'pending' || !b.status).length;
   const actionablePendingCount = cleanBookingsList.filter(b => b.status === 'pending' || !b.status).length;
+  const confirmedOrdersCount = cleanBookingsList.filter(b => b.status === 'confirmed' || b.status === 'in-progress' || b.status === 'in_progress').length;
+  const pendingOrdersCount = actionablePendingCount + confirmedOrdersCount;
   const completedOrdersCount = cleanBookingsList.filter(b => b.status === 'completed').length;
   const totalEarnings = cleanBookingsList
     .filter(b => b.status === 'completed')
@@ -2794,8 +2795,8 @@ export default function ProviderDashboardPage() {
       {/* ── 1. OVERVIEW HUB VIEW (Shown when activeTab === 'overview') ── */}
       {activeTab === 'overview' && (
         <div className="space-y-6">
-          {/* Urgent Orders Banner if any pending orders */}
-          {pendingOrdersCount > 0 && (
+          {/* Urgent Orders Banner if any actionable pending orders awaiting response */}
+          {actionablePendingCount > 0 && (
             <div className="p-4 sm:p-5 rounded-3xl bg-gradient-to-r from-amber-500/15 via-amber-500/10 to-amber-500/5 dark:from-amber-950/60 dark:via-amber-900/30 dark:to-transparent border-2 border-amber-500/50 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-lg shadow-amber-500/5">
               <div className="flex items-center gap-3.5">
                 <div className="w-11 h-11 rounded-2xl bg-amber-500 text-slate-950 flex items-center justify-center font-black shrink-0 shadow-md shadow-amber-500/30">
@@ -2804,7 +2805,7 @@ export default function ProviderDashboardPage() {
                 <div>
                   <h4 className="text-sm font-black text-slate-900 dark:text-white flex items-center gap-2">
                     <Zap className="w-4 h-4 text-amber-500 fill-amber-500 shrink-0" />
-                    <span>{t('provider_hub.urgent_orders_banner', 'You have {{count}} pending farmer booking(s) waiting for response!', { count: pendingOrdersCount })}</span>
+                    <span>{t('provider_hub.urgent_orders_banner', 'You have {{count}} pending farmer booking(s) waiting for response!', { count: actionablePendingCount })}</span>
                   </h4>
                   <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5">
                     {t('provider_hub.urgent_orders_sub', 'Farmers are waiting for confirmation. Accept promptly to secure schedule slots.')}
@@ -2914,10 +2915,14 @@ export default function ProviderDashboardPage() {
           </p>
 
           <div className="flex items-center gap-2 pt-3 border-t border-slate-100 dark:border-slate-800/80">
-            {pendingOrdersCount > 0 ? (
+            {actionablePendingCount > 0 ? (
               <span className="px-2.5 py-1 rounded-xl text-xs font-black bg-amber-400 text-amber-950 border border-amber-300 inline-flex items-center gap-1 shadow-xs">
                 <Zap className="w-3.5 h-3.5 fill-amber-950 text-amber-950 shrink-0" />
-                <span>{pendingOrdersCount} {t('provider_hub.action_required', 'Action Required')}</span>
+                <span>{actionablePendingCount} {t('provider_hub.action_required', 'Action Required')}</span>
+              </span>
+            ) : confirmedOrdersCount > 0 ? (
+              <span className="px-2.5 py-1 rounded-xl text-xs font-bold bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">
+                {confirmedOrdersCount} {t('provider_hub.confirmed_active', 'Active')}
               </span>
             ) : (
               <span className="px-2.5 py-1 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
@@ -3144,7 +3149,7 @@ export default function ProviderDashboardPage() {
               >
                 <Calendar className="w-3.5 h-3.5" />
                 <span>{t('provider_hub.workstation_tab_orders', 'Orders')}</span>
-                {pendingOrdersCount > 0 && (
+                {actionablePendingCount > 0 && (
                   <span className="w-2 h-2 rounded-full bg-rose-500 animate-pulse" />
                 )}
               </button>
@@ -3512,10 +3517,15 @@ export default function ProviderDashboardPage() {
               </p>
             </div>
             <div className="flex items-center gap-2">
-              {pendingOrdersCount > 0 && (
+              {actionablePendingCount > 0 && (
                 <span className="px-3 py-1.5 rounded-2xl text-xs font-black bg-amber-400 text-amber-950 border border-amber-300 inline-flex items-center gap-1 shadow-xs">
                   <Zap className="w-3.5 h-3.5 fill-amber-950 text-amber-950 shrink-0" />
-                  <span>{pendingOrdersCount} {t('provider_hub.action_required', 'Action Required')}</span>
+                  <span>{actionablePendingCount} {t('provider_hub.action_required', 'Action Required')}</span>
+                </span>
+              )}
+              {confirmedOrdersCount > 0 && (
+                <span className="px-3 py-1.5 rounded-2xl text-xs font-bold bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">
+                  {confirmedOrdersCount} {t('provider_hub.confirmed_active', 'Active')}
                 </span>
               )}
               <span className="px-3 py-1.5 rounded-2xl text-xs font-bold bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
@@ -4273,7 +4283,7 @@ export default function ProviderDashboardPage() {
                               const bDate = String(b.bookingDate || b.startDate || b.date || '').split('T')[0];
                               const bMachine = b.equipmentId || b.equipment_id;
                               const matchMachine = bMachine ? String(bMachine) === String(machine.id) : true;
-                              return matchMachine && bDate === day.iso && ['confirmed', 'in_progress', 'pending'].includes(b.status || 'pending');
+                              return matchMachine && bDate === day.iso && ['confirmed', 'in-progress', 'in_progress', 'pending'].includes(b.status || 'pending');
                             });
 
                             const isBlocked = Boolean(calendarBlocks[`${machine.id}_${day.iso}`]);

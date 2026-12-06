@@ -9,7 +9,7 @@ import { DripIrrigation, RiverFlow, WaterPump, HydroponicSystem, ReservoirFill, 
 import { ButterflyGarden, HoneybeeHive, BirdMigration, FireflyNight, FrogPond, LadybugPatrol, SpiderWeb, BambooForest, CherryBlossom, CoralReef, BatFlight, MothHover, EarthwormCrawl, SnailPace, AntColony, AphidCluster, PredatorWasp, PrayingMantis, OwlNight, FoxPatrol } from './scenes/NatureEcosystem';
 import { NeuralNetwork, YieldChart, DataStream, RadarSweep, BiometricPulse, PieChartSpin, BarGraphRise, ScatterPlot, HeatmapGrid, FlowDiagram, Surface3D, BubbleChart, LineTrend, BoxPlot, ViolinPlot, AreaGraph, FunnelData, GaugeMeter, KpiBoard, NodeGraph } from './scenes/DataVisualization';
 import { AuroraBorealis, LiquidChrome, GlassmorphicOrbs, DeepSpace, AbyssalBlue, NeonEdge, CarbonFiber, VercelDark, HyperSpeed, SonicWave, QuantumFluct, NeonGrid, HoloCore, SynthWave, CyberFluid, PrismLight, TesseractSpin, DarkMatter, PlasmaFlow, NovaBurst } from './scenes/PremiumAbstract';
-import { WelcomeFarmer, WelcomeAdmin, WelcomeTester } from './NavbarScenesLibrary';
+import { WelcomeFarmer, WelcomeAdmin } from './NavbarScenesLibrary';
 
 const SceneWrapper = ({ children, isCompact = false }) => (
   <div className={`relative h-12 rounded-2xl overflow-hidden shadow-inner flex-shrink-0 border border-slate-200/50 dark:border-slate-700/50 hidden 2xl:block mx-2 transition-all duration-300 ${
@@ -40,7 +40,7 @@ const SCENE_MAP = {
   'pie-chart': PieChartSpin, 'bar-graph': BarGraphRise, 'scatter-plot': ScatterPlot, 'heatmap-grid': HeatmapGrid, 'flow-diagram': FlowDiagram,
   'aurora-borealis': AuroraBorealis, 'liquid-chrome': LiquidChrome, 'glass-orbs': GlassmorphicOrbs, 'deep-space': DeepSpace, 'abyssal-blue': AbyssalBlue,
   'neon-edge': NeonEdge, 'carbon-fiber': CarbonFiber, 'vercel-dark': VercelDark, 'hyper-speed': HyperSpeed, 'sonic-wave': SonicWave,
-  'welcome-farmer': WelcomeFarmer, 'welcome-admin': WelcomeAdmin, 'welcome-tester': WelcomeTester,
+  'welcome-farmer': WelcomeFarmer, 'welcome-admin': WelcomeAdmin,
   
   // Phase 2 Expansion
   'pa-11': AutoSteer,

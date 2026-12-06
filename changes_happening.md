@@ -12982,3 +12982,28 @@ etPocketProfit (fully resolved to 	otalNetPocketProfit).
 - `node scratch\verify_reset_ui.mjs`: 3/3 passed
 - `node scratch\verify_all_roles_routes_security.mjs`: 9/9 passed
 - `node scratch\verify_local_ui_fixes.mjs`: 14/14 passed
+
+
+---
+
+## [2026-12-06 14:35:00] Portal-Wide Numbering, Counts, Percentages & Pagination Audit Fixes (Phases 1–5)
+- **Trigger:** Approved `PORTAL_COUNTS_AUDIT_PLAN.md` to resolve mismatches such as Admin `All Roles (6)` vs `3`, filter-coupled role counters, pagination row resets, synthetic storage/geo fallbacks, truncated Farmer analytics/history totals, Equipment Provider confirmed-vs-pending order counts, and `1,254` vs `1,252` model class copy.
+- **Files Modified:**
+  - `backend/app/routers/admin/admin.py`: Returned unfiltered global `role_counts` (`total`, `admin`, `farmer`, `equipment_provider`, `legacy`, `completed_profiles`) + `role_filter=legacy` + role normalization on `GET /api/admin/users`; set `X-Total-Count` on `GET /api/admin/audit-logs`; fixed `GET /api/admin/user-geography` duplicate `"disease_name"` dict key, removed `else: Guntur += 1` fallback & fake `+1` IoT node counts; returned `total_all` & excluded `"healthy"` on `status=diseased` in `GET /api/admin/scans`; queried `db.command("dbStats")` for real `size_mb` in `POST /api/admin/overview/backup-db`; added top-level `total_cloud_free_mb` to `GET /api/admin/storage/stats`.
+  - `backend/app/routers/common/support.py`: Updated `urgent_callbacks` to count open callback tickets (`is_callback_request == True` or `category in ["urgent_callback", "callback_request"]`).
+  - `backend/app/routers/farmer/predict.py`: Added scoped `healthy_total` & `diseased_total`, deduplicated local backup predictions against all MongoDB scope IDs (`db_existing_ids`) respecting filters/`limit`, updated `adjusted_total` and recomputed `pages`.
+  - `backend/app/services/notification_service.py`: Synced both `"read": True` and `"is_read": True` in `mark_as_read` / `mark_all_read` and queried both flags in `get_unread_count`, `get_unread_notifications`, and `get_notifications(unread_only=True)`.
+  - `frontend/src/pages/admin/AdminPage.jsx`: Tracked `userStats.legacy` & `totalAuditLogsCount`, populated `userStats` from `res.data.role_counts`, replaced misleading `All Roles (6)` with `All Roles (3 Roles • {totalUsers} Users)` + conditional `Legacy / Other ({totalLegacyUsers})`, fixed row numbers to `(userPage - 1) * userPageSize + idx + 1`, removed dead `u.role === 'tester'` branches, added `setSuccessMsg` + `fetchUsers` sync on create/edit/role-change, and replaced hardcoded storage/action/broadcast fallbacks and `||` falsy KPI checks.
+  - `frontend/src/components/admin/AdminScanAuditTable.jsx`: Tracked `totalAllScans`, bounded outbreak/healthy percentages against global totals (`<= 100%`), labeled `30% of total` and `{filteredTotal} matching / {total} total`.
+  - `frontend/src/components/admin/DailyActivityDashboard.jsx`: Replaced hardcoded `"Over 75%..."` and `"Latest 20 Events"` copy with live computed login percentages and event counts.
+  - `frontend/src/components/admin/UserGeographyMap.jsx`: Replaced synthetic fallback AP district `{ farmers: 1, iotNodes: 2 }` entries with empty `[]`.
+  - `frontend/src/pages/farmer/DashboardPage.jsx`, `HistoryPage.jsx`, `AnalyticsPage.jsx`, `ReportsPage.jsx`, `EquipmentBookingPage.jsx`, `FarmPage.jsx`: Used API `total`/`healthy_count`/`diseased_count`, raised history fetch limits (`150` -> `500`), computed real date windows/latency/top disease in Reports, synchronized deduplicated `cleanMyBookings.length` badges, and summed `farm_size ?? total_area` safely.
+  - `frontend/src/pages/provider/ProviderDashboardPage.jsx`: Separated `actionablePendingCount` from `confirmedOrdersCount`, removed `|| 1` fleet fallback, and matched both `in-progress` and `in_progress` in the booking calendar.
+  - `frontend/src/pages/common/LandingPage.jsx`, `NotificationsPage.jsx`, `ProfilePage.jsx`, `AIAssistantPage.jsx`, `frontend/src/components/animations/NavbarSceneRenderer.jsx`: Unified `1,254` -> `1,252` classes, aligned unread/resolved notification badges with server counts, and removed dead `tester` simulation/profile code.
+  - `frontend/src/i18n/translations.js`, `frontend/src/i18n/complete8LangParity.js`, `frontend/public/sw.js`: Updated `12` -> `9+` tools copy across 8 locales, added `provider_hub.confirmed_active` across 8 locales, and bumped SW cache to `agrishield-v323-live`.
+  - Tests & Verification Added: `backend/tests/test_portal_counts_consistency.py`, `scratch/run_backend_tests_direct.py`, `scratch/verify_portal_counts_ui.mjs`, and updated `1,252` check in `scratch/verify_local_ui_fixes.mjs`.
+- **Verification Results:**
+  - `node frontend/scripts/verify_i18n_parity.mjs`: 100% 8-language parity passed across all 3,377 UI keys (`0` missing, `0` broken vars).
+  - `npm.cmd --prefix frontend run build`: Vite build succeeded (`3,233` modules transformed cleanly).
+  - `.venv\Scripts\python.exe scratch/run_backend_tests_direct.py`: `12 passed, 0 failed` (`4/4` `test_portal_counts_consistency.py` + `8/8` `test_b10_3_pagination_boundaries.py`).
+  - Playwright E2E Suites: `verify_portal_counts_ui.mjs` (`5/5` PASS), `verify_local_ui_fixes.mjs` (`14/14` PASS), `verify_scan_center_ui.mjs` (`6/6` PASS), `verify_all_roles_routes_security.mjs` (`9/9` PASS), `verify_reset_ui.mjs` (`3/3` PASS), `verify_auth_animations.mjs` (`3/3` PASS) — all exited `0`.

@@ -128,10 +128,9 @@ const ANIMATION_THEMES = [
   { id: 'vercel-dark', name: 'Vercel Dark', category: '✨ Premium Abstract' },
   { id: 'hyper-speed', name: 'Hyper-Speed', category: '✨ Premium Abstract' },
   { id: 'sonic-wave', name: 'Sonic Wave', category: '✨ Premium Abstract' },
-  // 🎭 Role-Based Welcome (101-103)
+  // 🎭 Role-Based Welcome
   { id: 'welcome-farmer', name: '👨‍🌾 Welcome Farmer', category: '🎭 Welcome' },
-  { id: 'welcome-admin', name: '🛡️ Welcome Admin', category: '🎭 Welcome' },
-  { id: 'welcome-tester', name: '🔧 Welcome Tester', category: '🎭 Welcome' }
+  { id: 'welcome-admin', name: '🛡️ Welcome Admin', category: '🎭 Welcome' }
 ];
 
 const COLOR_THEMES = [
@@ -152,36 +151,6 @@ const ProfilePage = () => {
   const { theme, setTheme: handleNavbarThemeChange } = useNavbarTheme();
   const { colorTheme, setColorTheme: handleColorThemeChange } = useColorTheme();
   const [activeTab, setActiveTab] = useState('profile');
-
-  // QA Tester simulation configurations saved in localStorage
-  const [simOutbreak, setSimOutbreak] = useState(() => {
-    const cached = localStorage.getItem('sim_outbreak_active');
-    return cached === null ? true : cached === 'true';
-  });
-  const [simTelemetryDrift, setSimTelemetryDrift] = useState(() => {
-    const cached = localStorage.getItem('sim_telemetry_drift');
-    return cached === null ? true : cached === 'true';
-  });
-  const [simHardwareAlarms, setSimHardwareAlarms] = useState(() => {
-    const cached = localStorage.getItem('sim_hardware_alarms');
-    return cached === null ? true : cached === 'true';
-  });
-
-  const handleToggleOutbreak = (val) => {
-    setSimOutbreak(val);
-    localStorage.setItem('sim_outbreak_active', String(val));
-    window.dispatchEvent(new CustomEvent('simOutbreakChange', { detail: val }));
-  };
-  const handleToggleTelemetryDrift = (val) => {
-    setSimTelemetryDrift(val);
-    localStorage.setItem('sim_telemetry_drift', String(val));
-    window.dispatchEvent(new CustomEvent('simTelemetryDriftChange', { detail: val }));
-  };
-  const handleToggleHardwareAlarms = (val) => {
-    setSimHardwareAlarms(val);
-    localStorage.setItem('sim_hardware_alarms', String(val));
-    window.dispatchEvent(new CustomEvent('simHardwareAlarmsChange', { detail: val }));
-  };
 
   const { lastTelemetry } = useWebSocket();
   const activeTelemetry = lastTelemetry?.telemetry || lastTelemetry || {};
@@ -523,8 +492,7 @@ const ProfilePage = () => {
     { id: 'profile', label: t('profile_page.tabs.profile', 'Profile Settings') },
     { id: 'languages', label: t('profile_page.tab_languages', '🌐 Languages (1-3)') },
     { id: 'visuals', label: t('profile_page.tabs.visuals', 'Visual Customization'), hideOnMobile: true },
-    { id: 'themes', label: t('profile_page.tabs.themes', 'Website Themes'), hideOnMobile: true },
-    ...(userRole === 'tester' ? [{ id: 'tester', label: t('profile_page.tabs.tester', 'Tester Operations Panel') }] : [])
+    { id: 'themes', label: t('profile_page.tabs.themes', 'Website Themes'), hideOnMobile: true }
   ];
 
   return (
@@ -540,9 +508,7 @@ const ProfilePage = () => {
             ? 'Administrator Profile & Security'
             : isEquipmentProvider
               ? t('profile_page.hub_profile_title', 'Equipment Provider Hub Profile')
-              : userRole === 'tester'
-                ? 'QA Tester Profile'
-                : t('profile_page.farmer_title', 'Farmer Profile & Identity')}
+              : t('profile_page.farmer_title', 'Farmer Profile & Identity')}
         </h1>
         <p className="text-xs sm:text-sm text-slate-500 dark:text-white/40 mt-1">
           {userRole === 'admin'
@@ -1464,128 +1430,6 @@ const ProfilePage = () => {
                 <SprayAdvisorWidget telemetry={activeTelemetry} />
               </WidgetErrorBoundary>
             </div>
-          )}
-
-          {activeTab === 'tester' && userRole === 'tester' && (
-            <Card glass className="p-6 border border-slate-200/85 dark:border-white/10 bg-white/70 dark:bg-white/[0.02] space-y-6">
-              <div className="flex items-center gap-3 border-b border-slate-100 dark:border-white/5 pb-4">
-                <div className="p-2.5 rounded-xl bg-indigo-500/10 text-indigo-500 border border-indigo-500/20">
-                  <Sparkles className="w-5 h-5 text-indigo-500 animate-pulse" />
-                </div>
-                <div>
-                  <h2 className="text-base font-black text-slate-900 dark:text-white" style={{ fontFamily: 'var(--font-display)' }}>
-                    QA Tester Operations & Simulation Panel
-                  </h2>
-                  <p className="text-xs text-slate-500 dark:text-white/40 mt-0.5">
-                    Enable, disable, and mock system state changes to verify core application resilience and layouts.
-                  </p>
-                </div>
-              </div>
-
-              <div className="space-y-4">
-                {/* 1. Outbreak Notification Simulation */}
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-2xl bg-slate-50/50 dark:bg-white/[0.01] border border-slate-200/50 dark:border-white/5">
-                  <div className="space-y-1">
-                    <span className="text-sm font-black text-slate-900 dark:text-white block">1. Outbreak Warning Simulation</span>
-                    <span className="text-xs text-slate-550 dark:text-slate-400 block leading-relaxed max-w-lg">
-                      Triggers a critical 12-second warning toast alert 8s after landing on the dashboard regarding Tomato Late Blight.
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => handleToggleOutbreak(true)}
-                      className={`px-6 py-3.5 rounded-xl text-xs font-black uppercase tracking-wider transition-all min-h-[56px] min-w-[90px] border ${
-                        simOutbreak
-                          ? 'bg-emerald-500 text-white border-emerald-450 shadow-md shadow-emerald-500/25 font-black scale-[1.02]'
-                          : 'bg-white hover:bg-slate-100 text-slate-700 border-slate-250 dark:bg-slate-900 dark:hover:bg-slate-800 dark:text-slate-300 dark:border-slate-800'
-                      }`}
-                    >
-                      ON
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleToggleOutbreak(false)}
-                      className={`px-6 py-3.5 rounded-xl text-xs font-black uppercase tracking-wider transition-all min-h-[56px] min-w-[90px] border ${
-                        !simOutbreak
-                          ? 'bg-rose-500 text-white border-rose-450 shadow-md shadow-rose-500/25 font-black scale-[1.02]'
-                          : 'bg-white hover:bg-slate-100 text-slate-700 border-slate-250 dark:bg-slate-900 dark:hover:bg-slate-800 dark:text-slate-300 dark:border-slate-800'
-                      }`}
-                    >
-                      OFF
-                    </button>
-                  </div>
-                </div>
-
-                {/* 2. Sensor Data Drift Simulation */}
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-2xl bg-slate-50/50 dark:bg-white/[0.01] border border-slate-200/50 dark:border-white/5">
-                  <div className="space-y-1">
-                    <span className="text-sm font-black text-slate-900 dark:text-white block">2. Sensor Data Drift Simulation</span>
-                    <span className="text-xs text-slate-550 dark:text-slate-400 block leading-relaxed max-w-lg">
-                      Fluctuates ESP32 live dashboard telemetry readings dynamically to test visual range gauges (soil moisture, temperature).
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => handleToggleTelemetryDrift(true)}
-                      className={`px-6 py-3.5 rounded-xl text-xs font-black uppercase tracking-wider transition-all min-h-[56px] min-w-[90px] border ${
-                        simTelemetryDrift
-                          ? 'bg-emerald-500 text-white border-emerald-450 shadow-md shadow-emerald-500/25 font-black scale-[1.02]'
-                          : 'bg-white hover:bg-slate-100 text-slate-700 border-slate-250 dark:bg-slate-900 dark:hover:bg-slate-800 dark:text-slate-300 dark:border-slate-800'
-                      }`}
-                    >
-                      ON
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleToggleTelemetryDrift(false)}
-                      className={`px-6 py-3.5 rounded-xl text-xs font-black uppercase tracking-wider transition-all min-h-[56px] min-w-[90px] border ${
-                        !simTelemetryDrift
-                          ? 'bg-rose-500 text-white border-rose-450 shadow-md shadow-rose-500/25 font-black scale-[1.02]'
-                          : 'bg-white hover:bg-slate-100 text-slate-700 border-slate-250 dark:bg-slate-900 dark:hover:bg-slate-800 dark:text-slate-300 dark:border-slate-800'
-                      }`}
-                    >
-                      OFF
-                    </button>
-                  </div>
-                </div>
-
-                {/* 3. Hardware Fault Alarms Simulation */}
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-2xl bg-slate-50/50 dark:bg-white/[0.01] border border-slate-200/50 dark:border-white/5">
-                  <div className="space-y-1">
-                    <span className="text-sm font-black text-slate-900 dark:text-white block">3. Low Battery & Offline Node Simulation</span>
-                    <span className="text-xs text-slate-550 dark:text-slate-400 block leading-relaxed max-w-lg">
-                      Fires simulated hardware failure alert logs inside the top notifications dropdown when the ESP32 loses battery.
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => handleToggleHardwareAlarms(true)}
-                      className={`px-6 py-3.5 rounded-xl text-xs font-black uppercase tracking-wider transition-all min-h-[56px] min-w-[90px] border ${
-                        simHardwareAlarms
-                          ? 'bg-emerald-500 text-white border-emerald-450 shadow-md shadow-emerald-500/25 font-black scale-[1.02]'
-                          : 'bg-white hover:bg-slate-100 text-slate-700 border-slate-250 dark:bg-slate-900 dark:hover:bg-slate-800 dark:text-slate-300 dark:border-slate-800'
-                      }`}
-                    >
-                      ON
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleToggleHardwareAlarms(false)}
-                      className={`px-6 py-3.5 rounded-xl text-xs font-black uppercase tracking-wider transition-all min-h-[56px] min-w-[90px] border ${
-                        !simHardwareAlarms
-                          ? 'bg-rose-500 text-white border-rose-450 shadow-md shadow-rose-500/25 font-black scale-[1.02]'
-                          : 'bg-white hover:bg-slate-100 text-slate-700 border-slate-250 dark:bg-slate-900 dark:hover:bg-slate-800 dark:text-slate-300 dark:border-slate-800'
-                      }`}
-                    >
-                      OFF
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </Card>
           )}
         </motion.div>
       </AnimatePresence>

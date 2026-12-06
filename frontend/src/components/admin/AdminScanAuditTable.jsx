@@ -40,6 +40,7 @@ export default function AdminScanAuditTable() {
   const [page, setPage] = useState(1);
   const [pageSize] = useState(15);
   const [totalScans, setTotalScans] = useState(0);
+  const [totalAllScans, setTotalAllScans] = useState(null);
   const [totalPages, setTotalPages] = useState(1);
   const [serverHealthyCount, setServerHealthyCount] = useState(null);
   const [serverDiseasedCount, setServerDiseasedCount] = useState(null);
@@ -194,6 +195,9 @@ export default function AdminScanAuditTable() {
 
       setScans(rawPreds);
       setTotalScans(totalCount);
+      if (typeof res.data?.total_all === 'number') {
+        setTotalAllScans(res.data.total_all);
+      }
       setTotalPages(totalPagesCount);
       if (res.data?.healthy_count !== undefined) {
         setServerHealthyCount(res.data.healthy_count);
@@ -232,9 +236,9 @@ export default function AdminScanAuditTable() {
     setPage(1);
   };
 
-  // KPI Calculations
+  // KPI Calculations (use collection-wide total_all for global healthy/diseased shares so filters never overflow 100%)
   const stats = useMemo(() => {
-    const total = totalScans || scans.length;
+    const filteredTotal = totalScans || scans.length;
     let healthyCount = serverHealthyCount !== null ? serverHealthyCount : 0;
     let diseasedCount = serverDiseasedCount !== null ? serverDiseasedCount : 0;
     let totalConfidence = 0;
@@ -247,24 +251,29 @@ export default function AdminScanAuditTable() {
       });
     }
 
+    const globalTotal = serverHealthyCount !== null
+      ? (totalAllScans !== null ? totalAllScans : Math.max(filteredTotal, healthyCount + diseasedCount))
+      : filteredTotal;
+
     scans.forEach((s) => {
       const conf = parseFloat(s.confidence) || 0;
       totalConfidence += conf <= 1.0 ? conf * 100 : conf;
     });
 
     const avgConf = scans.length > 0 ? (totalConfidence / scans.length).toFixed(1) : '--';
-    const outbreakPct = total > 0 ? Math.round((diseasedCount / total) * 100) : 0;
-    const healthyPct = total > 0 ? Math.round((healthyCount / total) * 100) : 0;
+    const outbreakPct = globalTotal > 0 ? Math.min(100, Math.round((diseasedCount / globalTotal) * 100)) : 0;
+    const healthyPct = globalTotal > 0 ? Math.min(100, Math.round((healthyCount / globalTotal) * 100)) : 0;
 
     return {
-      total,
+      total: globalTotal,
+      filteredTotal,
       healthyCount,
       diseasedCount,
       avgConf,
       outbreakPct,
       healthyPct
     };
-  }, [scans, totalScans, serverHealthyCount, serverDiseasedCount]);
+  }, [scans, totalScans, totalAllScans, serverHealthyCount, serverDiseasedCount]);
 
   return (
     <div className="space-y-6">
@@ -316,7 +325,9 @@ export default function AdminScanAuditTable() {
           </div>
           <div className="flex items-baseline gap-2">
             <span className="text-2xl font-black text-slate-900 dark:text-white">{stats.total}</span>
-            <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">total tenant scans</span>
+            <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+              {stats.filteredTotal !== stats.total ? `${stats.filteredTotal} matching / ${stats.total} total` : 'total tenant scans'}
+            </span>
           </div>
         </div>
 
@@ -331,7 +342,7 @@ export default function AdminScanAuditTable() {
           <div className="flex items-baseline gap-2">
             <span className="text-2xl font-black text-rose-600 dark:text-rose-400">{stats.diseasedCount}</span>
             <span className="text-[11px] font-bold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/80 px-1.5 py-0.5 rounded-md">
-              {stats.outbreakPct}% of batch
+              {stats.outbreakPct}% of total
             </span>
           </div>
         </div>

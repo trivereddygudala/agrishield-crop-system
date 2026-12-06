@@ -213,14 +213,19 @@ const DashboardPage = () => {
       const [statsRes, devicesRes] = await Promise.all([statsPromise, devicesPromise]);
 
       const list = statsRes.data?.predictions || [];
-      const total = statsRes.data?.total || 0;
+      const total = typeof statsRes.data?.total === 'number' ? statsRes.data.total : list.length;
       let healthy = 0;
       let diseased = 0;
 
-      list.forEach(item => {
-        if (item.prediction_status === 'healthy') healthy++;
-        else diseased++;
-      });
+      if (typeof statsRes.data?.healthy_count === 'number' && typeof statsRes.data?.diseased_count === 'number') {
+        healthy = statsRes.data.healthy_count;
+        diseased = statsRes.data.diseased_count;
+      } else {
+        list.forEach(item => {
+          if (item.prediction_status === 'healthy') healthy++;
+          else diseased++;
+        });
+      }
 
       const newStats = { total, healthy, diseased, recent: list.slice(0, 5) };
       cachedDashboardStats = newStats;

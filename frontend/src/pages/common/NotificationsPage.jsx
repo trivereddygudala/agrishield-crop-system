@@ -1704,7 +1704,7 @@ export default function NotificationsPage() {
     setToastMsg(t("auto_te.conversation_cleared_1b6ee8356c", "Conversation cleared"));
   };
 
-  const unreadCount = useMemo(() => notifications.filter(n => !n.read).length, [notifications]);
+  const unreadCount = useMemo(() => notifications.filter(n => !n.read && !n.is_read).length, [notifications]);
 
   // Dynamic filter for category, search, severity & resolved history
   const filteredNotifications = useMemo(() => {
@@ -1785,7 +1785,7 @@ export default function NotificationsPage() {
 
   // Google Messages Category Filter Chips with Resolved Tab (Phase 3)
   const FILTER_PILLS = useMemo(() => {
-    const resolvedCount = resolvedIds.size;
+    const resolvedCount = notifications.filter(n => resolvedIds.has(String(n.notification_id || n.id))).length;
     if (isAdmin) {
       return [
         { id: 'All', label: t("auto_te.all_b1c94ca2fb", "All") },
@@ -1818,7 +1818,7 @@ export default function NotificationsPage() {
       { id: 'broadcasts', label: t("auto_te.govt_advisory_51b63652a4", "📢 Govt & Advisory") },
       { id: 'resolved', label: t("auto_te.resolved_v0_a80c1327fb", { defaultValue: "✅ Resolved ({{v0}})", v0: resolvedCount }) }
     ];
-  }, [isTe, unreadCount, isEquipmentProvider, isAdmin, resolvedIds]);
+  }, [isTe, unreadCount, isEquipmentProvider, isAdmin, resolvedIds, notifications]);
 
   // Phase 2: Group notifications into Date Buckets (Today, Yesterday, Earlier This Week, Older)
   const groupedNotifications = useMemo(() => {
