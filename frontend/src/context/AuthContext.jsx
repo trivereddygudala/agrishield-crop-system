@@ -299,6 +299,11 @@ export const AuthProvider = ({ children }) => {
         equipment_types: Array.isArray(normalizedExtra.equipment_types) ? normalizedExtra.equipment_types : [],
         farm_location: typeof normalizedFarmLoc === 'string' ? normalizedFarmLoc : ''
       };
+      const cleanPhone = String(normalizedExtra.phone || normalizedExtra.mobile || '').trim();
+      if (cleanPhone) {
+        payload.phone = cleanPhone;
+        payload.mobile = cleanPhone;
+      }
       if (normalizedExtra.provider_profile || normalizedExtra.location_details) {
         payload.provider_profile = normalizedExtra.provider_profile || normalizedExtra.location_details;
       }

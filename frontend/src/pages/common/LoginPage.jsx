@@ -440,10 +440,10 @@ const LoginPage = () => {
                 autoComplete="off"
               />
 
-              {/* Username Input (Replaced Mobile Number word with Username) */}
+              {/* Phone Number, Email, or Username Input */}
               <div className="space-y-1.5">
                 <label className="block text-xs font-extrabold text-white tracking-wide drop-shadow-sm">
-                  {t("auto_te.username_f6039d44b2", "Username")}
+                  {t("auth_pin.login_identifier_label", "Phone Number or Username")}
                 </label>
                 <div className="relative">
                   <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-emerald-600">
@@ -454,17 +454,17 @@ const LoginPage = () => {
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder={t("auto_te.e_g_farmer1_or_your_userna_f6125c8268", "e.g. farmer1 or your username")}
+                    placeholder={t("auth_pin.login_identifier_placeholder", "e.g. 9876543210 or farmer1")}
                     className="w-full pl-10 pr-4 py-3.5 rounded-2xl bg-white text-slate-950 font-bold text-sm placeholder-slate-400 border-2 border-white/50 focus:border-emerald-400 focus:ring-4 focus:ring-emerald-500/30 shadow-md transition-all outline-none"
                   />
                 </div>
               </div>
 
-              {/* Password Input */}
+              {/* PIN or Password Input */}
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between">
                   <label className="block text-xs font-extrabold text-white tracking-wide drop-shadow-sm">
-                    {t("auto_te.password_dc647eb65e", "Password")}
+                    {t("auth_pin.login_pin_label", "PIN or Password")}
                   </label>
                   <Link to="/forgot-password" className="inline-flex items-center min-h-[24px] py-0.5 text-xs font-extrabold text-emerald-400 hover:text-emerald-300">
                     {t("auto_te.forgot_password_38c8c1f415", "Forgot Password?")}

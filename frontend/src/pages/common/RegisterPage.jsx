@@ -27,13 +27,15 @@ const RegisterPage = () => {
   const toast = useToast();
   const [googleLoading, setGoogleLoading] = useState(false);
 
-  // Multi-step registration flow: Step 1 = Account Credentials, Step 2 = Role Configuration
+  // Multi-step registration flow: Step 1 = Profile Details, Step 2 = Role Configuration, Step 3 = Phone Number & Quick PIN
   const [step, setStep] = useState(1);
   const [role, setRole] = useState('farmer'); // 'farmer' | 'equipment_provider'
 
-  // Step 1: Identity & Credentials
+  // Step 1: Identity & Location (credentials collected at final Step 3)
   const [name, setName] = useState('');
   const [emailInput, setEmailInput] = useState('');
+  const [phone, setPhone] = useState('');
+  const [credentialMode, setCredentialMode] = useState('pin'); // 'pin' | 'password'
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [village, setVillage] = useState('');
@@ -96,11 +98,61 @@ const RegisterPage = () => {
     }
   };
 
+  const normalizePhoneDigits = (rawPhone) => {
+    const digits = String(rawPhone || '').replace(/\D/g, '');
+    return digits.length >= 10 ? digits.slice(-10) : digits;
+  };
+
   const validateStep1 = () => {
     setErrorMsg('');
     const trimmedName = name.trim();
-    if (!trimmedName || !password || !confirmPassword || !village) {
-      const msg = t("auto_te.please_enter_your_name_pas_3785a2db49", "Please enter your name, password and village.");
+    if (!trimmedName || !village.trim() || !district.trim()) {
+      const msg = t("auth_pin.step1_required", "Please enter your name, village and district.");
+      setErrorMsg(msg);
+      toast.error('Validation Error', msg);
+      return false;
+    }
+    return true;
+  };
+
+  const validateStep2 = () => {
+    setErrorMsg('');
+    if (role === 'farmer' && selectedCrops.length === 0) {
+      const msg = t("auto_te.please_select_at_least_1_c_6d09edac7d", "Please select at least 1 crop.");
+      setErrorMsg(msg);
+      toast.warning('Crop Selection Required', msg);
+      return false;
+    }
+    if (role === 'equipment_provider' && equipmentTypes.length === 0) {
+      const msg = t("auto_te.please_select_at_least_1_m_290af0d022", "Please select at least 1 machinery category.");
+      setErrorMsg(msg);
+      toast.warning('Equipment Category Required', msg);
+      return false;
+    }
+    return true;
+  };
+
+  const validateStep3 = () => {
+    setErrorMsg('');
+    const phoneDigits = normalizePhoneDigits(phone);
+    if (phoneDigits.length !== 10) {
+      const msg = t("auth_pin.invalid_phone", "Please enter a valid 10-digit mobile number.");
+      setErrorMsg(msg);
+      toast.error('Validation Error', msg);
+      return false;
+    }
+
+    if (!password || !confirmPassword) {
+      const msg = credentialMode === 'pin'
+        ? t("auth_pin.pin_required", "Please enter and confirm your 4-digit PIN.")
+        : t("auth_pin.password_required", "Please enter and confirm your password.");
+      setErrorMsg(msg);
+      toast.error('Validation Error', msg);
+      return false;
+    }
+
+    if (credentialMode === 'pin' && !/^\d{4,12}$/.test(password.trim())) {
+      const msg = t("auth_pin.pin_digits_only", "Quick PIN must be at least 4 numbers (e.g. 2580).");
       setErrorMsg(msg);
       toast.error('Validation Error', msg);
       return false;
@@ -123,10 +175,17 @@ const RegisterPage = () => {
     return true;
   };
 
-  const handleNextStep = (e) => {
+  const handleNextStep1 = (e) => {
     e.preventDefault();
     if (validateStep1()) {
       setStep(2);
+    }
+  };
+
+  const handleNextStep2 = (e) => {
+    e.preventDefault();
+    if (validateStep2()) {
+      setStep(3);
     }
   };
 
@@ -157,33 +216,27 @@ const RegisterPage = () => {
     if (loading) return;
     setErrorMsg('');
 
-    // Ensure step 1 is valid
     if (!validateStep1()) {
       setStep(1);
       return;
     }
-
-    // Role-specific step 2 validation
-    if (role === 'farmer' && selectedCrops.length === 0) {
-      const msg = t("auto_te.please_select_at_least_1_c_6d09edac7d", "Please select at least 1 crop.");
-      setErrorMsg(msg);
-      toast.warning('Crop Selection Required', msg);
+    if (!validateStep2()) {
+      setStep(2);
       return;
     }
-
-    if (role === 'equipment_provider' && equipmentTypes.length === 0) {
-      const msg = t("auto_te.please_select_at_least_1_m_290af0d022", "Please select at least 1 machinery category.");
-      setErrorMsg(msg);
-      toast.warning('Equipment Category Required', msg);
+    if (!validateStep3()) {
+      setStep(3);
       return;
     }
 
     const trimmedName = name.trim();
+    const phoneDigits = normalizePhoneDigits(phone);
     let email = emailInput.trim();
     if (!email) {
+      const cleanSlug = trimmedName.toLowerCase().replace(/[^a-z0-9]/g, '');
       email = trimmedName.includes('@')
         ? trimmedName.toLowerCase()
-        : `${trimmedName.toLowerCase().replace(/\s+/g, '')}@agrishield.com`;
+        : `${cleanSlug || 'kisan'}_${phoneDigits.slice(-4)}@agrishield.com`;
     }
 
     setLoading(true);
@@ -195,11 +248,13 @@ const RegisterPage = () => {
       const createdUser = await register(
         trimmedName,
         email,
-        password,
+        password.trim(),
         preferredLanguage,
         botTrap,
         role,
         {
+          phone: phoneDigits,
+          mobile: phoneDigits,
           selected_crops: role === 'farmer' ? selectedCrops : [],
           equipment_types: role === 'equipment_provider' ? equipmentTypes : [],
           farm_location: farmLocationStr,
@@ -214,6 +269,7 @@ const RegisterPage = () => {
 
       localStorage.setItem('farmer_village', village);
       localStorage.setItem('farmer_district', district);
+      localStorage.setItem('farmer_phone', phoneDigits);
       localStorage.setItem('user_role', role);
 
       if (role === 'farmer') {
@@ -303,16 +359,18 @@ const RegisterPage = () => {
             </Link>
 
             <span className="px-3 py-1 rounded-full text-[11px] font-black uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-400/50 shadow-[0_0_10px_rgba(16,185,129,0.3)]">
-              Step {step} of 2
+              Step {step} of 3
             </span>
           </div>
 
           {/* Heading */}
           <div className="mt-2 mb-4">
             <h1 className="text-2xl sm:text-3xl font-black text-white tracking-tight drop-shadow-sm">
-              {step === 1 
-                ? (t("auto_te.create_account_739405e73c", "Create Account")) 
-                : (role === 'farmer' ? (t("auto_te.your_8_ai_crops_321c509c37", "Your 8 AI Crops")) : (t("auto_te.machinery_fleet_setup_88a2b31d73", "Machinery Fleet Setup")))}
+              {step === 1
+                ? (t("auto_te.create_account_739405e73c", "Create Account"))
+                : step === 2
+                  ? (role === 'farmer' ? (t("auto_te.your_8_ai_crops_321c509c37", "Your 8 AI Crops")) : (t("auto_te.machinery_fleet_setup_88a2b31d73", "Machinery Fleet Setup")))
+                  : (t("auth_pin.final_step_title", "Phone Number & Quick PIN"))}
             </h1>
             <p className="text-xs font-semibold text-slate-300 mt-1">
               {t("auto_te.already_have_an_account_21bdc5689c", "Already have an account?")}{' '}
@@ -370,7 +428,7 @@ const RegisterPage = () => {
             )}
           </AnimatePresence>
 
-          {/* ══ STEP 1: Account Credentials & Farm Location ══ */}
+          {/* ══ STEP 1: Profile & Farm Location ══ */}
           <AnimatePresence mode="wait">
           {step === 1 && (
             <motion.form
@@ -379,7 +437,7 @@ const RegisterPage = () => {
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: -14 }}
               transition={{ duration: 0.22, ease: 'easeOut' }}
-              onSubmit={handleNextStep}
+              onSubmit={handleNextStep1}
               className="space-y-3.5"
             >
               {/* Honeypot Bot Trap */}
@@ -414,10 +472,10 @@ const RegisterPage = () => {
                 </div>
               </div>
 
-              {/* Username (Replaced Mobile Number with Username) */}
+              {/* Optional Username / Email */}
               <div className="space-y-1">
                 <label className="block text-xs font-extrabold text-white tracking-wide drop-shadow-sm">
-                  {t("auto_te.username_f6039d44b2", "Username")}
+                  {t("auth_pin.username_optional", "Username (Optional)")}
                 </label>
                 <div className="relative">
                   <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-emerald-600">
@@ -430,57 +488,6 @@ const RegisterPage = () => {
                     placeholder={t("auto_te.e_g_farmer1_or_your_userna_f6125c8268", "e.g. farmer1 or your username")}
                     className="w-full pl-10 pr-3.5 py-3 rounded-2xl bg-white text-slate-950 font-bold text-sm placeholder-slate-400 border-2 border-white/50 focus:border-emerald-400 focus:ring-4 focus:ring-emerald-500/30 shadow-md transition-all outline-none"
                   />
-                </div>
-              </div>
-
-              {/* Passwords in 2 columns */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className="space-y-1">
-                  <label className="block text-xs font-extrabold text-white tracking-wide drop-shadow-sm">
-                    {t("auto_te.password_dc647eb65e", "Password")}
-                  </label>
-                  <div className="relative">
-                    <input
-                      type={showPassword ? 'text' : 'password'}
-                      required
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      placeholder="••••••••"
-                      className="w-full px-3.5 pr-9 py-3 rounded-2xl bg-white text-slate-950 font-bold text-sm placeholder-slate-400 border-2 border-white/50 focus:border-emerald-400 focus:ring-4 focus:ring-emerald-500/30 shadow-md transition-all outline-none"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowPassword(!showPassword)}
-                      aria-label={showPassword ? 'Hide password' : 'Show password'}
-                      className="absolute inset-y-0 right-0 pr-3 min-w-[32px] flex items-center justify-end text-slate-500 hover:text-slate-800 cursor-pointer"
-                    >
-                      {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                    </button>
-                  </div>
-                </div>
-
-                <div className="space-y-1">
-                  <label className="block text-xs font-extrabold text-white tracking-wide drop-shadow-sm">
-                    {t("auto_te.confirm_password_887f7db126", "Confirm Password")}
-                  </label>
-                  <div className="relative">
-                    <input
-                      type={showConfirmPassword ? 'text' : 'password'}
-                      required
-                      value={confirmPassword}
-                      onChange={(e) => setConfirmPassword(e.target.value)}
-                      placeholder="••••••••"
-                      className="w-full px-3.5 pr-9 py-3 rounded-2xl bg-white text-slate-950 font-bold text-sm placeholder-slate-400 border-2 border-white/50 focus:border-emerald-400 focus:ring-4 focus:ring-emerald-500/30 shadow-md transition-all outline-none"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                      aria-label={showConfirmPassword ? 'Hide confirm password' : 'Show confirm password'}
-                      className="absolute inset-y-0 right-0 pr-3 min-w-[32px] flex items-center justify-end text-slate-500 hover:text-slate-800 cursor-pointer"
-                    >
-                      {showConfirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                    </button>
-                  </div>
                 </div>
               </div>
 
@@ -570,7 +577,7 @@ const RegisterPage = () => {
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: 16 }}
               transition={{ duration: 0.22, ease: 'easeOut' }}
-              onSubmit={handleSubmit}
+              onSubmit={handleNextStep2}
               className="space-y-4"
             >
               {/* 2A: For Farmer -> 8 Selected Crops Picker */}
@@ -647,11 +654,165 @@ const RegisterPage = () => {
                 </div>
               )}
 
-              {/* Back and Final Submit Actions */}
+              {/* Back and Next to Phone + PIN Actions */}
               <div className="flex items-center gap-3 pt-2">
                 <button
                   type="button"
                   onClick={() => setStep(1)}
+                  className="px-4 py-3.5 rounded-2xl border border-white/20 text-xs font-bold text-slate-200 hover:bg-white/10 transition-all flex items-center gap-1.5 cursor-pointer"
+                >
+                  <ArrowLeft className="w-3.5 h-3.5" />
+                  <span>{t("auto_te.back_0557fa923d", "Back")}</span>
+                </button>
+
+                <Button
+                  type="submit"
+                  className={`flex-1 py-4 rounded-2xl font-black text-xs uppercase tracking-wider text-white shadow-xl flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-[0.99] border ${
+                    role === 'equipment_provider'
+                      ? 'bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-400 hover:to-purple-500 shadow-[0_0_25px_rgba(99,102,241,0.55)] border-indigo-300/40'
+                      : 'bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 shadow-[0_0_25px_rgba(16,185,129,0.55)] border-emerald-300/40'
+                  }`}
+                >
+                  <span>{t("auth_pin.next_phone_pin", "Next: Phone & Quick PIN")}</span>
+                  <ArrowRight className="w-4 h-4" />
+                </Button>
+              </div>
+            </motion.form>
+          )}
+
+          {/* ══ STEP 3: Final Step — Phone Number & Quick PIN / Password ══ */}
+          {step === 3 && (
+            <motion.form
+              key="reg-step-3"
+              initial={{ opacity: 0, x: 16 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: 16 }}
+              transition={{ duration: 0.22, ease: 'easeOut' }}
+              onSubmit={handleSubmit}
+              className="space-y-4"
+            >
+              {/* Mobile Number Input */}
+              <div className="space-y-1.5">
+                <label htmlFor="reg-phone-input" className="block text-xs font-extrabold text-white tracking-wide drop-shadow-sm flex items-center gap-1.5">
+                  <Phone className="w-3.5 h-3.5 text-emerald-400" />
+                  <span>{t("auth_pin.mobile_number_label", "Mobile Number (10 Digits)")}</span>
+                </label>
+                <div className="relative">
+                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-emerald-600 font-black text-xs">
+                    +91
+                  </div>
+                  <input
+                    id="reg-phone-input"
+                    type="tel"
+                    inputMode="numeric"
+                    required
+                    maxLength={14}
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value.replace(/[^\d\s+-]/g, ''))}
+                    placeholder={t("auth_pin.mobile_placeholder", "e.g. 9876543210")}
+                    className="w-full pl-12 pr-4 py-3.5 rounded-2xl bg-white text-slate-950 font-black tracking-wider text-base placeholder-slate-400 border-2 border-white/50 focus:border-emerald-400 focus:ring-4 focus:ring-emerald-500/30 shadow-md transition-all outline-none"
+                  />
+                </div>
+              </div>
+
+              {/* PIN vs Password Toggle */}
+              <div className="p-1 rounded-2xl bg-black/40 border border-white/15 grid grid-cols-2 gap-1.5">
+                {[
+                  { id: 'pin', label: t("auth_pin.mode_pin", "4-Digit Quick PIN") },
+                  { id: 'password', label: t("auth_pin.mode_password", "Text Password") }
+                ].map((opt) => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => setCredentialMode(opt.id)}
+                    className={`py-2 px-3 rounded-xl text-xs font-black transition-all cursor-pointer ${
+                      credentialMode === opt.id
+                        ? 'bg-emerald-600 text-white shadow-md border border-emerald-300/60'
+                        : 'text-slate-300 hover:text-white'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+
+              {/* PIN / Password Inputs in 2 Columns */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="space-y-1">
+                  <label htmlFor="reg-pin-input" className="block text-xs font-extrabold text-white tracking-wide drop-shadow-sm flex items-center gap-1">
+                    <Lock className="w-3.5 h-3.5 text-emerald-400" />
+                    <span>
+                      {credentialMode === 'pin'
+                        ? t("auth_pin.pin_label", "Quick PIN (4+ Digits)")
+                        : t("auto_te.password_dc647eb65e", "Password")}
+                    </span>
+                  </label>
+                  <div className="relative">
+                    <input
+                      id="reg-pin-input"
+                      type={showPassword ? 'text' : 'password'}
+                      inputMode={credentialMode === 'pin' ? 'numeric' : 'text'}
+                      required
+                      value={password}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        setPassword(credentialMode === 'pin' ? val.replace(/\D/g, '').slice(0, 12) : val);
+                      }}
+                      placeholder={credentialMode === 'pin' ? '••••' : '••••••••'}
+                      className="w-full px-3.5 pr-9 py-3 rounded-2xl bg-white text-slate-950 font-black tracking-widest text-sm placeholder-slate-400 border-2 border-white/50 focus:border-emerald-400 focus:ring-4 focus:ring-emerald-500/30 shadow-md transition-all outline-none"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword(!showPassword)}
+                      aria-label={showPassword ? 'Hide password' : 'Show password'}
+                      className="absolute inset-y-0 right-0 pr-3 min-w-[32px] flex items-center justify-end text-slate-500 hover:text-slate-800 cursor-pointer"
+                    >
+                      {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                    </button>
+                  </div>
+                </div>
+
+                <div className="space-y-1">
+                  <label htmlFor="reg-confirm-pin-input" className="block text-xs font-extrabold text-white tracking-wide drop-shadow-sm">
+                    {credentialMode === 'pin'
+                      ? t("auth_pin.confirm_pin_label", "Confirm PIN")
+                      : t("auto_te.confirm_password_887f7db126", "Confirm Password")}
+                  </label>
+                  <div className="relative">
+                    <input
+                      id="reg-confirm-pin-input"
+                      type={showConfirmPassword ? 'text' : 'password'}
+                      inputMode={credentialMode === 'pin' ? 'numeric' : 'text'}
+                      required
+                      value={confirmPassword}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        setConfirmPassword(credentialMode === 'pin' ? val.replace(/\D/g, '').slice(0, 12) : val);
+                      }}
+                      placeholder={credentialMode === 'pin' ? '••••' : '••••••••'}
+                      className="w-full px-3.5 pr-9 py-3 rounded-2xl bg-white text-slate-950 font-black tracking-widest text-sm placeholder-slate-400 border-2 border-white/50 focus:border-emerald-400 focus:ring-4 focus:ring-emerald-500/30 shadow-md transition-all outline-none"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                      aria-label={showConfirmPassword ? 'Hide confirm password' : 'Show confirm password'}
+                      className="absolute inset-y-0 right-0 pr-3 min-w-[32px] flex items-center justify-end text-slate-500 hover:text-slate-800 cursor-pointer"
+                    >
+                      {showConfirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <p className="text-[11px] font-bold text-emerald-200/90 bg-emerald-500/15 border border-emerald-400/30 rounded-xl px-3 py-2 leading-relaxed">
+                {t("auth_pin.no_otp_note", "No OTP needed. Next time sign in directly using your mobile number and PIN.")}
+              </p>
+
+              {/* Back and Final Submit Actions */}
+              <div className="flex items-center gap-3 pt-1">
+                <button
+                  type="button"
+                  onClick={() => setStep(2)}
                   className="px-4 py-3.5 rounded-2xl border border-white/20 text-xs font-bold text-slate-200 hover:bg-white/10 transition-all flex items-center gap-1.5 cursor-pointer"
                 >
                   <ArrowLeft className="w-3.5 h-3.5" />

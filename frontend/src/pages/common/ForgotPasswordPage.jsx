@@ -234,7 +234,7 @@ const ForgotPasswordPage = () => {
 
             <div className="space-y-1.5">
               <label htmlFor="forgot-identifier" className="block text-xs font-extrabold text-white">
-                {t('auth.forgot.identifier_label', 'Username or Email')}
+                {t('auth_pin.forgot_identifier_label', 'Phone Number, Username or Email')}
               </label>
               <div className="relative">
                 <Mail className="w-4 h-4 text-emerald-600 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -244,7 +244,7 @@ const ForgotPasswordPage = () => {
                   required
                   value={identifier}
                   onChange={(e) => setIdentifier(e.target.value)}
-                  placeholder={t('auth.forgot.identifier_placeholder', 'e.g. farmer1 or email@agrishield.com')}
+                  placeholder={t('auth_pin.forgot_identifier_placeholder', 'e.g. 9876543210 or farmer1')}
                   className="w-full pl-10 pr-4 py-3 rounded-2xl bg-white text-slate-950 font-bold text-sm placeholder-slate-400 border-2 border-white/50 focus:border-emerald-400 focus:ring-4 focus:ring-emerald-500/30 outline-none"
                 />
               </div>

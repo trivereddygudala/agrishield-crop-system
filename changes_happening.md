@@ -13007,3 +13007,22 @@ etPocketProfit (fully resolved to 	otalNetPocketProfit).
   - `npm.cmd --prefix frontend run build`: Vite build succeeded (`3,233` modules transformed cleanly).
   - `.venv\Scripts\python.exe scratch/run_backend_tests_direct.py`: `12 passed, 0 failed` (`4/4` `test_portal_counts_consistency.py` + `8/8` `test_b10_3_pagination_boundaries.py`).
   - Playwright E2E Suites: `verify_portal_counts_ui.mjs` (`5/5` PASS), `verify_local_ui_fixes.mjs` (`14/14` PASS), `verify_scan_center_ui.mjs` (`6/6` PASS), `verify_all_roles_routes_security.mjs` (`9/9` PASS), `verify_reset_ui.mjs` (`3/3` PASS), `verify_auth_animations.mjs` (`3/3` PASS) — all exited `0`.
+
+
+---
+
+## [2026-12-08 14:52:30] Phone Number & Quick PIN Registration (Final Signup Step) + Seamless Login Support
+- **Trigger:** Checked compatibility and implemented passwordless/zero-OTP Phone Number + Quick PIN at the end of signup while keeping the existing Login pattern intact.
+- **Files Modified:**
+  - `backend/app/routers/common/auth.py`: Added unified `_build_account_lookup_queries()` helper matching email, derived `@agrishield.com` email, username, name, full_name, and normalized 10-digit `phone` / `mobile` (`+91` / raw / 10-digit). Updated `POST /api/auth/register` to normalize/validate 10-digit `phone`, block duplicate phone numbers, store `phone` & `mobile` cleanly on `user_dict`, and allow same full name across different phone numbers; updated `/login`, `/biometric/check`, `/biometric/login`, and `_find_user_for_password_reset` to resolve by 10-digit phone too.
+  - `frontend/src/context/AuthContext.jsx`: Forwarded `phone` and `mobile` in `register()` payload to `POST /api/auth/register`.
+  - `frontend/src/pages/common/RegisterPage.jsx`: Reorganized signup into a 3-step flow (`Step 1`: Profile & Location with optional Username, `Step 2`: Crop Selection / Machinery Fleet Setup, `Step 3`: Final Mobile Number + `4-Digit Quick PIN` / `Text Password` toggle & confirmation), deriving non-colliding fallback emails cleanly from name + phone last 4 digits when username/email is omitted.
+  - `frontend/src/pages/common/LoginPage.jsx` & `frontend/src/pages/common/ForgotPasswordPage.jsx`: Preserved existing layout, Google 1-Tap, Biometric 1-Tap, Remember Me, and Reset flows while updating identifier/PIN labels & placeholders across all 8 languages (`Phone Number or Username`, `PIN or Password`, `Phone Number, Username or Email`).
+  - `frontend/src/i18n/complete8LangParity.js` & `frontend/public/sw.js`: Added `"auth_pin"` localization keys across all 8 languages (`en`, `te`, `hi`, `ta`, `kn`, `ml`, `mr`, `or`) and bumped Service Worker cache to `agrishield-v324-live`.
+  - **Tests Added/Updated:** `backend/tests/test_phone_pin_auth.py` (3 async tests), `scratch/run_backend_tests_direct.py`, `scratch/verify_auth_animations.mjs`, and `scratch/verify_local_ui_fixes.mjs`.
+- **Verification Results:**
+  - `py_compile` on `backend/app/routers/common/auth.py` passed.
+  - `.venv\Scripts\python.exe scratch/run_backend_tests_direct.py`: `15 passed, 0 failed` (`3/3` `test_phone_pin_auth.py`, `4/4` `test_portal_counts_consistency.py`, `8/8` `test_b10_3_pagination_boundaries.py`).
+  - `node frontend/scripts/verify_i18n_parity.mjs`: `100% 8-LANGUAGE COVERAGE PASSED across all 3393 UI keys! (Broken vars: 0)`.
+  - `npm.cmd --prefix frontend run build`: Vite built `3,233` modules cleanly.
+  - Playwright E2E Suites against `vite preview`: `verify_auth_animations.mjs` (`3/3`), `verify_local_ui_fixes.mjs` (`14/14`), `verify_reset_ui.mjs` (`3/3`), `verify_all_roles_routes_security.mjs` (`9/9`), `verify_portal_counts_ui.mjs` (`5/5`) — all passed (exit code `0`).

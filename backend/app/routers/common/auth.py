@@ -49,6 +49,43 @@ from backend.app.models.schemas import UserRegister, UserLogin, UserResponse, To
 
 router = APIRouter(prefix="/api/auth", tags=["Authentication"])
 
+
+def _last_10_digits(phone: str) -> str:
+    digits = re.sub(r"\D", "", str(phone or ""))
+    return digits[-10:] if len(digits) >= 10 else digits
+
+
+def _build_account_lookup_queries(raw_identifier: str, include_regex_fallback: bool = True) -> List[Dict[str, Any]]:
+    """Build unified Mongo/MockDB $or queries matching email, derived email, username, name, or 10-digit phone."""
+    cleaned = str(raw_identifier or "").strip()
+    lowered = cleaned.lower()
+    email_guess = lowered if "@" in lowered else f"{lowered}@agrishield.com"
+    username_guess = lowered.split("@")[0] if "@" in lowered else lowered
+
+    queries: List[Dict[str, Any]] = [
+        {"email": lowered},
+        {"email": email_guess},
+        {"username": username_guess},
+        {"name": cleaned},
+        {"full_name": cleaned},
+    ]
+
+    if include_regex_fallback and cleaned:
+        queries.append({"name": {"$regex": f"^{re.escape(cleaned)}$", "$options": "i"}})
+
+    if "@" not in cleaned:
+        phone_10 = _last_10_digits(cleaned)
+        if len(phone_10) == 10:
+            queries.extend([
+                {"phone": phone_10},
+                {"mobile": phone_10},
+                {"phone": f"+91{phone_10}"},
+                {"mobile": f"+91{phone_10}"},
+                {"phone": cleaned},
+                {"mobile": cleaned},
+            ])
+    return queries
+
 async def record_user_activity(db, user_id: str, email: str, role: str, action: str, req: Request, method: str = "password"):
     """Audit daily login and logout activity for the Admin Daily Activity Dashboard."""
     try:
@@ -155,19 +192,45 @@ async def register(request: Request, user_data: UserRegister, db = Depends(get_d
             detail=f"Weak password: {msg}"
         )
 
-    # Normalize email / username: if no @ provided, map to username@agrishield.com
+    # Normalize email / username and optional 10-digit phone
     raw_email = user_data.email.strip().lower()
     email_key = raw_email if "@" in raw_email else f"{raw_email}@agrishield.com"
     username_key = user_data.name.strip()
+    derived_username = raw_email.split("@")[0] if "@" in raw_email else raw_email
 
-    # Check if email or username is already taken
-    existing_user = await db.users.find_one({
-        "$or": [
-            {"email": email_key},
-            {"email": raw_email},
-            {"name": {"$regex": f"^{re.escape(username_key)}$", "$options": "i"}}
-        ]
-    })
+    raw_phone = str(getattr(user_data, "phone", None) or getattr(user_data, "mobile", None) or "").strip()
+    phone_10 = _last_10_digits(raw_phone) if raw_phone else ""
+    if raw_phone and len(phone_10) != 10:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Please enter a valid 10-digit mobile number"
+        )
+
+    if phone_10:
+        existing_phone = await db.users.find_one({
+            "$or": [
+                {"phone": phone_10},
+                {"mobile": phone_10},
+                {"phone": f"+91{phone_10}"},
+                {"mobile": f"+91{phone_10}"},
+            ]
+        })
+        if existing_phone:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="A user with this phone number already exists"
+            )
+
+    # Check if email or username is already taken (only block duplicate full name when no distinct phone is supplied)
+    identity_queries: List[Dict[str, Any]] = [
+        {"email": email_key},
+        {"email": raw_email},
+        {"username": derived_username},
+    ]
+    if not phone_10:
+        identity_queries.append({"name": {"$regex": f"^{re.escape(username_key)}$", "$options": "i"}})
+
+    existing_user = await db.users.find_one({"$or": identity_queries})
     if existing_user:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
@@ -180,12 +243,14 @@ async def register(request: Request, user_data: UserRegister, db = Depends(get_d
         requested_role = "equipment_provider"
     chosen_role = requested_role if requested_role in ["farmer", "equipment_provider"] else "farmer"
 
-    # Hash password and store password history
+    # Hash password / 4-digit PIN and store password history
     hashed_pwd = hash_password(user_data.password)
     user_dict = {
         "name": username_key,
         "email": email_key,
-        "username": raw_email.split("@")[0] if "@" in raw_email else raw_email,
+        "username": derived_username,
+        "phone": phone_10 or None,
+        "mobile": phone_10 or None,
         "password_hash": hashed_pwd,
         "password_history": [hashed_pwd],
         "role": chosen_role,
@@ -239,15 +304,8 @@ async def login(request: Request, credentials: UserLogin, db = Depends(get_datab
             detail=f"Account or IP locked out due to multiple failed login attempts. Try again in {rem_sec} seconds."
         )
 
-    # Find user by exact email, derived email, username, or name
-    user = await db.users.find_one({
-        "$or": [
-            {"email": login_key},
-            {"email": login_as_email},
-            {"username": login_key},
-            {"name": {"$regex": f"^{re.escape(login_key)}$", "$options": "i"}}
-        ]
-    })
+    # Find user by exact email, derived email, username, name, or 10-digit phone number
+    user = await db.users.find_one({"$or": _build_account_lookup_queries(credentials.email)})
     if not user:
         wall_record_failed_login(client_ip)
         attempts = record_failed_login(client_ip)
@@ -568,14 +626,7 @@ async def check_account_biometric(
     if not raw_account:
         return {"biometric_enabled": False, "message": "Account identifier required"}
 
-    account_queries = [
-        {"email": raw_account},
-        {"email": f"{raw_account}@agrishield.com" if "@" not in raw_account else raw_account},
-        {"name": {"$regex": f"^{re.escape(raw_account)}$", "$options": "i"}},
-        {"username": raw_account.split("@")[0]}
-    ]
-
-    user_doc = await db.users.find_one({"$or": account_queries})
+    user_doc = await db.users.find_one({"$or": _build_account_lookup_queries(raw_account)})
     if not user_doc:
         return {"biometric_enabled": False, "exists": False, "message": "Account not found"}
 
@@ -724,17 +775,11 @@ async def biometric_login(
         ]
     })
 
-    # Strategy 2: If not found by credential/hash alone, look up by account username/email
+    # Strategy 2: If not found by credential/hash alone, look up by account username, email, or phone
     if not user and account_id:
-        account_queries = [
-            {"email": account_id},
-            {"email": f"{account_id}@agrishield.com" if "@" not in account_id else account_id},
-            {"name": {"$regex": f"^{re.escape(account_id)}$", "$options": "i"}},
-            {"username": account_id.split("@")[0]}
-        ]
         user = await db.users.find_one({
             "biometric_enabled": True,
-            "$or": account_queries
+            "$or": _build_account_lookup_queries(account_id)
         })
         if user:
             # Add this new device credential and digital hash to the user's account
@@ -984,11 +1029,6 @@ class ResetPasswordConfirmRequest(BaseModel):
     new_password: str
 
 
-def _last_10_digits(phone: str) -> str:
-    digits = re.sub(r"\D", "", str(phone or ""))
-    return digits[-10:] if len(digits) >= 10 else digits
-
-
 def _assess_reset_risk(matched_user: dict, submitted_phone: str, notes: str) -> tuple[Dict[str, Any], Dict[str, Any]]:
     """Compute deterministic profile verification signals and advisory risk score for Admin review."""
     reg_phone_raw = str(matched_user.get("phone") or matched_user.get("mobile") or "").strip()
@@ -1050,19 +1090,13 @@ def _assess_reset_risk(matched_user: dict, submitted_phone: str, notes: str) -> 
 
 
 async def _find_user_for_password_reset(db, identifier: str) -> Optional[dict]:
-    """Match registered account by email, derived @agrishield email, username, name, or full_name."""
+    """Match registered account by email, derived @agrishield email, username, name, full_name, or 10-digit phone."""
     lookup_key = identifier.lower()
     email_guess = lookup_key if "@" in lookup_key else f"{lookup_key}@agrishield.com"
 
     # First attempt exact/indexed fields (also compatible with unit-test MockDatabase)
     matched = await db.users.find_one({
-        "$or": [
-            {"email": lookup_key},
-            {"email": email_guess},
-            {"username": lookup_key},
-            {"name": identifier},
-            {"full_name": identifier},
-        ]
+        "$or": _build_account_lookup_queries(identifier, include_regex_fallback=False)
     })
     if matched:
         return matched
