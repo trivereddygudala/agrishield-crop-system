@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { User, Lock, Eye, EyeOff, ShieldCheck, Globe, Fingerprint, ScanFace, Truck, Sprout } from 'lucide-react';
+import { User, UserPlus, ArrowRight, Lock, Eye, EyeOff, ShieldCheck, Globe, Fingerprint, ScanFace, Truck, Sprout } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { Button } from '../../components/ui/index';
 import { useToast } from '../../components/ui/toast';
@@ -521,6 +521,19 @@ const LoginPage = () => {
                     ? (t("auto_te.signing_in_4381b667ec", "Signing in..."))
                     : (t("auto_te.login_to_field_eeca84e677", "LOGIN TO FIELD"))}
                 </Button>
+              </div>
+
+              {/* Prominent Create Account Button directly under Sign In */}
+              <div>
+                <Link
+                  to="/register"
+                  data-testid="login-create-account-btn"
+                  className="w-full py-3.5 px-4 rounded-2xl border-2 border-emerald-400/60 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-200 hover:text-white font-black text-xs sm:text-sm tracking-wide flex items-center justify-center gap-2.5 transition-all duration-200 active:scale-[0.99] shadow-lg shadow-emerald-950/30"
+                >
+                  <UserPlus className="w-4 h-4 text-emerald-300 shrink-0" />
+                  <span>{t("auth_pin.new_user_create_account", "New User? Create Account")}</span>
+                  <ArrowRight className="w-4 h-4 text-emerald-300 shrink-0" />
+                </Link>
               </div>
 
               {/* Or Divider */}

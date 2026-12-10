@@ -1,5 +1,5 @@
-// AgriShield Service Worker — Zero-Internet PWA & Offline Engine v324
-const CACHE_NAME = 'agrishield-v324-live';
+// AgriShield Service Worker — Zero-Internet PWA & Offline Engine v325
+const CACHE_NAME = 'agrishield-v325-live';
 const OFFLINE_URL = '/offline.html';
 
 const PRECACHE_ASSETS = [

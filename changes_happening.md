@@ -13026,3 +13026,21 @@ etPocketProfit (fully resolved to 	otalNetPocketProfit).
   - `node frontend/scripts/verify_i18n_parity.mjs`: `100% 8-LANGUAGE COVERAGE PASSED across all 3393 UI keys! (Broken vars: 0)`.
   - `npm.cmd --prefix frontend run build`: Vite built `3,233` modules cleanly.
   - Playwright E2E Suites against `vite preview`: `verify_auth_animations.mjs` (`3/3`), `verify_local_ui_fixes.mjs` (`14/14`), `verify_reset_ui.mjs` (`3/3`), `verify_all_roles_routes_security.mjs` (`9/9`), `verify_portal_counts_ui.mjs` (`5/5`) — all passed (exit code `0`).
+
+
+---
+
+## [2026-12-10 16:28:00] Login Create Account CTA + Farmer-Friendly 8-Language Signup & Voice Guide
+- **Trigger:** Placed a prominent Create Account button directly under Sign In on `LoginPage.jsx` and upgraded `RegisterPage.jsx` + `FarmerCropPicker.jsx` so every farmer immediately gets native-script language selection, voice instructions, and simple everyday agricultural translations across all 8 languages.
+- **Files Modified:**
+  - `frontend/src/pages/common/LoginPage.jsx`: Added prominent secondary `<Link to="/register" data-testid="login-create-account-btn">` button ("New User? Create Account") directly underneath the `LOGIN TO FIELD` submit button.
+  - `frontend/src/pages/common/RegisterPage.jsx`: Added inline Step 1 8-language native pill selector (`SUPPORTED_LANGUAGES` + `applyAppLanguage`), 🔊 step voice instruction toggle (`useSpeechReader` reading Step 1/2/3 instructions aloud in the chosen language), and replaced remaining hardcoded English text (`Step X of 3`, equipment categories/descriptions, radius labels `Local/Mandal/District`, placeholders, validation toast titles, and footer text) with localized `t(...)` keys.
+  - `frontend/src/components/auth/FarmerCropPicker.jsx`: Updated crop names (`crop_picker.crops.*`) and categories (`crop_picker.categories.*`) to render cleanly in all 8 languages via `t(...)`.
+  - `frontend/src/i18n/complete8LangParity.js`: Added simple, conversational farmer translations for all `auth_pin` and `crop_picker` keys across `en`, `te`, `hi`, `ta`, `kn`, `ml`, `mr`, and `or` (and merged duplicate `mr` `crop_picker` entries cleanly).
+  - `frontend/public/sw.js`: Bumped Service Worker cache to `agrishield-v325-live`.
+  - `scratch/verify_auth_animations.mjs`: Added checks for `[data-testid="login-create-account-btn"]` under Sign In and instant inline Telugu language switching (`అడుగు 1 / 3`) on `/register`.
+- **Verification Results:**
+  - `node frontend/scripts/verify_i18n_parity.mjs`: `100% 8-LANGUAGE COVERAGE PASSED across all 3414 UI keys! (Broken vars: 0)`.
+  - `npm.cmd --prefix frontend run build`: Vite built `3,233` modules cleanly (`36.16s`).
+  - `.venv\Scripts\python.exe scratch/run_backend_tests_direct.py`: `15 passed, 0 failed` (`3/3` `test_phone_pin_auth.py`, `4/4` `test_portal_counts_consistency.py`, `8/8` `test_b10_3_pagination_boundaries.py`).
+  - Playwright E2E Suites against `vite preview`: `verify_auth_animations.mjs` (`3/3`), `verify_local_ui_fixes.mjs` (`14/14`), `verify_reset_ui.mjs` (`3/3`), `verify_all_roles_routes_security.mjs` (`9/9`) — all passed (exit code `0`).

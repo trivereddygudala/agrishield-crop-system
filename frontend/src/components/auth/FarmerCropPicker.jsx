@@ -90,10 +90,10 @@ export default function FarmerCropPicker({ selectedCrops = [], onChange, isTe = 
               </div>
               <div className="min-w-0 flex-1 pr-4">
                 <p className="text-xs font-black text-slate-800 dark:text-slate-100 truncate">
-                  {effectiveIsTe ? crop.teluguName : crop.name}
+                  {t(`crop_picker.crops.${crop.id}`, effectiveIsTe ? crop.teluguName : crop.name)}
                 </p>
                 <p className="text-[10px] text-slate-400 font-semibold truncate">
-                  {effectiveIsTe ? crop.name : crop.category}
+                  {i18n?.language?.startsWith('en') ? crop.category : t(`crop_picker.categories.${crop.category}`, crop.category)}
                 </p>
               </div>
 
