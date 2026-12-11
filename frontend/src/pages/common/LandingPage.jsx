@@ -10,6 +10,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useTranslation } from 'react-i18next';
 import { CURATED_FARM_PHOTOS } from '../../services/photoService';
 import API from '../../services/api';
+import TestScanBenchmarkSection from '../../components/TestScanBenchmarkSection';
 
 const DemoModal = lazy(() => import('../../components/DemoModal'));
 
@@ -736,6 +737,9 @@ const LandingPage = () => {
           </div>
         </div>
       </section>
+
+      {/* ── 3-Tab Offline Validation Suite Showcase (16,680 External Test Scans) ── */}
+      <TestScanBenchmarkSection />
 
 
 

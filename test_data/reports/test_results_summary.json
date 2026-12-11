@@ -1,0 +1,314 @@
+{
+  "generated_at": "2026-12-11 19:36:49 UTC",
+  "dataset_folder": "test_data/",
+  "execution_hardware": "NVIDIA GeForce RTX 3050 6GB Laptop GPU",
+  "model_checkpoint": "model/saved_models/best_model_fp16.pth",
+  "model_size_mb": 42.07,
+  "precision": "FP16 CUDA",
+  "total_images": 1882,
+  "unique_md5_hashes": 1882,
+  "sources": {
+    "iNaturalist": 1205,
+    "Tavily": 509,
+    "Wikimedia Commons": 77,
+    "GBIF": 91
+  },
+  "disease_diagnosis": {
+    "total_scans": 879,
+    "top1_matches": 422,
+    "top1_accuracy_pct": 48.0,
+    "top3_matches": 709,
+    "top3_accuracy_pct": 80.7,
+    "trained_scope_scans": 879,
+    "trained_scope_top1_pct": 48.0,
+    "trained_scope_top3_pct": 80.7,
+    "cibrc_concordance_pct": 77.6,
+    "organic_remedy_pct": 100.0,
+    "unsuitable_rejected": 0,
+    "avg_confidence_pct": 68.3,
+    "avg_latency_ms": 54.9,
+    "crop_breakdown": [
+      {
+        "crop": "Cotton",
+        "total": 80,
+        "top1_count": 4,
+        "top1_pct": 5.0,
+        "top3_pct": 43.8
+      },
+      {
+        "crop": "Grape",
+        "total": 80,
+        "top1_count": 42,
+        "top1_pct": 52.5,
+        "top3_pct": 97.5
+      },
+      {
+        "crop": "Groundnut",
+        "total": 80,
+        "top1_count": 48,
+        "top1_pct": 60.0,
+        "top3_pct": 98.8
+      },
+      {
+        "crop": "Mango",
+        "total": 80,
+        "top1_count": 71,
+        "top1_pct": 88.8,
+        "top3_pct": 100.0
+      },
+      {
+        "crop": "Potato",
+        "total": 80,
+        "top1_count": 19,
+        "top1_pct": 23.8,
+        "top3_pct": 86.2
+      },
+      {
+        "crop": "Rice",
+        "total": 80,
+        "top1_count": 28,
+        "top1_pct": 35.0,
+        "top3_pct": 66.2
+      },
+      {
+        "crop": "Sugarcane",
+        "total": 80,
+        "top1_count": 28,
+        "top1_pct": 35.0,
+        "top3_pct": 86.2
+      },
+      {
+        "crop": "Tomato",
+        "total": 80,
+        "top1_count": 29,
+        "top1_pct": 36.2,
+        "top3_pct": 50.0
+      },
+      {
+        "crop": "Citrus",
+        "total": 62,
+        "top1_count": 62,
+        "top1_pct": 100.0,
+        "top3_pct": 100.0
+      },
+      {
+        "crop": "Corn",
+        "total": 59,
+        "top1_count": 30,
+        "top1_pct": 50.8,
+        "top3_pct": 94.9
+      },
+      {
+        "crop": "Apple",
+        "total": 52,
+        "top1_count": 34,
+        "top1_pct": 65.4,
+        "top3_pct": 78.8
+      },
+      {
+        "crop": "Banana",
+        "total": 34,
+        "top1_count": 20,
+        "top1_pct": 58.8,
+        "top3_pct": 97.1
+      },
+      {
+        "crop": "Chilli",
+        "total": 32,
+        "top1_count": 7,
+        "top1_pct": 21.9,
+        "top3_pct": 43.8
+      }
+    ],
+    "samples": [
+      {
+        "image": "/test-samples/disease_1.jpg",
+        "crop": "Citrus",
+        "ground_truth": "Citrus Greening",
+        "predicted": "Orange — Haunglongbing (Citrus Greening)",
+        "confidence_pct": 100.0,
+        "treatment": "Imidacloprid 17.8% SL or Thiamethoxam 25% WG (Psyllid control) + Zinc & Iron micronutrient drench",
+        "latency_ms": 4.68,
+        "status": "STRICT_MATCH"
+      },
+      {
+        "image": "/test-samples/disease_2.jpg",
+        "crop": "Corn",
+        "ground_truth": "Northern Leaf Blight",
+        "predicted": "Corn — Leaf Blight",
+        "confidence_pct": 100.0,
+        "treatment": "Copper Oxychloride 50% WP + Streptocycline (90:10 ratio)",
+        "latency_ms": 4.8,
+        "status": "STRICT_MATCH"
+      },
+      {
+        "image": "/test-samples/disease_3.jpg",
+        "crop": "Cotton",
+        "ground_truth": "Bacterial Blight",
+        "predicted": "Cotton — Bacterial Blight",
+        "confidence_pct": 100.0,
+        "treatment": "Copper Oxychloride 50% WP + Streptocycline (90:10)",
+        "latency_ms": 22.69,
+        "status": "STRICT_MATCH"
+      }
+    ]
+  },
+  "plant_identification": {
+    "total_scans": 437,
+    "genus_matches": 388,
+    "genus_accuracy_pct": 88.8,
+    "species_matches": 377,
+    "species_accuracy_pct": 86.3,
+    "trained_scope_scans": 437,
+    "trained_scope_genus_pct": 88.8,
+    "trained_scope_species_pct": 86.3,
+    "weed_total": 107,
+    "weed_protocol_pass": 101,
+    "weed_protocol_pct": 94.4,
+    "avg_confidence_pct": 59.5,
+    "avg_latency_ms": 3151.1,
+    "category_breakdown": [
+      {
+        "category": "Crop",
+        "total": 110,
+        "genus_pct": 90.9,
+        "species_pct": 85.5
+      },
+      {
+        "category": "Medicinal",
+        "total": 110,
+        "genus_pct": 86.4,
+        "species_pct": 83.6
+      },
+      {
+        "category": "Tree",
+        "total": 110,
+        "genus_pct": 83.6,
+        "species_pct": 82.7
+      },
+      {
+        "category": "Weed",
+        "total": 107,
+        "genus_pct": 94.4,
+        "species_pct": 93.5
+      }
+    ],
+    "samples": [
+      {
+        "image": "/test-samples/plant_1.jpg",
+        "category": "Crop",
+        "ground_truth": "Cassava (Manihot esculenta)",
+        "predicted": "Cassava (Manihot esculenta)",
+        "confidence_pct": 100.0,
+        "weed_protocol": false,
+        "latency_ms": 2153.4,
+        "status": "SPECIES_MATCH"
+      },
+      {
+        "image": "/test-samples/plant_2.jpg",
+        "category": "Crop",
+        "ground_truth": "Sunflower (Helianthus annuus)",
+        "predicted": "Prairie Sunflower (Helianthus petiolaris)",
+        "confidence_pct": 100.0,
+        "weed_protocol": false,
+        "latency_ms": 2592.8,
+        "status": "SPECIES_MATCH"
+      },
+      {
+        "image": "/test-samples/plant_3.jpg",
+        "category": "Crop",
+        "ground_truth": "Finger Millet / Ragi (Eleusine coracana)",
+        "predicted": "Finger Millet (Eleusine coracana)",
+        "confidence_pct": 100.0,
+        "weed_protocol": false,
+        "latency_ms": 4091.7,
+        "status": "SPECIES_MATCH"
+      }
+    ]
+  },
+  "agrochemical_scanner": {
+    "total_scans": 566,
+    "brand_matches": 495,
+    "brand_accuracy_pct": 87.5,
+    "active_matches": 490,
+    "active_ingredient_pct": 86.6,
+    "overall_identification_pct": 89.9,
+    "dosage_1l_pct": 90.5,
+    "dosage_20l_pct": 75.3,
+    "avg_confidence_pct": 87.5,
+    "avg_latency_ms": 435.9,
+    "type_breakdown": [
+      {
+        "type": "Fungicide",
+        "total": 203,
+        "matched": 185,
+        "accuracy_pct": 91.1
+      },
+      {
+        "type": "Pesticide",
+        "total": 145,
+        "matched": 125,
+        "accuracy_pct": 86.2
+      },
+      {
+        "type": "Fertilizer",
+        "total": 99,
+        "matched": 96,
+        "accuracy_pct": 97.0
+      },
+      {
+        "type": "Herbicide",
+        "total": 53,
+        "matched": 39,
+        "accuracy_pct": 73.6
+      },
+      {
+        "type": "Insecticide",
+        "total": 48,
+        "matched": 47,
+        "accuracy_pct": 97.9
+      },
+      {
+        "type": "Biostimulant",
+        "total": 18,
+        "matched": 17,
+        "accuracy_pct": 94.4
+      }
+    ],
+    "samples": [
+      {
+        "image": "/test-samples/agro_1.jpg",
+        "product_type": "Herbicide",
+        "ground_truth": "Nominee Gold",
+        "predicted": "Nominee Gold (PI Industries)",
+        "active_ingredients": "Bispyribac Sodium 10% SC",
+        "dosage_20l": "20 - 30 ml",
+        "confidence_pct": 99.0,
+        "latency_ms": 485.0,
+        "status": "STRICT_MATCH"
+      },
+      {
+        "image": "/test-samples/agro_2.jpg",
+        "product_type": "Fungicide",
+        "ground_truth": "CUSTODIA",
+        "predicted": "CUSTODIA",
+        "active_ingredients": "Azoxystrobin 11% + Tebuconazole 18.3% w/w SC",
+        "dosage_20l": "30 ml",
+        "confidence_pct": 98.5,
+        "latency_ms": 295.2,
+        "status": "STRICT_MATCH"
+      },
+      {
+        "image": "/test-samples/agro_3.jpg",
+        "product_type": "Fertilizer",
+        "ground_truth": "19:19:19 WATER SOLUBLE NPK",
+        "predicted": "19:19:19 WATER SOLUBLE NPK",
+        "active_ingredients": "19% Nitrogen + 19% Phosphorus + 19% Potassium (Balanced)",
+        "dosage_20l": "100 g",
+        "confidence_pct": 98.5,
+        "latency_ms": 671.7,
+        "status": "STRICT_MATCH"
+      }
+    ]
+  }
+}
