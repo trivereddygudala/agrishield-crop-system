@@ -463,6 +463,14 @@ async def public_maintenance_status():
     from backend.app.routers.admin.admin import check_and_expire_maintenance
     return {"status": "success", "maintenance": check_and_expire_maintenance()}
 
+
+@app.get("/api/public/overview", tags=["System Status"])
+@app.get("/api/v1/public/overview", tags=["System Status"])
+async def public_farmer_overview():
+    """Public Endpoint: Returns anonymized live scan metrics strictly for registered farmer accounts."""
+    from backend.app.services.public_overview import get_public_farmer_overview
+    return await get_public_farmer_overview()
+
 @app.get("/weather/current")
 @app.get("/api/weather/current")
 @app.get("/api/v1/weather/current")

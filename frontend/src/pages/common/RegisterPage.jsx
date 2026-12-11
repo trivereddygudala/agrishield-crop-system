@@ -341,12 +341,20 @@ const RegisterPage = () => {
         {/* Scenic Darkening Scrim for High Outdoor Contrast & Readability */}
         <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/60 to-slate-950/75 backdrop-blur-[2px] pointer-events-none" />
 
-        {/* Top-Right Language Switcher */}
-        <div className="w-full max-w-lg flex justify-end mb-3 sm:mb-0 sm:w-auto sm:absolute sm:top-6 sm:right-6 z-30">
+        {/* Top Navigation Bar: Return to Main Page + Language Switcher */}
+        <div className="w-full max-w-lg sm:max-w-none flex items-center justify-between mb-3 sm:mb-0 sm:absolute sm:top-6 sm:left-6 sm:right-6 z-30 pointer-events-none">
+          <Link
+            to="/"
+            className="pointer-events-auto inline-flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-white/20 hover:bg-white/30 border border-white/30 text-xs font-black text-white transition-all backdrop-blur-md shadow-lg"
+          >
+            <ArrowLeft className="w-4 h-4 text-emerald-300" />
+            <span>{t("auth.return_to_main", "Return to Main Page")}</span>
+          </Link>
+
           <button
             type="button"
             onClick={() => setLangModalOpen(true)}
-            className="flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-white/20 hover:bg-white/30 border border-white/30 text-xs font-black text-white transition-all backdrop-blur-md shadow-lg"
+            className="pointer-events-auto flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-white/20 hover:bg-white/30 border border-white/30 text-xs font-black text-white transition-all backdrop-blur-md shadow-lg"
           >
             <Globe className="w-4 h-4 text-emerald-300" />
             <span>{currentLang?.nativeName || 'English'}</span>

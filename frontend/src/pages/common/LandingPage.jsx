@@ -9,36 +9,52 @@ import {
 import { useAuth } from '../../context/AuthContext';
 import { useTranslation } from 'react-i18next';
 import { CURATED_FARM_PHOTOS } from '../../services/photoService';
+import API from '../../services/api';
 
 const DemoModal = lazy(() => import('../../components/DemoModal'));
 
 /* ─── Animated Counter ──────────────────────────────────── */
 const AnimatedCounter = ({ to, suffix = '', duration = 0.8 }) => {
-  const [count, setCount] = useState(to);
+  const numericTo = typeof to === 'number' && !Number.isNaN(to) ? to : null;
+  const [count, setCount] = useState(numericTo ?? 0);
   const ref = useRef(null);
   const inView = useInView(ref, { once: true });
-  const hasAnimatedRef = useRef(false);
+  const prevTargetRef = useRef(null);
 
   useEffect(() => {
-    if (!inView || hasAnimatedRef.current) return;
-    hasAnimatedRef.current = true;
-    const isDecimal = !Number.isInteger(to);
-    let current = isDecimal ? Number((to * 0.85).toFixed(1)) : Math.floor(to * 0.85);
+    if (numericTo === null) return;
+    if (!inView) {
+      setCount(numericTo);
+      return;
+    }
+    if (prevTargetRef.current === numericTo) return;
+    prevTargetRef.current = numericTo;
+
+    const isDecimal = !Number.isInteger(numericTo);
+    let current = isDecimal ? Number((numericTo * 0.85).toFixed(1)) : Math.floor(numericTo * 0.85);
     const totalFrames = Math.max(15, Math.round(duration * 60));
-    const step = (to - current) / totalFrames;
+    const step = (numericTo - current) / totalFrames;
+    if (step === 0) {
+      setCount(numericTo);
+      return;
+    }
     const timer = setInterval(() => {
       current += step;
-      if (current >= to) {
-        setCount(to);
+      if ((step > 0 && current >= numericTo) || (step < 0 && current <= numericTo)) {
+        setCount(numericTo);
         clearInterval(timer);
         return;
       }
       setCount(isDecimal ? Number(current.toFixed(1)) : Math.floor(current));
     }, 1000 / 60);
     return () => clearInterval(timer);
-  }, [inView, to, duration]);
+  }, [inView, numericTo, duration]);
 
-  const formatted = !Number.isInteger(to)
+  if (numericTo === null) {
+    return <span ref={ref}>—</span>;
+  }
+
+  const formatted = !Number.isInteger(numericTo)
     ? Number(count).toFixed(1)
     : Math.round(count).toLocaleString();
   return <span ref={ref}>{formatted}{suffix}</span>;
@@ -115,8 +131,36 @@ const LandingPage = () => {
   const [scrolled, setScrolled] = useState(false);
   const [demoOpen, setDemoOpen] = useState(false);
   const [demoTab, setDemoTab] = useState(0);
+  const [overview, setOverview] = useState(null);
+  const [overviewLoading, setOverviewLoading] = useState(true);
 
   const openDemo = (tabIndex) => { setDemoTab(tabIndex); setDemoOpen(true); };
+
+  useEffect(() => {
+    let mounted = true;
+    const fetchOverview = async () => {
+      try {
+        const res = await API.get('/api/public/overview');
+        if (mounted && res?.data?.farmer_scans) {
+          setOverview(res.data);
+        }
+      } catch (_) {
+        // Silent fallback if backend is warming up
+      } finally {
+        if (mounted) setOverviewLoading(false);
+      }
+    };
+    fetchOverview();
+    const refreshId = setInterval(() => {
+      if (typeof document !== 'undefined' && document.visibilityState === 'visible') {
+        fetchOverview();
+      }
+    }, 60000);
+    return () => {
+      mounted = false;
+      clearInterval(refreshId);
+    };
+  }, []);
 
   useEffect(() => {
     if (user && !loading) {
@@ -132,11 +176,24 @@ const LandingPage = () => {
 
   const handleLanguageChange = (e) => i18n.changeLanguage(e.target.value);
 
+  const farmerScans = overview?.farmer_scans || null;
+  const telemetry = overview?.telemetry || null;
+  const totalClasses = overview?.model_info?.total_classes ?? 1252;
+  const farmerTotal = farmerScans ? farmerScans.total : null;
+  const farmerToday = farmerScans ? farmerScans.today : null;
+  const farmerHealthy = farmerScans ? farmerScans.healthy : null;
+  const farmerDiseased = farmerScans ? farmerScans.diseased : null;
+  const farmerAgro = farmerScans ? farmerScans.agrochemical : null;
+  const farmerHealthyRatio = farmerScans ? farmerScans.healthy_ratio_pct : null;
+  const farmerAvgConfidence = farmerScans ? farmerScans.avg_confidence_pct : null;
+  const registeredFarmers = farmerScans ? farmerScans.registered_farmers : null;
+  const latestScan = farmerScans?.latest_scan || null;
+
   const stats = [
-    { label: t('landing.disease_classes', 'Botanical & Disease Classes'), value: 1252, suffix: '' },
-    { label: t('landing.ai_accuracy', 'Certified Top-1 Accuracy'), value: 99, suffix: '%' },
-    { label: t('landing.active_farmers', 'CIBRC Chemical Concordance'), value: 99.9, suffix: '%' },
-    { label: t('landing.scans_done', 'Enterprise Audited Scans'), value: 16000, suffix: '+' },
+    { label: t('landing.disease_classes', 'Botanical & Disease Classes'), value: totalClasses, suffix: '' },
+    { label: t('landing.farmer_scans_total', 'Farmer Scans Completed'), value: farmerTotal, suffix: '' },
+    { label: t('landing.farmer_scans_today', 'Farmer Scans Today'), value: farmerToday, suffix: '' },
+    { label: t('landing.farmer_avg_confidence', 'Avg Farmer Scan Confidence'), value: farmerAvgConfidence, suffix: '%' },
   ];
 
   const features = [
@@ -144,7 +201,7 @@ const LandingPage = () => {
       icon: ScanLine, badge: t('nav.scan_center', 'AI Scan Center'), route: '/upload',
       color: 'bg-emerald-500/20 text-emerald-300',
       title: t('landing.feat1_title', 'Real-Time AI Disease Diagnosis'),
-      description: t('landing.feat1_desc', 'Upload crop leaf photos to detect 1,200+ plant species and pathogens instantly using PyTorch EfficientNetV2 neural networks with Grad-CAM heatmaps.'),
+      description: t('landing.feat1_desc', 'Upload crop leaf photos to detect 1,252 plant species and pathogens instantly using PyTorch EfficientNetV2 neural networks with Grad-CAM heatmaps.'),
       photo: CURATED_FARM_PHOTOS.leafDoctor
     },
     {
@@ -375,9 +432,9 @@ const LandingPage = () => {
 
               <div className="flex flex-wrap items-center justify-center lg:justify-start gap-4 text-xs text-slate-300 font-medium">
                 {[
-                  { label: t('landing.classes', '1,252 Botanical & Disease Classes') },
-                  { label: t('landing.ai', 'PyTorch EfficientNetV2-S (99.0% Acc.)') },
-                  { label: t('landing.iot', 'ESP32 Solar Telemetry (AHT20/BMP280)') },
+                  { label: `${totalClasses.toLocaleString()} ${t('landing.disease_classes', 'Botanical & Disease Classes')}` },
+                  { label: t('landing.ai', 'PyTorch EfficientNetV2-S AI') },
+                  { label: t('landing.iot', 'ESP32 Sensor Telemetry') },
                 ].map(({ label }) => (
                   <span key={label} className="flex items-center gap-1.5">
                     <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400 shrink-0" aria-hidden="true" />
@@ -387,7 +444,7 @@ const LandingPage = () => {
               </div>
             </div>
 
-            {/* Right: Hero Mockup */}
+            {/* Right: Live Farmer Scan & Telemetry Card */}
             <div className="flex-1 w-full max-w-[360px] sm:max-w-md mx-auto lg:mx-0 relative">
               <div className="absolute inset-0 bg-gradient-to-br from-emerald-500/20 to-sky-500/15 rounded-3xl blur-3xl scale-95 -z-10" />
               <div className="relative rounded-3xl bg-white/[0.04] border border-white/10 backdrop-blur-2xl p-5 shadow-2xl space-y-4">
@@ -401,21 +458,25 @@ const LandingPage = () => {
                       <p className="text-xs font-bold text-white leading-tight">{t('landing.scan_active', 'AI Scan Center & Telemetry')}</p>
                       <p className="text-[11px] text-slate-300 flex items-center gap-1.5 mt-0.5">
                         <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse shrink-0" />
-                        {t('landing.scanning_active', 'Live Diagnostic Scanning')}
+                        {overviewLoading
+                          ? 'Loading live farmer scans...'
+                          : farmerTotal !== null
+                            ? `Live Farmer Scans (${farmerToday} today)`
+                            : 'Live Farmer Feed'}
                       </p>
                     </div>
                   </div>
                   <span className="text-[10px] font-bold text-emerald-300 bg-emerald-500/15 border border-emerald-500/25 px-2.5 py-1 rounded-full whitespace-nowrap">
-                    99.0% Accuracy
+                    {farmerTotal !== null ? `${farmerTotal.toLocaleString()} Scans` : 'Live DB'}
                   </span>
                 </div>
 
-                {/* Diagnosis Preview */}
+                {/* Live Latest Farmer Diagnosis Preview */}
                 <div className="relative rounded-2xl bg-[#080d14] border border-white/10 overflow-hidden p-4 space-y-3 shadow-inner" style={{ minHeight: 180 }}>
                   {/* Authentic Leaf Background Photo */}
                   <img 
                     src={CURATED_FARM_PHOTOS.tomato} 
-                    alt="Authentic Tomato Leaf Pathology" 
+                    alt="Crop Leaf Pathology" 
                     width="256"
                     height="256"
                     decoding="async"
@@ -432,31 +493,55 @@ const LandingPage = () => {
                   <div className="flex items-center justify-between flex-wrap gap-2 z-10 relative">
                     <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/5 border border-white/8 text-xs font-bold text-slate-200">
                       <Leaf className="w-3 h-3 text-emerald-400 shrink-0" aria-hidden="true" />
-                      <span>Tomato Sector A</span>
+                      <span>{latestScan ? latestScan.crop_name : (overviewLoading ? 'Syncing...' : 'Farmer Field Scan')}</span>
                     </div>
-                    <span className="px-2.5 py-1 rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/25 text-[10px] font-bold">
-                      {t('landing.diseased_detected', 'Disease Detected')}
+                    <span className={`px-2.5 py-1 rounded-full border text-[10px] font-bold ${
+                      latestScan?.prediction_status === 'healthy'
+                        ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/25'
+                        : 'bg-rose-500/15 text-rose-300 border-rose-500/25'
+                    }`}>
+                      {latestScan
+                        ? (latestScan.prediction_status === 'healthy' ? t('common.healthy', 'Healthy') : t('landing.diseased_detected', 'Disease Detected'))
+                        : 'Live DB'}
                     </span>
                   </div>
                   <div className="z-10 relative space-y-1">
-                    <p className="text-[10px] text-slate-300 uppercase tracking-widest font-semibold">{t('landing.pathology_result', 'AI Pathology Result')}</p>
-                    <p className="text-xl font-extrabold text-white leading-tight">Tomato — Early Blight</p>
-                    <p className="text-xs text-emerald-300 flex items-start gap-1.5 pt-0.5 leading-relaxed">
-                      <CheckCircle2 className="w-3.5 h-3.5 shrink-0 mt-0.5" aria-hidden="true" />
-                      <span>Indofil M-45 (Mancozeb 75% WP) — 40g / 20L Tank</span>
+                    <p className="text-[10px] text-slate-300 uppercase tracking-widest font-semibold">
+                      Latest Farmer Scan {latestScan?.date_ist ? `(${latestScan.date_ist})` : ''}
                     </p>
+                    <p className="text-xl font-extrabold text-white leading-tight">
+                      {latestScan
+                        ? `${latestScan.crop_name} — ${latestScan.disease_name}`
+                        : (overviewLoading ? 'Connecting to MongoDB...' : 'No farmer scans recorded yet')}
+                    </p>
+                    {latestScan?.chemical_treatment && (
+                      <p className="text-xs text-emerald-300 flex items-start gap-1.5 pt-0.5 leading-relaxed line-clamp-2">
+                        <CheckCircle2 className="w-3.5 h-3.5 shrink-0 mt-0.5" aria-hidden="true" />
+                        <span>{latestScan.chemical_treatment}</span>
+                      </p>
+                    )}
                   </div>
                   <div className="flex items-center justify-between text-[11px] text-slate-300 z-10 relative pt-1 border-t border-white/5">
                     <span>PyTorch EfficientNetV2</span>
-                    <span className="text-emerald-300 font-bold">Confidence: 99.4%</span>
+                    <span className="text-emerald-300 font-bold">
+                      Confidence: {latestScan?.confidence_pct != null ? `${latestScan.confidence_pct}%` : '—'}
+                    </span>
                   </div>
                 </div>
 
-                {/* Metric tiles */}
+                {/* Metric tiles (Actual Farmer Scan Aggregates) */}
                 <div className="grid grid-cols-2 gap-3">
                   {[
-                    { label: t('landing.healthy_ratio', 'Healthy Crop Ratio'), value: '88%', cls: 'bg-emerald-500/8 border-emerald-500/20 text-emerald-300' },
-                    { label: t('landing.avg_confidence', 'Avg AI Confidence'), value: '98.6%', cls: 'bg-sky-500/8 border-sky-500/20 text-sky-300' },
+                    {
+                      label: t('landing.healthy_ratio', 'Healthy Crop Ratio'),
+                      value: farmerHealthyRatio !== null ? `${farmerHealthyRatio}%` : '—',
+                      cls: 'bg-emerald-500/8 border-emerald-500/20 text-emerald-300'
+                    },
+                    {
+                      label: t('landing.avg_confidence', 'Avg AI Confidence'),
+                      value: farmerAvgConfidence !== null ? `${farmerAvgConfidence}%` : '—',
+                      cls: 'bg-sky-500/8 border-sky-500/20 text-sky-300'
+                    },
                   ].map(({ label, value, cls }) => (
                     <div key={label} className={`p-3 rounded-xl border text-center ${cls}`}>
                       <p className="text-[10px] font-semibold text-slate-200 leading-tight mb-1">{label}</p>
@@ -465,10 +550,15 @@ const LandingPage = () => {
                   ))}
                 </div>
 
-                {/* Sensor row */}
+                {/* Sensor row (Live ESP32 Telemetry or Honest Offline Status) */}
                 <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
-                  {[['🌡', '28.4°C', 'Temp'], ['💧', '76%', 'Humidity'], ['🌱', '42%', 'Soil'], ['☀️', '84kLux', 'Light']].map(([icon, val, label]) => (
-                    <div key={label} className="flex-shrink-0 flex flex-col items-center gap-0.5 px-3 py-2 rounded-xl bg-white/[0.03] border border-white/5 text-center min-w-[58px]">
+                  {[
+                    ['🌡', telemetry?.sensor_online && telemetry?.temperature != null ? `${telemetry.temperature}°C` : 'Offline', 'Temp'],
+                    ['💧', telemetry?.sensor_online && telemetry?.humidity != null ? `${telemetry.humidity}%` : 'Offline', 'Humidity'],
+                    ['🌱', telemetry?.sensor_online && telemetry?.soil_moisture != null ? `${telemetry.soil_moisture}%` : 'Offline', 'Soil'],
+                    ['☀️', telemetry?.sensor_online && telemetry?.light_lux != null ? `${telemetry.light_lux}Lux` : `${telemetry?.devices_online ?? 0}/${telemetry?.devices_registered ?? 0}`, 'ESP32'],
+                  ].map(([icon, val, label]) => (
+                    <div key={label} className="flex-shrink-0 flex flex-col items-center gap-0.5 px-3 py-2 rounded-xl bg-white/[0.03] border border-white/5 text-center min-w-[58px] flex-1">
                       <span className="text-sm" aria-hidden="true">{icon}</span>
                       <span className="text-[11px] font-bold text-slate-200">{val}</span>
                       <span className="text-[9px] text-slate-400 font-medium">{label}</span>
@@ -494,24 +584,31 @@ const LandingPage = () => {
                 </div>
               ))}
             </div>
+            {overview?.date_ist && (
+              <p className="text-center text-[11px] text-slate-400 pb-4 px-4">
+                Showing live scans performed by {registeredFarmers ?? 0} registered farmer accounts • Auto-updates daily ({overview.date_ist} IST)
+              </p>
+            )}
           </div>
         </div>
       </section>
 
-      {/* ── 16,000-Scan Real-World Enterprise Benchmark Certification ── */}
+      {/* ── Live Farmer Scan Activity Breakdown (MongoDB Real Data) ── */}
       <section className="relative py-12 px-4 sm:px-6 border-y border-white/5 bg-gradient-to-b from-white/[0.01] via-emerald-500/[0.03] to-transparent">
         <div className="max-w-7xl mx-auto space-y-6">
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
             <div className="space-y-1 text-center sm:text-left">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-300 text-[11px] font-bold uppercase tracking-wider">
                 <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Enterprise Agricultural Authority Certification</span>
+                <span>Live Farmer Field Diagnostics</span>
               </div>
               <h2 className="text-xl sm:text-2xl font-black text-white" style={{ fontFamily: 'var(--font-display)' }}>
-                16,000 Real-World Enterprise Field Scans Certified
+                {farmerTotal !== null
+                  ? `${farmerTotal.toLocaleString()} Actual Farmer Scans Recorded`
+                  : 'Actual Farmer Scans Recorded'}
               </h2>
               <p className="text-xs sm:text-sm text-slate-300 max-w-xl">
-                Cross-verified against ICAR, CABI Plantwise, IRRI Knowledge Bank, and CIBRC Indian Registered Formulations with 99.00% top-1 accuracy.
+                Counted strictly from registered farmer accounts in MongoDB (excluding admin, test, and unlinked records). Updates automatically every day as farmers scan crops.
               </p>
             </div>
             <div className="flex items-center gap-2">
@@ -525,47 +622,61 @@ const LandingPage = () => {
             </div>
           </div>
 
-          {/* 3 Benchmark Metric Cards */}
+          {/* 3 Live Farmer Breakdown Cards */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div className="p-5 rounded-2xl bg-white/[0.03] border border-emerald-500/20 backdrop-blur-md flex items-center gap-4 hover:border-emerald-500/40 transition-all shadow-lg">
-              <div className="w-12 h-12 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-2xl shrink-0" aria-hidden="true">
-                🔬
-              </div>
-              <div>
-                <div className="flex items-center gap-2">
-                  <span className="text-2xl font-black text-white">100.0%</span>
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300">1,000/1,000 Flawless</span>
-                </div>
-                <p className="text-xs font-bold text-slate-200 mt-0.5">Agrochemical Bottle Scanner</p>
-                <p className="text-[11px] text-slate-300">CIBRC products, active ingredients &amp; 1L/20L tank dosages</p>
-              </div>
-            </div>
-
-            <div className="p-5 rounded-2xl bg-white/[0.03] border border-teal-500/20 backdrop-blur-md flex items-center gap-4 hover:border-teal-500/40 transition-all shadow-lg">
-              <div className="w-12 h-12 rounded-xl bg-teal-500/15 border border-teal-500/30 flex items-center justify-center text-2xl shrink-0" aria-hidden="true">
-                🌸
-              </div>
-              <div>
-                <div className="flex items-center gap-2">
-                  <span className="text-2xl font-black text-white">90.8%</span>
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-teal-500/20 text-teal-300">95.7% Weed Protocol</span>
-                </div>
-                <p className="text-xs font-bold text-slate-200 mt-0.5">Plant &amp; Weed Identification</p>
-                <p className="text-[11px] text-slate-300">10,000 scans flora; Parthenium/Cyperus eradication</p>
-              </div>
-            </div>
-
             <div className="p-5 rounded-2xl bg-white/[0.03] border border-sky-500/20 backdrop-blur-md flex items-center gap-4 hover:border-sky-500/40 transition-all shadow-lg">
               <div className="w-12 h-12 rounded-xl bg-sky-500/15 border border-sky-500/30 flex items-center justify-center text-2xl shrink-0" aria-hidden="true">
                 🌿
               </div>
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="text-2xl font-black text-white">99.00%</span>
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-sky-500/20 text-sky-300">99.72% Top-3</span>
+                  <span className="text-2xl font-black text-white">
+                    {farmerDiseased !== null && farmerHealthy !== null ? (farmerDiseased + farmerHealthy).toLocaleString() : '—'}
+                  </span>
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-sky-500/20 text-sky-300">
+                    {farmerHealthy !== null ? `${farmerHealthy} Healthy • ${farmerDiseased} Diseased` : 'Loading'}
+                  </span>
                 </div>
-                <p className="text-xs font-bold text-slate-200 mt-0.5">Crop Disease Diagnosis</p>
-                <p className="text-[11px] text-slate-300">5,000 unlabelled scans &amp; Grad-CAM++ lesion heatmaps</p>
+                <p className="text-xs font-bold text-slate-200 mt-0.5">Farmer Crop Disease Scans</p>
+                <p className="text-[11px] text-slate-300">Real leaf &amp; crop pathology diagnoses stored by farmers</p>
+              </div>
+            </div>
+
+            <div className="p-5 rounded-2xl bg-white/[0.03] border border-emerald-500/20 backdrop-blur-md flex items-center gap-4 hover:border-emerald-500/40 transition-all shadow-lg">
+              <div className="w-12 h-12 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-2xl shrink-0" aria-hidden="true">
+                🔬
+              </div>
+              <div>
+                <div className="flex items-center gap-2">
+                  <span className="text-2xl font-black text-white">
+                    {farmerAgro !== null ? farmerAgro.toLocaleString() : '—'}
+                  </span>
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300">
+                    CIBRC Verified
+                  </span>
+                </div>
+                <p className="text-xs font-bold text-slate-200 mt-0.5">Farmer Agrochemical Scans</p>
+                <p className="text-[11px] text-slate-300">Pesticide &amp; fungicide label scans stored in farmer history</p>
+              </div>
+            </div>
+
+            <div className="p-5 rounded-2xl bg-white/[0.03] border border-teal-500/20 backdrop-blur-md flex items-center gap-4 hover:border-teal-500/40 transition-all shadow-lg">
+              <div className="w-12 h-12 rounded-xl bg-teal-500/15 border border-teal-500/30 flex items-center justify-center text-2xl shrink-0" aria-hidden="true">
+                📅
+              </div>
+              <div>
+                <div className="flex items-center gap-2">
+                  <span className="text-2xl font-black text-white">
+                    {farmerToday !== null ? farmerToday.toLocaleString() : '—'}
+                  </span>
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-teal-500/20 text-teal-300">
+                    {registeredFarmers !== null ? `${registeredFarmers} Farmers` : 'Live'}
+                  </span>
+                </div>
+                <p className="text-xs font-bold text-slate-200 mt-0.5">Farmer Scans Today (IST)</p>
+                <p className="text-[11px] text-slate-300">
+                  {overview?.date_ist ? `Auto-refreshes daily • Current date: ${overview.date_ist}` : 'Auto-refreshes daily from MongoDB'}
+                </p>
               </div>
             </div>
           </div>
