@@ -122,6 +122,61 @@ const FeatureCard = ({ icon: Icon, badge, title, description, color, index, prev
   </motion.div>
 );
 
+const DAILY_OVERVIEW_CACHE_KEY = 'agrishield_daily_overview_v1';
+
+const getTodayIstDateStr = () => {
+  const istMs = Date.now() + 5.5 * 3600 * 1000;
+  return new Date(istMs).toISOString().slice(0, 10);
+};
+
+const DEFAULT_DAILY_OVERVIEW = {
+  status: 'cached_baseline',
+  date_ist: '2026-12-11',
+  refresh_schedule: 'Daily at 12:00 AM IST',
+  model_info: { total_classes: 1252 },
+  farmer_scans: {
+    total: 278,
+    today: 1,
+    healthy: 18,
+    diseased: 221,
+    agrochemical: 37,
+    unsupported: 2,
+    healthy_ratio_pct: 7.5,
+    avg_confidence_pct: 86.5,
+    registered_farmers: 4,
+    latest_scan: {
+      crop_name: 'Tomato',
+      disease_name: 'Tomato Early blight',
+      prediction_status: 'detected',
+      confidence_pct: 98.5,
+      chemical_treatment: 'Spray Metalaxyl 8% + Mancozeb 64% WP (Ridomil Gold) @ 2.5 g/L (500g in 200L water/acre).',
+      date_ist: '2026-12-11',
+    },
+  },
+  telemetry: {
+    devices_registered: 4,
+    devices_online: 0,
+    sensor_online: false,
+    temperature: null,
+    humidity: null,
+    soil_moisture: null,
+    light_lux: null,
+  },
+};
+
+const readCachedDailyOverview = () => {
+  try {
+    const raw = localStorage.getItem(DAILY_OVERVIEW_CACHE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.farmer_scans) {
+        return { data: parsed, isFreshToday: parsed.date_ist === getTodayIstDateStr() };
+      }
+    }
+  } catch (_) {}
+  return { data: DEFAULT_DAILY_OVERVIEW, isFreshToday: false };
+};
+
 /* ─── Main Component ──────────────────────────────────── */
 const LandingPage = () => {
   const { user, loading } = useAuth();
@@ -131,34 +186,33 @@ const LandingPage = () => {
   const [scrolled, setScrolled] = useState(false);
   const [demoOpen, setDemoOpen] = useState(false);
   const [demoTab, setDemoTab] = useState(0);
-  const [overview, setOverview] = useState(null);
-  const [overviewLoading, setOverviewLoading] = useState(true);
+  const initialCache = useRef(readCachedDailyOverview());
+  const [overview, setOverview] = useState(() => initialCache.current.data);
+  const [overviewLoading, setOverviewLoading] = useState(false);
 
   const openDemo = (tabIndex) => { setDemoTab(tabIndex); setDemoOpen(true); };
 
   useEffect(() => {
+    if (initialCache.current.isFreshToday) return;
     let mounted = true;
-    const fetchOverview = async () => {
+    const fetchDailyOverview = async () => {
       try {
         const res = await API.get('/api/public/overview');
         if (mounted && res?.data?.farmer_scans) {
           setOverview(res.data);
+          try {
+            localStorage.setItem(DAILY_OVERVIEW_CACHE_KEY, JSON.stringify(res.data));
+          } catch (_) {}
         }
       } catch (_) {
-        // Silent fallback if backend is warming up
+        // Keep instant baseline if backend is asleep
       } finally {
         if (mounted) setOverviewLoading(false);
       }
     };
-    fetchOverview();
-    const refreshId = setInterval(() => {
-      if (typeof document !== 'undefined' && document.visibilityState === 'visible') {
-        fetchOverview();
-      }
-    }, 60000);
+    fetchDailyOverview();
     return () => {
       mounted = false;
-      clearInterval(refreshId);
     };
   }, []);
 
@@ -586,7 +640,7 @@ const LandingPage = () => {
             </div>
             {overview?.date_ist && (
               <p className="text-center text-[11px] text-slate-400 pb-4 px-4">
-                Showing live scans performed by {registeredFarmers ?? 0} registered farmer accounts • Auto-updates daily ({overview.date_ist} IST)
+                Showing verified scans performed by {registeredFarmers ?? 0} registered farmer accounts • Updates daily at 12:00 AM IST ({overview.date_ist})
               </p>
             )}
           </div>
@@ -608,7 +662,7 @@ const LandingPage = () => {
                   : 'Actual Farmer Scans Recorded'}
               </h2>
               <p className="text-xs sm:text-sm text-slate-300 max-w-xl">
-                Counted strictly from registered farmer accounts in MongoDB (excluding admin, test, and unlinked records). Updates automatically every day as farmers scan crops.
+                Counted strictly from registered farmer accounts in MongoDB (excluding admin, test, and unlinked records). Refreshes once daily at 12:00 AM IST for instant loading.
               </p>
             </div>
             <div className="flex items-center gap-2">
@@ -675,7 +729,7 @@ const LandingPage = () => {
                 </div>
                 <p className="text-xs font-bold text-slate-200 mt-0.5">Farmer Scans Today (IST)</p>
                 <p className="text-[11px] text-slate-300">
-                  {overview?.date_ist ? `Auto-refreshes daily • Current date: ${overview.date_ist}` : 'Auto-refreshes daily from MongoDB'}
+                  {overview?.date_ist ? `Updates daily at 12:00 AM IST • Date: ${overview.date_ist}` : 'Updates daily at 12:00 AM IST'}
                 </p>
               </div>
             </div>

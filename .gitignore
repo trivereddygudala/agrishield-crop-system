@@ -119,6 +119,7 @@ check_steps.py
 benchmarks/**/*.jpg
 benchmarks/**/*.jpeg
 benchmarks/**/*.png
+test_data/images/
 
 # Antigravity Brain Vault (Local Privacy & Recovery)
 brain_vault/

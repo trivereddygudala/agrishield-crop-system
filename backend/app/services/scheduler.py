@@ -17,10 +17,21 @@ async def scheduler_loop(db):
     logger.info("Notification scheduler background loop checking active schedules...")
     last_cache_cleanup = 0.0
     last_weather_check = 0.0
+    last_overview_date_ist = ""
     while True:
         try:
             now = datetime.now(timezone.utc)
             now_ts = now.timestamp()
+
+            # Daily 12:00 AM IST Farmer Overview Snapshot Refresh
+            current_date_ist = now.astimezone(timezone(timedelta(hours=5, minutes=30))).strftime("%Y-%m-%d")
+            if current_date_ist != last_overview_date_ist:
+                try:
+                    from backend.app.services.public_overview import get_public_farmer_overview
+                    await get_public_farmer_overview(force_refresh=True)
+                    last_overview_date_ist = current_date_ist
+                except Exception as ov_err:
+                    logger.warning(f"[SCHEDULER] Daily farmer overview refresh notice: {ov_err}")
 
             # B11-F04: Periodic local inference cache cleanup (runs every 6 hours on Main Gateway)
             if now_ts - last_cache_cleanup > 21600:

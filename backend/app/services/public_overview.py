@@ -1,7 +1,6 @@
 import json
 import logging
 import os
-import time
 from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional
 
@@ -10,10 +9,9 @@ from backend.app.db.mongodb import db_instance
 logger = logging.getLogger(__name__)
 
 IST_TZ = timezone(timedelta(hours=5, minutes=30))
-CACHE_TTL_SECONDS = 60.0
+SNAPSHOT_DOC_ID = "daily_farmer_overview_snapshot"
 
 _overview_cache: Dict[str, Any] = {
-    "expires_at": 0.0,
     "date_ist": "",
     "payload": None,
 }
@@ -72,21 +70,26 @@ def _normalize_confidence_pct(raw_conf: Any) -> Optional[float]:
     return round(min(100.0, max(0.0, pct)), 1)
 
 
+def _next_midnight_ist_iso(now_ist: datetime) -> str:
+    next_day = (now_ist + timedelta(days=1)).replace(hour=0, minute=0, second=0, microsecond=0)
+    return next_day.isoformat()
+
+
 async def get_public_farmer_overview(force_refresh: bool = False) -> Dict[str, Any]:
     """
-    Returns anonymized, live platform statistics strictly scoped to scans
-    performed by registered farmer accounts (`role == 'farmer'`).
-    Excludes admin, equipment_provider, and orphan/demo scan records.
-    Refreshes automatically every 60s and rolls over daily at midnight IST.
+    Returns anonymized daily snapshot strictly scoped to scans performed by
+    registered farmer accounts (`role == 'farmer'`).
+
+    Updates once per day at 12:00 AM IST (midnight) and serves cached snapshot
+    from memory / `db.platform_settings` during the day for instant landing page loads.
     """
-    now_ts = time.time()
     now_ist = datetime.now(IST_TZ)
     today_ist = now_ist.strftime("%Y-%m-%d")
 
+    # 1. Instant in-memory hit for the current IST day (until 12:00 AM IST)
     if (
         not force_refresh
         and _overview_cache["payload"] is not None
-        and now_ts < _overview_cache["expires_at"]
         and _overview_cache["date_ist"] == today_ist
     ):
         return _overview_cache["payload"]
@@ -100,6 +103,8 @@ async def get_public_farmer_overview(force_refresh: bool = False) -> Dict[str, A
             "data_source": "unavailable",
             "date_ist": today_ist,
             "updated_at": now_ist.isoformat(),
+            "refresh_schedule": "Daily at 12:00 AM IST",
+            "next_refresh_ist": _next_midnight_ist_iso(now_ist),
             "model_info": {"total_classes": total_classes},
             "farmer_scans": {
                 "total": 0,
@@ -124,7 +129,19 @@ async def get_public_farmer_overview(force_refresh: bool = False) -> Dict[str, A
             },
         }
 
-    # 1. Fetch strictly registered farmer user IDs
+    # 2. Fast single-document snapshot hit in MongoDB if already computed today (since 12:00 AM IST)
+    if not force_refresh:
+        try:
+            snap_doc = await db.platform_settings.find_one({"_id": SNAPSHOT_DOC_ID})
+            if snap_doc and snap_doc.get("date_ist") == today_ist and isinstance(snap_doc.get("payload"), dict):
+                payload = snap_doc["payload"]
+                _overview_cache["date_ist"] = today_ist
+                _overview_cache["payload"] = payload
+                return payload
+        except Exception as snap_err:
+            logger.debug("Snapshot read fallback: %s", snap_err)
+
+    # 3. Midnight rollover / forced daily recomputation strictly for farmer accounts
     farmer_docs = await db.users.find(
         {"role": {"$regex": r"^\s*farmer\s*$", "$options": "i"}},
         {"_id": 1}
@@ -139,7 +156,6 @@ async def get_public_farmer_overview(force_refresh: bool = False) -> Dict[str, A
 
     registered_farmers = len(farmer_docs)
 
-    # 2. Fetch scans performed ONLY by those farmer accounts
     farmer_scans: List[Dict[str, Any]] = []
     if farmer_id_values:
         projection = {
@@ -206,7 +222,6 @@ async def get_public_farmer_overview(force_refresh: bool = False) -> Dict[str, A
     healthy_ratio_pct = round((healthy_count / crop_diag_total) * 100.0, 1) if crop_diag_total > 0 else 0.0
     avg_confidence_pct = round(sum(conf_values) / len(conf_values), 1) if conf_values else 0.0
 
-    # 3. Real ESP32 telemetry check (no fabricated placeholder values)
     devices_docs = await db.devices.find(
         {},
         {"status": 1, "latest_telemetry": 1}
@@ -243,6 +258,8 @@ async def get_public_farmer_overview(force_refresh: bool = False) -> Dict[str, A
         "data_source": "mongodb_farmer_scans",
         "date_ist": today_ist,
         "updated_at": now_ist.isoformat(),
+        "refresh_schedule": "Daily at 12:00 AM IST",
+        "next_refresh_ist": _next_midnight_ist_iso(now_ist),
         "model_info": {
             "total_classes": total_classes,
         },
@@ -261,7 +278,16 @@ async def get_public_farmer_overview(force_refresh: bool = False) -> Dict[str, A
         "telemetry": telemetry_payload,
     }
 
-    _overview_cache["expires_at"] = now_ts + CACHE_TTL_SECONDS
     _overview_cache["date_ist"] = today_ist
     _overview_cache["payload"] = payload
+
+    try:
+        await db.platform_settings.update_one(
+            {"_id": SNAPSHOT_DOC_ID},
+            {"$set": {"date_ist": today_ist, "updated_at": now_ist.isoformat(), "payload": payload}},
+            upsert=True,
+        )
+    except Exception as save_err:
+        logger.debug("Snapshot persist warning: %s", save_err)
+
     return payload
