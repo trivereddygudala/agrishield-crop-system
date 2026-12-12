@@ -2,8 +2,9 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
-  Droplets, Sprout, Clock, RefreshCw, ChevronRight, TrendingUp, Camera, ShieldCheck, MapPin,
-  Volume2, VolumeX, Share2, Phone, Check, Zap
+  Droplets, Sprout, Clock, RefreshCw, ChevronRight, TrendingUp, Camera, ShieldCheck, ShieldAlert,
+  MapPin, Volume2, VolumeX, Share2, PhoneCall, Check, Zap, Activity, ClipboardCheck,
+  History, MessageSquare, Wrench, FlaskConical, Search, Leaf, AlertTriangle, CloudMoon, CloudSun
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useFarm } from '../../context/FarmContext';
@@ -24,6 +25,34 @@ import i18n from '../../i18n/config';
 let cachedDashboardStats = null;
 let cachedDashboardDevices = null;
 let cachedActiveDevice = null;
+
+const LOCALE_BY_LANG = {
+  te: 'te-IN',
+  hi: 'hi-IN',
+  ta: 'ta-IN',
+  kn: 'kn-IN',
+  ml: 'ml-IN',
+  mr: 'mr-IN',
+  or: 'or-IN',
+};
+
+const getAppLocale = (language) => {
+  const code = String(language || 'en').split('-')[0].toLowerCase();
+  return LOCALE_BY_LANG[code] || 'en-IN';
+};
+
+const renderDailyTaskIcon = (taskId) => {
+  switch (taskId) {
+    case 'task_irrigation':
+      return <Droplets className="w-4 h-4 text-sky-500 shrink-0" />;
+    case 'task_scouting':
+      return <Search className="w-4 h-4 text-emerald-500 shrink-0" />;
+    case 'task_spray':
+      return <FlaskConical className="w-4 h-4 text-amber-500 shrink-0" />;
+    default:
+      return <Check className="w-4 h-4 text-emerald-500 shrink-0" />;
+  }
+};
 
 
 // Dynamic Real-Time Time-of-Day Weather Intelligence with Custom Color Schemes & Micro-Animations
@@ -352,8 +381,13 @@ const DashboardPage = () => {
   const growthStage = activeFarm?.growth_stage || 'Vegetative';
   const farmSize = activeFarm?.farm_size || 1.0;
 
+  const latestScan = stats?.recent?.[0] || null;
+  const hasRecentAlert = Boolean(latestScan && latestScan.prediction_status !== 'healthy');
+  const hasLiveSensor = activeTelemetry?.soil_moisture != null || activeDevice?.status === 'online';
+  const appLocale = getAppLocale(i18n.language);
+
   const currentDateFormatted = new Date().toLocaleDateString(
-    ({ te: 'te-IN', hi: 'hi-IN', ta: 'ta-IN', kn: 'kn-IN', ml: 'ml-IN', mr: 'mr-IN', or: 'or-IN' }[(i18n.language || 'en').split('-')[0].toLowerCase()] || 'en-IN'),
+    appLocale,
     { weekday: 'long', month: 'long', day: 'numeric' }
   );
 
@@ -429,11 +463,11 @@ const DashboardPage = () => {
 
       let text = '';
       if (isTe) {
-        text = `నమస్తే ${farmerName} గారు! నేటి మీ పొలం సమాచారం: వాతావరణం ${currentTemp} డిగ్రీలు మరియు ${weatherCond}. సురక్షితమైన మందుల పిచికారీ సమయం ${dynamicSprayWindow}. మీ ${localizedCropName} పంట ${localizedStage} దశలో ఉంది. నేలలో తేమ ${soilVal} ఉంది. మార్కెట్లో ప్రస్తుత క్వింటాల్ ధర ₹2,150. తెగుళ్ల ముప్పు ప్రస్తుతం తక్కువగా ఉంది. శుభదినం!`;
+        text = `నమస్తే ${farmerName} గారు! నేటి మీ పొలం సమాచారం: వాతావరణం ${currentTemp} డిగ్రీలు మరియు ${weatherCond}. సురక్షితమైన మందుల పిచికారీ సమయం ${dynamicSprayWindow}. మీ ${localizedCropName} పంట ${localizedStage} దశలో ఉంది. నేలలో తేమ ${soilVal} ఉంది. మార్కెట్లో ప్రస్తుత క్వింటాల్ ధర ₹2,150. ${hasRecentAlert ? 'చివరి స్కాన్‌లో వ్యాధి లక్షణాలు గుర్తించబడ్డాయి, దయచేసి జాగ్రత్తలు తీసుకోండి.' : 'తెగుళ్ల ముప్పు ప్రస్తుతం తక్కువగా ఉంది.'} శుభదినం!`;
       } else if (isHi) {
-        text = `नमस्ते ${farmerName} जी! आज का खेत का विवरण: मौसम ${currentTemp} डिग्री और ${weatherCond}। सुरक्षित छिड़काव का समय ${dynamicSprayWindow} है। आपकी ${localizedCropName} फसल ${localizedStage} अवस्था में है। मिट्टी की नमी ${soilVal} है। मंडी में आज का भाव ₹2,150 प्रति क्विंटल है। फसल रोग का जोखिम कम है। आपका दिन शुभ हो!`;
+        text = `नमस्ते ${farmerName} जी! आज का खेत का विवरण: मौसम ${currentTemp} डिग्री और ${weatherCond}। सुरक्षित छिड़काव का समय ${dynamicSprayWindow} है। आपकी ${localizedCropName} फसल ${localizedStage} अवस्था में है। मिट्टी की नमी ${soilVal} है। मंडी में आज का भाव ₹2,150 प्रति क्विंटल है। ${hasRecentAlert ? 'ताज़ा स्कैन में रोग के लक्षण मिले हैं, कृपया फसल की देखभाल करें।' : 'फसल रोग का जोखिम कम है।'} आपका दिन शुभ हो!`;
       } else {
-        text = `Namaste ${farmerName}! Here is today's farm report: The weather is ${currentTemp} degrees and ${weatherCond}. The safe spray window is ${dynamicSprayWindow}. Your ${localizedCropName} is in ${localizedStage} stage. Soil moisture is ${soilVal}. Current mandi market rate is ₹2,150 per quintal. Foliar disease risk is low. Have a productive farming day!`;
+        text = `Namaste ${farmerName}! Here is today's farm report: The weather is ${currentTemp} degrees and ${weatherCond}. The safe spray window is ${dynamicSprayWindow}. Your ${localizedCropName} is in ${localizedStage} stage. Soil moisture is ${soilVal}. Current mandi market rate is ₹2,150 per quintal. ${hasRecentAlert ? 'Your latest scan flagged a crop care alert, please review your scan history.' : 'Foliar disease risk is low.'} Have a productive farming day!`;
       }
       speak(text, 'dashboard_daily_brief', i18n.language, 1.0);
     }
@@ -441,19 +475,15 @@ const DashboardPage = () => {
 
   // ─── 1-Tap WhatsApp Farm Report Dispatch ───
   const handleShareWhatsApp = () => {
-    const isTe = i18n.language === 'te';
-    const isHi = i18n.language === 'hi';
     const farmerName = user?.name || user?.username || 'Farmer';
     const localizedCropName = cropName ? (translateCrop(cropName, i18n.language) || cropName) : 'Crop';
     const soilVal = activeTelemetry?.soil_moisture != null ? `${activeTelemetry.soil_moisture}%` : 'Normal';
-    const currentTemp = liveWeather?.current?.temperature != null
-      ? Math.round(liveWeather.current.temperature)
-      : 34;
-    const rainProb = liveWeather?.current?.rain_probability ?? 0;
-    const weatherCond = rainProb > 50
-      ? (t("auto_te.rainy_c4bded8f0a", "Rainy"))
-      : (t("auto_te.sunny_ffc7608344", "Sunny"));
-    const weatherEmoji = rainProb > 50 ? '🌧️' : (rainProb > 25 ? '⛅' : '☀️');
+    const currentTemp = timeWeatherInfo.tempVal;
+    const weatherCond = timeWeatherInfo.text;
+    const weatherEmoji = timeWeatherInfo.icon;
+    const riskText = hasRecentAlert
+      ? t("dashboard.crop_condition_attention", "Latest Scan: Care Needed")
+      : t("auto_te.low_safe_489d67b03d", "Low (Safe)");
 
     const message = `🌾 *AgriShield AI - ${t("auto_te.daily_farm_status_3556eef418", "Daily Farm Status")}* 🌾\n` +
       `👤 ${farmerName} | 📍 ${farmLocationDisplay}\n` +
@@ -464,7 +494,7 @@ const DashboardPage = () => {
       `💧 ${t("auto_te.soil_moisture_0a4cde4c5e", "Soil Moisture")}: ${soilVal}\n` +
       `🌿 ${t("auto_te.crop_d388632d05", "Crop")}: ${localizedCropName} (${translateStage(growthStage, i18n.language)})\n` +
       `📈 ${t("auto_te.mandi_rate_5e8b1e0202", "Mandi Rate")}: ₹2,150/Qtl (+₹50)\n` +
-      `🛡️ ${t("auto_te.disease_risk_c342956b7e", "Disease Risk")}: ${t("auto_te.low_safe_489d67b03d", "Low (Safe)")}\n` +
+      `🛡️ ${t("auto_te.disease_risk_c342956b7e", "Disease Risk")}: ${riskText}\n` +
       `--------------------------------\n` +
       `🚜 _AgriShield AI Smart Agriculture System_`;
 
@@ -517,11 +547,11 @@ const DashboardPage = () => {
       <motion.div variants={itemVariants} className="col-span-12">
         <div className="p-4 sm:p-5 rounded-3xl bg-white/95 dark:bg-[#07111e]/95 backdrop-blur-xl border-2 border-slate-200/90 dark:border-slate-800 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3.5">
-            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-500/20 to-teal-500/20 border border-emerald-500/30 flex items-center justify-center text-2xl shrink-0 shadow-xs">
-              🌾
+            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-500/20 to-teal-500/20 border border-emerald-500/30 flex items-center justify-center shrink-0 shadow-xs">
+              <Sprout className="w-6 h-6 text-emerald-600 dark:text-emerald-400" />
             </div>
             <div>
-              <h1 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight" style={{ fontFamily: 'var(--font-display)' }}>
+              <h1 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight capitalize" style={{ fontFamily: 'var(--font-display)' }}>
                 {activeFarm?.farm_name ? `${activeFarm.farm_name}` : (t("auto_te.my_farm_overview_d64b6ac7c4", "My Farm Overview"))}
               </h1>
               <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-0.5 font-bold">
@@ -588,11 +618,11 @@ const DashboardPage = () => {
             {/* Top Row: Greeting + 1-Tap Voice Briefing */}
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/30 border border-emerald-400/50 text-emerald-300 text-xs font-black mb-2 shadow-xs">
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/25 border border-emerald-400/50 text-emerald-300 text-xs font-black mb-2 shadow-xs">
                   <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                  <span>{t("auto_te.today_s_field_condition_7f20799fb6", "🌾 Today's Field Condition")}</span>
+                  <span>{t("dashboard.home_command_badge", "Live Field Overview")}</span>
                 </div>
-                <h2 className="text-2xl sm:text-3xl lg:text-4xl font-black text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)]" style={{ fontFamily: 'var(--font-display)' }}>
+                <h2 className="text-2xl sm:text-3xl lg:text-4xl font-black text-white capitalize drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)]" style={{ fontFamily: 'var(--font-display)' }}>
                   {t('dashboard.namaste_farmer', 'Namaste, {{name}}! 👋', { name: user?.name || user?.username || (t("auto_te.farmer_8bf7aa45ee", "Farmer")) })}
                 </h2>
               </div>
@@ -639,20 +669,10 @@ const DashboardPage = () => {
                     repeat: Infinity,
                     ease: "easeInOut"
                   }}
-                  className="inline-flex items-center justify-center text-lg shrink-0 select-none"
+                  className="inline-flex items-center justify-center text-base shrink-0 select-none"
                 >
                   {timeWeatherInfo.icon}
                 </motion.div>
-
-                {timeWeatherInfo.hasTwinkle && (
-                  <motion.span
-                    animate={{ opacity: [0.2, 1, 0.2], scale: [0.6, 1.25, 0.6] }}
-                    transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
-                    className="text-xs text-amber-200 select-none"
-                  >
-                    ✨
-                  </motion.span>
-                )}
 
                 <span className="tracking-wide">
                   {timeWeatherInfo.tempVal}°C • {timeWeatherInfo.text}
@@ -693,13 +713,21 @@ const DashboardPage = () => {
 
             {/* Bottom Row: 3 Traffic-Light Reassurance Badges */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2 border-t border-white/15">
-              <div className="flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-slate-950/70 backdrop-blur-md border border-emerald-400/60 text-emerald-300 text-xs sm:text-sm font-black shadow-md">
-                <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse shrink-0" />
-                <span className="truncate">{t("auto_te.crop_condition_healthy_cd08b69d32", "🟢 Crop Condition: Healthy")}</span>
+              <div className={`flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-slate-950/75 backdrop-blur-md border text-xs sm:text-sm font-black shadow-md ${
+                hasRecentAlert
+                  ? 'border-amber-400/60 text-amber-200'
+                  : 'border-emerald-400/60 text-emerald-300'
+              }`}>
+                <span className={`w-2.5 h-2.5 rounded-full animate-pulse shrink-0 ${hasRecentAlert ? 'bg-amber-400' : 'bg-emerald-400'}`} />
+                <span className="truncate">
+                  {hasRecentAlert
+                    ? t("dashboard.crop_condition_attention", "Latest Scan: Care Needed")
+                    : t("dashboard.crop_condition_healthy", "Crop Condition: Healthy")}
+                </span>
               </div>
 
-              <div className="flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-slate-950/70 backdrop-blur-md border border-sky-400/60 text-sky-300 text-xs sm:text-sm font-black shadow-md">
-                <span className="shrink-0">💧</span>
+              <div className="flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-slate-950/75 backdrop-blur-md border border-sky-400/60 text-sky-300 text-xs sm:text-sm font-black shadow-md">
+                <Droplets className="w-4 h-4 text-sky-400 shrink-0" />
                 <span className="truncate">
                   {activeTelemetry?.soil_moisture != null
                     ? (t("auto_te.soil_moisture_v0_good_bd38b025a4", { defaultValue: "Soil Moisture: {{v0}}% (Good)", v0: activeTelemetry.soil_moisture }))
@@ -707,29 +735,45 @@ const DashboardPage = () => {
                 </span>
               </div>
 
-              <div className="flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-slate-950/70 backdrop-blur-md border border-emerald-400/60 text-emerald-300 text-xs sm:text-sm font-black shadow-md">
-                <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
-                <span className="truncate">{t("auto_te.pest_risk_low_safe_82660b4a37", "🛡️ Pest Risk: Low (Safe)")}</span>
+              <div className={`flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-slate-950/75 backdrop-blur-md border text-xs sm:text-sm font-black shadow-md ${
+                hasRecentAlert
+                  ? 'border-amber-400/60 text-amber-200'
+                  : 'border-emerald-400/60 text-emerald-300'
+              }`}>
+                {hasRecentAlert
+                  ? <ShieldAlert className="w-4 h-4 text-amber-400 shrink-0" />
+                  : <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />}
+                <span className="truncate">
+                  {hasRecentAlert
+                    ? t("dashboard.pest_risk_moderate", "Pest Risk: Moderate")
+                    : t("dashboard.pest_risk_low", "Pest Risk: Low (Safe)")}
+                </span>
               </div>
             </div>
           </div>
         </div>
       </motion.div>
 
-      {/* ─── Section 1: Today's Field Condition (Highlighted Heading) ─── */}
+      {/* ─── Section 1: Farm Vitals & Market ─── */}
       <motion.div variants={itemVariants} className="space-y-3">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-1 pb-1">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center text-xl shadow-md shadow-emerald-500/25 shrink-0 border border-emerald-400/40">
-              📊
+            <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center shadow-md shadow-emerald-500/25 shrink-0 border border-emerald-400/40">
+              <Activity className="w-5 h-5" />
             </div>
             <div>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 flex-wrap">
                 <h2 className="text-base sm:text-lg lg:text-xl font-black text-slate-900 dark:text-white tracking-tight" style={{ fontFamily: 'var(--font-display)' }}>
-                  {t("auto_te.today_s_field_condition_b0a4892099", "Today's Field Condition")}
+                  {t("dashboard.home_vitals_title", "Farm Vitals & Market")}
                 </h2>
-                <span className="px-2.5 py-0.5 rounded-full text-[10px] sm:text-[11px] font-black bg-emerald-100 text-emerald-800 dark:bg-emerald-950/90 dark:text-emerald-300 border border-emerald-300/80 dark:border-emerald-700 shadow-xs">
-                  {t("auto_te.live_telemetry_7da16dbe6e", "Live Telemetry")}
+                <span className={`px-2.5 py-0.5 rounded-full text-[10px] sm:text-[11px] font-black border shadow-xs ${
+                  hasLiveSensor
+                    ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/90 dark:text-emerald-300 border-emerald-300/80 dark:border-emerald-700'
+                    : 'bg-sky-100 text-sky-800 dark:bg-sky-950/90 dark:text-sky-300 border-sky-300/80 dark:border-sky-700'
+                }`}>
+                  {hasLiveSensor
+                    ? t("auto_te.live_telemetry_7da16dbe6e", "Live Telemetry")
+                    : t("dashboard.home_weather_sync_badge", "Weather Sync")}
                 </span>
               </div>
               <p className="text-xs text-slate-500 dark:text-slate-400 font-semibold mt-0.5">
@@ -792,11 +836,13 @@ const DashboardPage = () => {
                 </div>
               </div>
               <div className="mt-3 flex flex-wrap items-center gap-1.5">
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-teal-50 dark:bg-teal-950/60 border border-teal-200 dark:border-teal-800/80 text-teal-800 dark:text-teal-300 font-bold text-xs">
-                  🌿 {stats.healthy} {t("auto_te.healthy_396d45b57c", "Healthy")}
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg bg-teal-50 dark:bg-teal-950/60 border border-teal-200 dark:border-teal-800/80 text-teal-800 dark:text-teal-300 font-bold text-xs">
+                  <span className="w-1.5 h-1.5 rounded-full bg-teal-500 shrink-0" />
+                  {stats.healthy} {t("auto_te.healthy_396d45b57c", "Healthy")}
                 </span>
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800/80 text-rose-800 dark:text-rose-300 font-bold text-xs">
-                  🍂 {stats.diseased} {t("auto_te.treated_9d37622214", "Treated")}
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800/80 text-rose-800 dark:text-rose-300 font-bold text-xs">
+                  <span className="w-1.5 h-1.5 rounded-full bg-rose-500 shrink-0" />
+                  {stats.diseased} {t("auto_te.treated_9d37622214", "Treated")}
                 </span>
               </div>
             </div>
@@ -819,8 +865,9 @@ const DashboardPage = () => {
                 </div>
               </div>
               <div className="mt-3">
-                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-sky-50 dark:bg-sky-950/60 border border-sky-200 dark:border-sky-800/80 text-sky-800 dark:text-sky-300 font-bold text-xs">
-                  💧 {activeTelemetry?.soil_moisture != null
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-sky-50 dark:bg-sky-950/60 border border-sky-200 dark:border-sky-800/80 text-sky-800 dark:text-sky-300 font-bold text-xs">
+                  <span className="w-1.5 h-1.5 rounded-full bg-sky-500 shrink-0" />
+                  {activeTelemetry?.soil_moisture != null
                     ? (activeTelemetry.soil_moisture > 50 ? (t("auto_te.optimal_cb61fef1e5", "Optimal")) : activeTelemetry.soil_moisture > 30 ? (t("auto_te.adequate_b005579720", "Adequate")) : (t("auto_te.needs_water_2781580a45", "Needs Water")))
                     : (t("auto_te.adequate_good_4ae94fae30", "Adequate (Good)"))}
                 </span>
@@ -862,8 +909,8 @@ const DashboardPage = () => {
         <div className="p-4 sm:p-5 rounded-3xl bg-white/95 dark:bg-[#07111e]/95 backdrop-blur-xl border-2 border-slate-200/90 dark:border-slate-800 shadow-md space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-slate-100 dark:border-slate-800">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-sky-500 to-blue-600 text-white flex items-center justify-center text-xl shadow-md shadow-sky-500/25 shrink-0 border border-sky-400/40">
-                📋
+              <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-sky-500 to-blue-600 text-white flex items-center justify-center shadow-md shadow-sky-500/25 shrink-0 border border-sky-400/40">
+                <ClipboardCheck className="w-5 h-5" />
               </div>
               <div>
                 <div className="flex items-center gap-2">
@@ -896,30 +943,42 @@ const DashboardPage = () => {
 
           {/* 3 Interactive Daily Tasks */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5 sm:gap-3">
-            {dailyTasks.map((task) => (
-              <button
-                key={task.id}
-                type="button"
-                onClick={() => toggleTask(task.id)}
-                className={`p-3 rounded-2xl border text-left transition-all cursor-pointer flex items-center justify-between gap-3 ${task.completed
-                  ? 'bg-emerald-50/80 dark:bg-emerald-950/40 border-emerald-400/60 text-emerald-900 dark:text-emerald-200'
-                  : 'bg-slate-50 dark:bg-slate-800/60 border-slate-200/80 dark:border-slate-800 text-slate-800 dark:text-slate-200 hover:border-emerald-400/40'
-                  }`}
-              >
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <span className="text-base shrink-0">{task.icon}</span>
-                  <span className={`text-xs font-bold leading-tight ${task.completed ? 'line-through opacity-75' : ''}`}>
-                    {isTe ? task.titleTe : task.titleEn}
-                  </span>
-                </div>
-                <div className={`w-5 h-5 rounded-full flex items-center justify-center shrink-0 border transition-all ${task.completed
-                  ? 'bg-emerald-600 border-emerald-600 text-white'
-                  : 'border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700'
-                  }`}>
-                  {task.completed && <Check className="w-3 h-3 stroke-[3]" />}
-                </div>
-              </button>
-            ))}
+            {dailyTasks.map((task) => {
+              const taskLabel =
+                task.id === 'task_irrigation'
+                  ? t('dashboard.task_irrigation', task.titleEn)
+                  : task.id === 'task_scouting'
+                    ? t('dashboard.task_scouting', task.titleEn)
+                    : task.id === 'task_spray'
+                      ? t('dashboard.task_micronutrient', task.titleEn)
+                      : (isTe ? task.titleTe : task.titleEn);
+              return (
+                <button
+                  key={task.id}
+                  type="button"
+                  onClick={() => toggleTask(task.id)}
+                  className={`p-3 rounded-2xl border text-left transition-all cursor-pointer flex items-center justify-between gap-3 ${task.completed
+                    ? 'bg-emerald-50/80 dark:bg-emerald-950/40 border-emerald-400/60 text-emerald-900 dark:text-emerald-200'
+                    : 'bg-slate-50 dark:bg-slate-800/60 border-slate-200/80 dark:border-slate-800 text-slate-800 dark:text-slate-200 hover:border-emerald-400/40'
+                    }`}
+                >
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <div className="w-8 h-8 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-700 flex items-center justify-center shrink-0 shadow-2xs">
+                      {renderDailyTaskIcon(task.id)}
+                    </div>
+                    <span className={`text-xs font-bold leading-tight ${task.completed ? 'line-through opacity-75' : ''}`}>
+                      {taskLabel}
+                    </span>
+                  </div>
+                  <div className={`w-5 h-5 rounded-full flex items-center justify-center shrink-0 border transition-all ${task.completed
+                    ? 'bg-emerald-600 border-emerald-600 text-white'
+                    : 'border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700'
+                    }`}>
+                    {task.completed && <Check className="w-3 h-3 stroke-[3]" />}
+                  </div>
+                </button>
+              );
+            })}
           </div>
 
           <div className="pt-1 flex justify-end">
@@ -933,17 +992,17 @@ const DashboardPage = () => {
         </div>
       </motion.div>
 
-      {/* ─── Section 3: Rythu Services (Highlighted Heading) ─── */}
+      {/* ─── Section 3: Farmer Services & Tools ─── */}
       <motion.div variants={itemVariants} className="space-y-3">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-1 pb-1">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-amber-500 to-orange-600 text-white flex items-center justify-center text-xl shadow-md shadow-amber-500/25 shrink-0 border border-amber-400/40">
-              🌾
+        <div className="flex items-start sm:items-center justify-between gap-2 px-1 pb-1">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-amber-500 to-orange-600 text-white flex items-center justify-center shadow-md shadow-amber-500/25 shrink-0 border border-amber-400/40">
+              <Sprout className="w-5 h-5" />
             </div>
-            <div>
-              <div className="flex items-center gap-2">
+            <div className="min-w-0">
+              <div className="flex items-center gap-2 flex-wrap">
                 <h2 className="text-base sm:text-lg lg:text-xl font-black text-slate-900 dark:text-white tracking-tight" style={{ fontFamily: 'var(--font-display)' }}>
-                  {t("auto_te.rythu_services_tools_21333560a2", "Rythu Services & Tools")}
+                  {t("dashboard.farmer_services_title", "Farmer Services & Tools")}
                 </h2>
                 <span className="px-2.5 py-0.5 rounded-full text-[10px] sm:text-[11px] font-black bg-amber-100 text-amber-900 dark:bg-amber-950/90 dark:text-amber-300 border border-amber-300/80 dark:border-amber-700 shadow-xs">
                   {t("auto_te.6_core_services_1e5044d539", "6 Core Services")}
@@ -954,8 +1013,9 @@ const DashboardPage = () => {
               </p>
             </div>
           </div>
-          <Link to="/more" className="self-start sm:self-auto inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-300/70 dark:border-emerald-700 text-emerald-700 dark:text-emerald-300 text-xs font-black hover:bg-emerald-100 dark:hover:bg-emerald-900/60 shadow-xs transition-all">
-            <span>{t("auto_te.see_all_tools_5645fb1e3d", "See all tools")}</span>
+          <Link to="/more" className="shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-300/70 dark:border-emerald-700 text-emerald-700 dark:text-emerald-300 text-xs font-black hover:bg-emerald-100 dark:hover:bg-emerald-900/60 shadow-xs transition-all">
+            <span className="sm:hidden">{t("dashboard.see_all_short", "See all")}</span>
+            <span className="hidden sm:inline">{t("auto_te.see_all_tools_5645fb1e3d", "See all tools")}</span>
             <ChevronRight className="w-3.5 h-3.5" />
           </Link>
         </div>
@@ -967,8 +1027,8 @@ const DashboardPage = () => {
               <Card hover className="p-4 sm:p-5 border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#0a1424] rounded-2xl shadow-xs hover:border-emerald-500/50 hover:shadow-md transition-all h-full flex flex-col justify-between overflow-hidden relative">
                 <div>
                   <div className="flex items-center justify-between mb-3">
-                    <div className="w-10 h-10 rounded-xl overflow-hidden shadow-xs border border-slate-200 dark:border-slate-700">
-                      <img src={CURATED_FARM_PHOTOS.leafDoctor} alt="Scan Leaf Disease" className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300" />
+                    <div className="w-10 h-10 rounded-xl bg-emerald-500/10 dark:bg-emerald-500/15 border border-emerald-500/25 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                      <Camera className="w-5 h-5" />
                     </div>
                     <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-emerald-500 group-hover:translate-x-0.5 transition-all" />
                   </div>
@@ -986,13 +1046,13 @@ const DashboardPage = () => {
           {/* Tool 2: Ask Farm Doctor */}
           <div className="h-full">
             <Link to="/assistant" className="block group h-full">
-              <Card hover className="p-4 sm:p-5 border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#0a1424] rounded-2xl shadow-xs hover:border-emerald-500/50 hover:shadow-md transition-all h-full flex flex-col justify-between overflow-hidden relative">
+              <Card hover className="p-4 sm:p-5 border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#0a1424] rounded-2xl shadow-xs hover:border-teal-500/50 hover:shadow-md transition-all h-full flex flex-col justify-between overflow-hidden relative">
                 <div>
                   <div className="flex items-center justify-between mb-3">
-                    <div className="w-10 h-10 rounded-xl overflow-hidden shadow-xs border border-slate-200 dark:border-slate-700">
-                      <img src={CURATED_FARM_PHOTOS.agronomist} alt="Ask Farm Doctor" className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300" />
+                    <div className="w-10 h-10 rounded-xl bg-teal-500/10 dark:bg-teal-500/15 border border-teal-500/25 text-teal-600 dark:text-teal-400 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                      <MessageSquare className="w-5 h-5" />
                     </div>
-                    <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-emerald-500 group-hover:translate-x-0.5 transition-all" />
+                    <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-teal-500 group-hover:translate-x-0.5 transition-all" />
                   </div>
                   <h4 className="text-sm sm:text-base font-black text-slate-900 dark:text-white">
                     {t("auto_te.ask_farm_doctor_4c1f25073d", "Ask Farm Doctor")}
@@ -1011,8 +1071,8 @@ const DashboardPage = () => {
               <Card hover className="p-4 sm:p-5 border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#0a1424] rounded-2xl shadow-xs hover:border-amber-500/50 hover:shadow-md transition-all h-full flex flex-col justify-between overflow-hidden relative">
                 <div>
                   <div className="flex items-center justify-between mb-3">
-                    <div className="w-10 h-10 rounded-xl overflow-hidden shadow-xs border border-slate-200 dark:border-slate-700">
-                      <img src={CURATED_FARM_PHOTOS.tractorField} alt="Rent Machinery" className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300" />
+                    <div className="w-10 h-10 rounded-xl bg-amber-500/10 dark:bg-amber-500/15 border border-amber-500/25 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                      <Wrench className="w-5 h-5" />
                     </div>
                     <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-amber-500 group-hover:translate-x-0.5 transition-all" />
                   </div>
@@ -1033,8 +1093,8 @@ const DashboardPage = () => {
               <Card hover className="p-4 sm:p-5 border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#0a1424] rounded-2xl shadow-xs hover:border-emerald-500/50 hover:shadow-md transition-all h-full flex flex-col justify-between overflow-hidden relative">
                 <div>
                   <div className="flex items-center justify-between mb-3">
-                    <div className="w-10 h-10 rounded-xl overflow-hidden shadow-xs border border-slate-200 dark:border-slate-700">
-                      <img src={CURATED_FARM_PHOTOS.rice} alt="Market Mandi Prices" className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300" />
+                    <div className="w-10 h-10 rounded-xl bg-emerald-500/10 dark:bg-emerald-500/15 border border-emerald-500/25 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                      <TrendingUp className="w-5 h-5" />
                     </div>
                     <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-emerald-500 group-hover:translate-x-0.5 transition-all" />
                   </div>
@@ -1052,13 +1112,13 @@ const DashboardPage = () => {
           {/* Tool 5: Farm GPS Map */}
           <div className="h-full">
             <Link to="/farm" className="block group h-full">
-              <Card hover className="p-4 sm:p-5 border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#0a1424] rounded-2xl shadow-xs hover:border-emerald-500/50 hover:shadow-md transition-all h-full flex flex-col justify-between overflow-hidden relative">
+              <Card hover className="p-4 sm:p-5 border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#0a1424] rounded-2xl shadow-xs hover:border-sky-500/50 hover:shadow-md transition-all h-full flex flex-col justify-between overflow-hidden relative">
                 <div>
                   <div className="flex items-center justify-between mb-3">
-                    <div className="w-10 h-10 rounded-xl overflow-hidden shadow-xs border border-slate-200 dark:border-slate-700">
-                      <img src={CURATED_FARM_PHOTOS.farmField} alt="Farm GPS Map" className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300" />
+                    <div className="w-10 h-10 rounded-xl bg-sky-500/10 dark:bg-sky-500/15 border border-sky-500/25 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                      <MapPin className="w-5 h-5" />
                     </div>
-                    <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-emerald-500 group-hover:translate-x-0.5 transition-all" />
+                    <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-sky-500 group-hover:translate-x-0.5 transition-all" />
                   </div>
                   <h4 className="text-sm sm:text-base font-black text-slate-900 dark:text-white">
                     {t("auto_te.farm_gps_map_5e54d2665f", "Farm GPS Map")}
@@ -1071,35 +1131,32 @@ const DashboardPage = () => {
             </Link>
           </div>
 
-          {/* Tool 6: 24x7 Kisan Call Center */}
+          {/* Tool 6: 24x7 Kisan Call Center (Sibling Link + Tel Action — Zero Nested Interactive Tags) */}
           <div className="h-full">
-            <Link to="/support" className="block group h-full">
-              <Card hover className="p-4 sm:p-5 border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#0a1424] rounded-2xl shadow-xs hover:border-indigo-500/50 hover:shadow-md transition-all h-full flex flex-col justify-between overflow-hidden relative">
-                <div>
-                  <div className="flex items-center justify-between mb-3">
-                    <div className="w-10 h-10 rounded-xl overflow-hidden shadow-xs border border-slate-200 dark:border-slate-700">
-                      <img src={CURATED_FARM_PHOTOS.supportTeam} alt="24x7 Support Team" className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300" />
-                    </div>
-                    <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-indigo-500 group-hover:translate-x-0.5 transition-all" />
+            <Card hover className="p-4 sm:p-5 border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#0a1424] rounded-2xl shadow-xs hover:border-indigo-500/50 hover:shadow-md transition-all h-full flex flex-col justify-between overflow-hidden relative">
+              <Link to="/support" className="block group">
+                <div className="flex items-center justify-between mb-3">
+                  <div className="w-10 h-10 rounded-xl bg-indigo-500/10 dark:bg-indigo-500/15 border border-indigo-500/25 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                    <PhoneCall className="w-5 h-5" />
                   </div>
-                  <h4 className="text-sm sm:text-base font-black text-slate-900 dark:text-white">
-                    {t("auto_te.24_7_kisan_helpline_ac5ae8c98d", "24×7 Kisan Helpline")}
-                  </h4>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-snug">
-                    {t("auto_te.official_government_toll_f_fac61b15af", "Official government toll-free helpline.")}
-                  </p>
-                  <a
-                    href="tel:18001801551"
-                    onClick={(e) => e.stopPropagation()}
-                    className="mt-2.5 inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-[10px] font-black hover:bg-emerald-500/25 transition-colors cursor-pointer w-full"
-                    title="National Toll-Free Kisan Call Center"
-                  >
-                    <Phone className="w-3 h-3 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                    <span className="truncate">1800-180-1551 (ఉచిత కాల్)</span>
-                  </a>
+                  <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-indigo-500 group-hover:translate-x-0.5 transition-all" />
                 </div>
-              </Card>
-            </Link>
+                <h4 className="text-sm sm:text-base font-black text-slate-900 dark:text-white">
+                  {t("auto_te.24_7_kisan_helpline_ac5ae8c98d", "24×7 Kisan Helpline")}
+                </h4>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-snug">
+                  {t("auto_te.official_government_toll_f_fac61b15af", "Official government toll-free helpline.")}
+                </p>
+              </Link>
+              <a
+                href="tel:18001801551"
+                className="mt-2.5 inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-emerald-500/12 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-[10px] font-black hover:bg-emerald-500/20 transition-colors cursor-pointer w-full"
+                title="National Toll-Free Kisan Call Center"
+              >
+                <PhoneCall className="w-3 h-3 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                <span className="truncate">1800-180-1551 ({t("dashboard.toll_free_call", "Toll-Free")})</span>
+              </a>
+            </Card>
           </div>
         </div>
       </motion.div>
@@ -1108,14 +1165,8 @@ const DashboardPage = () => {
       <motion.div variants={itemVariants} className="w-full max-w-full min-w-0 space-y-3">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-1 pb-1">
           <div className="flex items-center gap-3">
-            <div className={`w-10 h-10 rounded-2xl ${isNightTime ? 'bg-gradient-to-br from-emerald-800 to-teal-900 text-emerald-100 border-emerald-400/50' : 'bg-gradient-to-br from-emerald-500 to-teal-600 text-white border-emerald-400/40'} flex items-center justify-center text-xl shadow-md shadow-indigo-500/25 shrink-0 border`}>
-              <motion.span
-                animate={isNightTime ? { rotate: [0, -10, 10, 0] } : { scale: [1, 1.1, 1] }}
-                transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
-                className="inline-block"
-              >
-                {isNightTime ? '🌙' : '🌦️'}
-              </motion.span>
+            <div className={`w-10 h-10 rounded-2xl ${isNightTime ? 'bg-gradient-to-br from-emerald-800 to-teal-900 text-emerald-100 border-emerald-400/50' : 'bg-gradient-to-br from-emerald-500 to-teal-600 text-white border-emerald-400/40'} flex items-center justify-center shadow-md shadow-indigo-500/25 shrink-0 border`}>
+              {isNightTime ? <CloudMoon className="w-5 h-5" /> : <CloudSun className="w-5 h-5" />}
             </div>
             <div>
               <div className="flex items-center gap-2">
@@ -1143,13 +1194,13 @@ const DashboardPage = () => {
       {/* ─── Section 5: Recent Leaf Scan Results (Highlighted Heading) ─── */}
       {stats.recent && stats.recent.length > 0 && (
         <motion.div variants={itemVariants} className="space-y-3">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-1 pb-1">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-teal-500 to-emerald-600 text-white flex items-center justify-center text-xl shadow-md shadow-teal-500/25 shrink-0 border border-teal-400/40">
-                📜
+          <div className="flex items-start sm:items-center justify-between gap-2 px-1 pb-1">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-teal-500 to-emerald-600 text-white flex items-center justify-center shadow-md shadow-teal-500/25 shrink-0 border border-teal-400/40">
+                <History className="w-5 h-5" />
               </div>
-              <div>
-                <div className="flex items-center gap-2">
+              <div className="min-w-0">
+                <div className="flex items-center gap-2 flex-wrap">
                   <h2 className="text-base sm:text-lg lg:text-xl font-black text-slate-900 dark:text-white tracking-tight" style={{ fontFamily: 'var(--font-display)' }}>
                     {t("auto_te.recent_leaf_scan_results_08e4f185a7", "Recent Leaf Scan Results")}
                   </h2>
@@ -1162,8 +1213,9 @@ const DashboardPage = () => {
                 </p>
               </div>
             </div>
-            <Link to="/history" className="self-start sm:self-auto inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-300/70 dark:border-emerald-700 text-emerald-700 dark:text-emerald-300 text-xs font-black hover:bg-emerald-100 dark:hover:bg-emerald-900/60 shadow-xs transition-all">
-              <span>{t("auto_te.view_all_history_v0_9ea3d5c294", { defaultValue: "View all history ({{v0}})", v0: stats.total })}</span>
+            <Link to="/history" className="shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-300/70 dark:border-emerald-700 text-emerald-700 dark:text-emerald-300 text-xs font-black hover:bg-emerald-100 dark:hover:bg-emerald-900/60 shadow-xs transition-all">
+              <span className="sm:hidden">{t("dashboard.view_all_short", { defaultValue: "View all ({{v0}})", v0: stats.total })}</span>
+              <span className="hidden sm:inline">{t("auto_te.view_all_history_v0_9ea3d5c294", { defaultValue: "View all history ({{v0}})", v0: stats.total })}</span>
               <ChevronRight className="w-3.5 h-3.5" />
             </Link>
           </div>
@@ -1174,16 +1226,16 @@ const DashboardPage = () => {
               return (
                 <Card key={scan.id || idx} hover className="p-3.5 flex items-center justify-between gap-3 border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900/90 shadow-xs">
                   <div className="flex items-center gap-3 min-w-0">
-                    <div className={`w-10 h-10 rounded-xl flex items-center justify-center text-lg shrink-0 border ${isHealthy ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-400' : 'bg-rose-500/15 border-rose-500/30 text-rose-400'
+                    <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 border ${isHealthy ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-600 dark:text-emerald-400' : 'bg-rose-500/15 border-rose-500/30 text-rose-600 dark:text-rose-400'
                       }`}>
-                      {isHealthy ? '🌿' : '🍂'}
+                      {isHealthy ? <Leaf className="w-4 h-4" /> : <AlertTriangle className="w-4 h-4" />}
                     </div>
                     <div className="min-w-0">
                       <p className="text-xs font-extrabold text-slate-900 dark:text-white truncate">
                         {translateCrop(scan.crop_name, i18n.language) || (t("auto_te.crop_d388632d05", "Crop"))} • {translateDisease(scan.predicted_class || scan.disease_name, i18n.language) || (isHealthy ? (t("auto_te.healthy_leaf_e0ab74c4af", "Healthy Leaf")) : (t("auto_te.infection_detected_67d482cb53", "Infection Detected")))}
                       </p>
                       <div className="flex items-center gap-2 mt-0.5">
-                        <span className={`text-[10px] font-bold ${isHealthy ? 'text-emerald-500' : 'text-rose-400'}`}>
+                        <span className={`text-[10px] font-bold shrink-0 ${isHealthy ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
                           {isHealthy ? `100% ${t("auto_te.healthy_396d45b57c", "Healthy")}` : `${Math.round((scan.confidence || scan.confidence_score || 0.95) * 100)}% ${t("auto_te.match_6da89265a9", "Match")}`}
                         </span>
                         <span className="text-[10px] text-slate-400 dark:text-slate-500">•</span>
@@ -1191,7 +1243,9 @@ const DashboardPage = () => {
                           {scan.created_at ? (() => {
                             try {
                               const d = new Date(scan.created_at);
-                              return isNaN(d.getTime()) ? (t("auto_te.recent_dae52b8071", "Recent")) : d.toLocaleDateString();
+                              return isNaN(d.getTime())
+                                ? (t("auto_te.recent_dae52b8071", "Recent"))
+                                : d.toLocaleString(appLocale, { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' });
                             } catch (e) {
                               return t("auto_te.recent_dae52b8071", "Recent");
                             }

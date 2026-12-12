@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { motion } from 'framer-motion';
 import { 
   Sun, Cloud, CloudRain, Wind, Droplets, RefreshCw, CheckCircle2, ShieldCheck, MapPin, 
-  Sparkles, AlertCircle, Navigation, Moon, Clock, Sunrise, Sunset
+  AlertCircle, Navigation, Moon, Clock, Calendar, Leaf, Lightbulb
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Card, Badge, Skeleton } from '../ui/index';
@@ -222,7 +222,7 @@ const FieldIntelligenceWidget = ({ farmId, lat, lon }) => {
       {/* ══════════════════════════════════════════════════════════════════
           BOX 1: Dedicated Farm Weather & Rain Forecast Box (Animated & Time-Aware)
       ══════════════════════════════════════════════════════════════════ */}
-      <Card hover className={`p-5 sm:p-6 border-2 ${weatherTheme.cardBorder} bg-white/95 dark:bg-[#07111e]/95 backdrop-blur-xl rounded-3xl shadow-sm hover:shadow-md transition-all flex flex-col justify-between space-y-5 relative overflow-hidden`}>
+      <Card hover className={`p-4 sm:p-5 border-2 ${weatherTheme.cardBorder} bg-white/95 dark:bg-[#07111e]/95 backdrop-blur-xl rounded-3xl shadow-sm hover:shadow-md transition-all flex flex-col justify-between space-y-4 relative overflow-hidden`}>
         {/* Ambient weather glow */}
         <div className={`absolute top-0 right-0 w-72 h-72 ${weatherTheme.ambientGlow} rounded-full blur-3xl pointer-events-none transition-all duration-700`} />
 
@@ -230,19 +230,7 @@ const FieldIntelligenceWidget = ({ farmId, lat, lon }) => {
         <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800/80 pb-3 flex-wrap gap-2 relative z-10">
           <div className="flex items-center gap-2.5">
             <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-emerald-500/20 to-teal-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0 border border-emerald-500/30 shadow-xs">
-              <motion.span
-                animate={
-                  isNight
-                    ? { rotate: [0, -10, 10, 0], scale: [1, 1.12, 1] }
-                    : isRain
-                    ? { y: [0, -2, 0], scale: [1, 1.08, 1] }
-                    : { rotate: [0, 180, 360], scale: [1, 1.08, 1] }
-                }
-                transition={{ duration: isDay ? 14 : 4, repeat: Infinity, ease: "easeInOut" }}
-                className="text-xl inline-block"
-              >
-                {weatherTheme.iconText}
-              </motion.span>
+              {isRain ? <CloudRain className="w-5 h-5" /> : isNight ? <Moon className="w-5 h-5" /> : isCloudy ? <Cloud className="w-5 h-5" /> : <Sun className="w-5 h-5" />}
             </div>
             <div>
               <div className="flex items-center gap-2">
@@ -299,30 +287,17 @@ const FieldIntelligenceWidget = ({ farmId, lat, lon }) => {
         </div>
 
         {/* Real-Time Weather Hero Banner (Animated & Time-Color Styled) */}
-        <div className={`p-4 sm:p-5 rounded-2xl border ${weatherTheme.bannerBg} flex flex-col sm:flex-row sm:items-center justify-between gap-4 relative z-10 transition-all duration-500`}>
+        <div className={`p-4 rounded-2xl border ${weatherTheme.bannerBg} flex flex-col sm:flex-row sm:items-center justify-between gap-4 relative z-10 transition-all duration-500`}>
           <div className="flex items-center gap-3.5">
-            <div className="w-14 h-14 rounded-2xl bg-white/10 dark:bg-white/5 border border-white/20 flex items-center justify-center shrink-0 shadow-lg relative">
-              <motion.div
-                animate={
-                  isNight
-                    ? { rotate: [0, -10, 10, 0], scale: [1, 1.15, 1] }
-                    : isRain
-                    ? { y: [0, -3, 0], scale: [1, 1.08, 1] }
-                    : { rotate: [0, 180, 360], scale: [1, 1.1, 1] }
-                }
-                transition={{ duration: isDay ? 14 : 4, repeat: Infinity, ease: "easeInOut" }}
-                className="text-3xl select-none"
-              >
-                {weatherTheme.iconText}
-              </motion.div>
-              {isNight && !isCloudy && (
-                <motion.span
-                  animate={{ opacity: [0.2, 1, 0.2], scale: [0.6, 1.2, 0.6] }}
-                  transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
-                  className="absolute -top-1 -right-1 text-xs text-amber-200"
-                >
-                  ✨
-                </motion.span>
+            <div className="w-12 h-12 rounded-2xl bg-white/10 dark:bg-white/5 border border-white/20 flex items-center justify-center shrink-0 shadow-lg">
+              {isRain ? (
+                <CloudRain className="w-6 h-6 text-sky-300" />
+              ) : isNight ? (
+                <Moon className="w-6 h-6 text-amber-200" />
+              ) : isCloudy ? (
+                <Cloud className="w-6 h-6 text-sky-200" />
+              ) : (
+                <Sun className="w-6 h-6 text-amber-400" />
               )}
             </div>
 
@@ -348,8 +323,9 @@ const FieldIntelligenceWidget = ({ farmId, lat, lon }) => {
             <span className="text-[10px] font-black text-slate-500 dark:text-slate-400 uppercase tracking-wider block">
               {t("auto_te.humidity_ddab800b54", "Humidity")}
             </span>
-            <span className="text-sm font-black text-slate-900 dark:text-white mt-0.5 block">
-              💧 {current.humidity}%
+            <span className="text-sm font-black text-slate-900 dark:text-white mt-1 inline-flex items-center justify-center gap-1">
+              <Droplets className="w-3.5 h-3.5 text-sky-500 shrink-0" />
+              {current.humidity}%
             </span>
             <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 block mt-0.5">
               {current.humidity > 80 ? (t("auto_te.high_dew_a5e420512c", "High / Dew")) : (t("auto_te.optimal_cb61fef1e5", "Optimal"))}
@@ -360,8 +336,9 @@ const FieldIntelligenceWidget = ({ farmId, lat, lon }) => {
             <span className="text-[10px] font-black text-slate-500 dark:text-slate-400 uppercase tracking-wider block">
               {t("auto_te.rain_chance_916a2c8496", "Rain Chance")}
             </span>
-            <span className="text-sm font-black text-slate-900 dark:text-white mt-0.5 block">
-              🌧️ {current.rain_probability}%
+            <span className="text-sm font-black text-slate-900 dark:text-white mt-1 inline-flex items-center justify-center gap-1">
+              <CloudRain className="w-3.5 h-3.5 text-indigo-500 shrink-0" />
+              {current.rain_probability}%
             </span>
             <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 block mt-0.5">
               {current.rain_probability <= 20 ? (t("auto_te.no_rain_safe_172d3ba12f", "No Rain (Safe)")) : (t("auto_te.rain_risk_2ea408ec08", "Rain Risk"))}
@@ -372,8 +349,9 @@ const FieldIntelligenceWidget = ({ farmId, lat, lon }) => {
             <span className="text-[10px] font-black text-slate-500 dark:text-slate-400 uppercase tracking-wider block">
               {t("auto_te.wind_speed_81201b0a9e", "Wind Speed")}
             </span>
-            <span className="text-sm font-black text-slate-900 dark:text-white mt-0.5 block">
-              💨 {current.wind_speed} km/h
+            <span className="text-sm font-black text-slate-900 dark:text-white mt-1 inline-flex items-center justify-center gap-1">
+              <Wind className="w-3.5 h-3.5 text-teal-500 shrink-0" />
+              {current.wind_speed} km/h
             </span>
             <span className="text-[10px] font-bold text-sky-600 dark:text-sky-400 block mt-0.5">
               {current.wind_speed <= 10 ? (t("auto_te.gentle_breeze_2398ca6145", "Gentle Breeze")) : (t("auto_te.moderate_wind_d0facc9670", "Moderate Wind"))}
@@ -384,8 +362,9 @@ const FieldIntelligenceWidget = ({ farmId, lat, lon }) => {
             <span className="text-[10px] font-black text-slate-500 dark:text-slate-400 uppercase tracking-wider block">
               {isNight ? (t("auto_te.night_air_bd8ab92520", "Night Air")) : (t("auto_te.sun_uv_ca67e897ac", "Sun / UV"))}
             </span>
-            <span className="text-sm font-black text-slate-900 dark:text-white mt-0.5 block">
-              {isNight ? '🌙 Cool' : '☀️ 6 / 10'}
+            <span className="text-sm font-black text-slate-900 dark:text-white mt-1 inline-flex items-center justify-center gap-1">
+              {isNight ? <Moon className="w-3.5 h-3.5 text-amber-400 shrink-0" /> : <Sun className="w-3.5 h-3.5 text-amber-500 shrink-0" />}
+              {isNight ? t("dashboard.night_air_cool", "Cool") : '6 / 10'}
             </span>
             <span className="text-[10px] font-bold text-amber-600 dark:text-amber-400 block mt-0.5">
               {isNight ? (t("auto_te.pleasant_0ddb84200a", "Pleasant")) : (t("auto_te.normal_960b44c579", "Normal"))}
@@ -395,8 +374,9 @@ const FieldIntelligenceWidget = ({ farmId, lat, lon }) => {
 
         {/* 3-Day Farmer Rain Forecast */}
         <div className="relative z-10">
-          <span className="text-xs font-black text-slate-700 dark:text-slate-300 block mb-2">
-            📅 {t("auto_te.3_day_rain_forecast_c1120c1db8", "3-Day Rain Forecast:")}
+          <span className="text-xs font-black text-slate-700 dark:text-slate-300 flex items-center gap-1.5 mb-2">
+            <Calendar className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+            <span>{t("auto_te.3_day_rain_forecast_c1120c1db8", "3-Day Rain Forecast:")}</span>
           </span>
           <div className="grid grid-cols-3 gap-2">
             {forecast.map((f, idx) => (
@@ -415,7 +395,7 @@ const FieldIntelligenceWidget = ({ farmId, lat, lon }) => {
       {/* ══════════════════════════════════════════════════════════════════
           BOX 2: Dedicated Spray Safety Window & Crop Protection Box (Time-Aware)
       ══════════════════════════════════════════════════════════════════ */}
-      <Card hover className="p-5 sm:p-6 border-2 border-emerald-500/40 dark:border-emerald-500/30 bg-white/95 dark:bg-[#07111e]/95 backdrop-blur-xl rounded-3xl shadow-sm hover:shadow-md transition-all flex flex-col justify-between space-y-4 relative overflow-hidden">
+      <Card hover className="p-4 sm:p-5 border-2 border-emerald-500/40 dark:border-emerald-500/30 bg-white/95 dark:bg-[#07111e]/95 backdrop-blur-xl rounded-3xl shadow-sm hover:shadow-md transition-all flex flex-col justify-between space-y-4 relative overflow-hidden">
         {/* Ambient spray safety glow */}
         <div className={`absolute top-0 right-0 w-72 h-72 ${isNight ? 'bg-emerald-900/15' : 'bg-emerald-500/10'} rounded-full blur-3xl pointer-events-none transition-all duration-700`} />
 
@@ -432,7 +412,7 @@ const FieldIntelligenceWidget = ({ farmId, lat, lon }) => {
             </div>
           </div>
 
-          <div className={`px-3 py-1.5 rounded-xl border text-xs font-black flex items-center gap-1.5 shadow-xs ${
+          <div className={`px-3 py-1 rounded-xl border text-xs font-black flex items-center gap-1.5 shadow-xs ${
             isNight
               ? 'bg-emerald-950/80 border-emerald-500/40 text-emerald-300'
               : isSprayActive
@@ -441,16 +421,17 @@ const FieldIntelligenceWidget = ({ farmId, lat, lon }) => {
           }`}>
             <span className={`w-2 h-2 rounded-full ${isNight ? 'bg-emerald-400 animate-pulse' : isSprayActive ? 'bg-emerald-500 animate-ping' : 'bg-amber-500'}`} />
             <span>
-              {isNight ? (t("auto_te.tomorrow_7_30_am_9152dd32e1", "⏱️ Tomorrow 7:30 AM")) :
-               currentHour < 12 ? (t("auto_te.8_00_am_11_30_am_3ac35e4296", "⏱️ 8:00 AM – 11:30 AM")) :
-               currentHour < 17 ? (t("auto_te.4_00_pm_6_30_pm_f9fa42f8ec", "⏱️ 4:00 PM – 6:30 PM")) :
-               (t("auto_te.tomorrow_morning_f77838dbdd", "⏱️ Tomorrow Morning"))}
+              {isNight
+                ? t("dashboard.spray_status_hold_night", "Night Hold • Dew")
+                : isSprayActive
+                ? t("dashboard.spray_status_open", "Safe Window Open")
+                : t("dashboard.spray_status_pause_heat", "Heat Hold • Pause")}
             </span>
           </div>
         </div>
 
         {/* Big Farmer Status Banner (Clean Emerald & Dark Slate — Zero Clutter) */}
-        <div className={`p-4 sm:p-5 rounded-2xl border-2 relative z-10 transition-all duration-500 ${
+        <div className={`p-4 rounded-2xl border-2 relative z-10 transition-all duration-500 ${
           isNight
             ? 'bg-gradient-to-r from-emerald-950 via-slate-900 to-emerald-950 border-emerald-500/50 text-white shadow-xl shadow-emerald-950/30'
             : isSprayActive
@@ -458,18 +439,18 @@ const FieldIntelligenceWidget = ({ farmId, lat, lon }) => {
             : 'bg-amber-500/15 border-amber-500/40 dark:bg-amber-950/40 text-amber-950 dark:text-amber-100 shadow-md'
         }`}>
           <div className="flex items-center gap-3.5">
-            <div className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 border ${
+            <div className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 border ${
               isNight
-                ? 'bg-emerald-500/20 border-emerald-400/40 text-emerald-300 shadow-md'
-                : 'bg-white/20 border-white/30 text-white'
+                ? 'bg-emerald-500/20 border-emerald-400/40 text-amber-200 shadow-md'
+                : isSprayActive
+                ? 'bg-emerald-500/20 border-emerald-500/30 text-emerald-600 dark:text-emerald-300'
+                : 'bg-amber-500/20 border-amber-500/30 text-amber-600 dark:text-amber-300'
             }`}>
-              <motion.div
-                animate={{ scale: [1, 1.15, 1] }}
-                transition={{ duration: 2.5, repeat: Infinity, ease: "easeInOut" }}
-                className="text-2xl"
-              >
-                {isNight ? '🌙' : isSprayActive ? '✅' : '⚠️'}
-              </motion.div>
+              {isNight
+                ? <Moon className="w-5 h-5" />
+                : isSprayActive
+                ? <CheckCircle2 className="w-5 h-5" />
+                : <AlertCircle className="w-5 h-5" />}
             </div>
             <div>
               <h4 className={`text-base sm:text-lg font-black tracking-tight leading-snug ${
@@ -480,10 +461,10 @@ const FieldIntelligenceWidget = ({ farmId, lat, lon }) => {
                   : 'text-amber-950 dark:text-white'
               }`}>
                 {isNight
-                  ? (t("auto_te.do_not_spray_at_night_f2de353750", "🌙 Do Not Spray at Night"))
+                  ? t("dashboard.do_not_spray_night", "Do Not Spray at Night")
                   : isSprayActive
-                  ? (t("auto_te.safe_to_spray_right_now_e8390b0bce", "✅ Safe to Spray Right Now"))
-                  : (t("auto_te.pause_spraying_midday_heat_b6be711c6a", "⚠️ Pause Spraying (Midday Heat)"))}
+                  ? t("dashboard.safe_to_spray_now", "Safe to Spray Right Now")
+                  : t("dashboard.pause_midday_heat", "Pause Spraying (Midday Heat)")}
               </h4>
               <p className={`text-xs font-semibold mt-1 leading-relaxed ${
                 isNight
@@ -508,12 +489,14 @@ const FieldIntelligenceWidget = ({ farmId, lat, lon }) => {
             <>
               {/* Point 1: Leaves Closed */}
               <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200/90 dark:border-slate-800 flex items-center gap-3">
-                <span className="text-xl shrink-0">🌿</span>
+                <div className="w-8 h-8 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center shrink-0">
+                  <Leaf className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                </div>
                 <div className="min-w-0">
                   <span className="text-xs font-black text-slate-900 dark:text-white block">
                     {t("auto_te.leaves_closed_ab58ac37e4", "Leaves Closed")}
                   </span>
-                  <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 block truncate">
+                  <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 block">
                     {t("auto_te.medicine_won_t_absorb_5e053fbb8f", "Medicine won't absorb")}
                   </span>
                 </div>
@@ -521,12 +504,14 @@ const FieldIntelligenceWidget = ({ farmId, lat, lon }) => {
 
               {/* Point 2: Night Dew */}
               <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200/90 dark:border-slate-800 flex items-center gap-3">
-                <span className="text-xl shrink-0">💧</span>
+                <div className="w-8 h-8 rounded-xl bg-sky-500/10 border border-sky-500/20 flex items-center justify-center shrink-0">
+                  <Droplets className="w-4 h-4 text-sky-600 dark:text-sky-400" />
+                </div>
                 <div className="min-w-0">
                   <span className="text-xs font-black text-slate-900 dark:text-white block">
                     {t("auto_te.heavy_night_dew_e3b707ee30", "Heavy Night Dew")}
                   </span>
-                  <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 block truncate">
+                  <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 block">
                     {t("auto_te.washes_spray_off_e1f7460ba0", "Washes spray off")}
                   </span>
                 </div>
@@ -534,12 +519,14 @@ const FieldIntelligenceWidget = ({ farmId, lat, lon }) => {
 
               {/* Point 3: Best Time */}
               <div className="p-3 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-300 dark:border-emerald-700/80 flex items-center gap-3">
-                <span className="text-xl shrink-0">⏰</span>
+                <div className="w-8 h-8 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center shrink-0">
+                  <Clock className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                </div>
                 <div className="min-w-0">
                   <span className="text-xs font-black text-emerald-950 dark:text-emerald-200 block">
                     {t("auto_te.best_time_7c11266129", "Best Time")}
                   </span>
-                  <span className="text-[11px] font-bold text-emerald-700 dark:text-emerald-400 block truncate">
+                  <span className="text-[11px] font-bold text-emerald-700 dark:text-emerald-400 block">
                     {t("auto_te.tomorrow_7_30_am_cb46774014", "Tomorrow 7:30 AM")}
                   </span>
                 </div>
@@ -549,12 +536,14 @@ const FieldIntelligenceWidget = ({ farmId, lat, lon }) => {
             <>
               {/* Daytime Safe Point 1: Wind */}
               <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200/90 dark:border-slate-800 flex items-center gap-3">
-                <span className="text-xl shrink-0">💨</span>
+                <div className="w-8 h-8 rounded-xl bg-teal-500/10 border border-teal-500/20 flex items-center justify-center shrink-0">
+                  <Wind className="w-4 h-4 text-teal-600 dark:text-teal-400" />
+                </div>
                 <div className="min-w-0">
                   <span className="text-xs font-black text-slate-900 dark:text-white block">
                     {t("auto_te.gentle_wind_v0_km_h_22419c94ce", { defaultValue: "Gentle Wind ({{v0}} km/h)", v0: current.wind_speed })}
                   </span>
-                  <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 block truncate">
+                  <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 block">
                     {t("auto_te.won_t_drift_away_dcddd61287", "Won't drift away")}
                   </span>
                 </div>
@@ -562,12 +551,14 @@ const FieldIntelligenceWidget = ({ farmId, lat, lon }) => {
 
               {/* Daytime Safe Point 2: Rain */}
               <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200/90 dark:border-slate-800 flex items-center gap-3">
-                <span className="text-xl shrink-0">🌧️</span>
+                <div className="w-8 h-8 rounded-xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center shrink-0">
+                  <CloudRain className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
+                </div>
                 <div className="min-w-0">
                   <span className="text-xs font-black text-slate-900 dark:text-white block">
                     {t("auto_te.zero_rain_v0_8462d512d7", { defaultValue: "Zero Rain ({{v0}}%)", v0: current.rain_probability })}
                   </span>
-                  <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 block truncate">
+                  <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 block">
                     {t("auto_te.won_t_wash_off_a6e6bfff7e", "Won't wash off")}
                   </span>
                 </div>
@@ -575,12 +566,14 @@ const FieldIntelligenceWidget = ({ farmId, lat, lon }) => {
 
               {/* Daytime Safe Point 3: Leaves Ready */}
               <div className="p-3 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-300 dark:border-emerald-700/80 flex items-center gap-3">
-                <span className="text-xl shrink-0">🌿</span>
+                <div className="w-8 h-8 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center shrink-0">
+                  <Leaf className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                </div>
                 <div className="min-w-0">
                   <span className="text-xs font-black text-emerald-950 dark:text-emerald-200 block">
                     {t("auto_te.dry_crop_foliage_248659e86a", "Dry Crop Foliage")}
                   </span>
-                  <span className="text-[11px] font-bold text-emerald-700 dark:text-emerald-400 block truncate">
+                  <span className="text-[11px] font-bold text-emerald-700 dark:text-emerald-400 block">
                     {t("auto_te.100_absorption_13e55f9c3f", "100% absorption")}
                   </span>
                 </div>
@@ -590,12 +583,14 @@ const FieldIntelligenceWidget = ({ farmId, lat, lon }) => {
             <>
               {/* Midday Heat Point 1 */}
               <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200/90 dark:border-slate-800 flex items-center gap-3">
-                <span className="text-xl shrink-0">☀️</span>
+                <div className="w-8 h-8 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center shrink-0">
+                  <Sun className="w-4 h-4 text-amber-600 dark:text-amber-400" />
+                </div>
                 <div className="min-w-0">
                   <span className="text-xs font-black text-slate-900 dark:text-white block">
                     {t("auto_te.midday_sun_147713bf5e", "Midday Sun")}
                   </span>
-                  <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 block truncate">
+                  <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 block">
                     {t("auto_te.chemical_evaporates_ff8acbb95b", "Chemical evaporates")}
                   </span>
                 </div>
@@ -603,12 +598,14 @@ const FieldIntelligenceWidget = ({ farmId, lat, lon }) => {
 
               {/* Midday Heat Point 2 */}
               <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200/90 dark:border-slate-800 flex items-center gap-3">
-                <span className="text-xl shrink-0">🍂</span>
+                <div className="w-8 h-8 rounded-xl bg-rose-500/10 border border-rose-500/20 flex items-center justify-center shrink-0">
+                  <AlertCircle className="w-4 h-4 text-rose-600 dark:text-rose-400" />
+                </div>
                 <div className="min-w-0">
                   <span className="text-xs font-black text-slate-900 dark:text-white block">
                     {t("auto_te.crop_safety_b530a2524c", "Crop Safety")}
                   </span>
-                  <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 block truncate">
+                  <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 block">
                     {t("auto_te.prevents_leaf_burn_0086de9f9f", "Prevents leaf burn")}
                   </span>
                 </div>
@@ -616,12 +613,14 @@ const FieldIntelligenceWidget = ({ farmId, lat, lon }) => {
 
               {/* Midday Heat Point 3 */}
               <div className="p-3 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-700/80 flex items-center gap-3">
-                <span className="text-xl shrink-0">⏰</span>
+                <div className="w-8 h-8 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center shrink-0">
+                  <Clock className="w-4 h-4 text-amber-600 dark:text-amber-400" />
+                </div>
                 <div className="min-w-0">
                   <span className="text-xs font-black text-amber-950 dark:text-amber-200 block">
                     {t("auto_te.next_window_e2138f7201", "Next Window")}
                   </span>
-                  <span className="text-[11px] font-bold text-amber-800 dark:text-amber-400 block truncate">
+                  <span className="text-[11px] font-bold text-amber-800 dark:text-amber-400 block">
                     {t("auto_te.today_4_00_pm_a97c2788dd", "Today 4:00 PM")}
                   </span>
                 </div>
@@ -630,10 +629,10 @@ const FieldIntelligenceWidget = ({ farmId, lat, lon }) => {
           )}
         </div>
 
-        {/* 1-Line Farmer Tip (Clean, Compact, Zero Paragraph Overload) */}
-        <div className="p-3 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-300 dark:border-emerald-700/80 text-xs font-semibold text-emerald-950 dark:text-emerald-200 flex items-center gap-2.5 relative z-10 shadow-xs">
-          <span className="text-lg shrink-0">💡</span>
-          <span className="truncate">
+        {/* Full Non-Truncated Farmer Tip */}
+        <div className="p-3 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-300 dark:border-emerald-700/80 text-xs font-semibold text-emerald-950 dark:text-emerald-200 flex items-start gap-2.5 relative z-10 shadow-xs">
+          <Lightbulb className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
+          <span className="leading-relaxed">
             {isNight
               ? (t("auto_te.farmer_tip_morning_sprayin_e40d77160c", "Farmer Tip: Morning spraying clears dew and gives maximum crop protection with less chemical."))
               : isSprayActive
