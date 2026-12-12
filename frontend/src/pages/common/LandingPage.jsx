@@ -4,13 +4,15 @@ import { motion, useInView, AnimatePresence } from 'framer-motion';
 import { 
   Leaf, Activity, ChevronRight, CheckCircle2, Globe, 
   Cpu, Sprout, Bot, ScanLine, Sparkles, Zap, ArrowUpRight,
-  Star, Menu, X, ShieldCheck
+  Star, Menu, X, ShieldCheck, Camera, FlaskConical,
+  Languages, Radio, Thermometer, Droplets
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useTranslation } from 'react-i18next';
 import { CURATED_FARM_PHOTOS } from '../../services/photoService';
 import API from '../../services/api';
 import TestScanBenchmarkSection from '../../components/TestScanBenchmarkSection';
+import FarmerVideoGuidesSection from '../../components/FarmerVideoGuidesSection';
 
 const DemoModal = lazy(() => import('../../components/DemoModal'));
 
@@ -67,7 +69,19 @@ const FloatingOrb = ({ className }) => (
 );
 
 /* ─── Feature Card ──────────────────────────────────── */
-const FeatureCard = ({ icon: Icon, badge, title, description, color, index, previewLabel, onClick, photo }) => (
+const FeatureCard = ({
+  icon: Icon,
+  badge,
+  title,
+  description,
+  color,
+  index,
+  previewLabel,
+  onClick,
+  photo,
+  className = '',
+  photoHeightClass = 'h-40',
+}) => (
   <motion.div
     role="button"
     tabIndex={0}
@@ -84,10 +98,10 @@ const FeatureCard = ({ icon: Icon, badge, title, description, color, index, prev
     viewport={{ once: true, amount: 'some' }}
     transition={{ delay: index * 0.08, duration: 0.4, ease: [0.25, 0.1, 0.25, 1] }}
     whileHover={{ y: -6, transition: { duration: 0.2 } }}
-    className="group relative rounded-2xl bg-white/[0.04] border border-white/10 backdrop-blur-md p-6 flex flex-col gap-4 hover:border-emerald-500/40 hover:bg-white/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 transition-all duration-300 cursor-pointer overflow-hidden h-full shadow-lg"
+    className={`group relative rounded-2xl bg-white/[0.04] border border-white/10 backdrop-blur-md p-6 flex flex-col gap-4 hover:border-emerald-500/40 hover:bg-white/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 transition-all duration-300 cursor-pointer overflow-hidden h-full shadow-lg ${className}`}
   >
     {photo && (
-      <div className="w-full h-36 -mx-6 -mt-6 mb-1 overflow-hidden relative border-b border-white/10">
+      <div className={`w-[calc(100%+3rem)] ${photoHeightClass} -mx-6 -mt-6 mb-1 overflow-hidden relative border-b border-white/10`}>
         <img
           src={photo}
           alt={title}
@@ -278,7 +292,7 @@ const LandingPage = () => {
       color: 'bg-purple-500/20 text-purple-300',
       title: t('landing.feat4_title', 'Multilingual Smart Chat Advisor'),
       description: t('landing.feat4_desc', 'Get 24/7 personalized advice on soil NPK nutrients, organic bio-pesticide treatments, and spray schedules in your preferred language.'),
-      photo: CURATED_FARM_PHOTOS.agronomist
+      photo: CURATED_FARM_PHOTOS.farmHero
     },
   ];
 
@@ -314,7 +328,7 @@ const LandingPage = () => {
       />
 
       {/* ── Navbar ──────────────────────────────── */}
-      <header className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${scrolled ? 'bg-[#060a10]/90 backdrop-blur-2xl border-b border-white/5 shadow-xl shadow-black/30' : ''}`}>
+      <header className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 border-b ${scrolled ? 'bg-[#060a10]/95 backdrop-blur-2xl border-white/10 shadow-xl shadow-black/40' : 'bg-[#060a10]/70 backdrop-blur-xl border-white/5'}`}>
         <nav aria-label="Primary Navigation" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center shadow-lg shadow-emerald-500/30">
@@ -327,8 +341,10 @@ const LandingPage = () => {
 
           <div className="hidden md:flex items-center gap-8">
             {[
+              { key: 'validation-benchmark', label: t('landing.nav_benchmark', 'AI Showcase') },
               { key: 'features', label: t('landing.nav_features', 'Features') },
-              { key: 'how-it-works', label: t('landing.nav_how_it_works', 'How It Works') }
+              { key: 'how-it-works', label: t('landing.nav_how_it_works', 'How It Works') },
+              { key: 'video-guides', label: t('landing.nav_guides', 'Video Guides') }
             ].map(item => (
               <a key={item.key} href={`#${item.key}`} className="text-sm text-slate-300 hover:text-white transition-colors duration-200 font-medium">
                 {item.label}
@@ -381,8 +397,10 @@ const LandingPage = () => {
               className="md:hidden bg-[#060a10]/98 backdrop-blur-2xl border-b border-white/5">
               <div className="px-4 py-5 space-y-2">
                 {[
+                  { key: 'validation-benchmark', label: t('landing.nav_benchmark', 'AI Showcase') },
                   { key: 'features', label: t('landing.nav_features', 'Features') },
-                  { key: 'how-it-works', label: t('landing.nav_how_it_works', 'How It Works') }
+                  { key: 'how-it-works', label: t('landing.nav_how_it_works', 'How It Works') },
+                  { key: 'video-guides', label: t('landing.nav_guides', 'Video Guides') }
                 ].map(item => (
                   <a key={item.key} href={`#${item.key}`} onClick={() => setMobileMenuOpen(false)}
                     className="block text-sm font-medium text-slate-200 hover:text-white py-2.5 border-b border-white/5">
@@ -564,9 +582,16 @@ const LandingPage = () => {
                     <p className="text-[10px] text-slate-300 uppercase tracking-widest font-semibold">
                       Latest Farmer Scan {latestScan?.date_ist ? `(${latestScan.date_ist})` : ''}
                     </p>
-                    <p className="text-xl font-extrabold text-white leading-tight">
+                    <p className="text-lg sm:text-xl font-extrabold text-white leading-tight">
                       {latestScan
-                        ? `${latestScan.crop_name} — ${latestScan.disease_name}`
+                        ? (() => {
+                            const crop = String(latestScan.crop_name || '').trim();
+                            let disease = String(latestScan.disease_name || '').trim();
+                            if (crop && disease.toLowerCase().startsWith(crop.toLowerCase())) {
+                              disease = disease.slice(crop.length).replace(/^[\s\-—:]+/, '').trim();
+                            }
+                            return disease ? `${crop} — ${disease}` : crop;
+                          })()
                         : (overviewLoading ? 'Connecting to MongoDB...' : 'No farmer scans recorded yet')}
                     </p>
                     {latestScan?.chemical_treatment && (
@@ -605,18 +630,18 @@ const LandingPage = () => {
                   ))}
                 </div>
 
-                {/* Sensor row (Live ESP32 Telemetry or Honest Offline Status) */}
-                <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
+                {/* Sensor row (Live ESP32 Telemetry or Standby Readiness) */}
+                <div className="grid grid-cols-4 gap-2">
                   {[
-                    ['🌡', telemetry?.sensor_online && telemetry?.temperature != null ? `${telemetry.temperature}°C` : 'Offline', 'Temp'],
-                    ['💧', telemetry?.sensor_online && telemetry?.humidity != null ? `${telemetry.humidity}%` : 'Offline', 'Humidity'],
-                    ['🌱', telemetry?.sensor_online && telemetry?.soil_moisture != null ? `${telemetry.soil_moisture}%` : 'Offline', 'Soil'],
-                    ['☀️', telemetry?.sensor_online && telemetry?.light_lux != null ? `${telemetry.light_lux}Lux` : `${telemetry?.devices_online ?? 0}/${telemetry?.devices_registered ?? 0}`, 'ESP32'],
-                  ].map(([icon, val, label]) => (
-                    <div key={label} className="flex-shrink-0 flex flex-col items-center gap-0.5 px-3 py-2 rounded-xl bg-white/[0.03] border border-white/5 text-center min-w-[58px] flex-1">
-                      <span className="text-sm" aria-hidden="true">{icon}</span>
-                      <span className="text-[11px] font-bold text-slate-200">{val}</span>
-                      <span className="text-[9px] text-slate-400 font-medium">{label}</span>
+                    [Thermometer, telemetry?.sensor_online && telemetry?.temperature != null ? `${telemetry.temperature}°C` : 'Standby', 'Temp', 'text-amber-300'],
+                    [Droplets, telemetry?.sensor_online && telemetry?.humidity != null ? `${telemetry.humidity}%` : 'Standby', 'Humidity', 'text-sky-300'],
+                    [Sprout, telemetry?.sensor_online && telemetry?.soil_moisture != null ? `${telemetry.soil_moisture}%` : 'Standby', 'Soil', 'text-emerald-300'],
+                    [Radio, telemetry?.sensor_online && telemetry?.light_lux != null ? `${telemetry.light_lux}Lx` : `${telemetry?.devices_online ?? 0}/${telemetry?.devices_registered ?? 0}`, 'ESP32', 'text-teal-300'],
+                  ].map(([IconComp, val, label, iconTint]) => (
+                    <div key={label} className="flex flex-col items-center gap-1 px-2 py-2.5 rounded-xl bg-white/[0.03] border border-white/8 text-center">
+                      <IconComp className={`w-3.5 h-3.5 ${iconTint}`} aria-hidden="true" />
+                      <span className="text-[11px] font-bold text-slate-200 tabular-nums">{val}</span>
+                      <span className="text-[9px] text-slate-400 font-semibold uppercase tracking-wider">{label}</span>
                     </div>
                   ))}
                 </div>
@@ -626,124 +651,73 @@ const LandingPage = () => {
           </div>
         </div>
 
-        {/* Stats Bar */}
-        <div className="w-full border-t border-white/5 bg-white/[0.015]">
-          <div>
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 grid grid-cols-2 sm:grid-cols-4 divide-x divide-white/5">
+        {/* Unified Live Farmer KPI Bento Strip */}
+        <div className="w-full border-t border-white/10 bg-[#070d14]/90 backdrop-blur-md">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-4">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
               {stats.map(({ label, value, suffix }) => (
-                <div key={label} className="text-center px-4 sm:px-6 first:pl-0 last:pr-0 space-y-1">
-                  <p className="text-2xl sm:text-3xl font-extrabold text-white" style={{ fontFamily: 'var(--font-display)' }}>
+                <div
+                  key={label}
+                  className="rounded-2xl bg-white/[0.03] border border-white/10 px-4 py-4 flex flex-col justify-between gap-1 text-left"
+                >
+                  <p className="text-2xl sm:text-3xl font-extrabold text-white tabular-nums tracking-tight" style={{ fontFamily: 'var(--font-display)' }}>
                     <AnimatedCounter to={value} suffix={suffix} />
                   </p>
-                  <p className="text-xs text-slate-300 font-medium">{label}</p>
+                  <p className="text-xs text-slate-300 font-medium leading-snug">{label}</p>
                 </div>
               ))}
             </div>
-            {overview?.date_ist && (
-              <p className="text-center text-[11px] text-slate-400 pb-4 px-4">
-                Showing verified scans performed by {registeredFarmers ?? 0} registered farmer accounts • Updates daily at 12:00 AM IST ({overview.date_ist})
-              </p>
-            )}
-          </div>
-        </div>
-      </section>
 
-      {/* ── Live Farmer Scan Activity Breakdown (MongoDB Real Data) ── */}
-      <section className="relative py-12 px-4 sm:px-6 border-y border-white/5 bg-gradient-to-b from-white/[0.01] via-emerald-500/[0.03] to-transparent">
-        <div className="max-w-7xl mx-auto space-y-6">
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-            <div className="space-y-1 text-center sm:text-left">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-300 text-[11px] font-bold uppercase tracking-wider">
-                <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Live Farmer Field Diagnostics</span>
-              </div>
-              <h2 className="text-xl sm:text-2xl font-black text-white" style={{ fontFamily: 'var(--font-display)' }}>
-                {farmerTotal !== null
-                  ? `${farmerTotal.toLocaleString()} Actual Farmer Scans Recorded`
-                  : 'Actual Farmer Scans Recorded'}
-              </h2>
-              <p className="text-xs sm:text-sm text-slate-300 max-w-xl">
-                Counted strictly from registered farmer accounts in MongoDB (excluding admin, test, and unlinked records). Refreshes once daily at 12:00 AM IST for instant loading.
-              </p>
-            </div>
-            <div className="flex items-center gap-2">
-              <Link
-                to={user ? '/upload' : '/login?redirect=%2Fupload'}
-                className="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black transition-all shadow-lg shadow-emerald-600/20 flex items-center gap-1.5 cursor-pointer active:scale-95"
-              >
-                <span>{user ? t('nav.scan_center', 'Try AI Scan Center') : `${t('landing.sign_in', 'Sign In')} — ${t('nav.scan_center', 'AI Scan Center')}`}</span>
-                <ArrowUpRight className="w-3.5 h-3.5" />
-              </Link>
-            </div>
-          </div>
-
-          {/* 3 Live Farmer Breakdown Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div className="p-5 rounded-2xl bg-white/[0.03] border border-sky-500/20 backdrop-blur-md flex items-center gap-4 hover:border-sky-500/40 transition-all shadow-lg">
-              <div className="w-12 h-12 rounded-xl bg-sky-500/15 border border-sky-500/30 flex items-center justify-center text-2xl shrink-0" aria-hidden="true">
-                🌿
-              </div>
-              <div>
-                <div className="flex items-center gap-2">
-                  <span className="text-2xl font-black text-white">
-                    {farmerDiseased !== null && farmerHealthy !== null ? (farmerDiseased + farmerHealthy).toLocaleString() : '—'}
+            <div className="rounded-xl bg-white/[0.02] border border-white/8 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px] text-slate-300">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+                <span className="inline-flex items-center gap-1.5 text-emerald-300 font-bold">
+                  <ShieldCheck className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  <span>
+                    {farmerTotal !== null
+                      ? `${farmerTotal.toLocaleString()} verified farmer scans`
+                      : 'Verified farmer telemetry'}
                   </span>
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-sky-500/20 text-sky-300">
-                    {farmerHealthy !== null ? `${farmerHealthy} Healthy • ${farmerDiseased} Diseased` : 'Loading'}
-                  </span>
-                </div>
-                <p className="text-xs font-bold text-slate-200 mt-0.5">Farmer Crop Disease Scans</p>
-                <p className="text-[11px] text-slate-300">Real leaf &amp; crop pathology diagnoses stored by farmers</p>
-              </div>
-            </div>
-
-            <div className="p-5 rounded-2xl bg-white/[0.03] border border-emerald-500/20 backdrop-blur-md flex items-center gap-4 hover:border-emerald-500/40 transition-all shadow-lg">
-              <div className="w-12 h-12 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-2xl shrink-0" aria-hidden="true">
-                🔬
-              </div>
-              <div>
-                <div className="flex items-center gap-2">
-                  <span className="text-2xl font-black text-white">
+                </span>
+                <span className="text-slate-600 hidden sm:inline">•</span>
+                <span>
+                  Leaf Diagnostics:{' '}
+                  <strong className="text-white">
+                    {farmerDiseased !== null && farmerHealthy !== null
+                      ? `${(farmerDiseased + farmerHealthy).toLocaleString()} (${farmerHealthy} Healthy / ${farmerDiseased} Diseased)`
+                      : '—'}
+                  </strong>
+                </span>
+                <span className="text-slate-600 hidden sm:inline">•</span>
+                <span>
+                  Agrochemical Labels:{' '}
+                  <strong className="text-white">
                     {farmerAgro !== null ? farmerAgro.toLocaleString() : '—'}
-                  </span>
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300">
-                    CIBRC Verified
-                  </span>
-                </div>
-                <p className="text-xs font-bold text-slate-200 mt-0.5">Farmer Agrochemical Scans</p>
-                <p className="text-[11px] text-slate-300">Pesticide &amp; fungicide label scans stored in farmer history</p>
-              </div>
-            </div>
-
-            <div className="p-5 rounded-2xl bg-white/[0.03] border border-teal-500/20 backdrop-blur-md flex items-center gap-4 hover:border-teal-500/40 transition-all shadow-lg">
-              <div className="w-12 h-12 rounded-xl bg-teal-500/15 border border-teal-500/30 flex items-center justify-center text-2xl shrink-0" aria-hidden="true">
-                📅
-              </div>
-              <div>
-                <div className="flex items-center gap-2">
-                  <span className="text-2xl font-black text-white">
+                  </strong>
+                </span>
+                <span className="text-slate-600 hidden sm:inline">•</span>
+                <span>
+                  Today (IST):{' '}
+                  <strong className="text-white">
                     {farmerToday !== null ? farmerToday.toLocaleString() : '—'}
-                  </span>
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-teal-500/20 text-teal-300">
-                    {registeredFarmers !== null ? `${registeredFarmers} Farmers` : 'Live'}
-                  </span>
-                </div>
-                <p className="text-xs font-bold text-slate-200 mt-0.5">Farmer Scans Today (IST)</p>
-                <p className="text-[11px] text-slate-300">
-                  {overview?.date_ist ? `Updates daily at 12:00 AM IST • Date: ${overview.date_ist}` : 'Updates daily at 12:00 AM IST'}
-                </p>
+                  </strong>
+                </span>
+              </div>
+
+              <div className="text-slate-400 shrink-0">
+                <span>
+                  {registeredFarmers ?? 0} registered farmers
+                  {overview?.date_ist ? ` • Daily 12:00 AM IST (${overview.date_ist})` : ' • Daily 12:00 AM IST'}
+                </span>
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* ── 3-Tab Offline Validation Suite Showcase (16,680 External Test Scans) ── */}
+      {/* ── 3-Tab Offline Validation Suite Spotlight Gallery ── */}
       <TestScanBenchmarkSection />
 
-
-
-      {/* ── Features ──────────────────────────── */}
+      {/* ── Features (Asymmetric Bento Grid) ──────────── */}
       <section id="features" className="relative py-24 px-4 sm:px-6">
         <div className="max-w-7xl mx-auto space-y-14">
           <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 'some' }} transition={{ duration: 0.45 }}
@@ -759,12 +733,21 @@ const LandingPage = () => {
             </p>
           </motion.div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {features.map((feat, idx) => (
-              <div key={idx} className="block h-full">
-                <FeatureCard {...feat} index={idx} previewLabel={t('landing.preview_demo', 'Preview Demo')} onClick={() => openDemo(idx)} />
-              </div>
-            ))}
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-5">
+            {features.map((feat, idx) => {
+              const isWide = idx === 0 || idx === 3;
+              return (
+                <div key={idx} className={isWide ? 'md:col-span-7 h-full' : 'md:col-span-5 h-full'}>
+                  <FeatureCard
+                    {...feat}
+                    index={idx}
+                    photoHeightClass={isWide ? 'h-48' : 'h-40'}
+                    previewLabel={t('landing.preview_demo', 'Preview Demo')}
+                    onClick={() => openDemo(idx)}
+                  />
+                </div>
+              );
+            })}
           </div>
         </div>
       </section>
@@ -785,59 +768,74 @@ const LandingPage = () => {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div className="p-7 rounded-3xl bg-white/[0.03] border border-white/8 hover:border-emerald-500/30 transition-all duration-300 relative group flex flex-col justify-between space-y-5">
-              <div className="w-14 h-14 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 flex items-center justify-center text-2xl font-black" aria-hidden="true">
-                📸
+            <div className="p-7 rounded-3xl bg-white/[0.03] border border-white/10 hover:border-emerald-500/35 transition-all duration-300 relative group flex flex-col justify-between space-y-5 overflow-hidden">
+              <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-emerald-400/50 to-transparent" />
+              <div className="flex items-center justify-between">
+                <div className="w-12 h-12 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 flex items-center justify-center" aria-hidden="true">
+                  <Camera className="w-6 h-6" />
+                </div>
+                <span className="text-xs font-mono font-black text-emerald-400/70">01</span>
               </div>
               <div className="space-y-2">
-                <span className="text-xs font-black uppercase tracking-wider text-emerald-300">{t('landing.step_1_tag', 'Step 1: Simple Capture')}</span>
+                <span className="text-[11px] font-black uppercase tracking-wider text-emerald-300">{t('landing.step_1_tag', 'Step 1: Simple Capture')}</span>
                 <h3 className="text-xl font-extrabold text-white">{t('landing.step_1_title', 'Take a Leaf Photo')}</h3>
                 <p className="text-sm text-slate-300 leading-relaxed">
                   {t('landing.step_1_desc', 'Open your phone camera and snap a photo of any damaged leaf, discoloration, or crop pest in your field.')}
                 </p>
               </div>
-              <div className="pt-2 text-xs font-bold text-emerald-300 flex items-center gap-1.5">
-                <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
+              <div className="pt-3 border-t border-white/5 text-xs font-bold text-emerald-300 flex items-center gap-1.5">
+                <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
                 <span>{t('landing.step_1_highlight', 'Works with Any Smartphone')}</span>
               </div>
             </div>
 
-            <div className="p-7 rounded-3xl bg-white/[0.03] border border-white/8 hover:border-teal-500/30 transition-all duration-300 relative group flex flex-col justify-between space-y-5">
-              <div className="w-14 h-14 rounded-2xl bg-teal-500/15 border border-teal-500/30 text-teal-300 flex items-center justify-center text-2xl font-black" aria-hidden="true">
-                ⚡
+            <div className="p-7 rounded-3xl bg-white/[0.03] border border-white/10 hover:border-teal-500/35 transition-all duration-300 relative group flex flex-col justify-between space-y-5 overflow-hidden">
+              <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-teal-400/50 to-transparent" />
+              <div className="flex items-center justify-between">
+                <div className="w-12 h-12 rounded-2xl bg-teal-500/15 border border-teal-500/30 text-teal-300 flex items-center justify-center" aria-hidden="true">
+                  <FlaskConical className="w-6 h-6" />
+                </div>
+                <span className="text-xs font-mono font-black text-teal-400/70">02</span>
               </div>
               <div className="space-y-2">
-                <span className="text-xs font-black uppercase tracking-wider text-teal-300">{t('landing.step_2_tag', 'Step 2: Instant Prescription')}</span>
+                <span className="text-[11px] font-black uppercase tracking-wider text-teal-300">{t('landing.step_2_tag', 'Step 2: Instant Prescription')}</span>
                 <h3 className="text-xl font-extrabold text-white">{t('landing.step_2_title', 'Get Exact Spray Dosage')}</h3>
                 <p className="text-sm text-slate-300 leading-relaxed">
                   {t('landing.step_2_desc', 'Receive government CIBRC verified chemical names, exact gram/ml per 20L sprayer tank math, and organic home remedies.')}
                 </p>
               </div>
-              <div className="pt-2 text-xs font-bold text-teal-300 flex items-center gap-1.5">
-                <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
+              <div className="pt-3 border-t border-white/5 text-xs font-bold text-teal-300 flex items-center gap-1.5">
+                <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
                 <span>{t('landing.step_2_highlight', 'In Your Mother Tongue (Telugu, Tamil...)')}</span>
               </div>
             </div>
 
-            <div className="p-7 rounded-3xl bg-white/[0.03] border border-white/8 hover:border-sky-500/30 transition-all duration-300 relative group flex flex-col justify-between space-y-5">
-              <div className="w-14 h-14 rounded-2xl bg-sky-500/15 border border-sky-500/30 text-sky-300 flex items-center justify-center text-2xl font-black" aria-hidden="true">
-                🌾
+            <div className="p-7 rounded-3xl bg-white/[0.03] border border-white/10 hover:border-sky-500/35 transition-all duration-300 relative group flex flex-col justify-between space-y-5 overflow-hidden">
+              <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-sky-400/50 to-transparent" />
+              <div className="flex items-center justify-between">
+                <div className="w-12 h-12 rounded-2xl bg-sky-500/15 border border-sky-500/30 text-sky-300 flex items-center justify-center" aria-hidden="true">
+                  <ShieldCheck className="w-6 h-6" />
+                </div>
+                <span className="text-xs font-mono font-black text-sky-400/70">03</span>
               </div>
               <div className="space-y-2">
-                <span className="text-xs font-black uppercase tracking-wider text-sky-300">{t('landing.step_3_tag', 'Step 3: Yield Protection')}</span>
+                <span className="text-[11px] font-black uppercase tracking-wider text-sky-300">{t('landing.step_3_tag', 'Step 3: Yield Protection')}</span>
                 <h3 className="text-xl font-extrabold text-white">{t('landing.step_3_title', 'Protect Harvest & Maximize Profit')}</h3>
                 <p className="text-sm text-slate-300 leading-relaxed">
                   {t('landing.step_3_desc', 'Stay ahead of sudden rainstorms, spray drift, and soil dryouts with automatic local weather intelligence.')}
                 </p>
               </div>
-              <div className="pt-2 text-xs font-bold text-sky-300 flex items-center gap-1.5">
-                <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
+              <div className="pt-3 border-t border-white/5 text-xs font-bold text-sky-300 flex items-center gap-1.5">
+                <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
                 <span>{t('landing.step_3_highlight', 'Zero Guesswork for Farmers')}</span>
               </div>
             </div>
           </div>
         </div>
       </section>
+
+      {/* ── Multilingual Farmer Video Walkthroughs (8 Languages) ── */}
+      <FarmerVideoGuidesSection />
 
       {/* ── Final CTA ──────────────────────────────────── */}
       <section className="relative py-28 px-4 sm:px-6">
@@ -886,43 +884,47 @@ const LandingPage = () => {
       </main>
 
       {/* ── Footer ──────────────────────────────────── */}
-      <footer className="border-t border-white/5 py-10 px-4 sm:px-6">
-        {/* Technical & Scientific Standards Accreditation (Discreet & Professional) */}
-        <div className="border-t border-white/5 pt-6 pb-2 grid grid-cols-2 sm:grid-cols-4 gap-3 text-center text-[11px] text-slate-300 font-medium">
-          <div className="flex items-center justify-center gap-1.5">
-            <span className="text-emerald-400" aria-hidden="true">🏛️</span>
-            <span>ICAR &amp; CIBRC Certified</span>
-          </div>
-          <div className="flex items-center justify-center gap-1.5">
-            <span className="text-sky-400" aria-hidden="true">🧠</span>
-            <span>PyTorch 1,252 Class AI</span>
-          </div>
-          <div className="flex items-center justify-center gap-1.5">
-            <span className="text-amber-400" aria-hidden="true">📡</span>
-            <span>ESP32 Solar Telemetry</span>
-          </div>
-          <div className="flex items-center justify-center gap-1.5">
-            <span className="text-purple-400" aria-hidden="true">🗣️</span>
-            <span>8 Indian Regional Languages</span>
-          </div>
-        </div>
-
-        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div className="flex items-center gap-2">
-            <div className="w-6 h-6 rounded-md bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center">
-              <Leaf className="w-3 h-3 text-white" aria-hidden="true" />
+      <footer className="border-t border-white/10 bg-[#05090f] py-12 px-4 sm:px-6">
+        <div className="max-w-7xl mx-auto space-y-8">
+          {/* Technical & Scientific Standards Accreditation */}
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 text-xs text-slate-300 font-semibold">
+            <div className="p-3 rounded-xl bg-white/[0.03] border border-white/8 flex items-center justify-center gap-2">
+              <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" aria-hidden="true" />
+              <span>ICAR &amp; CIBRC Certified</span>
             </div>
-            <span className="text-sm font-bold text-slate-300" style={{ fontFamily: 'var(--font-display)' }}>AgriShield AI</span>
+            <div className="p-3 rounded-xl bg-white/[0.03] border border-white/8 flex items-center justify-center gap-2">
+              <Cpu className="w-4 h-4 text-sky-400 shrink-0" aria-hidden="true" />
+              <span>PyTorch 1,252 Class AI</span>
+            </div>
+            <div className="p-3 rounded-xl bg-white/[0.03] border border-white/8 flex items-center justify-center gap-2">
+              <Radio className="w-4 h-4 text-amber-400 shrink-0" aria-hidden="true" />
+              <span>ESP32 Solar Telemetry</span>
+            </div>
+            <div className="p-3 rounded-xl bg-white/[0.03] border border-white/8 flex items-center justify-center gap-2">
+              <Languages className="w-4 h-4 text-teal-400 shrink-0" aria-hidden="true" />
+              <span>8 Indian Regional Languages</span>
+            </div>
           </div>
-          <p className="text-xs text-slate-400 text-center">
-            © 2026 AgriShield AI &amp; IoT Crop Health Intelligence Platform. All rights reserved.
-          </p>
-          <div className="flex items-center gap-5 text-xs text-slate-300 font-medium">
-            <a href="#features" className="hover:text-white transition-colors">{t('landing.nav_features', 'Features')}</a>
-            <a href="#how-it-works" className="hover:text-white transition-colors">{t('landing.nav_how_it_works', 'How It Works')}</a>
-            <button type="button" onClick={() => openDemo(0)} className="hover:text-white transition-colors cursor-pointer">
-              {t('landing.support', 'Interactive Demo')}
-            </button>
+
+          <div className="pt-6 border-t border-white/10 flex flex-col md:flex-row items-center justify-between gap-4">
+            <div className="flex items-center gap-2.5">
+              <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center shadow-md shadow-emerald-500/20">
+                <Leaf className="w-3.5 h-3.5 text-white" aria-hidden="true" />
+              </div>
+              <span className="text-sm font-extrabold text-white" style={{ fontFamily: 'var(--font-display)' }}>AgriShield AI</span>
+            </div>
+            <p className="text-xs text-slate-400 text-center">
+              © 2026 AgriShield AI &amp; IoT Crop Health Intelligence Platform. All rights reserved.
+            </p>
+            <div className="flex flex-wrap items-center justify-center gap-5 text-xs text-slate-300 font-medium">
+              <a href="#validation-benchmark" className="hover:text-white transition-colors">{t('landing.nav_benchmark', 'AI Showcase')}</a>
+              <a href="#features" className="hover:text-white transition-colors">{t('landing.nav_features', 'Features')}</a>
+              <a href="#how-it-works" className="hover:text-white transition-colors">{t('landing.nav_how_it_works', 'How It Works')}</a>
+              <a href="#video-guides" className="hover:text-white transition-colors">{t('landing.nav_guides', 'Video Guides')}</a>
+              <button type="button" onClick={() => openDemo(0)} className="hover:text-white transition-colors cursor-pointer">
+                {t('landing.support', 'Interactive Demo')}
+              </button>
+            </div>
           </div>
         </div>
       </footer>

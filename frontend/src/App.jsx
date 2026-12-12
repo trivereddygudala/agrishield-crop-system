@@ -131,14 +131,15 @@ function ThemeInitializer({ children }) {
 function AppRoutesWithBoundary() {
   const location = useLocation();
 
-  // Ensure full i18n dictionary is loaded on non-landing routes or after idle on `/`
+  // Ensure full i18n dictionary is loaded immediately on app routes or when a non-English locale is active on `/`
   useEffect(() => {
-    if (location.pathname !== '/') {
-      ensureLanguageLoaded(i18n.language).catch(() => { });
+    const activeLng = (i18n.language || 'en').split('-')[0].toLowerCase();
+    if (location.pathname !== '/' || activeLng !== 'en') {
+      ensureLanguageLoaded(activeLng).catch(() => { });
       return;
     }
     const timer = setTimeout(() => {
-      ensureLanguageLoaded(i18n.language).catch(() => { });
+      ensureLanguageLoaded(activeLng).catch(() => { });
     }, 3000);
     return () => clearTimeout(timer);
   }, [location.pathname]);

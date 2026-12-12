@@ -1,0 +1,593 @@
+{
+  "layout": "mobile",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "signup": {
+    "durationSec": 48.28,
+    "steps": [
+      {
+        "id": "step1",
+        "startSec": 0.0,
+        "endSec": 18.89
+      },
+      {
+        "id": "step2",
+        "startSec": 18.89,
+        "endSec": 28.13
+      },
+      {
+        "id": "step3",
+        "startSec": 28.13,
+        "endSec": 37.33
+      },
+      {
+        "id": "step4",
+        "startSec": 37.33,
+        "endSec": 48.28
+      }
+    ],
+    "videos": {
+      "te": {
+        "videoUrl": "/guides/videos/signup-te.webm",
+        "durationSec": 43.87,
+        "steps": [
+          {
+            "id": "step1",
+            "startSec": 0.0,
+            "endSec": 19.0
+          },
+          {
+            "id": "step2",
+            "startSec": 19.0,
+            "endSec": 27.23
+          },
+          {
+            "id": "step3",
+            "startSec": 27.23,
+            "endSec": 35.05
+          },
+          {
+            "id": "step4",
+            "startSec": 35.05,
+            "endSec": 43.87
+          }
+        ],
+        "sizeKB": 2653.5
+      },
+      "en": {
+        "videoUrl": "/guides/videos/signup-en.webm",
+        "durationSec": 48.28,
+        "steps": [
+          {
+            "id": "step1",
+            "startSec": 0.0,
+            "endSec": 18.89
+          },
+          {
+            "id": "step2",
+            "startSec": 18.89,
+            "endSec": 28.13
+          },
+          {
+            "id": "step3",
+            "startSec": 28.13,
+            "endSec": 37.33
+          },
+          {
+            "id": "step4",
+            "startSec": 37.33,
+            "endSec": 48.28
+          }
+        ],
+        "sizeKB": 2538.5
+      },
+      "hi": {
+        "videoUrl": "/guides/videos/signup-hi.webm",
+        "durationSec": 46.94,
+        "steps": [
+          {
+            "id": "step1",
+            "startSec": 0.0,
+            "endSec": 18.89
+          },
+          {
+            "id": "step2",
+            "startSec": 18.89,
+            "endSec": 27.66
+          },
+          {
+            "id": "step3",
+            "startSec": 27.66,
+            "endSec": 36.64
+          },
+          {
+            "id": "step4",
+            "startSec": 36.64,
+            "endSec": 46.94
+          }
+        ],
+        "sizeKB": 2385.4
+      },
+      "ta": {
+        "videoUrl": "/guides/videos/signup-ta.webm",
+        "durationSec": 42.54,
+        "steps": [
+          {
+            "id": "step1",
+            "startSec": 0.0,
+            "endSec": 18.9
+          },
+          {
+            "id": "step2",
+            "startSec": 18.9,
+            "endSec": 26.62
+          },
+          {
+            "id": "step3",
+            "startSec": 26.62,
+            "endSec": 34.29
+          },
+          {
+            "id": "step4",
+            "startSec": 34.29,
+            "endSec": 42.54
+          }
+        ],
+        "sizeKB": 2660.1
+      },
+      "kn": {
+        "videoUrl": "/guides/videos/signup-kn.webm",
+        "durationSec": 37.51,
+        "steps": [
+          {
+            "id": "step1",
+            "startSec": 0.0,
+            "endSec": 18.92
+          },
+          {
+            "id": "step2",
+            "startSec": 18.92,
+            "endSec": 25.21
+          },
+          {
+            "id": "step3",
+            "startSec": 25.21,
+            "endSec": 31.5
+          },
+          {
+            "id": "step4",
+            "startSec": 31.5,
+            "endSec": 37.51
+          }
+        ],
+        "sizeKB": 2350.3
+      },
+      "ml": {
+        "videoUrl": "/guides/videos/signup-ml.webm",
+        "durationSec": 38.21,
+        "steps": [
+          {
+            "id": "step1",
+            "startSec": 0.0,
+            "endSec": 18.88
+          },
+          {
+            "id": "step2",
+            "startSec": 18.88,
+            "endSec": 25.45
+          },
+          {
+            "id": "step3",
+            "startSec": 25.45,
+            "endSec": 31.04
+          },
+          {
+            "id": "step4",
+            "startSec": 31.04,
+            "endSec": 38.21
+          }
+        ],
+        "sizeKB": 2542.4
+      },
+      "mr": {
+        "videoUrl": "/guides/videos/signup-mr.webm",
+        "durationSec": 44.28,
+        "steps": [
+          {
+            "id": "step1",
+            "startSec": 0.0,
+            "endSec": 18.91
+          },
+          {
+            "id": "step2",
+            "startSec": 18.91,
+            "endSec": 27.83
+          },
+          {
+            "id": "step3",
+            "startSec": 27.83,
+            "endSec": 35.49
+          },
+          {
+            "id": "step4",
+            "startSec": 35.49,
+            "endSec": 44.28
+          }
+        ],
+        "sizeKB": 2395.8
+      },
+      "or": {
+        "videoUrl": "/guides/videos/signup-or.webm",
+        "durationSec": 43.39,
+        "steps": [
+          {
+            "id": "step1",
+            "startSec": 0.0,
+            "endSec": 18.92
+          },
+          {
+            "id": "step2",
+            "startSec": 18.92,
+            "endSec": 26.79
+          },
+          {
+            "id": "step3",
+            "startSec": 26.79,
+            "endSec": 34.24
+          },
+          {
+            "id": "step4",
+            "startSec": 34.24,
+            "endSec": 43.39
+          }
+        ],
+        "sizeKB": 2418.5
+      }
+    },
+    "audioDurations": {
+      "en": [
+        9.336,
+        8.88,
+        8.832,
+        10.944
+      ],
+      "te": [
+        8.736,
+        7.848,
+        7.44,
+        8.808
+      ],
+      "hi": [
+        10.872,
+        8.376,
+        8.616,
+        10.296
+      ],
+      "ta": [
+        8.328,
+        7.344,
+        7.296,
+        8.232
+      ],
+      "kn": [
+        8.208,
+        5.904,
+        5.928,
+        6.0
+      ],
+      "ml": [
+        6.864,
+        6.192,
+        5.208,
+        7.152
+      ],
+      "mr": [
+        9.792,
+        8.544,
+        7.296,
+        8.784
+      ],
+      "or": [
+        8.664,
+        7.488,
+        7.08,
+        9.144
+      ]
+    }
+  },
+  "first-scan": {
+    "durationSec": 38.77,
+    "steps": [
+      {
+        "id": "step1",
+        "startSec": 0.0,
+        "endSec": 8.37
+      },
+      {
+        "id": "step2",
+        "startSec": 8.37,
+        "endSec": 17.35
+      },
+      {
+        "id": "step3",
+        "startSec": 17.35,
+        "endSec": 28.35
+      },
+      {
+        "id": "step4",
+        "startSec": 28.35,
+        "endSec": 38.77
+      }
+    ],
+    "videos": {
+      "te": {
+        "videoUrl": "/guides/videos/first-scan-te.webm",
+        "durationSec": 30.66,
+        "steps": [
+          {
+            "id": "step1",
+            "startSec": 0.0,
+            "endSec": 6.94
+          },
+          {
+            "id": "step2",
+            "startSec": 6.94,
+            "endSec": 15.09
+          },
+          {
+            "id": "step3",
+            "startSec": 15.09,
+            "endSec": 23.35
+          },
+          {
+            "id": "step4",
+            "startSec": 23.35,
+            "endSec": 30.66
+          }
+        ],
+        "sizeKB": 1798.6
+      },
+      "en": {
+        "videoUrl": "/guides/videos/first-scan-en.webm",
+        "durationSec": 38.77,
+        "steps": [
+          {
+            "id": "step1",
+            "startSec": 0.0,
+            "endSec": 8.37
+          },
+          {
+            "id": "step2",
+            "startSec": 8.37,
+            "endSec": 17.35
+          },
+          {
+            "id": "step3",
+            "startSec": 17.35,
+            "endSec": 28.35
+          },
+          {
+            "id": "step4",
+            "startSec": 28.35,
+            "endSec": 38.77
+          }
+        ],
+        "sizeKB": 1855.4
+      },
+      "hi": {
+        "videoUrl": "/guides/videos/first-scan-hi.webm",
+        "durationSec": 34.83,
+        "steps": [
+          {
+            "id": "step1",
+            "startSec": 0.0,
+            "endSec": 8.08
+          },
+          {
+            "id": "step2",
+            "startSec": 8.08,
+            "endSec": 16.6
+          },
+          {
+            "id": "step3",
+            "startSec": 16.6,
+            "endSec": 25.65
+          },
+          {
+            "id": "step4",
+            "startSec": 25.65,
+            "endSec": 34.83
+          }
+        ],
+        "sizeKB": 1768.0
+      },
+      "ta": {
+        "videoUrl": "/guides/videos/first-scan-ta.webm",
+        "durationSec": 24.37,
+        "steps": [
+          {
+            "id": "step1",
+            "startSec": 0.0,
+            "endSec": 6.04
+          },
+          {
+            "id": "step2",
+            "startSec": 6.04,
+            "endSec": 12.09
+          },
+          {
+            "id": "step3",
+            "startSec": 12.09,
+            "endSec": 18.96
+          },
+          {
+            "id": "step4",
+            "startSec": 18.96,
+            "endSec": 24.37
+          }
+        ],
+        "sizeKB": 1589.5
+      },
+      "kn": {
+        "videoUrl": "/guides/videos/first-scan-kn.webm",
+        "durationSec": 24.69,
+        "steps": [
+          {
+            "id": "step1",
+            "startSec": 0.0,
+            "endSec": 5.29
+          },
+          {
+            "id": "step2",
+            "startSec": 5.29,
+            "endSec": 11.17
+          },
+          {
+            "id": "step3",
+            "startSec": 11.17,
+            "endSec": 18.71
+          },
+          {
+            "id": "step4",
+            "startSec": 18.71,
+            "endSec": 24.69
+          }
+        ],
+        "sizeKB": 1491.3
+      },
+      "ml": {
+        "videoUrl": "/guides/videos/first-scan-ml.webm",
+        "durationSec": 22.6,
+        "steps": [
+          {
+            "id": "step1",
+            "startSec": 0.0,
+            "endSec": 4.86
+          },
+          {
+            "id": "step2",
+            "startSec": 4.86,
+            "endSec": 9.96
+          },
+          {
+            "id": "step3",
+            "startSec": 9.96,
+            "endSec": 16.81
+          },
+          {
+            "id": "step4",
+            "startSec": 16.81,
+            "endSec": 22.6
+          }
+        ],
+        "sizeKB": 1764.8
+      },
+      "mr": {
+        "videoUrl": "/guides/videos/first-scan-mr.webm",
+        "durationSec": 28.94,
+        "steps": [
+          {
+            "id": "step1",
+            "startSec": 0.0,
+            "endSec": 7.48
+          },
+          {
+            "id": "step2",
+            "startSec": 7.48,
+            "endSec": 13.66
+          },
+          {
+            "id": "step3",
+            "startSec": 13.66,
+            "endSec": 21.59
+          },
+          {
+            "id": "step4",
+            "startSec": 21.59,
+            "endSec": 28.94
+          }
+        ],
+        "sizeKB": 1629.1
+      },
+      "or": {
+        "videoUrl": "/guides/videos/first-scan-or.webm",
+        "durationSec": 31.63,
+        "steps": [
+          {
+            "id": "step1",
+            "startSec": 0.0,
+            "endSec": 7.81
+          },
+          {
+            "id": "step2",
+            "startSec": 7.81,
+            "endSec": 16.17
+          },
+          {
+            "id": "step3",
+            "startSec": 16.17,
+            "endSec": 24.38
+          },
+          {
+            "id": "step4",
+            "startSec": 24.38,
+            "endSec": 31.63
+          }
+        ],
+        "sizeKB": 1726.1
+      }
+    },
+    "audioDurations": {
+      "en": [
+        8.064,
+        8.976,
+        10.992,
+        10.416
+      ],
+      "te": [
+        6.648,
+        8.136,
+        8.256,
+        7.296
+      ],
+      "hi": [
+        7.776,
+        8.52,
+        9.048,
+        9.168
+      ],
+      "ta": [
+        5.736,
+        6.048,
+        6.864,
+        5.4
+      ],
+      "kn": [
+        4.92,
+        5.88,
+        7.536,
+        5.976
+      ],
+      "ml": [
+        4.56,
+        5.088,
+        6.84,
+        5.784
+      ],
+      "mr": [
+        7.2,
+        6.168,
+        7.92,
+        7.344
+      ],
+      "or": [
+        7.512,
+        8.352,
+        8.208,
+        7.248
+      ]
+    }
+  }
+}

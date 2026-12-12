@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { User, UserPlus, ArrowRight, ArrowLeft, Lock, Eye, EyeOff, ShieldCheck, Globe, Fingerprint, ScanFace, Truck, Sprout } from 'lucide-react';
+import { User, UserPlus, ArrowRight, Lock, Eye, EyeOff, ShieldCheck, Fingerprint, ScanFace, Truck, Sprout } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { Button } from '../../components/ui/index';
 import { useToast } from '../../components/ui/toast';
@@ -11,7 +11,7 @@ import { getLanguageByCode } from '../../data/languages';
 import LoginSuccessOverlay from '../../components/animations/LoginSuccessOverlay';
 import { authenticateWithBiometrics, isBiometricSupported } from '../../utils/biometricAuth';
 import FarmerBiometricModal from '../../components/common/FarmerBiometricModal';
-import AgriShieldWatermark from '../../components/auth/AgriShieldWatermark';
+import AuthSplitCardShell from '../../components/auth/AuthSplitCardShell';
 import API from '../../services/api';
 
 const LoginPage = () => {
@@ -143,7 +143,7 @@ const LoginPage = () => {
 
   const handleBiometricSignIn = async () => {
     if (loading || biometricLoading || showSuccess) return;
-    
+
     const accountToUse = (email || savedBiometricUser?.email || '').trim();
     if (!accountToUse) {
       const msg = t("auto_te.please_enter_your_username_0c9e5c50f3", "Please enter your username above first.");
@@ -202,7 +202,7 @@ const LoginPage = () => {
     setBioModalError('');
     try {
       const result = await authenticateWithBiometrics(targetCid);
-      
+
       if (!result.success) {
         setBiometricLoading(false);
         if (result.noCredential) {
@@ -277,313 +277,272 @@ const LoginPage = () => {
         />
       )}
 
-      {/* Fullscreen Golden Dawn Agricultural Backdrop (Concept 1) */}
-      <main 
-        className="relative min-h-screen w-full flex flex-col sm:flex-row items-center justify-center p-4 sm:p-6 bg-cover bg-center select-none overflow-x-hidden"
-        style={{ backgroundImage: `url('/images/farmer_auth_bg.webp')` }}
-      >
-        {/* Scenic Darkening Scrim for High Outdoor Contrast & Readability */}
-        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/60 to-slate-950/75 backdrop-blur-[2px] pointer-events-none" />
+      <LanguageSelectModal isOpen={langModalOpen} onClose={() => setLangModalOpen(false)} />
 
-        {/* Top Navigation Bar: Return to Main Page + Language Switcher */}
-        <div className="w-full max-w-md sm:max-w-none flex items-center justify-between mb-2 sm:mb-0 sm:absolute sm:top-6 sm:left-6 sm:right-6 z-30 pointer-events-none">
-          <Link
-            to="/"
-            className="pointer-events-auto inline-flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-white/20 hover:bg-white/30 border border-white/30 text-xs font-black text-white transition-all backdrop-blur-md shadow-lg"
-          >
-            <ArrowLeft className="w-4 h-4 text-emerald-300" />
-            <span>{t("auth.return_to_main", "Return to Main Page")}</span>
+      <AuthSplitCardShell
+        backLabel={t("auth.return_to_main", "Return to Main Page")}
+        currentLangName={currentLang?.nativeName || 'English'}
+        onOpenLangModal={() => setLangModalOpen(true)}
+        panelBadge={t("auto_te.smart_agriculture_portal_43d8418a23", "Smart Agriculture Portal")}
+        panelTitle={t("auth.split_login_title", "Your Field Companion Awaits")}
+        panelDesc={t("auth.split_login_desc", "Sign in with your 4-digit Quick PIN, mobile number, or Google to continue scanning leaves and checking field health.")}
+      >
+        {/* Header: Logo & Role Badge */}
+        <div className="flex items-center justify-between mb-4">
+          <Link to="/" className="inline-flex items-center gap-2.5 group">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 to-teal-500 flex items-center justify-center shadow-lg shadow-emerald-500/30">
+              <Sprout className="w-5 h-5 text-white" />
+            </div>
+            <div>
+              <span className="font-black text-white tracking-tight text-xl font-display block">
+                AgriShield <span className="text-emerald-400">AI</span>
+              </span>
+              <span className="text-[10px] font-bold text-slate-400 block -mt-0.5">
+                {t("auto_te.smart_agriculture_portal_43d8418a23", "Smart Agriculture Portal")}
+              </span>
+            </div>
           </Link>
 
-          <button
-            type="button"
-            onClick={() => setLangModalOpen(true)}
-            className="pointer-events-auto flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-white/20 hover:bg-white/30 border border-white/30 text-xs font-black text-white transition-all backdrop-blur-md shadow-lg"
-          >
-            <Globe className="w-4 h-4 text-emerald-300" />
-            <span>{currentLang?.nativeName || 'English'}</span>
-          </button>
+          <span className={`px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider border transition-all ${role === 'equipment_provider'
+            ? 'bg-indigo-500/15 text-indigo-300 border-indigo-400/40'
+            : 'bg-emerald-500/15 text-emerald-300 border-emerald-400/40'
+            }`}>
+            {role === 'equipment_provider' ? (t("auto_te.provider_27703c8f15", "Provider")) : (t("auto_te.farmer_8bf7aa45ee", "Farmer"))}
+          </span>
         </div>
 
-        <LanguageSelectModal isOpen={langModalOpen} onClose={() => setLangModalOpen(false)} />
+        {/* Welcoming Heading */}
+        <div className="mt-1 mb-4">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight" style={{ fontFamily: 'var(--font-display)' }}>
+            {t("auto_te.welcome_back_d6504885eb", "Welcome Back")}
+          </h1>
+          <p className="text-xs font-medium text-slate-300 mt-1">
+            {t("auto_te.don_t_have_an_account_yet_07557093cc", "Don't have an account yet?")}{' '}
+            <Link to="/register" className="inline-flex items-center min-h-[24px] py-0.5 font-bold text-emerald-400 hover:text-emerald-300 underline underline-offset-2">
+              {t("auto_te.create_account_739405e73c", "Create Account")}
+            </Link>
+          </p>
+        </div>
 
-        {/* ── Central Frosted Glass Card with Transparent AgriShield Watermark ── */}
-        <motion.div
-          initial={{ opacity: 0, y: 25, scale: 0.98 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-          className="w-full max-w-md rounded-3xl bg-slate-950/85 backdrop-blur-2xl border-2 border-emerald-500/40 shadow-[0_25px_70px_rgba(0,0,0,0.85)] p-6 sm:p-8 relative overflow-hidden z-10 my-4 text-white"
-        >
-          {/* Subtle Transparent AgriShield Emblem Watermark in Card Background */}
-          <div className="absolute inset-0 flex items-center justify-center pointer-events-none select-none z-0">
-            <AgriShieldWatermark className="w-96 h-96 opacity-[0.14] text-emerald-400" />
-          </div>
+        {/* ── Clean Segmented Role Switcher ── */}
+        <div className="mb-4 p-1 rounded-2xl bg-white/[0.04] border border-white/10 grid grid-cols-2 gap-1.5 relative">
+          {[
+            { id: 'farmer', label: t("auto_te.farmer_8bf7aa45ee", "Farmer"), Icon: Sprout, activeClass: 'bg-emerald-500 text-[#05120c] shadow-md shadow-emerald-500/20' },
+            { id: 'equipment_provider', label: t("auto_te.equipment_provider_2777bb7427", "Equipment Provider"), Icon: Truck, activeClass: 'bg-indigo-500 text-white shadow-md shadow-indigo-500/20' }
+          ].map(({ id, label, Icon, activeClass }) => {
+            const isSelected = role === id;
+            return (
+              <button
+                key={id}
+                type="button"
+                onClick={() => setRole(id)}
+                className={`relative flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs font-extrabold transition-colors cursor-pointer z-10 ${isSelected ? (id === 'farmer' ? 'text-[#05120c]' : 'text-white') : 'text-slate-300 hover:text-white'
+                  }`}
+              >
+                {isSelected && (
+                  <motion.span
+                    layoutId="login-role-pill"
+                    transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                    className={`absolute inset-0 rounded-xl -z-10 ${activeClass}`}
+                  />
+                )}
+                <Icon className="w-4 h-4" />
+                <span>{label}</span>
+              </button>
+            );
+          })}
+        </div>
 
-          <div className="relative z-10">
-            {/* Header: Logo & Role Badge */}
-            <div className="flex items-center justify-between mb-4">
-              <Link to="/" className="inline-flex items-center gap-2.5 group">
-                <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-emerald-400 to-teal-500 flex items-center justify-center shadow-lg shadow-emerald-500/40">
-                  <Sprout className="w-6 h-6 text-white" />
+        {/* Quick Biometric 1-Tap Sign-In Box */}
+        {biometricSupported && (
+          <div className="mb-4">
+            <button
+              type="button"
+              disabled={biometricLoading || loading}
+              onClick={handleBiometricSignIn}
+              className="w-full p-2.5 rounded-2xl bg-emerald-500/12 hover:bg-emerald-500/20 border border-emerald-400/35 text-white font-bold text-xs flex items-center justify-between transition-all cursor-pointer active:scale-[0.99]"
+            >
+              <div className="flex items-center gap-2.5">
+                <div className="p-1.5 rounded-xl bg-emerald-500 text-[#05120c]">
+                  {biometricLoading ? <ScanFace className="w-4 h-4 animate-spin" /> : <Fingerprint className="w-4 h-4" />}
                 </div>
-                <div>
-                  <span className="font-black text-white tracking-tight text-xl font-display block drop-shadow-sm">
-                    AgriShield <span className="text-emerald-400">AI</span>
-                  </span>
-                  <span className="text-[10px] font-bold text-emerald-300/80 block -mt-0.5">
-                    {t("auto_te.smart_agriculture_portal_43d8418a23", "Smart Agriculture Portal")}
-                  </span>
-                </div>
-              </Link>
-
-              <span className={`px-3 py-1 rounded-full text-[11px] font-black uppercase tracking-wider border transition-all ${
-                role === 'equipment_provider'
-                  ? 'bg-indigo-500/20 text-indigo-300 border-indigo-400/50 shadow-[0_0_12px_rgba(99,102,241,0.4)]'
-                  : 'bg-emerald-500/20 text-emerald-300 border-emerald-400/50 shadow-[0_0_12px_rgba(16,185,129,0.4)]'
-              }`}>
-                {role === 'equipment_provider' ? (t("auto_te.provider_27703c8f15", "Provider")) : (t("auto_te.farmer_8bf7aa45ee", "Farmer"))}
-              </span>
-            </div>
-
-            {/* Welcoming Heading */}
-            <div className="mt-2 mb-5">
-              <h1 className="text-2xl sm:text-3xl font-black text-white tracking-tight drop-shadow-sm">
-                {t("auto_te.welcome_back_d6504885eb", "Welcome Back")}
-              </h1>
-              <p className="text-xs font-semibold text-slate-300 mt-1">
-                {t("auto_te.don_t_have_an_account_yet_07557093cc", "Don't have an account yet?")}{' '}
-                <Link to="/register" className="inline-flex items-center min-h-[24px] py-0.5 font-black text-emerald-400 hover:text-emerald-300 underline underline-offset-2">
-                  {t("auto_te.create_account_739405e73c", "Create Account")}
-                </Link>
-              </p>
-            </div>
-
-            {/* ── ROLE SWITCHER WITH SMOOTH SLIDING PILL (Farmer vs Equipment Provider) ── */}
-            <div className="mb-5 p-1.5 rounded-2xl bg-black/40 border border-white/15 grid grid-cols-2 gap-2 relative">
-              {[
-                { id: 'farmer', label: t("auto_te.farmer_8bf7aa45ee", "Farmer"), Icon: Sprout, activeClass: 'from-emerald-600 to-teal-600 border-emerald-300 shadow-[0_0_25px_rgba(16,185,129,0.7)]' },
-                { id: 'equipment_provider', label: t("auto_te.equipment_provider_2777bb7427", "Equipment Provider"), Icon: Truck, activeClass: 'from-indigo-600 to-purple-600 border-indigo-300 shadow-[0_0_25px_rgba(99,102,241,0.7)]' }
-              ].map(({ id, label, Icon, activeClass }) => {
-                const isSelected = role === id;
-                return (
-                  <button
-                    key={id}
-                    type="button"
-                    onClick={() => setRole(id)}
-                    className={`relative flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs font-black transition-colors cursor-pointer z-10 ${
-                      isSelected ? 'text-white' : 'text-slate-300 hover:text-white'
-                    }`}
-                  >
-                    {isSelected && (
-                      <motion.span
-                        layoutId="login-role-pill"
-                        transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                        className={`absolute inset-0 rounded-xl bg-gradient-to-r border-2 -z-10 ${activeClass}`}
-                      />
-                    )}
-                    <Icon className={`w-4 h-4 ${isSelected ? 'text-white' : 'text-slate-400'}`} />
-                    <span>{label}</span>
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Quick Biometric 1-Tap Sign-In Box (If Device Supports) */}
-            {biometricSupported && (
-              <div className="mb-5">
-                <button
-                  type="button"
-                  disabled={biometricLoading || loading}
-                  onClick={handleBiometricSignIn}
-                  className="w-full p-3 rounded-2xl bg-emerald-500/15 hover:bg-emerald-500/25 border-2 border-emerald-400/50 text-white font-black text-xs flex items-center justify-between transition-all cursor-pointer active:scale-[0.99] shadow-[0_0_15px_rgba(16,185,129,0.25)]"
-                >
-                  <div className="flex items-center gap-2.5">
-                    <div className="p-1.5 rounded-xl bg-emerald-500 text-white shadow-md shadow-emerald-500/50">
-                      {biometricLoading ? <ScanFace className="w-4 h-4 animate-spin" /> : <Fingerprint className="w-4 h-4" />}
-                    </div>
-                    <span className="font-extrabold text-white text-sm">
-                      {t("auto_te.1_tap_biometric_sign_in_93e92b866a", "1-Tap Biometric Sign In")}
-                    </span>
-                  </div>
-                  <span className="text-[10px] uppercase font-black px-2 py-0.5 rounded-md bg-emerald-400 text-slate-950 shadow-xs">
-                    Fast
-                  </span>
-                </button>
-
-                <div className="relative my-4 flex items-center justify-center">
-                  <div className="w-full border-t border-white/20" />
-                  <span className="absolute px-3 bg-slate-950 text-[10px] font-black text-slate-300 uppercase tracking-widest">
-                    {t("auto_te.or_with_password_a2dc4854d6", "OR WITH PASSWORD")}
-                  </span>
-                </div>
+                <span className="font-bold text-white text-sm">
+                  {t("auto_te.1_tap_biometric_sign_in_93e92b866a", "1-Tap Biometric Sign In")}
+                </span>
               </div>
-            )}
+              <span className="text-[10px] uppercase font-black px-2 py-0.5 rounded-md bg-emerald-400 text-slate-950">
+                Fast
+              </span>
+            </button>
 
-            {/* Error Message Alert with Shake Micro-Interaction */}
-            <AnimatePresence>
-              {errorMsg && (
-                <motion.div
-                  key={errorMsg}
-                  initial={{ opacity: 0, x: -10 }}
-                  animate={{ opacity: 1, x: [0, -8, 8, -5, 5, 0] }}
-                  exit={{ opacity: 0, y: -6 }}
-                  transition={{ duration: 0.36 }}
-                  className="mb-4 p-3 rounded-2xl bg-rose-500/20 border-2 border-rose-500/50 text-rose-200 text-xs font-bold leading-relaxed"
-                >
-                  {errorMsg}
-                </motion.div>
-              )}
-            </AnimatePresence>
+            <div className="my-3.5 flex items-center gap-3">
+              <div className="flex-1 h-px bg-white/15" />
+              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest whitespace-nowrap shrink-0">
+                {t("auto_te.or_with_password_a2dc4854d6", "OR WITH PASSWORD")}
+              </span>
+              <div className="flex-1 h-px bg-white/15" />
+            </div>
+          </div>
+        )}
 
-            {/* Credentials Form */}
-            <form onSubmit={handleSubmit} className="space-y-4">
-              {/* Bot Trap */}
+        {/* Error Message Alert */}
+        <AnimatePresence>
+          {errorMsg && (
+            <motion.div
+              key={errorMsg}
+              initial={{ opacity: 0, x: -10 }}
+              animate={{ opacity: 1, x: [0, -8, 8, -5, 5, 0] }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.36 }}
+              className="mb-4 p-3 rounded-2xl bg-rose-500/15 border border-rose-500/40 text-rose-200 text-xs font-bold leading-relaxed"
+            >
+              {errorMsg}
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* Credentials Form */}
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <input
+            type="text"
+            name="website"
+            value={botTrap}
+            onChange={(e) => setBotTrap(e.target.value)}
+            style={{ display: 'none' }}
+            tabIndex={-1}
+            autoComplete="off"
+          />
+
+          {/* Phone Number, Email, or Username Input */}
+          <div className="space-y-1.5">
+            <label className="block text-xs font-bold text-slate-200 tracking-wide">
+              {t("auth_pin.login_identifier_label", "Phone Number or Username")}
+            </label>
+            <div className="relative">
+              <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-emerald-400">
+                <User className="w-4 h-4" />
+              </div>
               <input
                 type="text"
-                name="website"
-                value={botTrap}
-                onChange={(e) => setBotTrap(e.target.value)}
-                style={{ display: 'none' }}
-                tabIndex={-1}
-                autoComplete="off"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder={t("auth_pin.login_identifier_placeholder", "e.g. 9876543210 or farmer1")}
+                className="w-full pl-10 pr-4 py-3 rounded-2xl bg-white/[0.06] hover:bg-white/[0.08] focus:bg-[#0e1b28] text-white font-semibold text-sm placeholder-slate-400 border border-white/15 focus:border-emerald-400 focus:ring-2 focus:ring-emerald-500/25 transition-all outline-none"
               />
-
-              {/* Phone Number, Email, or Username Input */}
-              <div className="space-y-1.5">
-                <label className="block text-xs font-extrabold text-white tracking-wide drop-shadow-sm">
-                  {t("auth_pin.login_identifier_label", "Phone Number or Username")}
-                </label>
-                <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-emerald-600">
-                    <User className="w-4 h-4" />
-                  </div>
-                  <input
-                    type="text"
-                    required
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder={t("auth_pin.login_identifier_placeholder", "e.g. 9876543210 or farmer1")}
-                    className="w-full pl-10 pr-4 py-3.5 rounded-2xl bg-white text-slate-950 font-bold text-sm placeholder-slate-400 border-2 border-white/50 focus:border-emerald-400 focus:ring-4 focus:ring-emerald-500/30 shadow-md transition-all outline-none"
-                  />
-                </div>
-              </div>
-
-              {/* PIN or Password Input */}
-              <div className="space-y-1.5">
-                <div className="flex items-center justify-between">
-                  <label className="block text-xs font-extrabold text-white tracking-wide drop-shadow-sm">
-                    {t("auth_pin.login_pin_label", "PIN or Password")}
-                  </label>
-                  <Link to="/forgot-password" className="inline-flex items-center min-h-[24px] py-0.5 text-xs font-extrabold text-emerald-400 hover:text-emerald-300">
-                    {t("auto_te.forgot_password_38c8c1f415", "Forgot Password?")}
-                  </Link>
-                </div>
-                <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-emerald-600">
-                    <Lock className="w-4 h-4" />
-                  </div>
-                  <input
-                    type={showPassword ? 'text' : 'password'}
-                    required
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder="••••••••"
-                    className="w-full pl-10 pr-11 py-3.5 rounded-2xl bg-white text-slate-950 font-bold text-sm placeholder-slate-400 border-2 border-white/50 focus:border-emerald-400 focus:ring-4 focus:ring-emerald-500/30 shadow-md transition-all outline-none"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    aria-label={showPassword ? t('auth.hide_password', 'Hide password') : t('auth.show_password', 'Show password')}
-                    className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-500 hover:text-slate-800 cursor-pointer"
-                  >
-                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                  </button>
-                </div>
-              </div>
-
-              {/* Remember Me */}
-              <div className="flex items-center justify-between pt-1">
-                <label className="flex items-center gap-2 min-h-[24px] py-1 text-xs font-bold text-slate-200 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={rememberMe}
-                    onChange={(e) => setRememberMe(e.target.checked)}
-                    className="w-6 h-6 p-1 rounded border-slate-300 text-emerald-500 focus:ring-emerald-400 accent-emerald-500"
-                  />
-                  <span>{t("auto_te.remember_me_on_this_phone_d19cdd8b04", "Remember me on this phone")}</span>
-                </label>
-              </div>
-
-              {/* Submit Action Button */}
-              <div className="pt-2">
-                <Button
-                  type="submit"
-                  loading={loading}
-                  className={`w-full py-4 rounded-2xl font-black text-sm uppercase tracking-wider text-white shadow-xl transition-all duration-300 cursor-pointer active:scale-[0.99] border ${
-                    role === 'equipment_provider'
-                      ? 'bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-400 hover:to-purple-500 shadow-[0_0_25px_rgba(99,102,241,0.55)] border-indigo-300/40'
-                      : 'bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 shadow-[0_0_25px_rgba(16,185,129,0.55)] border-emerald-300/40'
-                  }`}
-                >
-                  {loading
-                    ? (t("auto_te.signing_in_4381b667ec", "Signing in..."))
-                    : (t("auto_te.login_to_field_eeca84e677", "LOGIN TO FIELD"))}
-                </Button>
-              </div>
-
-              {/* Prominent Create Account Button directly under Sign In */}
-              <div>
-                <Link
-                  to="/register"
-                  data-testid="login-create-account-btn"
-                  className="w-full py-3.5 px-4 rounded-2xl border-2 border-emerald-400/60 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-200 hover:text-white font-black text-xs sm:text-sm tracking-wide flex items-center justify-center gap-2.5 transition-all duration-200 active:scale-[0.99] shadow-lg shadow-emerald-950/30"
-                >
-                  <UserPlus className="w-4 h-4 text-emerald-300 shrink-0" />
-                  <span>{t("auth_pin.new_user_create_account", "New User? Create Account")}</span>
-                  <ArrowRight className="w-4 h-4 text-emerald-300 shrink-0" />
-                </Link>
-              </div>
-
-              {/* Or Divider */}
-              <div className="relative my-3 flex items-center justify-center">
-                <div className="border-t border-white/20 w-full" />
-                <span className="bg-slate-900/90 px-3 text-[11px] font-black uppercase text-slate-400 tracking-wider">
-                  {t("auto_te.or_1d00e7dce6", "OR")}
-                </span>
-                <div className="border-t border-white/20 w-full" />
-              </div>
-
-              {/* Google 1-Tap Sign-In Button */}
-              <button
-                type="button"
-                onClick={handleGoogleSignIn}
-                disabled={loading || googleLoading}
-                className="w-full py-3.5 px-4 rounded-2xl bg-white hover:bg-slate-100 text-slate-900 font-extrabold text-xs sm:text-sm shadow-lg flex items-center justify-center gap-3 transition-all duration-200 border border-slate-200 cursor-pointer active:scale-[0.99] disabled:opacity-60"
-              >
-                <svg className="w-5 h-5 shrink-0" viewBox="0 0 24 24">
-                  <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
-                  <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
-                  <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z" />
-                  <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z" />
-                </svg>
-                <span>
-                  {googleLoading 
-                    ? (t("auto_te.connecting_to_google_2314cc4fd9", "Connecting to Google...")) 
-                    : (t("auto_te.continue_with_google_a7f3dfc629", "Continue with Google"))}
-                </span>
-              </button>
-            </form>
-
-            {/* Bottom Footer Info (Cleaned: removed '256-bit SSL Protected') */}
-            <div className="mt-6 pt-4 border-t border-white/10 flex items-center justify-center text-xs font-bold text-slate-300">
-              <span className="flex items-center gap-2">
-                <ShieldCheck className="w-4 h-4 text-emerald-400" />
-                AgriShield Guard v2.0
-              </span>
             </div>
           </div>
-        </motion.div>
-      </main>
+
+          {/* PIN or Password Input */}
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between">
+              <label className="block text-xs font-bold text-slate-200 tracking-wide">
+                {t("auth_pin.login_pin_label", "PIN or Password")}
+              </label>
+              <Link to="/forgot-password" className="inline-flex items-center min-h-[24px] py-0.5 text-xs font-bold text-emerald-400 hover:text-emerald-300">
+                {t("auto_te.forgot_password_38c8c1f415", "Forgot Password?")}
+              </Link>
+            </div>
+            <div className="relative">
+              <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-emerald-400">
+                <Lock className="w-4 h-4" />
+              </div>
+              <input
+                type={showPassword ? 'text' : 'password'}
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="••••••••"
+                className="w-full pl-10 pr-11 py-3 rounded-2xl bg-white/[0.06] hover:bg-white/[0.08] focus:bg-[#0e1b28] text-white font-semibold text-sm placeholder-slate-400 border border-white/15 focus:border-emerald-400 focus:ring-2 focus:ring-emerald-500/25 transition-all outline-none"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                aria-label={showPassword ? t('auth.hide_password', 'Hide password') : t('auth.show_password', 'Show password')}
+                className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-white cursor-pointer"
+              >
+                {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+              </button>
+            </div>
+          </div>
+
+          {/* Remember Me */}
+          <div className="flex items-center justify-between pt-0.5">
+            <label className="flex items-center gap-2 min-h-[24px] py-1 text-xs font-medium text-slate-300 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={rememberMe}
+                onChange={(e) => setRememberMe(e.target.checked)}
+                className="w-4 h-4 rounded border-white/25 bg-white/10 text-emerald-500 focus:ring-emerald-400 accent-emerald-500"
+              />
+              <span>{t("auto_te.remember_me_on_this_phone_d19cdd8b04", "Remember me on this phone")}</span>
+            </label>
+          </div>
+
+          {/* Primary Submit + Create Account Grid */}
+          <div className="space-y-3 pt-1">
+            <Button
+              type="submit"
+              loading={loading}
+              className={`w-full py-3.5 rounded-2xl font-black text-xs sm:text-sm uppercase tracking-wider transition-all duration-200 cursor-pointer active:scale-[0.99] shadow-lg ${role === 'equipment_provider'
+                ? 'bg-indigo-500 hover:bg-indigo-400 text-white shadow-indigo-500/25'
+                : 'bg-emerald-500 hover:bg-emerald-400 text-[#05120c] shadow-emerald-500/25'
+                }`}
+            >
+              {loading
+                ? (t("auto_te.signing_in_4381b667ec", "Signing in..."))
+                : (t("auto_te.login_to_field_eeca84e677", "LOGIN TO FIELD"))}
+            </Button>
+
+            <Link
+              to="/register"
+              data-testid="login-create-account-btn"
+              className="w-full py-3 px-4 rounded-2xl border border-white/15 bg-white/[0.04] hover:bg-white/[0.08] hover:border-emerald-400/40 text-slate-200 hover:text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all duration-200 active:scale-[0.99]"
+            >
+              <UserPlus className="w-4 h-4 text-emerald-400 shrink-0" />
+              <span>{t("auth_pin.new_user_create_account", "New User? Create Account")}</span>
+              <ArrowRight className="w-4 h-4 text-emerald-400 shrink-0" />
+            </Link>
+          </div>
+
+          {/* Or Divider */}
+          <div className="my-2.5 flex items-center gap-3">
+            <div className="flex-1 h-px bg-white/15" />
+            <span className="text-[11px] font-bold uppercase text-slate-400 tracking-wider whitespace-nowrap shrink-0">
+              {t("auto_te.or_1d00e7dce6", "OR")}
+            </span>
+            <div className="flex-1 h-px bg-white/15" />
+          </div>
+
+          {/* Google 1-Tap Sign-In Button */}
+          <button
+            type="button"
+            onClick={handleGoogleSignIn}
+            disabled={loading || googleLoading}
+            className="w-full py-3 px-4 rounded-2xl bg-white hover:bg-slate-100 text-slate-900 font-bold text-xs sm:text-sm shadow-md flex items-center justify-center gap-3 transition-all duration-200 border border-slate-200 cursor-pointer active:scale-[0.99] disabled:opacity-60"
+          >
+            <svg className="w-5 h-5 shrink-0" viewBox="0 0 24 24">
+              <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
+              <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
+              <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z" />
+              <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z" />
+            </svg>
+            <span>
+              {googleLoading
+                ? (t("auto_te.connecting_to_google_2314cc4fd9", "Connecting to Google..."))
+                : (t("auto_te.continue_with_google_a7f3dfc629", "Continue with Google"))}
+            </span>
+          </button>
+        </form>
+
+        {/* Bottom Footer Info */}
+        <div className="mt-5 pt-4 border-t border-white/10 flex items-center justify-center text-xs font-semibold text-slate-400 lg:hidden">
+          <span className="flex items-center gap-2">
+            <ShieldCheck className="w-4 h-4 text-emerald-400" />
+            AgriShield Guard v2.0
+          </span>
+        </div>
+      </AuthSplitCardShell>
 
       {/* Biometric Guidance Modal */}
       <FarmerBiometricModal

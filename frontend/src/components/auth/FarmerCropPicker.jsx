@@ -1,3 +1,4 @@
+
 import { useTranslation } from 'react-i18next';
 import React from 'react';
 import { motion } from 'framer-motion';
@@ -20,7 +21,7 @@ export const SUPPORTED_AI_CROPS = [
   { id: 'Soybean', name: 'Soybean', teluguName: 'సోయాబీన్', emoji: '🫘', category: 'Legume' }
 ];
 
-export default function FarmerCropPicker({ selectedCrops = [], onChange, isTe = false, maxCrops = 8 }) {
+export default function FarmerCropPicker({ selectedCrops = [], onChange, isTe = false, maxCrops = 8, darkSurface = false }) {
   const { t, i18n } = useTranslation();
   const effectiveIsTe = isTe || i18n?.language === 'te';
 
@@ -40,13 +41,13 @@ export default function FarmerCropPicker({ selectedCrops = [], onChange, isTe = 
   return (
     <div className="space-y-3">
       {/* Header with counter */}
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between gap-2">
         <div>
-          <label className="text-xs font-black text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
+          <label className={`text-xs font-extrabold flex items-center gap-1.5 ${darkSurface ? 'text-slate-100' : 'text-slate-800 dark:text-slate-200'}`}>
             <span>{t('crop_picker.select_crops_title', 'Select Your 8 Primary Crops to Scan')}</span>
-            <span className="text-rose-500">*</span>
+            <span className="text-rose-400">*</span>
           </label>
-          <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+          <p className={`text-[11px] mt-0.5 ${darkSurface ? 'text-slate-400' : 'text-slate-500 dark:text-slate-400'}`}>
             {t('crop_picker.select_crops_desc', 'Pre-configures AI disease pipelines for your crops, reduces server load, and speeds up scan results.')}
           </p>
         </div>
@@ -55,8 +56,12 @@ export default function FarmerCropPicker({ selectedCrops = [], onChange, isTe = 
           <span
             className={`px-3 py-1 rounded-full text-xs font-black border transition-all ${
               selectedCrops.length > 0
-                ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30'
-                : 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30'
+                ? darkSurface
+                  ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/40'
+                  : 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30'
+                : darkSurface
+                  ? 'bg-amber-500/20 text-amber-300 border-amber-400/40'
+                  : 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30'
             }`}
           >
             {selectedCrops.length} / {maxCrops} {t('crop_picker.selected_label', 'Selected')}
@@ -65,10 +70,22 @@ export default function FarmerCropPicker({ selectedCrops = [], onChange, isTe = 
       </div>
 
       {/* 14 Crops Grid */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
+      <div className={`grid gap-2 ${darkSurface ? 'grid-cols-2 sm:grid-cols-3' : 'grid-cols-2 sm:grid-cols-3 md:grid-cols-4'}`}>
         {SUPPORTED_AI_CROPS.map((crop) => {
           const isSelected = selectedCrops.includes(crop.id);
           const isDisabled = !isSelected && isMaxReached;
+
+          const cardClass = darkSurface
+            ? isSelected
+              ? 'bg-emerald-500/18 border-emerald-400 text-white shadow-sm shadow-emerald-500/20'
+              : isDisabled
+                ? 'bg-white/[0.02] border-white/10 text-slate-500 opacity-45 cursor-not-allowed'
+                : 'bg-white/[0.06] border-white/15 text-slate-100 hover:bg-white/[0.1] hover:border-white/30'
+            : isSelected
+              ? 'bg-emerald-50 dark:bg-emerald-950/60 border-emerald-500 dark:border-emerald-400 shadow-sm shadow-emerald-500/10'
+              : isDisabled
+                ? 'bg-slate-50 dark:bg-slate-900/40 border-slate-200/60 dark:border-slate-800 text-slate-400 opacity-50 cursor-not-allowed'
+                : 'bg-white dark:bg-slate-900 border-slate-200/80 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700';
 
           return (
             <motion.button
@@ -77,22 +94,16 @@ export default function FarmerCropPicker({ selectedCrops = [], onChange, isTe = 
               whileTap={{ scale: 0.97 }}
               onClick={() => toggleCrop(crop.id)}
               disabled={isDisabled}
-              className={`flex items-center gap-2 p-2.5 rounded-2xl border text-left transition-all cursor-pointer relative ${
-                isSelected
-                  ? 'bg-emerald-50 dark:bg-emerald-950/60 border-emerald-500 dark:border-emerald-400 shadow-sm shadow-emerald-500/10'
-                  : isDisabled
-                  ? 'bg-slate-50 dark:bg-slate-900/40 border-slate-200/60 dark:border-slate-800 text-slate-400 opacity-50 cursor-not-allowed'
-                  : 'bg-white dark:bg-slate-900 border-slate-200/80 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'
-              }`}
+              className={`flex items-center gap-2 p-2.5 rounded-2xl border text-left transition-all cursor-pointer relative ${cardClass}`}
             >
-              <div className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-lg shrink-0">
+              <div className={`w-8 h-8 rounded-xl flex items-center justify-center text-lg shrink-0 ${darkSurface ? 'bg-white/10' : 'bg-slate-100 dark:bg-slate-800'}`}>
                 {crop.emoji}
               </div>
               <div className="min-w-0 flex-1 pr-4">
-                <p className="text-xs font-black text-slate-800 dark:text-slate-100 truncate">
+                <p className={`text-xs font-extrabold truncate ${darkSurface ? 'text-white' : 'text-slate-800 dark:text-slate-100'}`}>
                   {t(`crop_picker.crops.${crop.id}`, effectiveIsTe ? crop.teluguName : crop.name)}
                 </p>
-                <p className="text-[10px] text-slate-400 font-semibold truncate">
+                <p className={`text-[10px] font-semibold truncate ${darkSurface ? 'text-slate-400' : 'text-slate-400'}`}>
                   {i18n?.language?.startsWith('en') ? crop.category : t(`crop_picker.categories.${crop.category}`, crop.category)}
                 </p>
               </div>
